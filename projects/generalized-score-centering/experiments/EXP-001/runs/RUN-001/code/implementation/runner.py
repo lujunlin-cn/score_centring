@@ -63,7 +63,7 @@ def source_and_environment(code_commit):
     code_tree = command_output("git", "rev-parse", f"{code_commit}:{code_rel}")
     if code_tree != command_output("git", "rev-parse", f"HEAD:{code_rel}"):
         raise RuntimeError("The checked-out code tree differs from the reviewed tree")
-    if command_output("git", "status", "--porcelain", "--", code_rel):
+    if command_output("git", "status", "--porcelain", "--untracked-files=all", "--", f":(top){code_rel}"):
         raise RuntimeError("The source tree contains changes outside the reviewed commit")
     hardware = command_output("npu-smi", "info")
     cards = re.findall(r"^\|\s*(\d+)\s+(910B2)\s*\|", hardware, flags=re.MULTILINE)
