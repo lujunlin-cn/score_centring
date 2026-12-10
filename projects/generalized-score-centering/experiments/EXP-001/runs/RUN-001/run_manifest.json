@@ -1,0 +1,60 @@
+{
+  "git_commit": "5bf1e5c27071095ff50d291e7a3720ed18368413",
+  "code_commit": "5bf1e5c27071095ff50d291e7a3720ed18368413",
+  "code_tree_sha": "e8bc0d8253de0ae3e041697f9a2f1ba675ccac52",
+  "source_sha256": {
+    "code/implementation/__init__.py": "f8c387538390432b168d9c080ebe177a2687c578fa59c03be7bfc4e720ee306e",
+    "code/implementation/baselines.py": "4f6fda8ed18896f40719550f7fd43239fb0b7bc26b16e00d59c04fab2610cc5f",
+    "code/implementation/checks.py": "c5d2cc57d79c095f68556dc1f9d37827026df1fbb7c709c5d8018a904d0e0864",
+    "code/implementation/exact.py": "947dd844950854771ecfb6c4f04cfaf12a715bfcb43f0581b63793ecc2123887",
+    "code/implementation/linear_cases.py": "0f20573a40096949809a7e4cc53e6707323b39a46bf90dd8e06ed427b6b2c989",
+    "code/implementation/runner.py": "b6df5e18f292381f44f822e0de16b407a550ac6dcbd027be215cddf043320963",
+    "code/implementation/variance_cases.py": "9759127eb57bb567a16303ead9a926f0a4c61ae1f36510fa3b398aec46e3fb32",
+    "code/tests/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "code/tests/static_check.py": "727c646fce3cc8041fe848f8a5e48fbe31ac5e11a82f2c555a6a29333b2416e1",
+    "code/tests/test_experiments.py": "66a2ee95825ea3937a006f3277d264e5422927fe1e3203ebf74dc719fc5963b9"
+  },
+  "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+  "interpreter": "/usr/local/python3.12.13/bin/python3",
+  "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+  "cpu": "Kunpeng-920",
+  "npu_model": "Huawei Ascend 910B2",
+  "visible_npu_count": 1,
+  "gpu_used": false,
+  "actual_device": "CPU",
+  "accelerator_visibility": {
+    "ASCEND_RT_VISIBLE_DEVICES": "",
+    "CUDA_VISIBLE_DEVICES": ""
+  },
+  "working_directory": "/tmp/gsc-exp001-5a226be154ed/projects/generalized-score-centering/experiments/EXP-001/runs/RUN-001/code",
+  "config": {
+    "protocol": "EXP-001 v0.2",
+    "input_version_sha256": "733e2688bdc295d58a70ddae5bcbd6c5a5f133762f186264f52662e04f1833ae",
+    "arithmetic": "fractions.Fraction",
+    "enumeration": "deterministic complete finite state spaces",
+    "random_seed": null,
+    "external_data": false,
+    "float_tolerance": 1e-12,
+    "order": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4a",
+      "P4b",
+      "P4c",
+      "P5a",
+      "P5b"
+    ]
+  },
+  "experiment": "EXP-001",
+  "execution_freeze_time": "2026-12-10T11:38:42+08:00",
+  "command": "env ASCEND_RT_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= LC_ALL=C /usr/local/python3.12.13/bin/python3 -B -m implementation.runner --run",
+  "run_id": "RUN-001",
+  "started_at": "2026-12-10T11:39:55+08:00",
+  "ended_at": "2026-12-10T11:39:55+08:00",
+  "elapsed_seconds": 0.23741383850574493,
+  "status": "COMPLETE",
+  "exit_code": 0,
+  "first_failed_experiment": null
+}

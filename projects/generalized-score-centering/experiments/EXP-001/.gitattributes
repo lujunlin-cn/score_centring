@@ -1,0 +1,9 @@
+spec.md text eol=lf
+runs/*/code/**/*.py text eol=lf
+runs/*/logs/** -text
+runs/*/metrics.csv -text whitespace=cr-at-eol
+runs/*/run_manifest.json -text
+runs/*/verification/exact_results.json -text
+runs/*/verification/execution_freeze.json -text
+runs/*/verification/formal_started -text
+runs/*/figures/*.svg text eol=lf whitespace=-blank-at-eol

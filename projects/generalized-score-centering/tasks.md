@@ -17,8 +17,8 @@
 | TASK-011 | 独立数学审查与审查报告 | GPT | DONE | 2026-12-10 | `writing/reviews/gpt_independent_review.md` |
 | TASK-012 | 研究方向与预实验批准 | Human | IN_PROGRESS | 待定 | EXP-001 范围的 Human 批准见 Protocol Freeze，研究方向待定 |
 | TASK-013 | EXP-001 Protocol Freeze | GPT + Human | DONE | 2026-12-10 | `experiments/EXP-001/protocol_freeze.md` |
-| TASK-014 | EXP-001 CPU 精确枚举实现与执行 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-001/runs/RUN-001/` |
-| TASK-015 | EXP-001 Result Audit | GPT | TODO | 待 Codex 交付 | `experiments/EXP-001/result_audit.md` |
+| TASK-014 | EXP-001 CPU 精确枚举实现与执行 | Codex | DONE | 2026-12-10 | `experiments/EXP-001/runs/RUN-001/` |
+| TASK-015 | EXP-001 Result Audit | GPT | DONE | 2026-12-10 | `experiments/EXP-001/result_audit.md` |
 
 ## 当前状态
 
@@ -26,4 +26,6 @@
 - `research_proposal.md` 已更新为 V2.0；仅建议开展 CPU 精确枚举，不建议启动 LLM 训练。
 - Human 已批准 EXP-001 v0.2 的全部 P0–P5。GPT 已完成 Protocol Freeze，记录于 `experiments/EXP-001/protocol_freeze.md`。
 - Git 协议基线为 `5bca2ab3dea63b36cbcb8a9a1c7e034876c4d2ca`。正式执行须先经过 GPT 独立代码审查和 Execution Freeze。
+- GPT 实现审查批准提交 `5bf1e5c27071095ff50d291e7a3720ed18368413`，单卡昇腾 910B2 主机的静态检查与 3 项基础 Smoke Test 均通过。
+- RUN-001 状态为 `COMPLETE`。九项实验均通过精确比较，复现命令通过 12 项测试，GPT 独立结果审计为 `VERIFIED`。
 - DLC / GRACE / ABC 仍未完成全文审查，相关新颖性判断保持未决。

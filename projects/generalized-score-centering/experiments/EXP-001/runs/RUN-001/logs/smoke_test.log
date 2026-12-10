@@ -1,0 +1,8 @@
+test_exact_enumeration (tests.test_experiments.SmokeTests.test_exact_enumeration) ... ok
+test_mismatch_preserved (tests.test_experiments.SmokeTests.test_mismatch_preserved) ... ok
+test_rational_solver (tests.test_experiments.SmokeTests.test_rational_solver) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
