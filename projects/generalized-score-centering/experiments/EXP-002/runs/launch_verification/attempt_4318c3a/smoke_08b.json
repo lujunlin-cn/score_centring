@@ -1,0 +1,208 @@
+{
+  "status": "PASS",
+  "updates": {
+    "A": {
+      "gradient_norm": 30.2313175201416,
+      "master_changes": 575039058,
+      "bf16_changes": 18892489
+    },
+    "B": {
+      "gradient_norm": 624.9031982421875,
+      "master_changes": 735337489,
+      "bf16_changes": 19065230
+    }
+  },
+  "checkpoint": {
+    "path": "/root/work/filestorage/hajimi2026/ckpt/exp002-reviewed-smoke.qcUa9huh-0.8B/smoke_resume.pt",
+    "bytes": 18058152979,
+    "sha256": "3ea8c3e4f75773cc8afcc13cdf91b33efb5ad02cb7a8d59d0dc4491c530603f0"
+  },
+  "behavior": {
+    "semantic_id": "checkpoint-fixture",
+    "seed": 3012193895583795669,
+    "outcomes": [
+      {
+        "tokens": [
+          16,
+          20,
+          628,
+          381,
+          13717,
+          430,
+          10695,
+          25,
+          2228,
+          7,
+          18,
+          478
+        ],
+        "text": "15 can be formed as follows:  \n(3 +",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          16,
+          20,
+          628,
+          381,
+          1801,
+          1608,
+          279,
+          4947,
+          220,
+          18,
+          11,
+          220
+        ],
+        "text": "15 can be made using the numbers 3, ",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          15947,
+          220,
+          18,
+          11,
+          220,
+          20,
+          11,
+          321,
+          220,
+          22,
+          1754,
+          6681
+        ],
+        "text": "Using 3, 5, and 7 each exactly",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          1206,
+          3258,
+          220,
+          16,
+          20,
+          440,
+          279,
+          17955,
+          220,
+          18,
+          11,
+          220
+        ],
+        "text": "To meet 15 with the digits 3, ",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          16,
+          20,
+          2228,
+          28,
+          220,
+          18,
+          7,
+          20,
+          8,
+          478,
+          220,
+          22
+        ],
+        "text": "15  \n= 3(5) + 7",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          18,
+          478,
+          220,
+          20,
+          478,
+          318,
+          22,
+          471,
+          220,
+          18,
+          8,
+          478
+        ],
+        "text": "3 + 5 + (7 - 3) +",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          1206,
+          1236,
+          220,
+          16,
+          20,
+          1608,
+          279,
+          4947,
+          220,
+          18,
+          11,
+          220
+        ],
+        "text": "To make 15 using the numbers 3, ",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          1206,
+          5951,
+          220,
+          16,
+          20,
+          1608,
+          279,
+          4947,
+          220,
+          18,
+          11,
+          220
+        ],
+        "text": "To equal 15 using the numbers 3, ",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      }
+    ],
+    "prompt_sha256": "4146c11da43b90fc57b4fa029ea90234552d54d362f623543aeb7ba9b0079042",
+    "responses_sha256": [
+      "9a54ef6533c2c449054b20d36fb469bf60dfd3409638dda68aa1d9116191817d",
+      "d45789e66e607d27e01f23fabe24d8cc888c2155bbf9a72be9c046e13f3434b4",
+      "87b7f9eeb78841d321fcc03baa168eb46d5714fb449d40498502ce83d7a67421",
+      "8c8c1feb2fdac5301ce4c4c9cf67f132c934fb19f9094380824d885016e13d34",
+      "6ee1dc4a83f8707d9cb0c3fe04834653dee6dba2f88a08099b8dc0f7431dc2f6",
+      "d28cf63f3524c8f40ec384321b49c12dcd9ef336f21950b4cab0e628a3806020",
+      "c244edb334b691d8de86a3f8d89f0c9d71ca3e19e8c7c76d113a8fc13dd2cc7b",
+      "0ec7f90ca544e2237daafb520d5383734bf8b51d141af23fcba18c49a8f79c2d"
+    ],
+    "q_sha256": [
+      "9405e370e8905367682f2733a883322acea2b9424bd0dd6a960f9fa6aed8bf0d",
+      "466983622dde273544ae6f444e99dbaf8c2337dad1dd4c04d1e6e90d6173f6e3",
+      "b899752b4a68387dc05e7f3e24a7abd369e8e086087adc4284c0346d0608dbe1",
+      "5c6f8aded5c8698f95c153ca87a94f929d20c926d373aee207ff6807e4840ad0",
+      "753ec34e09beb8e6aa97705935b55e1204adc1991efa12272571e8806f1169b0",
+      "d21da6f206e85bd9e4e5eea983de4366ff326978319b0f717f9bec550e320257",
+      "0be4e3e7bee92abc65bba1babdf8831f75539847782b189e3fc26ebfce6e3c43",
+      "ffda2c76037c4b884491767dcd4b006e1d69f87148a1c04234c46a45d482d067"
+    ]
+  },
+  "full_length_same_path_difference": 0.0
+}

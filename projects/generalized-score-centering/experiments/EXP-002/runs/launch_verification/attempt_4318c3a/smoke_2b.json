@@ -1,0 +1,201 @@
+{
+  "status": "PASS",
+  "updates": {
+    "A": {
+      "gradient_norm": 455.413818359375,
+      "master_changes": 1872104325,
+      "bf16_changes": 55403188
+    }
+  },
+  "checkpoint": {
+    "path": "/root/work/filestorage/hajimi2026/ckpt/exp002-reviewed-smoke.qcUa9huh-2B/smoke_resume.pt",
+    "bytes": 22582260731,
+    "sha256": "38f5c8a0a585333d451b57a72dd128dc2371527e25c65d1e6f225ff43ba47daa"
+  },
+  "behavior": {
+    "semantic_id": "checkpoint-fixture",
+    "seed": 3012193895583795669,
+    "outcomes": [
+      {
+        "tokens": [
+          5170,
+          11,
+          2814,
+          421,
+          567,
+          1144,
+          310,
+          1236,
+          220,
+          16,
+          20,
+          1608
+        ],
+        "text": "First, consider that we need to make 15 using",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          16,
+          20,
+          628,
+          381,
+          1801,
+          1608,
+          279,
+          4947,
+          220,
+          18,
+          11,
+          220
+        ],
+        "text": "15 can be made using the numbers 3, ",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          15947,
+          220,
+          18,
+          11,
+          220,
+          20,
+          11,
+          321,
+          220,
+          22,
+          6681,
+          2957
+        ],
+        "text": "Using 3, 5, and 7 exactly once",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          9947,
+          361,
+          8944,
+          92034,
+          24,
+          3449,
+          326,
+          5579,
+          31588,
+          510,
+          8944,
+          29
+        ],
+        "text": "Use <answer>+9 AND SQUARED</answer>",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          58,
+          18,
+          478,
+          318,
+          20,
+          348,
+          220,
+          22,
+          7025,
+          248046
+        ],
+        "text": "[3 + (5 * 7)]",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": false
+      },
+      {
+        "tokens": [
+          18,
+          23985,
+          220,
+          20,
+          478,
+          318,
+          22,
+          1624,
+          115,
+          220,
+          22,
+          8
+        ],
+        "text": "3 × 5 + (7 ÷ 7)",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          1206,
+          1236,
+          220,
+          16,
+          20,
+          1608,
+          279,
+          4947,
+          220,
+          18,
+          11,
+          220
+        ],
+        "text": "To make 15 using the numbers 3, ",
+        "reward": 0,
+        "reason": "answer_format",
+        "truncated": true
+      },
+      {
+        "tokens": [
+          27,
+          8944,
+          29,
+          20,
+          7,
+          22,
+          5443,
+          18,
+          510,
+          8944,
+          29,
+          248046
+        ],
+        "text": "<answer>5(7)/3</answer>",
+        "reward": 0,
+        "reason": "syntax",
+        "truncated": false
+      }
+    ],
+    "prompt_sha256": "4146c11da43b90fc57b4fa029ea90234552d54d362f623543aeb7ba9b0079042",
+    "responses_sha256": [
+      "12fc0e8243c423ea9654fd93563a1346f6eb7263685dcaa9c3b404c29a783731",
+      "d45789e66e607d27e01f23fabe24d8cc888c2155bbf9a72be9c046e13f3434b4",
+      "0e2ea0fd401d4751200115424926be94146e1de519f2a7e6ee8fad8da118c462",
+      "5a170eb5361f06dff968232707eebb108b904a09cce1727a7a8a48ff9c477c06",
+      "de25f266fe83fbadf58814c5fb9a98ab437fdbfd8fa95f3294d267c76ebe867d",
+      "c45024934dec8b5ad67c7b643a1e0673444cf9c7b416e7cfab09c84ccac41410",
+      "c244edb334b691d8de86a3f8d89f0c9d71ca3e19e8c7c76d113a8fc13dd2cc7b",
+      "d014d7d36ae2aac7472c72fd7be48fbc91cdd7783db721d8634f708dcfec63ca"
+    ],
+    "q_sha256": [
+      "72bbc79aa876c9d4368ed11c46be167079310c1d8fafb2afc41c43548ebd3924",
+      "3acb4c949c7fe491e20f1bedf4e8ca3e2010b14339e7f096cbd644de3ef57e86",
+      "afe5e2ccf16cb7bd49d821a9207b795fc1678cbd11b6f111f65ffd14817fe058",
+      "3823a487cfc523b76142a4edbf26c4f6784de70590f50c97ad3d12b8f9886ebc",
+      "2936aa6ddd686223283249c44c2fa8d5211f7bf30391c401c9a5c716d7d6f1b7",
+      "d03b53e23043f8f4d7f92e137930104716dfab9851b60c4bf66eab00c8b40233",
+      "abcdedbb94f3db795bd2c2efae69181346002dadfbaf4cdd1939c78e680192ce",
+      "9d41a925e076de2b2acd1d827534e7c9e259f0c7051d668b02deaf82d89e5738"
+    ]
+  },
+  "full_length_same_path_difference": 0.0
+}

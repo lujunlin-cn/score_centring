@@ -1,0 +1,48 @@
+{
+  "status": "STARTED",
+  "command": [
+    "run_exp002.py",
+    "--model",
+    "0.8B",
+    "--seed",
+    "2026121102",
+    "--dataset",
+    "/root/work/filestorage/hajimi2026/assets/datasets/exp002-countdown-v0.2",
+    "--output",
+    "/root/work/filestorage/hajimi2026/workspaces/exp002-v0.2-launch.4aXulGJq/results/RUN-001/0.8B",
+    "--checkpoints",
+    "/root/work/filestorage/hajimi2026/ckpt/exp002-v0.2-launch.4aXulGJq/RUN-001/0.8B",
+    "--source-commit",
+    "4318c3afd2567a66761e8a63127054ad535dff8e"
+  ],
+  "start": "2026-12-11T01:22:11.436924+00:00",
+  "seed": 2026121102,
+  "model": "/root/work/filestorage/Qwen3.5-0.8B-Base",
+  "model_sha256": "c2b1e5a17d9c1e27685d92ed9b382911ebb99955ecd89052d1721241adfbab6c",
+  "source_commit": "4318c3afd2567a66761e8a63127054ad535dff8e",
+  "code_sha256": {
+    "run_exp002.py": "6c960e08ac4de98522fde3bfd13546b534beb96f004a912135abba9ad63e0e2d",
+    "aggregate.py": "b903d668f9bb7736dbd46e77935f438fa6e6298092836cba9423d2dc3243938a",
+    "diagnostic_probe.py": "316721f968933ba4e39a22b6bd9537c1ec14a00a6b7cd0948116b03f78b0bf06",
+    "verify_countdown.py": "9fdf9975dad2b61d1dca343a34649bdba61f745b52a1a08775e1e4c09f875f73",
+    "policy.py": "e729c9620a58692589dd4925b629cc826836ccf7590cf6abf224bd82324ecf97",
+    "countdown_data.py": "be98d7f385afcd1aa71962b3d910613e4c3290f1433bdd9727523198d10169e6",
+    "analysis_metrics.py": "fdb47c1ad5a60129fb440f5f18196416ddd9ed0e15360cf6d7035befb62da09f",
+    "diagnostics.py": "18ed21f1d31aea0f7ec7daad7faf2538bc16daa9c7171c49b6ad336d1c1a37e4"
+  },
+  "dataset_manifest_sha256": "7344da33d489d747fe17a4cbdd4309854388279517f446e73b2778a0cfd2ca1a",
+  "prompt_manifest_sha256": "5d8d2c6f7f9347d40a9b21536c2ba11d137de118674c096337b280488d231f9e",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0",
+  "transformers": "5.5.4",
+  "python": "3.12.13",
+  "host": "dl-8ac854782b5f3462a53fb90760e21e38-r0-276413324d7b-0",
+  "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+  "eos": [
+    248044,
+    248046
+  ],
+  "sampler": "npu:0",
+  "learner": "npu:1",
+  "smoke": false
+}

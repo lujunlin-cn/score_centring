@@ -1,0 +1,23 @@
+aggregate.py: OK
+analysis_metrics.py: OK
+countdown_data.py: OK
+diagnostic_probe.py: OK
+diagnostics.py: OK
+policy.py: OK
+run_exp002.py: OK
+verify_countdown.py: OK
+execute_chain.sh: OK
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  73%|███████▎  | 344/473 [00:00<00:00, 3438.05it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 3499.29it/s]
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  70%|███████   | 332/473 [00:00<00:00, 3311.45it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 3420.88it/s]
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  75%|███████▌  | 357/473 [00:00<00:00, 3561.22it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 3636.74it/s]
+/usr/local/python3.12.13/lib/python3.12/site-packages/transformers/cache_utils.py:744: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.conv_states = torch.zeros_like(conv_states, dtype=self.dtype, device=self.device)
+{"reward": 0, "response_tokens": 8, "logit_local_energy": 2.9484522342681885, "kl_qp": 0.00088132219389081, "kl_p0p": 0.0, "mean_abs_log_ratio": 0.018576841801404953, "same_path_max_probability_change": 0.0, "full_energy": 1390190.0, "local_energy_ht": 165397.75, "cross_energy_ht": 1224792.25, "positions": [{"position": 0, "ht_weight": 1, "local_energy": 165397.75, "numerical_logit_norm": 0.004238132853060961, "policy_logit_norm": 0.0, "numerical_parameter_energy": 54.28251647949219, "policy_parameter_energy": 0.0, "parameter_inner": 0.0}]}
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 369/617 [00:00<00:00, 3688.17it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 3909.15it/s]
+Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 329/617 [00:00<00:00, 3286.53it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 3345.20it/s]
+Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 387/617 [00:00<00:00, 3861.98it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 4177.25it/s]
+/usr/local/python3.12.13/lib/python3.12/site-packages/transformers/cache_utils.py:744: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.conv_states = torch.zeros_like(conv_states, dtype=self.dtype, device=self.device)
+{"reward": 0, "response_tokens": 8, "logit_local_energy": 4.907180309295654, "kl_qp": 0.000963496626354754, "kl_p0p": 0.0, "mean_abs_log_ratio": 0.04606829583644867, "same_path_max_probability_change": 0.0, "full_energy": 1603856.0, "local_energy_ht": 374050.4375, "cross_energy_ht": 1229805.5625, "positions": [{"position": 0, "ht_weight": 1, "local_energy": 374050.4375, "numerical_logit_norm": 0.008728939108550549, "policy_logit_norm": 0.0, "numerical_parameter_energy": 43.188385009765625, "policy_parameter_energy": 0.0, "parameter_inner": 0.0}]}

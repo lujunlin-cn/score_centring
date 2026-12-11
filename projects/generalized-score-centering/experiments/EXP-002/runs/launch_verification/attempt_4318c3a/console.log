@@ -1,0 +1,22 @@
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 324/473 [00:00<00:00, 3239.01it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 3479.56it/s]
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 338/473 [00:00<00:00, 3377.21it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 3646.26it/s]
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  69%|██████▉   | 327/473 [00:00<00:00, 3260.50it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 3303.49it/s]
+/usr/local/python3.12.13/lib/python3.12/site-packages/transformers/cache_utils.py:744: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.conv_states = torch.zeros_like(conv_states, dtype=self.dtype, device=self.device)
+Traceback (most recent call last):
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v0.2-launch.4aXulGJq/run_exp002.py", line 297, in <module>
+    run(args)
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v0.2-launch.4aXulGJq/run_exp002.py", line 277, in run
+    ckpt = training(args, path, tokenizer, train)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v0.2-launch.4aXulGJq/run_exp002.py", line 163, in training
+    group = sample_group(sampler, tokenizer, row, rollout_seed)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v0.2-launch.4aXulGJq/policy.py", line 88, in sample_group
+    raise RuntimeError(f"Sampler probability normalization failed: {error}")
+RuntimeError: Sampler probability normalization failed: 2.0265579223632812e-06
+[ERROR] 2026-12-11-01:23:46 (PID:11500, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception
