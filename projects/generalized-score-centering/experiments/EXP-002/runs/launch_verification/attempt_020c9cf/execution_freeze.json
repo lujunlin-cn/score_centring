@@ -1,0 +1,66 @@
+{
+  "source_commit": "020c9cf431a32c630969ffc90be8901b6ace552b",
+  "model_seed_order": [
+    [
+      "0.8B",
+      2026121102
+    ],
+    [
+      "0.8B",
+      2026121103
+    ],
+    [
+      "0.8B",
+      2026121104
+    ],
+    [
+      "2B",
+      2026121102
+    ],
+    [
+      "2B",
+      2026121103
+    ],
+    [
+      "2B",
+      2026121104
+    ]
+  ],
+  "inputs": {
+    "/root/work/filestorage/hajimi2026/assets/datasets/exp002-countdown-v0.2/dataset_manifest.json": "7344da33d489d747fe17a4cbdd4309854388279517f446e73b2778a0cfd2ca1a",
+    "/root/work/filestorage/hajimi2026/assets/datasets/exp002-countdown-v0.2/prompt_manifest_0.8B.json": "5d8d2c6f7f9347d40a9b21536c2ba11d137de118674c096337b280488d231f9e",
+    "/root/work/filestorage/hajimi2026/assets/datasets/exp002-countdown-v0.2/prompt_manifest_2B.json": "5d8d2c6f7f9347d40a9b21536c2ba11d137de118674c096337b280488d231f9e"
+  },
+  "code_hashes": [
+    "b903d668f9bb7736dbd46e77935f438fa6e6298092836cba9423d2dc3243938a  aggregate.py",
+    "fdb47c1ad5a60129fb440f5f18196416ddd9ed0e15360cf6d7035befb62da09f  analysis_metrics.py",
+    "be98d7f385afcd1aa71962b3d910613e4c3290f1433bdd9727523198d10169e6  countdown_data.py",
+    "316721f968933ba4e39a22b6bd9537c1ec14a00a6b7cd0948116b03f78b0bf06  diagnostic_probe.py",
+    "18ed21f1d31aea0f7ec7daad7faf2538bc16daa9c7171c49b6ad336d1c1a37e4  diagnostics.py",
+    "5229776d1dba26454c0732394c4224a7536c49f7057486896fd615617d749e9f  execute_chain.sh",
+    "a30f3e6ec62dd04bcd552c28ce388492cbc6c5da9902fe4c4d372bc9bc2d7dd5  policy.py",
+    "5984b94faab926ac1a8ba5cde3ce19e82a13367241208a4b019754d91d05b916  prepare_chain.sh",
+    "3e2dbe11b81154d30f2fef22e6795d59764fd2245652fdd6b6fced2a3ec25780  run_exp002.py",
+    "9fdf9975dad2b61d1dca343a34649bdba61f745b52a1a08775e1e4c09f875f73  verify_countdown.py"
+  ],
+  "smoke_directory": "/root/work/filestorage/hajimi2026/workspaces/exp002-v0.2-retry.J7rPehTs",
+  "checkpoint_policy": {
+    "0.8B": [
+      16,
+      64
+    ],
+    "2B": [
+      64
+    ],
+    "recovery_steps": {
+      "0.8B": 16,
+      "2B": 32
+    },
+    "retain_recovery_until_inference_checkpoints_verified": true
+  },
+  "allocation": {
+    "sampler": "npu:0",
+    "learner": "npu:1"
+  },
+  "seed_replay": "Each group uses a deterministic SHA-256 derived seed. No portable mutable RNG state is required across steps."
+}

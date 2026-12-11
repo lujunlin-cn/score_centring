@@ -1,0 +1,1 @@
+{"step":1,"informative_groups":0,"correct":0,"arms":{"A":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0},"B":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0}},"elapsed_seconds":604.0199022106826}
