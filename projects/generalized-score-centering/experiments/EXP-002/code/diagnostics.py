@@ -7,7 +7,8 @@ import torch
 
 from analysis_metrics import summarize
 from countdown_data import digest, encode, stable_seed, write_json
-from policy import LEARNER, sample_group, selected_objective, sequence_logits, source_weights, tensor_hash, text_parameters
+from policy import (LEARNER, probability_hashes, sample_group, selected_objective, sequence_logits,
+                    source_weights, text_parameters)
 
 
 def energy(gradients):
@@ -95,9 +96,8 @@ def diagnostic_order(rows, seed, local_count):
 
 
 def group_trace(group):
-    # Hash the raw multinomial weights before finite-precision renormalization.
-    return {**group.trace, "q_sha256": [tensor_hash(group.behavior[:len(tokens), lane])
-                                       for lane, tokens in enumerate(group.tokens)]}
+    # Hash the exact multinomial weights with one host transfer per prompt group.
+    return {**group.trace, "q_sha256": probability_hashes(group)}
 
 
 def run_diagnostics(learner, initial, sampler, tokenizer, rows, case_dir, local_count, seed, replay):

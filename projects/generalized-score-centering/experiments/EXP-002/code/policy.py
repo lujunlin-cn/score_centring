@@ -19,6 +19,7 @@ VOCAB_SIZE = 248320
 GROUP_SIZE = 8
 PROMPTS_PER_STEP = 8
 RESPONSE_LIMIT = 1024
+TOKEN_POLL_INTERVAL = 16
 SEEDS = (2026121102, 2026121103, 2026121104)
 UPDATES = 64
 
@@ -45,6 +46,21 @@ def tensor_hash(tensor):
     return hashlib.sha256(memoryview(array)).hexdigest()
 
 
+def probability_hashes(group):
+    lengths = [len(tokens) for tokens in group.tokens]
+    packed = torch.cat([group.behavior[:length, lane]
+                        for lane, length in enumerate(lengths)], dim=0).contiguous()
+    raw = memoryview(packed.detach().cpu().view(torch.uint8).numpy()).cast("B")
+    hashes = []
+    byte_offset = 0
+    bytes_per_row = VOCAB_SIZE * group.behavior.element_size()
+    for length in lengths:
+        byte_count = length * bytes_per_row
+        hashes.append(hashlib.sha256(raw[byte_offset:byte_offset + byte_count]).hexdigest())
+        byte_offset += byte_count
+    return hashes
+
+
 @dataclass
 class RolloutGroup:
     row: dict
@@ -63,8 +79,9 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
     eos_ids.discard(None)
     generator = torch.Generator(device=device).manual_seed(seed)
     past = None
-    tokens = [[] for _ in range(count)]
-    finished = [False] * count
+    response_buffer = torch.empty((limit, count), dtype=torch.long, device=device)
+    response_lengths = torch.zeros(count, dtype=torch.long, device=device)
+    finished = torch.zeros(count, dtype=torch.bool, device=device)
     if store_behavior:
         weights = torch.empty((limit, count, VOCAB_SIZE), dtype=torch.float32, device=device)
     for step in range(limit):
@@ -76,13 +93,24 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
         if store_behavior:
             weights[step].copy_(q)
         past, inputs = output.past_key_values, draws
-        for lane, token in enumerate(draws.flatten().tolist()):
-            if not finished[lane]:
-                tokens[lane].append(token)
-                finished[lane] = eos_stop and token in eos_ids
-        if all(finished):
+        sampled_tokens = draws[:, 0]
+        response_buffer[step].copy_(sampled_tokens)
+        active = ~finished
+        response_lengths += active.to(dtype=torch.long)
+        if eos_stop and eos_ids:
+            is_eos = torch.zeros_like(finished)
+            for eos_id in eos_ids:
+                is_eos |= sampled_tokens.eq(eos_id)
+            finished |= active & is_eos
+        should_check_completion = (step + 1) % TOKEN_POLL_INTERVAL == 0 or step + 1 == limit
+        if should_check_completion and torch.all(finished).item():
             break
-    weights = weights[:step+1] if store_behavior else None
+    token_rows = response_buffer[:step + 1].cpu().tolist()
+    lengths = response_lengths.cpu().tolist()
+    finished_rows = finished.cpu().tolist()
+    tokens = [[token_rows[position][lane] for position in range(lengths[lane])]
+              for lane in range(count)]
+    weights = weights[:max(lengths)] if store_behavior else None
     normalization_error = None
     if weights is not None:
         row_totals = weights.sum(dim=-1)
@@ -90,7 +118,7 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
         if not math.isfinite(normalization_error) or normalization_error > 2e-6:
             raise RuntimeError(f"Sampler probability normalization failed: {normalization_error}")
     content = [response[:-1] if stopped else response
-               for response, stopped in zip(tokens, finished, strict=True)]
+               for response, stopped in zip(tokens, finished_rows, strict=True)]
     decoded = tokenizer.batch_decode(content, skip_special_tokens=False, clean_up_tokenization_spaces=False)
     rewards = []
     outcomes = []
@@ -102,7 +130,7 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
         rewards.append(reward)
         response_hashes.append(digest(encode(response)))
         outcomes.append(dict(tokens=response, text=text, reward=reward, reason=reason,
-                             truncated=not finished[lane] and len(response) == limit))
+                             truncated=not finished_rows[lane] and len(response) == limit))
     trace = dict(semantic_id=row["semantic_id"], seed=seed, outcomes=outcomes,
                  prompt_sha256=digest(encode(row["input_ids"])), responses_sha256=response_hashes)
     if normalization_error is not None:
