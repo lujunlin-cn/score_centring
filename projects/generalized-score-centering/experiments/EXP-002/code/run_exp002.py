@@ -134,13 +134,14 @@ def run_smoke_with_sampler(args, path, tokenizer, train, row, sampler):
                                   count=GROUP_SIZE)
     if len(batch) != 2:
         raise RuntimeError("vLLM did not return both concurrently sampled prompt groups")
-    batch[0] = None
     group = batch[1]
+    replay = sampler.sample_groups([first_row, row], [first_seed, seed], limit=12,
+                                   count=GROUP_SIZE)
+    if [group_trace(item) for item in batch] != [group_trace(item) for item in replay]:
+        raise RuntimeError("vLLM batched prompt-group probability or token replay changed")
+    replay.clear()
+    batch[0] = None
     trace = group_trace(group)
-    same_device = sampler.sample_groups([row], [seed], limit=12, count=GROUP_SIZE)[0]
-    if trace != group_trace(same_device):
-        raise RuntimeError("vLLM prompt-group probability or token replay changed")
-    del same_device
     with torch.no_grad():
         probability = sequence_logits(learners[-1].model, row["input_ids"], group.tokens[0], LEARNER).softmax(dim=-1)
         behavior = torch.from_numpy(np.stack(group.behavior[0])).to(LEARNER)

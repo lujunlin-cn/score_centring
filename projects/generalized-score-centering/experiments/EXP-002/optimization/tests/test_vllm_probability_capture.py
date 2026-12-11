@@ -163,7 +163,7 @@ class VllmProbabilityCaptureTests(unittest.TestCase):
 
         sampler = object.__new__(VllmRolloutSampler)
         core = EngineCore()
-        sampler.engine = SimpleNamespace(llm_engine=core)
+        sampler.engine = SimpleNamespace(llm_engine=SimpleNamespace(engine_core=core))
 
         sampler.close()
         sampler.close()

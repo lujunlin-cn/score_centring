@@ -209,8 +209,11 @@ class VllmRolloutSampler:
         if engine is None:
             return
         llm_engine = getattr(engine, "llm_engine", None)
-        if llm_engine is not None:
-            llm_engine.shutdown()
+        engine_core = getattr(llm_engine, "engine_core", None)
+        shutdown = getattr(engine_core, "shutdown", None)
+        if shutdown is None:
+            raise RuntimeError("The vLLM engine does not expose an EngineCore shutdown method")
+        shutdown()
 
     def sample_groups(self, rows, seeds, *, limit: int, count: int = 8):
         from countdown_data import digest, encode, score
