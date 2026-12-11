@@ -22,8 +22,8 @@ event() {
 }
 
 if ! (
-    test -s source.sha256
-    sha256sum -c source.sha256
+    test -s source.sha256 || exit 1
+    sha256sum -c source.sha256 || exit 1
     for model in 0.8B 2B; do
         python3 diagnostic_probe.py "/root/work/filestorage/Qwen3.5-$model-Base" "$dataset/validation_$model.jsonl" || exit 1
     done
@@ -40,9 +40,15 @@ models = ["0.8B", "2B"]
 for model in models:
     check = json.loads((smoke / f"smoke-{model}" / "smoke_result.json").read_text())
     assert check["status"] == "PASS"
+    regression = check["formal_sampler_regression"]
+    assert len(regression["outcomes"]) == 8
+    assert 0 <= regression["sampler_max_row_sum_error"] <= 2e-6
     outcome = json.loads((smoke / f"smoke-{model}" / "outcome.json").read_text())
     assert outcome["status"] == "COMPLETE"
     old = json.loads((smoke / f"smoke-{model}" / "run_manifest.json").read_text())
+    assert old["source_commit"] == commit and old["seed"] == 2026121102
+    assert old["dataset_manifest_sha256"] == hash_file(data / "dataset_manifest.json")
+    assert old["prompt_manifest_sha256"] == hash_file(data / f"prompt_manifest_{model}.json")
     for entry in ("policy.py", "run_exp002.py", "countdown_data.py"):
         tested = smoke / entry
         assert old["code_sha256"][entry] == hash_file(tested), entry

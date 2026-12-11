@@ -83,10 +83,17 @@ def smoke_full_length(sampler, learner, row):
     return drift
 
 
-def run_smoke(args, path, tokenizer, train):
+def run_smoke(args, path, tokenizer, train, row):
     sampler = open_model(path, SAMPLER).requires_grad_(False)
     learners = [Learner(path, arm) for arm in ("AB" if args.model == "0.8B" else "A")]
-    row = train[0]
+    first_row = training_schedule(train, args.seed)[0]
+    first_seed = stable_seed(args.seed, "training-rollout", 1, first_row["semantic_id"])
+    full_group = sample_group(sampler, tokenizer, first_row, first_seed)
+    regression_trace = group_trace(full_group)
+    del full_group
+    print(json.dumps({"formal_sampler_regression": regression_trace["semantic_id"],
+                      "response_lengths": [len(item["tokens"]) for item in regression_trace["outcomes"]],
+                      "sampler_max_row_sum_error": regression_trace["sampler_max_row_sum_error"]}), flush=True)
     seed = stable_seed(args.seed, "smoke-group", row["semantic_id"])
     group = sample_group(sampler, tokenizer, row, seed, limit=12)
     trace = group_trace(group)
@@ -122,15 +129,21 @@ def run_smoke(args, path, tokenizer, train):
             raise RuntimeError("Resumed update differs from uninterrupted update")
     write_json(args.output / "smoke_result.json", {"status": "PASS", "updates": steps,
                                                   "checkpoint": artifact, "behavior": trace,
+                                                  "formal_sampler_regression": regression_trace,
                                                   "full_length_same_path_difference": drift})
     del restored
     check.unlink()
+
+
+def training_schedule(train, seed):
+    return random.Random(stable_seed(seed, "schedule")).sample(train, UPDATES * PROMPTS_PER_STEP)
+
 
 def training(args, path, tokenizer, train):
     arms = "AB" if args.model == "0.8B" else "A"
     sampler = open_model(path, SAMPLER).requires_grad_(False)
     learners = [Learner(path, arm) for arm in arms]
-    order = random.Random(stable_seed(args.seed, "schedule")).sample(train, UPDATES * PROMPTS_PER_STEP)
+    order = training_schedule(train, args.seed)
     schedule_sha = digest(encode([row["semantic_id"] for row in order]))
     model_sha = EXPECTED_CHECKPOINT[args.model]
     checkpoints = {"base": {"path": str(path), "weight_sha256": model_sha}, "weights": {}}
@@ -259,21 +272,21 @@ def run(args):
     write_json(args.output / "run_manifest.json", {
         "status": "STARTED", "command": sys.argv, "start": iso_now(), "seed": args.seed, "model": str(path),
         "model_sha256": EXPECTED_CHECKPOINT[args.model], "source_commit": args.source_commit, "code_sha256": hashes,
-        "dataset_manifest_sha256": hash_file(args.dataset / "dataset_manifest.json") if not args.smoke else None,
-        "prompt_manifest_sha256": hash_file(args.dataset / f"prompt_manifest_{args.model}.json") if not args.smoke else None,
+        "dataset_manifest_sha256": hash_file(args.dataset / "dataset_manifest.json"),
+        "prompt_manifest_sha256": hash_file(args.dataset / f"prompt_manifest_{args.model}.json"),
         "torch": torch.__version__, "torch_npu": torch_npu.__version__, "transformers": transformers.__version__,
         "python": platform.python_version(), "host": platform.node(), "os": platform.platform(),
         "eos": sorted({tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<|im_end|>")}),
         "sampler": SAMPLER, "learner": LEARNER, "smoke": args.smoke,
     })
+    train, testing = load_data(args.dataset, args.model)
     if args.smoke:
         message = [{"role": "user", "content": "Use 3, 5 and 7 once each to make 15. Return <answer>expression</answer>."}]
         tokens = tokenizer.apply_chat_template(message, tokenize=True, add_generation_prompt=True,
                                                enable_thinking=False, return_dict=False)
         fixture = {"semantic_id": "checkpoint-fixture", "input_ids": tokens, "numbers": [3, 5, 7], "target": 15}
-        run_smoke(args, path, tokenizer, [fixture])
+        run_smoke(args, path, tokenizer, train, fixture)
     else:
-        train, testing = load_data(args.dataset, args.model)
         ckpt = training(args, path, tokenizer, train)
         export_results(args.output, checkpoint_evaluations(args, path, tokenizer, ckpt, testing))
     write_json(args.output / "outcome.json", {"status": "COMPLETE", "end": iso_now()})

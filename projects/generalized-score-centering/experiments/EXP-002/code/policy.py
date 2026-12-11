@@ -70,6 +70,8 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
     for step in range(limit):
         output = model(input_ids=inputs, past_key_values=past, use_cache=True, logits_to_keep=1)
         q = output.logits[:, -1, :].float().softmax(dim=-1)
+        # Pass normalized FP32 weights to the sampler and retain these exact rows.
+        q = q / q.sum(dim=-1, keepdim=True)
         draws = torch.multinomial(q, num_samples=1, generator=generator)
         if store_behavior:
             weights[step].copy_(q)
@@ -81,11 +83,12 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
         if all(finished):
             break
     weights = weights[:step+1] if store_behavior else None
+    normalization_error = None
     if weights is not None:
         row_totals = weights.sum(dim=-1)
-        error = (row_totals - 1).abs().max().item()
-        if not math.isfinite(error) or error > 2e-6:
-            raise RuntimeError(f"Sampler probability normalization failed: {error}")
+        normalization_error = (row_totals - 1).abs().max().item()
+        if not math.isfinite(normalization_error) or normalization_error > 2e-6:
+            raise RuntimeError(f"Sampler probability normalization failed: {normalization_error}")
     content = [response[:-1] if stopped else response
                for response, stopped in zip(tokens, finished, strict=True)]
     decoded = tokenizer.batch_decode(content, skip_special_tokens=False, clean_up_tokenization_spaces=False)
@@ -102,6 +105,8 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
                              truncated=not finished[lane] and len(response) == limit))
     trace = dict(semantic_id=row["semantic_id"], seed=seed, outcomes=outcomes,
                  prompt_sha256=digest(encode(row["input_ids"])), responses_sha256=response_hashes)
+    if normalization_error is not None:
+        trace["sampler_max_row_sum_error"] = normalization_error
     return RolloutGroup(row, tokens, weights, rewards, trace)
 
 
