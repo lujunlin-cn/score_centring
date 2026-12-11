@@ -7,8 +7,8 @@ import torch
 
 from analysis_metrics import summarize
 from countdown_data import digest, encode, stable_seed, write_json
-from policy import (LEARNER, probability_hashes, sample_group, selected_objective, sequence_logits,
-                    source_weights, text_parameters)
+from policy import (GROUP_SIZE, LEARNER, RESPONSE_LIMIT, probability_hashes, selected_objective,
+                    sequence_logits, source_weights, text_parameters)
 
 
 def energy(gradients):
@@ -116,7 +116,8 @@ def run_diagnostics(learner, initial, sampler, tokenizer, rows, case_dir, local_
         for number, row in enumerate([*local, *rest]):
             semantic_id = row["semantic_id"]
             seed_group = stable_seed(seed, "diagnostic-rollout", semantic_id)
-            group = sample_group(sampler, tokenizer, row, seed_group)
+            group = sampler.sample_groups([row], [seed_group], limit=RESPONSE_LIMIT,
+                                          count=GROUP_SIZE)[0]
             trace = group_trace(group)
             if semantic_id in replay:
                 if replay[semantic_id] != [trace['prompt_sha256'], trace['responses_sha256'], trace['q_sha256']]:

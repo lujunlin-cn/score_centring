@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 
+import numpy as np
 import torch
 import torch_npu
 from transformers import Qwen3_5ForConditionalGeneration
@@ -28,9 +29,10 @@ def valid_token_ids(tokenizer):
     return tokenizer._exp002_valid_ids
 
 
-def open_model(path, device):
+def open_model(path, device, *, attn_implementation="eager"):
     model = Qwen3_5ForConditionalGeneration.from_pretrained(
-        path, local_files_only=True, dtype=torch.bfloat16, attn_implementation="eager",
+        path, local_files_only=True, dtype=torch.bfloat16,
+        attn_implementation=attn_implementation,
     ).to(device).eval()
     model.model.visual.requires_grad_(False)
     assert model.config.text_config.vocab_size == VOCAB_SIZE
@@ -47,6 +49,16 @@ def tensor_hash(tensor):
 
 
 def probability_hashes(group):
+    if isinstance(group.behavior, list):
+        hashes = []
+        for lane, length in enumerate(len(tokens) for tokens in group.tokens):
+            hasher = hashlib.sha256()
+            for row in group.behavior[lane][:length]:
+                raw = memoryview(np.ascontiguousarray(row)).cast("B")
+                hasher.update(raw)
+            hashes.append(hasher.hexdigest())
+        return hashes
+
     lengths = [len(tokens) for tokens in group.tokens]
     packed = torch.cat([group.behavior[:length, lane]
                         for lane, length in enumerate(lengths)], dim=0).contiguous()
@@ -65,7 +77,7 @@ def probability_hashes(group):
 class RolloutGroup:
     row: dict
     tokens: list
-    behavior: torch.Tensor | None
+    behavior: torch.Tensor | list[list[np.ndarray]] | None
     rewards: list
     trace: dict
 
@@ -139,7 +151,11 @@ def sample_group(model, tokenizer, row, seed, *, device=SAMPLER, limit=RESPONSE_
 
 
 def source_weights(group, lane, device):
-    weights = group.behavior[:len(group.tokens[lane]), lane].contiguous().to(device)
+    if isinstance(group.behavior, list):
+        weights = torch.from_numpy(np.stack(group.behavior[lane]))
+    else:
+        weights = group.behavior[:len(group.tokens[lane]), lane].contiguous()
+    weights = weights.to(device)
     return weights / weights.sum(dim=-1, keepdim=True)
 
 

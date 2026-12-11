@@ -3,6 +3,7 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import fcntl
+from importlib import metadata
 import json
 from pathlib import Path
 import platform
@@ -10,6 +11,7 @@ import random
 import sys
 import time
 
+import numpy as np
 import torch
 import torch_npu
 import transformers
@@ -18,6 +20,13 @@ from transformers import AutoTokenizer
 from countdown_data import digest, encode, hash_file, read_rows, stable_seed, write_json
 from diagnostics import group_trace, run_diagnostics
 from policy import RolloutGroup, LEARNER, SAMPLER, PROMPTS_PER_STEP, SEEDS, UPDATES, Learner, open_model, restore_weights, sample_group, save_tensor_state, save_weights, tensor_hash, sequence_logits, selected_objective
+
+CODE_DIR = Path(__file__).resolve().parent
+OPTIMIZATION_CODE = CODE_DIR / "optimization" / "code"
+if not OPTIMIZATION_CODE.is_dir():
+    OPTIMIZATION_CODE = CODE_DIR.parent / "optimization" / "code"
+sys.path.insert(0, str(OPTIMIZATION_CODE))
+from vllm_probability_capture import VllmRolloutSampler
 
 
 STORAGE = Path("/root/work/filestorage")
@@ -84,24 +93,38 @@ def smoke_full_length(sampler, learner, row):
 
 
 def run_smoke(args, path, tokenizer, train, row):
-    sampler = open_model(path, SAMPLER).requires_grad_(False)
+    sampler = VllmRolloutSampler(str(path), tokenizer, max_num_seqs=16, max_model_len=1536)
     learners = [Learner(path, arm) for arm in ("AB" if args.model == "0.8B" else "A")]
     first_row = training_schedule(train, args.seed)[0]
     first_seed = stable_seed(args.seed, "training-rollout", 1, first_row["semantic_id"])
-    full_group = sample_group(sampler, tokenizer, first_row, first_seed)
+    full_group = sampler.sample_groups([first_row], [first_seed], limit=RESPONSE_LIMIT)[0]
     regression_trace = group_trace(full_group)
     del full_group
     print(json.dumps({"formal_sampler_regression": regression_trace["semantic_id"],
                       "response_lengths": [len(item["tokens"]) for item in regression_trace["outcomes"]],
                       "sampler_max_row_sum_error": regression_trace["sampler_max_row_sum_error"]}), flush=True)
     seed = stable_seed(args.seed, "smoke-group", row["semantic_id"])
-    group = sample_group(sampler, tokenizer, row, seed, limit=12)
+    batch = sampler.sample_groups([first_row, row], [first_seed, seed], limit=12)
+    if len(batch) != 2:
+        raise RuntimeError("vLLM did not return both concurrently sampled prompt groups")
+    batch[0] = None
+    group = batch[1]
     trace = group_trace(group)
-    same_device = sample_group(sampler, tokenizer, row, seed, limit=12)
+    same_device = sampler.sample_groups([row], [seed], limit=12)[0]
     if trace != group_trace(same_device):
-        raise RuntimeError("Full prompt-group probability or token replay changed")
+        raise RuntimeError("vLLM prompt-group probability or token replay changed")
     del same_device
-    drift = smoke_full_length(sampler, learners[-1], row)
+    with torch.no_grad():
+        probability = sequence_logits(learners[-1].model, row["input_ids"], group.tokens[0], LEARNER).softmax(dim=-1)
+        behavior = torch.from_numpy(np.stack(group.behavior[0])).to(LEARNER)
+        cross_backend_max_probability_error = (probability - behavior).abs().max().item()
+    if cross_backend_max_probability_error > 2e-6:
+        raise RuntimeError(
+            "vLLM and learner full-vocabulary probabilities disagree at shared initial weights: "
+            f"{cross_backend_max_probability_error}"
+        )
+    reference_sampler = open_model(path, SAMPLER).requires_grad_(False)
+    drift = smoke_full_length(reference_sampler, learners[-1], row)
     for learner in learners:
         learner.accumulate(group, smoke_advantages=[-.5, .5, -.5, .5, -.5, .5, -.5, .5])
     steps = {learner.arm: learner.step() for learner in learners}
@@ -130,7 +153,10 @@ def run_smoke(args, path, tokenizer, train, row):
     write_json(args.output / "smoke_result.json", {"status": "PASS", "updates": steps,
                                                   "checkpoint": artifact, "behavior": trace,
                                                   "formal_sampler_regression": regression_trace,
-                                                  "full_length_same_path_difference": drift})
+                                                  "full_length_same_path_difference": drift,
+                                                  "cross_backend_max_probability_error": cross_backend_max_probability_error,
+                                                  "rollout_backend": "vllm-ascend",
+                                                  "concurrent_responses": 16})
     del restored
     check.unlink()
 
@@ -139,9 +165,8 @@ def training_schedule(train, seed):
     return random.Random(stable_seed(seed, "schedule")).sample(train, UPDATES * PROMPTS_PER_STEP)
 
 
-def training(args, path, tokenizer, train):
+def training(args, path, tokenizer, train, sampler):
     arms = "AB" if args.model == "0.8B" else "A"
-    sampler = open_model(path, SAMPLER).requires_grad_(False)
     learners = [Learner(path, arm) for arm in arms]
     order = training_schedule(train, args.seed)
     schedule_sha = digest(encode([row["semantic_id"] for row in order]))
@@ -171,21 +196,25 @@ def training(args, path, tokenizer, train):
             started = time.monotonic()
             groups_with_signal = 0
             num_correct = 0
-            for row in order[(step - 1) * PROMPTS_PER_STEP: step * PROMPTS_PER_STEP]:
-                rollout_seed = stable_seed(args.seed, "training-rollout", step, row["semantic_id"])
-                group = sample_group(sampler, tokenizer, row, rollout_seed)
-                observation = {"step": step, "model_sha256": model_sha, **group_trace(group)}
-                old = previous.get((step, row["semantic_id"]))
-                if old is not None:
-                    for field in ("model_sha256", "seed", "prompt_sha256", "responses_sha256", "q_sha256"):
-                        if old[field] != observation[field]:
-                            raise RuntimeError(f"Recovery replay changed {field} at step {step}")
-                log_row(raw, observation)
-                groups_with_signal += len(set(group.rewards)) > 1
-                num_correct += sum(group.rewards)
-                for learner in learners:
-                    learner.accumulate(group)
-                del group
+            step_rows = order[(step - 1) * PROMPTS_PER_STEP: step * PROMPTS_PER_STEP]
+            for offset in range(0, len(step_rows), 2):
+                rows = step_rows[offset:offset + 2]
+                rollout_seeds = [stable_seed(args.seed, "training-rollout", step, row["semantic_id"])
+                                 for row in rows]
+                groups = sampler.sample_groups(rows, rollout_seeds, limit=RESPONSE_LIMIT)
+                for index, (row, group) in enumerate(zip(rows, groups, strict=True)):
+                    observation = {"step": step, "model_sha256": model_sha, **group_trace(group)}
+                    old = previous.get((step, row["semantic_id"]))
+                    if old is not None:
+                        for field in ("model_sha256", "seed", "prompt_sha256", "responses_sha256", "q_sha256"):
+                            if old[field] != observation[field]:
+                                raise RuntimeError(f"Recovery replay changed {field} at step {step}")
+                    log_row(raw, observation)
+                    groups_with_signal += len(set(group.rewards)) > 1
+                    num_correct += sum(group.rewards)
+                    for learner in learners:
+                        learner.accumulate(group)
+                    groups[index] = None
             steps = {learner.arm: learner.step() for learner in learners}
             record = {"step": step, "informative_groups": groups_with_signal, "correct": num_correct,
                       "arms": steps, "elapsed_seconds": time.monotonic() - started}
@@ -208,11 +237,10 @@ def training(args, path, tokenizer, train):
     return checkpoints
 
 
-def checkpoint_evaluations(args, path, tokenizer, checkpoints, testing):
+def checkpoint_evaluations(args, path, tokenizer, checkpoints, testing, sampler):
     diagnostic_count, local_count = (32, 8) if args.model == "0.8B" else (16, 4)
     evaluation_rows = testing[:64]
     diagnostic_rows = testing[64:64 + diagnostic_count]
-    sampler = open_model(path, SAMPLER).requires_grad_(False)
     learner = open_model(path, LEARNER)
     initial = open_model(path, LEARNER).requires_grad_(False)
     replay = {}
@@ -268,13 +296,23 @@ def run(args):
     args.checkpoints.mkdir(parents=True, exist_ok=bool(args.resume))
     for subdir in ("logs", "verification"):
         (args.output / subdir).mkdir()
-    hashes = {file.name: hash_file(file) for file in Path(__file__).parent.glob("*.py")}
+    hashes = {file.name: hash_file(file) for file in CODE_DIR.glob("*.py")}
+    hashes.update({f"optimization/code/{file.name}": hash_file(file)
+                   for file in OPTIMIZATION_CODE.glob("*.py")})
+    vllm_version = metadata.version("vllm")
+    vllm_ascend_version = metadata.version("vllm-ascend")
     write_json(args.output / "run_manifest.json", {
         "status": "STARTED", "command": sys.argv, "start": iso_now(), "seed": args.seed, "model": str(path),
         "model_sha256": EXPECTED_CHECKPOINT[args.model], "source_commit": args.source_commit, "code_sha256": hashes,
         "dataset_manifest_sha256": hash_file(args.dataset / "dataset_manifest.json"),
         "prompt_manifest_sha256": hash_file(args.dataset / f"prompt_manifest_{args.model}.json"),
         "torch": torch.__version__, "torch_npu": torch_npu.__version__, "transformers": transformers.__version__,
+        "vllm": vllm_version, "vllm_ascend": vllm_ascend_version,
+        "rollout_backend": "vllm-ascend",
+        "rollout_engine": {"max_num_seqs": 16, "prompts_per_call": 2, "responses_per_call": 16,
+                           "max_model_len": 1536, "gpu_memory_utilization": 0.35,
+                           "temperature": 1.0, "top_p": 1.0, "top_k": -1,
+                           "logprobs": -1, "max_logprobs": 248320},
         "python": platform.python_version(), "host": platform.node(), "os": platform.platform(),
         "eos": sorted({tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<|im_end|>")}),
         "sampler": SAMPLER, "learner": LEARNER, "smoke": args.smoke,
@@ -287,8 +325,9 @@ def run(args):
         fixture = {"semantic_id": "checkpoint-fixture", "input_ids": tokens, "numbers": [3, 5, 7], "target": 15}
         run_smoke(args, path, tokenizer, train, fixture)
     else:
-        ckpt = training(args, path, tokenizer, train)
-        export_results(args.output, checkpoint_evaluations(args, path, tokenizer, ckpt, testing))
+        sampler = VllmRolloutSampler(str(path), tokenizer, max_num_seqs=16, max_model_len=1536)
+        ckpt = training(args, path, tokenizer, train, sampler)
+        export_results(args.output, checkpoint_evaluations(args, path, tokenizer, ckpt, testing, sampler))
     write_json(args.output / "outcome.json", {"status": "COMPLETE", "end": iso_now()})
 
 

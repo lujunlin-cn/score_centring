@@ -50,9 +50,11 @@ for model in models:
     assert old["dataset_manifest_sha256"] == hash_file(data / "dataset_manifest.json")
     assert old["prompt_manifest_sha256"] == hash_file(data / f"prompt_manifest_{model}.json")
     for entry in ("policy.py", "run_exp002.py", "countdown_data.py"):
-        tested = smoke / entry
+        tested = Path(entry)
         assert old["code_sha256"][entry] == hash_file(tested), entry
-        assert tested.read_text(encoding="utf-8-sig") == Path(entry).read_text(encoding="utf-8-sig"), entry
+    for entry in ("optimization/code/vllm_probability_capture.py", "optimization/code/sitecustomize.py"):
+        tested = Path("..") / entry
+        assert old["code_sha256"][entry] == hash_file(tested), entry
 sha_paths = [data / "dataset_manifest.json", *(data / f"prompt_manifest_{m}.json" for m in models)]
 write_json(results / "execution_freeze.json", dict(
     source_commit=commit, model_seed_order=[[m, seed] for m in models for seed in (2026121102, 2026121103, 2026121104)],
