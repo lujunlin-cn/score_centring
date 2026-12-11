@@ -129,6 +129,7 @@ def create_engine(
 ):
     """Create a vLLM-Ascend engine for the local Qwen3.5 text-only protocol."""
     os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
+    os.environ.setdefault("VLLM_NO_USAGE_STATS", "1")
     os.environ["EXP002_VLLM_CAPTURE"] = "1"
     adapter_dir = str(Path(__file__).resolve().parent)
     python_path = os.environ.get("PYTHONPATH", "")
@@ -201,6 +202,15 @@ class VllmRolloutSampler:
                 tokenizer.convert_tokens_to_ids("<|im_end|>"),
             ) if token_id is not None
         })
+
+    def close(self):
+        engine = self.engine
+        self.engine = None
+        if engine is None:
+            return
+        llm_engine = getattr(engine, "llm_engine", None)
+        if llm_engine is not None:
+            llm_engine.shutdown()
 
     def sample_groups(self, rows, seeds, *, limit: int, count: int = 8):
         from countdown_data import digest, encode, score

@@ -154,6 +154,23 @@ class VllmProbabilityCaptureTests(unittest.TestCase):
         self.assertEqual(params.values["logprobs"], -1)
         self.assertTrue(params.values["include_stop_str_in_output"])
 
+    def test_close_shuts_down_engine_once(self):
+        class EngineCore:
+            shutdown_calls = 0
+
+            def shutdown(self):
+                self.shutdown_calls += 1
+
+        sampler = object.__new__(VllmRolloutSampler)
+        core = EngineCore()
+        sampler.engine = SimpleNamespace(llm_engine=core)
+
+        sampler.close()
+        sampler.close()
+
+        self.assertEqual(core.shutdown_calls, 1)
+        self.assertIsNone(sampler.engine)
+
 
 if __name__ == "__main__":
     unittest.main()

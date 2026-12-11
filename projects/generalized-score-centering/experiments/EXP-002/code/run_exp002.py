@@ -19,7 +19,25 @@ from transformers import AutoTokenizer
 
 from countdown_data import digest, encode, hash_file, read_rows, stable_seed, write_json
 from diagnostics import group_trace, run_diagnostics
-from policy import RolloutGroup, LEARNER, SAMPLER, PROMPTS_PER_STEP, SEEDS, UPDATES, Learner, open_model, restore_weights, sample_group, save_tensor_state, save_weights, tensor_hash, sequence_logits, selected_objective
+from policy import (
+    GROUP_SIZE,
+    LEARNER,
+    PROMPTS_PER_STEP,
+    RESPONSE_LIMIT,
+    SAMPLER,
+    SEEDS,
+    UPDATES,
+    Learner,
+    RolloutGroup,
+    open_model,
+    restore_weights,
+    sample_group,
+    save_tensor_state,
+    save_weights,
+    selected_objective,
+    sequence_logits,
+    tensor_hash,
+)
 
 CODE_DIR = Path(__file__).resolve().parent
 OPTIMIZATION_CODE = CODE_DIR / "optimization" / "code"
@@ -94,23 +112,32 @@ def smoke_full_length(sampler, learner, row):
 
 def run_smoke(args, path, tokenizer, train, row):
     sampler = VllmRolloutSampler(str(path), tokenizer, max_num_seqs=16, max_model_len=1536)
+    try:
+        run_smoke_with_sampler(args, path, tokenizer, train, row, sampler)
+    finally:
+        sampler.close()
+
+
+def run_smoke_with_sampler(args, path, tokenizer, train, row, sampler):
     learners = [Learner(path, arm) for arm in ("AB" if args.model == "0.8B" else "A")]
     first_row = training_schedule(train, args.seed)[0]
     first_seed = stable_seed(args.seed, "training-rollout", 1, first_row["semantic_id"])
-    full_group = sampler.sample_groups([first_row], [first_seed], limit=RESPONSE_LIMIT)[0]
+    full_group = sampler.sample_groups([first_row], [first_seed], limit=RESPONSE_LIMIT,
+                                       count=GROUP_SIZE)[0]
     regression_trace = group_trace(full_group)
     del full_group
     print(json.dumps({"formal_sampler_regression": regression_trace["semantic_id"],
                       "response_lengths": [len(item["tokens"]) for item in regression_trace["outcomes"]],
                       "sampler_max_row_sum_error": regression_trace["sampler_max_row_sum_error"]}), flush=True)
     seed = stable_seed(args.seed, "smoke-group", row["semantic_id"])
-    batch = sampler.sample_groups([first_row, row], [first_seed, seed], limit=12)
+    batch = sampler.sample_groups([first_row, row], [first_seed, seed], limit=12,
+                                  count=GROUP_SIZE)
     if len(batch) != 2:
         raise RuntimeError("vLLM did not return both concurrently sampled prompt groups")
     batch[0] = None
     group = batch[1]
     trace = group_trace(group)
-    same_device = sampler.sample_groups([row], [seed], limit=12)[0]
+    same_device = sampler.sample_groups([row], [seed], limit=12, count=GROUP_SIZE)[0]
     if trace != group_trace(same_device):
         raise RuntimeError("vLLM prompt-group probability or token replay changed")
     del same_device
@@ -201,7 +228,8 @@ def training(args, path, tokenizer, train, sampler):
                 rows = step_rows[offset:offset + 2]
                 rollout_seeds = [stable_seed(args.seed, "training-rollout", step, row["semantic_id"])
                                  for row in rows]
-                groups = sampler.sample_groups(rows, rollout_seeds, limit=RESPONSE_LIMIT)
+                groups = sampler.sample_groups(rows, rollout_seeds, limit=RESPONSE_LIMIT,
+                                               count=GROUP_SIZE)
                 for index, (row, group) in enumerate(zip(rows, groups, strict=True)):
                     observation = {"step": step, "model_sha256": model_sha, **group_trace(group)}
                     old = previous.get((step, row["semantic_id"]))
@@ -311,6 +339,7 @@ def run(args):
         "rollout_backend": "vllm-ascend",
         "rollout_engine": {"max_num_seqs": 16, "prompts_per_call": 2, "responses_per_call": 16,
                            "max_model_len": 1536, "gpu_memory_utilization": 0.35,
+                           "worker_multiproc_method": "spawn", "usage_stats": False,
                            "temperature": 1.0, "top_p": 1.0, "top_k": -1,
                            "logprobs": -1, "max_logprobs": 248320},
         "python": platform.python_version(), "host": platform.node(), "os": platform.platform(),
@@ -326,8 +355,12 @@ def run(args):
         run_smoke(args, path, tokenizer, train, fixture)
     else:
         sampler = VllmRolloutSampler(str(path), tokenizer, max_num_seqs=16, max_model_len=1536)
-        ckpt = training(args, path, tokenizer, train, sampler)
-        export_results(args.output, checkpoint_evaluations(args, path, tokenizer, ckpt, testing, sampler))
+        try:
+            ckpt = training(args, path, tokenizer, train, sampler)
+            evaluations = checkpoint_evaluations(args, path, tokenizer, ckpt, testing, sampler)
+        finally:
+            sampler.close()
+        export_results(args.output, evaluations)
     write_json(args.output / "outcome.json", {"status": "COMPLETE", "end": iso_now()})
 
 
