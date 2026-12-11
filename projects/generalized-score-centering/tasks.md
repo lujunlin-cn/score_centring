@@ -19,6 +19,10 @@
 | TASK-013 | EXP-001 Protocol Freeze | GPT + Human | DONE | 2026-12-10 | `experiments/EXP-001/protocol_freeze.md` |
 | TASK-014 | EXP-001 CPU 精确枚举实现与执行 | Codex | DONE | 2026-12-10 | `experiments/EXP-001/runs/RUN-001/` |
 | TASK-015 | EXP-001 Result Audit | GPT | DONE | 2026-12-10 | `experiments/EXP-001/result_audit.md` |
+| TASK-016 | EXP-002 v0.2 协议审查与冻结 | GPT + Human | DONE | 2026-12-11 | `experiments/EXP-002/protocol_freeze.md` |
+| TASK-017 | EXP-002 非 Base 双卡探索性预实验 | Codex | IN_REVIEW | 2026-12-10 | `experiments/EXP-002/preflight/report.md` |
+| TASK-018 | EXP-002 官方 Base 双卡与数据环境预检 | Codex | IN_REVIEW | 2026-12-11 | `experiments/EXP-002/preflight/base_preflight_report.md` |
+| TASK-019 | EXP-002 数据冻结、实现与执行 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/runs/` |
 
 ## 当前状态
 
@@ -29,3 +33,5 @@
 - GPT 实现审查批准提交 `5bf1e5c27071095ff50d291e7a3720ed18368413`，单卡昇腾 910B2 主机的静态检查与 3 项基础 Smoke Test 均通过。
 - RUN-001 状态为 `COMPLETE`。九项实验均通过精确比较，复现命令通过 12 项测试，GPT 独立结果审计为 `VERIFIED`。
 - DLC / GRACE / ABC 仍未完成全文审查，相关新颖性判断保持未决。
+- EXP-002 v0.1 独立审查要求修订主要跨 Token 估计量及统计设计。非 Base 预实验已归档 0.8B/2B 同权重诊断和 0.8B 单步尝试，正式 Base 实验待修订后冻结。
+- 2026-12-11 已核对官方 Base 权重，两种模型均通过双卡满长工程预检。Reasoning Gym 已通过隔离环境样例测试。EXP-002 v0.2 已提交 Human 审批。
