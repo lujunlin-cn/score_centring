@@ -1,0 +1,163 @@
+"""Stream real multinomial inputs and replay on the second card, retaining only metrics and hashes."""
+import hashlib
+import importlib.metadata
+import json
+import multiprocessing as mp
+from pathlib import Path
+import platform
+import sys
+import time
+
+import numpy as np
+
+from build_data import record, rows, sha
+
+LENGTHS = (32, 128, 512, 1024)
+BATCHES = (1, 2, 4, 8)
+CHUNK = 16
+
+
+def check_worker(prompt):
+    import torch
+    legacy = Path('../exp003-align-20261212-02').resolve()
+    expected = {'worker_ops.py': '6a7e18fef024941ae156c045743b8bd1583805739e593e65651b58a61768059d',
+                'dense_worker.py': '48cd663de0d656a6cb9df7765026c63052a5a9028bb08cca72fcde32f69b98c8'}
+    if any(sha(legacy / k) != v for k, v in expected.items()):
+        raise ValueError('Unexpected RUN-002 code')
+    sys.path.insert(0, str(legacy))
+    from worker_ops import track_inputs
+    results = {}
+    for batch in BATCHES:
+        positions = torch.arange(len(prompt), device='npu:1').repeat(batch)
+        try:
+            track_inputs(dict(mode='NRMA', kv={}), None, (), {'positions': positions})
+            results[batch] = 'accepted'
+        except RuntimeError as error:
+            if str(error) != 'Single unpadded contiguous request required':
+                raise
+            results[batch] = str(error)
+    if results[1] != 'accepted' or results[2] == 'accepted':
+        raise RuntimeError('Reassess vLLM batch eligibility')
+    print('RUN-002 packed position hook', results, flush=True)
+    return dict(hashes=expected, position_hook=results, selected='HF eager cached on both devices')
+
+
+def produce(conn):
+    from policy import MODELS, load, sample, seed_for, torch
+    with conn, torch.no_grad():
+        for name in MODELS:
+            model = load(name, 0)
+            prompt = rows(Path('data') / f'{name}_validation.jsonl')[0]
+            for batch in BATCHES:
+                torch.npu.reset_peak_memory_stats(0)
+                inputs = torch.tensor([prompt] * batch, device='npu:0')
+                seed = seed_for(2026121102, 'parity', name, batch)
+                rng = torch.Generator(device='npu:0').manual_seed(seed)
+                past = None
+                for start in range(0, max(LENGTHS), CHUNK):
+                    ids, weights = [], []
+                    for _ in range(CHUNK):
+                        inputs, q, past = sample(model, inputs, past, rng)
+                        ids.append(inputs)
+                        weights.append(q)
+                    conn.send((name, batch, start, seed, torch.cat(ids, 1).cpu().numpy(),
+                               torch.stack(weights).cpu().numpy(), torch.npu.max_memory_allocated(0)))
+                del past
+            del model
+            torch.npu.empty_cache()
+
+
+def compare(q, p, ids):
+    from policy import ATOL, VOCAB
+    if q.shape != p.shape or q.shape != (CHUNK, ids.shape[0], VOCAB) or q.dtype != np.float32:
+        raise ValueError('Probability shape or dtype')
+    if not np.all(np.take_along_axis(q, ids.T[..., None], axis=-1) > 0):
+        raise ValueError('Selected token outside sampler support')
+    diff = np.abs(q-p).max(axis=-1)
+    a = q.astype(np.float64)
+    b = p.astype(np.float64)
+    if min(a.min(), b.min()) < 0 or not np.isfinite(a).all() or not np.isfinite(b).all():
+        raise ValueError('Nonfinite or negative probability')
+    sa, sb = a.sum(-1), b.sum(-1)
+    err = np.maximum(abs(sa-1), abs(sb-1))
+    a /= sa[..., None]
+    b /= sb[..., None]
+    tv = np.abs(a-b).sum(-1) / 2
+    kl = np.zeros_like(tv)
+    for pos, lane in zip(*np.nonzero(tv), strict=True):
+        mask = a[pos, lane] > 0
+        qa, pb = a[pos, lane, mask], b[pos, lane, mask]
+        kl[pos, lane] = np.dot(qa, np.log(qa/pb))
+    metrics = np.stack([diff, tv, kl, abs(sa-1), abs(sb-1)], axis=-1)
+    if not np.isfinite(metrics).all() or max(diff.max(), err.max()) > ATOL:
+        raise ValueError(f'Probability gate failed {metrics.max(axis=(0,1))}')
+    return metrics
+
+
+def consume(conn, out):
+    from policy import MODELS, incremental, load, probabilities, torch
+    summary = []
+    for name in MODELS:
+        model = load(name, 1)
+        prompt = rows(Path('data') / f'{name}_validation.jsonl')[0]
+        if not summary:
+            record(out / 'worker.json', check_worker(prompt))
+        for batch in BATCHES:
+            torch.npu.reset_peak_memory_stats(1)
+            started = time.monotonic()
+            inputs = torch.tensor([prompt] * batch, device='npu:1')
+            past = None
+            qhash = hashlib.sha256()
+            totals, tokens = [], []
+            for start in range(0, max(LENGTHS), CHUNK):
+                model_id, size, offset, seed, ids, q, peak = conn.recv()
+                if (model_id, size, offset) != (name, batch, start):
+                    raise ValueError('Sampler and learner offsets differ')
+                qhash.update(memoryview(q).cast('B'))
+                draws = torch.from_numpy(ids.T.copy()).to('npu:1')
+                tokens.extend(ids.T.tolist())
+                preds = []
+                with torch.no_grad():
+                    for pos in range(CHUNK):
+                        logits, past = incremental(model, inputs, past)
+                        preds.append(probabilities(logits))
+                        inputs = draws[pos, :, None]
+                    p = torch.stack(preds).cpu().numpy()
+                totals.append(compare(q, p, ids))
+                length = start + CHUNK
+                if length in LENGTHS:
+                    metrics = np.concatenate(totals)
+                    row = dict(model=name, batch=batch, length=length, seed=seed, q_sha256=qhash.hexdigest(),
+                               max_abs=float(metrics[..., 0].max()), max_tv=float(metrics[..., 1].max()),
+                               max_kl=float(metrics[..., 2].max()), max_row_error=float(metrics[..., 3:].max()),
+                               sampler_peak_bytes=peak, learner_peak_bytes=torch.npu.max_memory_allocated(1),
+                               elapsed_s=time.monotonic()-started)
+                    summary.append(row)
+                    print('PASS', json.dumps(row), flush=True)
+            record(out / f'{name}_{batch}.json', dict(prompt=prompt, ids=tokens, metrics=metrics.tolist(),
+                   columns=['max_abs', 'tv', 'kl', 'q_row_error', 'p_row_error']))
+            del past
+        del model
+        torch.npu.empty_cache()
+    return summary
+
+
+if __name__ == '__main__':
+    out = Path(sys.argv[1])
+    out.mkdir()
+    packages = ('torch', 'torch-npu', 'transformers', 'vllm', 'vllm-ascend', 'numpy')
+    record(out / 'environment.json', dict(python=sys.version, os=platform.platform(),
+           versions={p: importlib.metadata.version(p) for p in packages}))
+    ctx = mp.get_context('spawn')
+    receiver, sender = ctx.Pipe(duplex=False)
+    worker = ctx.Process(target=produce, args=(sender,))
+    worker.start()
+    sender.close()
+    try:
+        result = consume(receiver, out)
+    finally:
+        receiver.close()
+        worker.join()
+    if worker.exitcode or len(result) != 32:
+        raise RuntimeError('Partial parity matrix')
+    record(out / 'summary.json', result)
