@@ -74,7 +74,7 @@ def capture(state, key, module, inputs, output):
 
 
 def track_inputs(state, module, args, kwargs):
-    positions = kwargs['positions'] if 'positions' in kwargs else args[1]
+    positions = kwargs['positions'] if 'positions' in kwargs else args[0]
     if 'A' in state['mode']:
         pos = positions.cpu().tolist()
         if pos != list(range(pos[0], pos[0] + len(pos))):
@@ -98,7 +98,7 @@ def install(model, table_path):
     model.probe_state = state
     table = torch.load(table_path, map_location='cpu', weights_only=True)
     table = tuple(t.to(model.model.norm.weight.device) for t in table)
-    model.model.register_forward_pre_hook(partial(track_inputs, state), with_kwargs=True)
+    model.model.layers[0].self_attn.register_forward_pre_hook(partial(track_inputs, state), with_kwargs=True)
     model.logits_processor.register_forward_hook(partial(after_logits, state))
     def watch(module, key):
         module.register_forward_hook(partial(capture, state, key))

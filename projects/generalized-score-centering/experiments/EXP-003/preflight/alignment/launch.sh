@@ -9,5 +9,5 @@ export PYTHONPATH="$PWD:$PWD/$base:${PYTHONPATH:-}"
 mkdir "$1"
 sha256sum *.py launch.sh > "$1/code.sha256"
 for size in 0.6B 1.7B; do
-    python3 "${2:-path_probe.py}" "$size" "$base/results" "$1/$size"
+    python3 "${2:-validate.py}" "$size" "$base/results" "$1/$size"
 done
