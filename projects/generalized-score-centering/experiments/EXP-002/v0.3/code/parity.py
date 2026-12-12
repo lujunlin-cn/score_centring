@@ -1,4 +1,5 @@
 """Stream real multinomial inputs and replay on the second card, retaining only metrics and hashes."""
+import argparse
 import hashlib
 import importlib.metadata
 import json
@@ -7,14 +8,12 @@ from pathlib import Path
 import platform
 import sys
 import time
-import argparse
 
 import numpy as np
 
 from build_data import record, rows, sha
+from verify_inputs import BATCHES, LENGTHS, MODELS, verify_inputs
 
-LENGTHS = (32, 128, 512, 1024)
-BATCHES = (1, 2, 4, 8)
 CHUNK = 16
 
 
@@ -23,7 +22,7 @@ def check_worker(prompt, learner_index, legacy_root=None):
     legacy = Path(legacy_root or '../exp003-replay-20261212-01').resolve()
     expected = {'worker_ops.py': '6a7e18fef024941ae156c045743b8bd1583805739e593e65651b58a61768059d',
                 'dense_worker.py': '48cd663de0d656a6cb9df7765026c63052a5a9028bb08cca72fcde32f69b98c8'}
-    if not all((legacy / name).is_file() for name in expected):
+    if legacy_root is None and not legacy.exists():
         return dict(hashes={}, position_hook='not_available', selected='HF eager cached on both devices',
                     reason='RUN-002 replay worker was not present on this host')
     if any(sha(legacy / k) != v for k, v in expected.items()):
@@ -46,13 +45,13 @@ def check_worker(prompt, learner_index, legacy_root=None):
     return dict(hashes=expected, position_hook=results, selected='HF eager cached on both devices')
 
 
-def produce(conn, models, sampler_index):
+def produce(conn, models, batches, sampler_index):
     from policy import load, sample, seed_for, torch
     with conn, torch.no_grad():
         for name in models:
-            model = load(name, sampler_index)
+            model = load(name, sampler_index, learner=False)
             prompt = rows(Path('data') / f'{name}_validation.jsonl')[0]
-            for batch in BATCHES:
+            for batch in batches:
                 torch.npu.reset_peak_memory_stats(sampler_index)
                 inputs = torch.tensor([prompt] * batch, device=f'npu:{sampler_index}')
                 seed = seed_for(2026121102, 'parity', name, batch)
@@ -98,15 +97,15 @@ def compare(q, p, ids):
     return metrics
 
 
-def consume(conn, out, models, sampler_index, learner_index, legacy_root):
+def consume(conn, out, models, batches, learner_index, legacy_root):
     from policy import incremental, load, probabilities, torch
     summary = []
     for name in models:
-        model = load(name, learner_index)
+        model = load(name, learner_index, learner=True)
         prompt = rows(Path('data') / f'{name}_validation.jsonl')[0]
         if not summary:
             record(out / 'worker.json', check_worker(prompt, learner_index, legacy_root))
-        for batch in BATCHES:
+        for batch in batches:
             torch.npu.reset_peak_memory_stats(learner_index)
             started = time.monotonic()
             inputs = torch.tensor([prompt] * batch, device=f'npu:{learner_index}')
@@ -154,33 +153,54 @@ def consume(conn, out, models, sampler_index, learner_index, legacy_root):
     return summary
 
 
+def check_coverage(result, models, batches):
+    expected = {(model, batch, length) for model in models for batch in batches for length in LENGTHS}
+    actual = {(row['model'], row['batch'], row['length']) for row in result}
+    if actual != expected or len(result) != len(expected):
+        raise ValueError(f'Incomplete or duplicate probability results: {len(result)}/{len(expected)}')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('output', type=Path)
-    parser.add_argument('--model', action='append', choices=('Qwen3-0.6B-Base', 'Qwen3-1.7B-Base'))
+    parser.add_argument('--model', action='append', choices=MODELS)
+    parser.add_argument('--batch', type=int, action='append', choices=BATCHES)
     parser.add_argument('--sampler-index', type=int, default=0)
     parser.add_argument('--learner-index', type=int, default=1)
     parser.add_argument('--legacy-root', type=Path)
     args = parser.parse_args()
-    from policy import MODELS
     models = tuple(args.model or MODELS)
-    if args.sampler_index == args.learner_index:
+    batches = tuple(args.batch or BATCHES)
+    if len(set(models)) != len(models) or len(set(batches)) != len(batches):
+        parser.error('Duplicate model or batch')
+    if args.sampler_index == args.learner_index or min(args.sampler_index, args.learner_index) < 0:
         raise SystemExit('sampler and learner must use different local NPU indices')
+    verify_inputs(Path('data'))
     out = args.output
     out.mkdir()
     packages = ('torch', 'torch-npu', 'transformers', 'vllm', 'vllm-ascend', 'numpy')
-    record(out / 'environment.json', dict(python=sys.version, os=platform.platform(),
-           versions={p: importlib.metadata.version(p) for p in packages}))
+    versions = {}
+    for package in packages:
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            versions[package] = None
+    record(out / 'environment.json', dict(python=sys.version, os=platform.platform(), versions=versions,
+                                        sampler=args.sampler_index, learner=args.learner_index))
     ctx = mp.get_context('spawn')
     receiver, sender = ctx.Pipe(duplex=False)
-    worker = ctx.Process(target=produce, args=(sender, models, args.sampler_index))
+    worker = ctx.Process(target=produce, args=(sender, models, batches, args.sampler_index))
     worker.start()
     sender.close()
     try:
-        result = consume(receiver, out, models, args.sampler_index, args.learner_index, args.legacy_root)
+        result = consume(receiver, out, models, batches, args.learner_index, args.legacy_root)
+    except BaseException:
+        worker.terminate()
+        raise
     finally:
         receiver.close()
         worker.join()
-    if worker.exitcode or len(result) != len(models) * 32:
-        raise RuntimeError('Partial parity matrix')
+    if worker.exitcode:
+        raise RuntimeError(f'Sampler exited {worker.exitcode}')
+    check_coverage(result, models, batches)
     record(out / 'summary.json', result)

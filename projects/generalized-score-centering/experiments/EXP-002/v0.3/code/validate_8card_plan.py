@@ -1,34 +1,36 @@
-"""Offline validation for the fixed eight-device allocation."""
+"""Validate disjoint logical devices and the exact preflight workload."""
 import json
 from pathlib import Path
 import sys
 
+from verify_inputs import BATCHES, MODELS
+
 
 def validate(path):
-    plan = json.loads(path.read_text())
-    devices = plan['visible_devices']
-    if devices != list(range(8)):
-        raise ValueError('The plan must enumerate physical devices 0 through 7')
+    plan = json.loads(path.read_text(encoding='utf-8'))
+    pairs = plan['preflight_pairs']
+    if plan['hardware'] != 'Ascend 910B2' or len(pairs) != 4:
+        raise ValueError('Expected four Ascend 910B2 pairs')
     used = []
-    for item in plan['preflight_pairs'].values():
-        pair = [int(part) for part in item['visible'].split(',')]
-        if len(pair) != 2 or pair[0] == pair[1] or any(x not in devices for x in pair):
-            raise ValueError(f'Invalid preflight pair {item}')
-        used.extend(pair)
-    if sorted(used) != devices:
-        raise ValueError('Preflight pairs do not cover each physical device once')
-    formal = plan['formal_training']
-    required = {'0.6B_sampler', '0.6B_arm_A', '0.6B_arm_B', '1.7B_sampler', '1.7B_arm_A'}
-    if required - formal.keys():
-        raise ValueError('Missing formal training role')
-    role_devices = [int(formal[key]) for key in required]
-    if len(set(role_devices)) != len(role_devices) or any(x not in devices for x in role_devices):
-        raise ValueError('Formal training roles must use distinct physical devices')
-    if sorted(set(role_devices) | {int(x) for x in formal['diagnostics']} | {int(formal['orchestrator'])}) != devices:
-        raise ValueError('Formal mapping does not cover all eight devices')
+    for pair in pairs:
+        devices = pair['devices']
+        if len(devices) != 2 or any(type(i) is not int for i in devices) or devices[0] >= devices[1]:
+            raise ValueError('Expected two ascending logical NPU indices')
+        if pair['model'] not in MODELS or not pair['batches']:
+            raise ValueError('Unknown model or empty batch list')
+        if any(type(b) is not int for b in pair['batches']) or type(pair['reward_start']) is not int:
+            raise ValueError('Batch sizes and group offsets must be integers')
+        used.extend(devices)
+    if sorted(used) != list(range(8)):
+        raise ValueError('The allocation must cover logical devices 0 through 7 exactly once')
+    for name in MODELS:
+        assigned = [pair for pair in pairs if pair['model'] == name]
+        if sorted(b for pair in assigned for b in pair['batches']) != list(BATCHES):
+            raise ValueError(f'Invalid batch coverage for {name}')
+        if sorted(pair['reward_start'] for pair in assigned) != [0, 16]:
+            raise ValueError(f'Invalid validation offsets for {name}')
     return plan
 
 
 if __name__ == '__main__':
-    result = validate(Path(sys.argv[1]))
-    print(json.dumps(result, indent=2))
+    print(json.dumps(validate(Path(sys.argv[1])), indent=2))

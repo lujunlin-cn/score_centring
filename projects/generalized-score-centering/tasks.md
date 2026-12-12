@@ -26,7 +26,7 @@
 | TASK-020 | EXP-002 训练速度优化与后端验证 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/optimization/` |
 | TASK-021 | EXP-003 Qwen3 Dense 双模型概率与 Score 预检 | Codex | IN_REVIEW | 2026-12-12 | `experiments/EXP-003/preflight/runs/RUN-002/report.md` |
 | TASK-022 | EXP-002 v0.3 Countdown、双卡门禁和六个 Qwen3 Base 训练条件 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/v0.3/` |
-| TASK-023 | EXP-002 八卡预检并行编排与设备分配脚本 | Codex | DONE | 2026-12-12 | `experiments/EXP-002/v0.3/launch_8card_preflight.sh` |
+| TASK-023 | EXP-002 八卡预检并行编排与设备分配脚本 | Codex | IN_REVIEW | 待定 | `experiments/EXP-002/v0.3/launch_8card_preflight.sh` |
 
 ## 当前状态
 
@@ -49,4 +49,4 @@
 - 2026-12-12 三路径 SDPA 分解发现，位置 2 的 vLLM/HF-cached 差为 `0.00052246`，HF-cached/HF-full 差为 `0.02289981`；位置 4 的 vLLM/HF-cached 与 HF-cached/HF-full 分别为 `0.03921166` 与 `0.03016770`。诊断记录在 `diagnostic_logs/diagnose_vllm_cached_sdpa.log`，定位重点转为 GDN cache 更新/状态布局与增量/full 路径一致性。
 - 2026-12-12 已取回 EXP-002 首轮停止记录，运行状态为 `PARTIAL`。0.8B 第一个种子完成 5/64 步，第 6 步收集 6/8 组。46 组共 368 条响应，奖励全零，两臂权重变化均为零。详见 [停止记录](experiments/EXP-002/runs/launch_verification/attempt_020c9cf/stopped/outcome.json)。
 - 2026-12-12 EXP-003 的 Qwen3-0.6B-Base 和 1.7B-Base 单序列缓存重放预检通过 2e-6 概率门禁，最大误差 1.3113e-6。覆盖 13 个固定前缀、8 和 32 token 生成及同种子重放。批量长序列、完整参数方差与正式训练仍待验证。[预检报告](experiments/EXP-003/preflight/runs/RUN-002/report.md)
-- 2026-12-12 已写入 EXP-002 v0.3 八卡预检编排。两个概率双卡并行 lane、一个合并器和两个全参数梯度双卡 lane 均通过本地静态检查，正式训练尚未启动。设备计划记录在 `experiments/EXP-002/v0.3/device_plan_8card.json`。
+- 2026-12-12 TASK-023 四组双卡并行预检脚本进入复审。Windows 已复算 22000 道题并用模拟输出测试概率、梯度、奖励、恢复的阶段接续，CPU 实测单步 SGD 与检查点恢复。等待 Human 换机通知后核对八卡环境、实测各门禁。TASK-022 正式训练进度 0/6。[八卡运行说明](experiments/EXP-002/v0.3/8card_runbook.md)

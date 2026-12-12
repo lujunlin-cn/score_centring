@@ -8,14 +8,21 @@ from countdown import score
 from verify_inputs import verify_inputs, verify_matrix
 
 
-def verify(root):
+def restore_data(root, destination):
     archive = root / 'verified_data_37e44e1.tar.gz'
     if sha(archive) != 'ad9da90b384746212ce8d86b3309e1b7a4d0253fa33174dc9d079d49ffc47c9c':
         raise ValueError('Dataset archive changed')
-    with TemporaryDirectory() as temp, tarfile.open(archive) as source:
-        source.extractall(temp, filter='data')
+    if (destination / 'data').exists():
+        raise FileExistsError(destination / 'data')
+    with tarfile.open(archive) as source:
+        source.extractall(destination, filter='data')
+    verify_inputs(destination / 'data')
+
+
+def verify(root):
+    with TemporaryDirectory() as temp:
+        restore_data(root, Path(temp))
         data = Path(temp) / 'data'
-        verify_inputs(data)
         unique = set()
         indices = set()
         ordering = []

@@ -7,6 +7,10 @@ import numpy as np
 
 from build_data import rows, sha
 
+MODELS = ('Qwen3-0.6B-Base', 'Qwen3-1.7B-Base')
+BATCHES = (1, 2, 4, 8)
+LENGTHS = (32, 128, 512, 1024)
+
 MANIFESTS = {
     'data_manifest.json': '512ceefb08d2f459aad00a87d775127d3716f281b501592816c7e6ec01ea291a',
     'weights.json': '4f4c862e24523293a523bc7a451341a7108e314bec0dcc6a4ba5f77e4e6e6e53',
@@ -33,8 +37,7 @@ def verify_inputs(data):
 def verify_matrix(directory, data=Path('data')):
     verify_inputs(data)
     results = json.loads((directory / 'summary.json').read_text())
-    models = ('Qwen3-0.6B-Base', 'Qwen3-1.7B-Base')
-    required = {(n, b, t) for n in models for b in (1, 2, 4, 8) for t in (32, 128, 512, 1024)}
+    required = {(n, b, t) for n in MODELS for b in BATCHES for t in LENGTHS}
     for row in results:
         name, batch, length = row['model'], row['batch'], row['length']
         required.remove((name, batch, length))
