@@ -22,7 +22,9 @@
 | TASK-016 | EXP-002 v0.2 协议审查与冻结 | GPT + Human | DONE | 2026-12-11 | `experiments/EXP-002/protocol_freeze.md` |
 | TASK-017 | EXP-002 非 Base 双卡探索性预实验 | Codex | IN_REVIEW | 2026-12-10 | `experiments/EXP-002/preflight/report.md` |
 | TASK-018 | EXP-002 官方 Base 双卡与数据环境预检 | Codex | IN_REVIEW | 2026-12-11 | `experiments/EXP-002/preflight/base_preflight_report.md` |
-| TASK-019 | EXP-002 数据冻结、实现与执行 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/runs/` |
+| TASK-019 | EXP-002 首轮正式 Base 执行 | Codex | CANCELLED | 2026-12-11 | `experiments/EXP-002/runs/launch_verification/attempt_020c9cf/` |
+| TASK-020 | EXP-002 训练速度优化与后端验证 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/optimization/` |
+| TASK-021 | EXP-003 Qwen3 Dense 双模型概率与 Score 预检 | Codex | IN_REVIEW | 2026-12-12 | `experiments/EXP-003/preflight/runs/RUN-002/report.md` |
 
 ## 当前状态
 
@@ -37,3 +39,11 @@
 - 2026-12-11 已核对官方 Base 权重，两种模型均通过双卡满长工程预检。Reasoning Gym 已通过隔离环境样例测试。EXP-002 v0.2 已提交 Human 审批。
 - 2026-12-11 EXP-002 首次正式运行触发采样概率行和校验，在第一组 rollout 入账前停止。失败日志已归档。逐行归一化修复通过独立代码复核，服务器自动链从两套 Base 冒烟门禁重新开始。
 - 2026-12-11 09:39（北京时间）EXP-002 修复版通过两模型归一化回归、AdamW 恢复与共享初始点诊断后正式启动。首步 64 条响应奖励全零，已进入第 2 步。运行清单及证据保存在 `experiments/EXP-002/runs/launch_verification/attempt_020c9cf/`。
+- Human 要求正式训练必须等待速度优化。TASK-019 已取消，远端首轮运行保留为 `PARTIAL`，共完成 5 个更新步骤和 46 个 rollout group；所有响应奖励为零，参数未发生更新。服务器工作目录、日志和 checkpoint 现场均保留。
+- TASK-020 正在执行。采样同步优化提交 `67c802616e9da565fa2bb2ab711cc3735c7272f1` 通过独立 GPT 代码审查；0.8B 固定首组两轮重放完全匹配，平均总耗时从 89.4872 秒降至 88.1892 秒，速度比为 1.0147。服务器原始结果位于 `exp002-sync-benchmark.F8rPZh6w/benchmark.json` 和 `benchmark.log`，待复制归档到本地优化记录。
+- 当前评估发现 Transformers 的 Qwen3 Next 快路径因缺少 `flash-linear-attention` 与 `causal-conv1d` 回退到 PyTorch 实现。`torch_npu` 提供递归 gated-delta-rule 原生算子。已在专用 vLLM 环境核对到 `vllm-ascend 0.11.0rc1`，当前可见的 `0.22.1rc1` 包目录没有 Qwen3.5 注册；后端适配仍待验证。
+- 2026-12-12 EXP-002 概率对齐诊断仍未通过 `2e-6` 门禁，训练未启动。固定前缀下 vLLM 与 HF 整段前向在位置 0 的最大概率坐标差为 `0.02677149`，采样行和误差为 `8.07e-7`；HF cached/full 路径在位置 1 首次于 `layer_0` 分叉，最大概率差为 `0.00022608`，后续最大达到 `0.03069851`。强制 recurrent GDN 未消除偏差。causal-conv prefill 与逐 token decode 独立测试逐元素相等，最大误差 `0.0`。逐层诊断脚本、固定前缀 vLLM/HF 脚本和原始日志保存在 `experiments/EXP-002/diagnostic_report.md`、`optimization/tests/diagnose_*.py` 与 `diagnostic_logs/`。后续需定位 vLLM-Ascend GDN prefill 与 HF FLA 路径差异，再重跑完整门禁。
+- 2026-12-12 backend 对照发现 HF SDPA 将位置 0 最大差降至 `0.00381098`，但整段最大仍为 `0.02237734`（位置 2），仍高于门禁。逐位置 Top-10 多数完全一致但概率质量不同，详见本地 `diagnostic_logs/diagnose_vllm_teacher_forced_sdpa_topk.log`。
+- 2026-12-12 三路径 SDPA 分解发现，位置 2 的 vLLM/HF-cached 差为 `0.00052246`，HF-cached/HF-full 差为 `0.02289981`；位置 4 的 vLLM/HF-cached 与 HF-cached/HF-full 分别为 `0.03921166` 与 `0.03016770`。诊断记录在 `diagnostic_logs/diagnose_vllm_cached_sdpa.log`，定位重点转为 GDN cache 更新/状态布局与增量/full 路径一致性。
+- 2026-12-12 已取回 EXP-002 首轮停止记录，运行状态为 `PARTIAL`。0.8B 第一个种子完成 5/64 步，第 6 步收集 6/8 组。46 组共 368 条响应，奖励全零，两臂权重变化均为零。详见 [停止记录](experiments/EXP-002/runs/launch_verification/attempt_020c9cf/stopped/outcome.json)。
+- 2026-12-12 EXP-003 的 Qwen3-0.6B-Base 和 1.7B-Base 单序列缓存重放预检通过 2e-6 概率门禁，最大误差 1.3113e-6。覆盖 13 个固定前缀、8 和 32 token 生成及同种子重放。批量长序列、完整参数方差与正式训练仍待验证。[预检报告](experiments/EXP-003/preflight/runs/RUN-002/report.md)

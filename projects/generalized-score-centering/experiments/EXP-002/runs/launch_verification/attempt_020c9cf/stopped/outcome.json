@@ -1,0 +1,5 @@
+{
+  "status": "PARTIAL",
+  "end": "2026-12-11T02:39:38.327629+00:00",
+  "reason": "Human paused formal execution to prioritize throughput optimization; partial rollouts are preserved."
+}

@@ -12,3 +12,7 @@ The first formal step processed 64 responses in 604.02 seconds. All rewards and 
 - Initial launcher PID `12793`
 
 Filestorage reported 60.81 GiB available before the formal run. Based on measured optimizer checkpoints and the maximum pre-final uncompressed sampled probability payload, the projected late-run storage peak is about 60.44 GiB plus logs and metadata. The run compresses the probability archives losslessly. Monitor the actual storage use before the final 2B checkpoint.
+
+## Stopped run
+
+The server recorded `PARTIAL` at 10:39:38 China Standard Time on December 11, 2026. The first 0.8B seed completed 5 of 64 scheduled steps and collected 6 of 8 groups for step 6. All 368 responses in 46 groups received zero reward. Both arms recorded zero changes to the master and BF16 weights. The run stopped before the lag-16 and lag-64 measurements. [Outcome](stopped/outcome.json) · [Update log](stopped/updates.jsonl) · [Rollouts](stopped/training_rollouts.jsonl)

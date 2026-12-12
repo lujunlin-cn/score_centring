@@ -7,3 +7,9 @@
 - 主指标为固定前缀 vLLM 对 HF 同前缀重算、实际生成 vLLM 对 HF 整段前向的全词表最大概率绝对差。沿用 2e-6 上限，单个位置超限即该项失败。独立记录归一化误差。保留失败测量，完成预定的独立对照。模型哈希、维度、词表覆盖、有限值、采样项或概率行和校验出错时中止。
 - 对每行采样分布 q 和参考分布 p，统计 TV、KL(q||p)、Top-1 和目标 token 概率。词表 logit 空间的原始 Score 为 e_A-p，A 服从 q。其均值为 q-p，平方偏差为 ||q-p||²，协方差迹为 1-||q||²。用 FP64 归一化计算这些描述量。按位置等权汇总，报告范围限于给定前缀及模型，完整模型参数梯度方差与训练收益另需实验。
 - 复用 Git `89cf18d547182ad7e5e3663d6b7d337733beff1d` 中 EXP-002 的 `optimization/code/{sitecustomize,vllm_probability_capture}.py`。从仓库导出两文件，与本目录的 `code/` 内容置于同一空目录，执行 `bash run.sh`。新运行使用独立目录。
+
+## 真机脚本快照
+
+2026-12-12 从焕新取回 [脚本包](server_scripts_20261212.tar.gz)，SHA-256 为 `0f20013e4b99ba14c41244ca727c7617893229df5907cd2ded9048e909114447`。6 个工作目录共 25 份脚本均通过各次运行的 `code.sha256` 核对，包含早期失败尝试。
+
+在同一空目录解包，先进入 `exp003-dense-20261212-01` 运行 `bash run.sh`，再进入同级的 `exp003-replay-20261212-01` 运行 `bash launch.sh final`。需要两份原始权重及 [运行清单](runs/RUN-002/run_manifest.json) 记录的昇腾环境。默认入口位于 [alignment](alignment/)。

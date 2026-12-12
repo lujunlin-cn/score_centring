@@ -1,0 +1,5 @@
+{"step":1,"informative_groups":0,"correct":0,"arms":{"A":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0},"B":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0}},"elapsed_seconds":604.0199022106826}
+{"step":2,"informative_groups":0,"correct":0,"arms":{"A":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0},"B":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0}},"elapsed_seconds":585.0894917361438}
+{"step":3,"informative_groups":0,"correct":0,"arms":{"A":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0},"B":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0}},"elapsed_seconds":613.4979347921908}
+{"step":4,"informative_groups":0,"correct":0,"arms":{"A":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0},"B":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0}},"elapsed_seconds":605.6251481249928}
+{"step":5,"informative_groups":0,"correct":0,"arms":{"A":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0},"B":{"gradient_norm":0.0,"master_changes":0,"bf16_changes":0}},"elapsed_seconds":621.2351273149252}
