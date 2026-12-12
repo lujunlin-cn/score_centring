@@ -25,6 +25,15 @@ def learner_logits(model, prompt, ids, width=None):
     return model(input_ids=inputs, use_cache=False, logits_to_keep=positions).logits[0].float()
 
 
+def check_padded(ev, prompt, ids, case, width):
+    if len(ev['ids']) != len(ids):
+        raise RuntimeError('Unexpected padded history length')
+    for i, tokens in enumerate(ev['ids']):
+        prefix = prompt + ids[:i]
+        if len(tokens) != width or tokens[:len(prefix)] != prefix:
+            raise RuntimeError('Incorrect left prefix in padded path')
+
+
 def check_events(events, prompt, ids):
     expected = [prompt] + [[x] for x in ids[:-1]]
     if events['ids'] != expected or len(events['events']) != len(ids):
@@ -34,6 +43,30 @@ def check_events(events, prompt, ids):
         pos = list(range(n)) if i == 0 else [n-1]
         if event['positions'] != pos or event['kv'] != [n]*28:
             raise RuntimeError(f'KV history mismatch {i} {event}')
+
+
+def cached_logits(model, prompt, ids):
+    past = None
+    logits = []
+    for i in range(len(ids)):
+        tokens = prompt if i == 0 else ids[i-1:i]
+        output = model(input_ids=torch.tensor([tokens], device=DEVICE), past_key_values=past,
+                       use_cache=True, logits_to_keep=1)
+        past = output.past_key_values
+        logits.append(output.logits[0, -1].float())
+    return torch.stack(logits)
+
+
+def check_gradient(model, prompt, ids, width):
+    with torch.enable_grad():
+        logits = learner_logits(model, prompt, ids, width) if width else cached_logits(model, prompt, ids)
+        loss = -logits.log_softmax(-1)[-1, ids[-1]]
+        param = model.model.layers[0].self_attn.q_proj.weight
+        grad, = torch.autograd.grad(loss, param)
+        norm = grad.float().norm().item()
+        if not np.isfinite(norm) or not norm > 0:
+            raise RuntimeError('Unusable first layer gradient')
+        return norm, logits.detach().softmax(-1).cpu().numpy()
 
 
 @torch.no_grad()
@@ -56,12 +89,10 @@ def main(size, base, dest):
     engine = make_engine(path, vocab, 'dense_worker.DenseWorker')
     try:
         engine.collective_rpc('dense_setup', args=(str(table_path), WIDTH))
-        for mode in ('NRMA', 'NRMAP'):
-            width = WIDTH if 'P' in mode else None
+        for mode in ('NRMA', 'NRMAF'):
+            width = WIDTH if 'F' in mode else None
             for case, limit, seed in [('rollout',8,rollout['seeds'][0]), ('fixed',1,0),
                                       ('long',32,73181), ('repeat',8,rollout['seeds'][0])]:
-                if width is None and case in ('long', 'repeat'):
-                    continue
                 key = mode + '_' + case
                 engine.collective_rpc('dense_start', args=(mode,))
                 if case == 'fixed':
@@ -77,10 +108,13 @@ def main(size, base, dest):
                 else:
                     prompt = rollout['prompt'] if case != 'long' else fixed['prompt']
                     ids, q, error = request(engine, prompt, seed, limit, stops, vocab)
-                    p = learner_logits(model, prompt, ids, width).softmax(-1).cpu().numpy()
+                    logits = learner_logits(model, prompt, ids, width) if width else cached_logits(model, prompt, ids)
+                    p = logits.softmax(-1).cpu().numpy()
                 outfile = dest / f'{key}.pt'
                 ev, = engine.collective_rpc('dense_end', args=(str(outfile),))
-                if case != 'fixed':
+                if width:
+                    check_padded(ev, prompt, ids, case, width)
+                elif case != 'fixed':
                     check_events(ev, prompt, ids)
                 else:
                     if ev['ids'] != [prompt + ids[:i] for i in range(len(ids))]:
@@ -102,6 +136,10 @@ def main(size, base, dest):
                               mean_bias_sq=float(np.mean(np.sum((a-b)**2, axis=1))),
                               mean_var_trace=float(np.mean(1-np.sum(a*a, axis=1))),
                               q_sha256=hashlib.sha256(q.tobytes()).hexdigest())
+                if case == 'rollout':
+                    norm, with_graph = check_gradient(model, prompt, ids, width)
+                    record['first_grad_norm'] = norm
+                    record['grad_forward_error'] = gap(with_graph, p)
                 if case == 'repeat':
                     prior = report['cases'][mode+'_rollout']
                     if prior['q_sha256'] != record['q_sha256'] or prior['ids'] != ids:

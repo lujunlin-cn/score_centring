@@ -53,6 +53,29 @@ def record_ids(state, module, args):
     state['ids'].append(args[0].cpu().tolist())
 
 
+def pad_forward(state, original, eos, input_ids, positions, intermediate_tensors=None,
+                inputs_embeds=None, **kwargs):
+    if 'F' not in state['mode']:
+        return original(input_ids, positions, intermediate_tensors, inputs_embeds, **kwargs)
+    if inputs_embeds is not None or intermediate_tensors is not None:
+        raise ValueError('Only token-ID inputs are supported')
+    start = int(positions[0].item())
+    end = start + input_ids.numel()
+    width = state['width']
+    if end > width or positions.cpu().tolist() != list(range(start, end)):
+        raise ValueError('Single sequence exceeds bucket or positions are discontiguous')
+    if start == 0:
+        state['history'] = input_ids.new_full((width,), eos)
+        state['length'] = 0
+    if state['length'] != start:
+        raise ValueError('History mismatch')
+    state['history'][start:end] = input_ids
+    state['length'] = end
+    all_pos = torch.arange(width, device=positions.device, dtype=positions.dtype)
+    hidden = original(state['history'], all_pos, **kwargs)
+    return hidden[start:end].contiguous()
+
+
 class DenseWorker:
     def dense_setup(self, path, width):
         model = self.get_model()
@@ -61,6 +84,7 @@ class DenseWorker:
         table = torch.load(path, map_location='cpu', weights_only=True)
         table = tuple(t.to(model.model.norm.weight.device) for t in table)
         state.update(width=width, layer=0, ids=[], events=[])
+        model.forward = partial(pad_forward, state, model.forward, model.config.eos_token_id)
         model.model.embed_tokens.register_forward_pre_hook(partial(record_ids, state))
         for i, layer in enumerate(model.model.layers):
             layer.self_attn.rotary_emb.forward = partial(rotary, state, table)
