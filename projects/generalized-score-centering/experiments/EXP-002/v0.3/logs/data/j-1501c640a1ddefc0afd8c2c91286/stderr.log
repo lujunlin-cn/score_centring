@@ -1,0 +1,8 @@
+test_fraction_and_unary (__main__.TestCountdown.test_fraction_and_unary) ... ok
+test_reject (__main__.TestCountdown.test_reject) ... ok
+test_solver (__main__.TestCountdown.test_solver) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.015s
+
+OK

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/manifest.json",
+    "sha256": "2cd4ee682ae144293efba401dfc84db0ce7629c5390bcac59d1cdbc309ef81db"
+  },
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/stdout.log",
+    "sha256": "7ca2a4acc17b6c275499a6cd40363db7615a69e55721125ccdcd000bd859d407"
+  },
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/stderr.log",
+    "sha256": "e926c28922928a9ec94a12ba43e7c93481adafa7ea4f75fdc492d82e2db64c1f"
+  },
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/artifacts/data/data_manifest.json",
+    "sha256": "512ceefb08d2f459aad00a87d775127d3716f281b501592816c7e6ec01ea291a"
+  },
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/artifacts/data/weights.json",
+    "sha256": "4f4c862e24523293a523bc7a451341a7108e314bec0dcc6a4ba5f77e4e6e6e53"
+  },
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/artifacts/data/Qwen3-0.6B-Base.json",
+    "sha256": "f9e742fa0f89e9c81d853cfe3df9a0c97597cf1060775f3b8e67a9ec90c49cc0"
+  },
+  {
+    "path": "j-1501c640a1ddefc0afd8c2c91286/artifacts/data/Qwen3-1.7B-Base.json",
+    "sha256": "f9e742fa0f89e9c81d853cfe3df9a0c97597cf1060775f3b8e67a9ec90c49cc0"
+  }
+]

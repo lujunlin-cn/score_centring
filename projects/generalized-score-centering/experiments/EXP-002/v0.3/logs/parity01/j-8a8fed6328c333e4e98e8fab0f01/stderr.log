@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 4405.27it/s]
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 3664.11it/s]
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/local/python3.12.13/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v03-13933ee/parity.py", line 63, in produce
+    conn.send((name, batch, start, seed, torch.cat(ids, 1).cpu().numpy(),
+  File "/usr/local/python3.12.13/lib/python3.12/multiprocessing/connection.py", line 206, in send
+    self._send_bytes(_ForkingPickler.dumps(obj))
+  File "/usr/local/python3.12.13/lib/python3.12/multiprocessing/connection.py", line 420, in _send_bytes
+    self._send(header)
+  File "/usr/local/python3.12.13/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+Traceback (most recent call last):
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v03-13933ee/parity.py", line 157, in <module>
+    result = consume(receiver, out)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v03-13933ee/parity.py", line 104, in consume
+    record(out / 'worker.json', check_worker(prompt))
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/filestorage/hajimi2026/workspaces/exp002-v03-13933ee/parity.py", line 26, in check_worker
+    raise ValueError('Unexpected RUN-002 code')
+ValueError: Unexpected RUN-002 code

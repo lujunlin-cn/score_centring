@@ -123,7 +123,15 @@ def consume(conn, out):
                         preds.append(probabilities(logits))
                         inputs = draws[pos, :, None]
                     p = torch.stack(preds).cpu().numpy()
-                totals.append(compare(q, p, ids))
+                try:
+                    totals.append(compare(q, p, ids))
+                except ValueError as error:
+                    record(out / 'failure.json', dict(model=name, batch=batch, start=start, seed=seed,
+                           prompt=prompt, tokens=tokens, q_sha256=qhash.hexdigest(), error=str(error),
+                           row_max_abs=np.abs(q-p).max(-1).astype(str).tolist(),
+                           q_sums=q.sum(-1, dtype=np.float64).astype(str).tolist(),
+                           p_sums=p.sum(-1, dtype=np.float64).astype(str).tolist()))
+                    raise
                 length = start + CHUNK
                 if length in LENGTHS:
                     metrics = np.concatenate(totals)

@@ -1,0 +1,31 @@
+e364686a86c34e8e8135a74f3e8ef912dcd8f1a3fac10d560d1fcfaaef9cb146  build_data.py
+e8244f93faf3aca72def7f5cb15b088cd269003c05c1a4e1ae6735cdaae02063  countdown.py
+fb7972a2b118dc255f3fa7e4808ee6117960e02e8ebf591f95e8b1a09d7ceb2a  test_countdown.py
+67f190c4171c9709821402afd315d63e526672c5724751e97b15c3061ddc0ac7  model_pins.json
+DP 1000 verified 1000
+DP 2000 verified 2000
+DP 3000 verified 3000
+DP 4000 verified 4000
+DP 5000 verified 5000
+DP 6000 verified 6000
+DP 7000 verified 7000
+DP 8000 verified 8000
+DP 9000 verified 9000
+DP 10000 verified 10000
+DP 11000 verified 11000
+DP 12000 verified 12000
+DP 13000 verified 13000
+DP 14000 verified 14000
+DP 15000 verified 15000
+DP 16000 verified 16000
+DP 17000 verified 17000
+DP 18000 verified 18000
+DP 19000 verified 19000
+DP 20000 verified 20000
+DP 21000 verified 21000
+DP 22000 verified 22000
+DATA 22000 {'train_test': 0, 'train_validation': 0, 'validation_test': 0} [{'old': 'correct', 'current': 'correct', 'unary': False, 'count': 21664}, {'old': 'syntax', 'current': 'correct', 'unary': True, 'count': 336}]
+WEIGHTS Qwen3-0.6B-Base cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba
+WEIGHTS Qwen3-1.7B-Base 6df85b39330e5a425ee36253d0f894e4387e4f0a15b9c53cb467d668e6b3a841
+PROMPT Qwen3-0.6B-Base {'template_sha256': '87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5', 'eos': 151643, 'im_end': 151645, 'prompt': 'Use each of the numbers {numbers} exactly once to make {target}. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags.', 'splits': {'train': {'sha256': '80cba442f67a2a9d6db6e35896d534b8d25aeaa80fbeea9365a2a32cb081032b', 'min': 71, 'max': 85, 'count': 20000}, 'validation': {'sha256': '39e8706f3759aca6f0e5ababbe3556ca653cbbf1cbaba455900eaba66f9e37e8', 'min': 72, 'max': 84, 'count': 1000}, 'test': {'sha256': '04e988a57408752ce2f79ee9ff8f7ea3943993970636e3ae8da94626a93e1f4e', 'min': 72, 'max': 85, 'count': 1000}}, 'example': '<|im_start|>user\nUse each of the numbers 35, 3, 6, 81 exactly once to make 455. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'}
+PROMPT Qwen3-1.7B-Base {'template_sha256': '87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5', 'eos': 151643, 'im_end': 151645, 'prompt': 'Use each of the numbers {numbers} exactly once to make {target}. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags.', 'splits': {'train': {'sha256': '80cba442f67a2a9d6db6e35896d534b8d25aeaa80fbeea9365a2a32cb081032b', 'min': 71, 'max': 85, 'count': 20000}, 'validation': {'sha256': '39e8706f3759aca6f0e5ababbe3556ca653cbbf1cbaba455900eaba66f9e37e8', 'min': 72, 'max': 84, 'count': 1000}, 'test': {'sha256': '04e988a57408752ce2f79ee9ff8f7ea3943993970636e3ae8da94626a93e1f4e', 'min': 72, 'max': 85, 'count': 1000}}, 'example': '<|im_start|>user\nUse each of the numbers 35, 3, 6, 81 exactly once to make 455. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'}

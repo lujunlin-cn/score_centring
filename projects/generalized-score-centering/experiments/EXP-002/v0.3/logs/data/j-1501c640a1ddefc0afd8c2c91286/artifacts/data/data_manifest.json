@@ -1,0 +1,87 @@
+{
+  "source_manifest_sha256": "7344da33d489d747fe17a4cbdd4309854388279517f446e73b2778a0cfd2ca1a",
+  "source": {
+    "generator_revision": "1ac2f636792062624fcaa3a65dcf03772f79ca33",
+    "config": {
+      "min_numbers": 4,
+      "max_numbers": 6,
+      "min_value": 1,
+      "max_value": 100,
+      "min_target": 100,
+      "max_target": 999,
+      "operators": [
+        "+",
+        "-",
+        "*",
+        "/"
+      ],
+      "shuffle": true,
+      "size": 100000,
+      "seed": 2026121101
+    },
+    "python": "3.12.13",
+    "sympy": "1.14.0",
+    "splits": {
+      "train": {
+        "count": 20000,
+        "sha256": "61421b800e4608b4b03cc1c17680ccf9934ca3c578484743ab7bcb3e2499ccbd"
+      },
+      "validation": {
+        "count": 1000,
+        "sha256": "d155429a6f706fb54dc6979e65d87d1befffe46e3c842e9eeb651a363eb12194"
+      },
+      "test": {
+        "count": 1000,
+        "sha256": "095412b867697510bea36aae17314e376af7e2781422d25f218bf6c65bdd0449"
+      }
+    },
+    "source_errors": [],
+    "last_source_index": 22000,
+    "reference_checks": {
+      "correct": 21664,
+      "syntax": 336
+    },
+    "vcpo_size_matched_sha256": "19a2398567c8e16f3df85fb555b75bb109b3c65b3eb3827c73fc377607203f40"
+  },
+  "python": "3.12.13",
+  "proofs": 22000,
+  "last_index": 22000,
+  "unsolved_indices": [],
+  "overlap": {
+    "train_test": 0,
+    "train_validation": 0,
+    "validation_test": 0
+  },
+  "splits": {
+    "train": {
+      "count": 20000,
+      "sha256": "7268e1bf5f3160a703c48e9c5e2303453c8ea6ba81bc3a69edbc5e57beb8b23b"
+    },
+    "validation": {
+      "count": 1000,
+      "sha256": "687786d946a4332a2104d0b76361152a5bb55d51bd6e49239969ed0dc16081b8"
+    },
+    "test": {
+      "count": 1000,
+      "sha256": "686729f6b63e9d1c66ad510a2e0e3b0ad9b396faea449b2b073f9868380183ea"
+    },
+    "vcpo_size_matched": {
+      "count": 9000,
+      "sha256": "5599c9253db5b41d8bd95ec338e5537270d33a1a89df994e8ce430f2ae2eace8"
+    }
+  },
+  "reference_audit": [
+    {
+      "old": "correct",
+      "current": "correct",
+      "unary": false,
+      "count": 21664
+    },
+    {
+      "old": "syntax",
+      "current": "correct",
+      "unary": true,
+      "count": 336
+    }
+  ]
+}
