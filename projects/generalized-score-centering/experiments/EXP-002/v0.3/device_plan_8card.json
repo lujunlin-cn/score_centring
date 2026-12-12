@@ -1,0 +1,20 @@
+{
+  "hardware": "Ascend 910B2",
+  "visible_devices": [0, 1, 2, 3, 4, 5, 6, 7],
+  "preflight_pairs": {
+    "qwen3_0_6b": {"visible": "0,1", "model": "Qwen3-0.6B-Base"},
+    "qwen3_1_7b": {"visible": "2,3", "model": "Qwen3-1.7B-Base"},
+    "qwen3_0_6b_grad": {"visible": "4,5", "model": "Qwen3-0.6B-Base"},
+    "qwen3_1_7b_grad": {"visible": "6,7", "model": "Qwen3-1.7B-Base"}
+  },
+  "formal_training": {
+    "0.6B_sampler": "0",
+    "0.6B_arm_A": "1",
+    "0.6B_arm_B": "2",
+    "1.7B_sampler": "3",
+    "1.7B_arm_A": "4",
+    "diagnostics": ["5", "6"],
+    "orchestrator": "7"
+  },
+  "rule": "ASCEND_RT_VISIBLE_DEVICES is set per process. Local sampler and learner indices remain 0 and 1 within each pair."
+}

@@ -124,12 +124,12 @@ def long_test(name, sampler, learner, batch, matrix, folder, output):
     return results
 
 
-def run(folder, output):
+def run(folder, output, selected_models):
     matrix = verify_matrix(folder)
     output.mkdir()
     result = dict(scalar_grad_error=verify_equivalence(), models={})
     print('SCALAR', result['scalar_grad_error'], flush=True)
-    for name in MODELS:
+    for name in selected_models:
         sampler, learner = load(name, 0), load(name, 1)
         short = short_test(name, sampler, learner, matrix, folder, output)
         info = dict(short=short, oom=[])
@@ -157,5 +157,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('parity', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--model', action='append', choices=MODELS)
     args = parser.parse_args()
-    run(args.parity, args.output)
+    run(args.parity, args.output, tuple(args.model or MODELS))

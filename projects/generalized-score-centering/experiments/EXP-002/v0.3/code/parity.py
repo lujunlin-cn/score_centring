@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import sys
 import time
+import argparse
 
 import numpy as np
 
@@ -17,18 +18,21 @@ BATCHES = (1, 2, 4, 8)
 CHUNK = 16
 
 
-def check_worker(prompt):
+def check_worker(prompt, learner_index, legacy_root=None):
     import torch
-    legacy = Path('../exp003-replay-20261212-01').resolve()
+    legacy = Path(legacy_root or '../exp003-replay-20261212-01').resolve()
     expected = {'worker_ops.py': '6a7e18fef024941ae156c045743b8bd1583805739e593e65651b58a61768059d',
                 'dense_worker.py': '48cd663de0d656a6cb9df7765026c63052a5a9028bb08cca72fcde32f69b98c8'}
+    if not all((legacy / name).is_file() for name in expected):
+        return dict(hashes={}, position_hook='not_available', selected='HF eager cached on both devices',
+                    reason='RUN-002 replay worker was not present on this host')
     if any(sha(legacy / k) != v for k, v in expected.items()):
         raise ValueError('Unexpected RUN-002 code')
     sys.path.insert(0, str(legacy))
     from worker_ops import track_inputs
     results = {}
     for batch in BATCHES:
-        positions = torch.arange(len(prompt), device='npu:1').repeat(batch)
+        positions = torch.arange(len(prompt), device=f'npu:{learner_index}').repeat(batch)
         try:
             track_inputs(dict(mode='NRMA', kv={}), None, (), {'positions': positions})
             results[batch] = 'accepted'
@@ -42,17 +46,17 @@ def check_worker(prompt):
     return dict(hashes=expected, position_hook=results, selected='HF eager cached on both devices')
 
 
-def produce(conn):
-    from policy import MODELS, load, sample, seed_for, torch
+def produce(conn, models, sampler_index):
+    from policy import load, sample, seed_for, torch
     with conn, torch.no_grad():
-        for name in MODELS:
-            model = load(name, 0)
+        for name in models:
+            model = load(name, sampler_index)
             prompt = rows(Path('data') / f'{name}_validation.jsonl')[0]
             for batch in BATCHES:
-                torch.npu.reset_peak_memory_stats(0)
-                inputs = torch.tensor([prompt] * batch, device='npu:0')
+                torch.npu.reset_peak_memory_stats(sampler_index)
+                inputs = torch.tensor([prompt] * batch, device=f'npu:{sampler_index}')
                 seed = seed_for(2026121102, 'parity', name, batch)
-                rng = torch.Generator(device='npu:0').manual_seed(seed)
+                rng = torch.Generator(device=f'npu:{sampler_index}').manual_seed(seed)
                 past = None
                 for start in range(0, max(LENGTHS), CHUNK):
                     ids, weights = [], []
@@ -61,7 +65,7 @@ def produce(conn):
                         ids.append(inputs)
                         weights.append(q)
                     conn.send((name, batch, start, seed, torch.cat(ids, 1).cpu().numpy(),
-                               torch.stack(weights).cpu().numpy(), torch.npu.max_memory_allocated(0)))
+                               torch.stack(weights).cpu().numpy(), torch.npu.max_memory_allocated(sampler_index)))
                 del past
             del model
             torch.npu.empty_cache()
@@ -94,18 +98,18 @@ def compare(q, p, ids):
     return metrics
 
 
-def consume(conn, out):
-    from policy import MODELS, incremental, load, probabilities, torch
+def consume(conn, out, models, sampler_index, learner_index, legacy_root):
+    from policy import incremental, load, probabilities, torch
     summary = []
-    for name in MODELS:
-        model = load(name, 1)
+    for name in models:
+        model = load(name, learner_index)
         prompt = rows(Path('data') / f'{name}_validation.jsonl')[0]
         if not summary:
-            record(out / 'worker.json', check_worker(prompt))
+            record(out / 'worker.json', check_worker(prompt, learner_index, legacy_root))
         for batch in BATCHES:
-            torch.npu.reset_peak_memory_stats(1)
+            torch.npu.reset_peak_memory_stats(learner_index)
             started = time.monotonic()
-            inputs = torch.tensor([prompt] * batch, device='npu:1')
+            inputs = torch.tensor([prompt] * batch, device=f'npu:{learner_index}')
             past = None
             qhash = hashlib.sha256()
             totals, tokens = [], []
@@ -114,7 +118,7 @@ def consume(conn, out):
                 if (model_id, size, offset) != (name, batch, start):
                     raise ValueError('Sampler and learner offsets differ')
                 qhash.update(memoryview(q).cast('B'))
-                draws = torch.from_numpy(ids.T.copy()).to('npu:1')
+                draws = torch.from_numpy(ids.T.copy()).to(f'npu:{learner_index}')
                 tokens.extend(ids.T.tolist())
                 preds = []
                 with torch.no_grad():
@@ -138,7 +142,7 @@ def consume(conn, out):
                     row = dict(model=name, batch=batch, length=length, seed=seed, q_sha256=qhash.hexdigest(),
                                max_abs=float(metrics[..., 0].max()), max_tv=float(metrics[..., 1].max()),
                                max_kl=float(metrics[..., 2].max()), max_row_error=float(metrics[..., 3:].max()),
-                               sampler_peak_bytes=peak, learner_peak_bytes=torch.npu.max_memory_allocated(1),
+                               sampler_peak_bytes=peak, learner_peak_bytes=torch.npu.max_memory_allocated(learner_index),
                                elapsed_s=time.monotonic()-started)
                     summary.append(row)
                     print('PASS', json.dumps(row), flush=True)
@@ -151,21 +155,32 @@ def consume(conn, out):
 
 
 if __name__ == '__main__':
-    out = Path(sys.argv[1])
+    parser = argparse.ArgumentParser()
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--model', action='append', choices=('Qwen3-0.6B-Base', 'Qwen3-1.7B-Base'))
+    parser.add_argument('--sampler-index', type=int, default=0)
+    parser.add_argument('--learner-index', type=int, default=1)
+    parser.add_argument('--legacy-root', type=Path)
+    args = parser.parse_args()
+    from policy import MODELS
+    models = tuple(args.model or MODELS)
+    if args.sampler_index == args.learner_index:
+        raise SystemExit('sampler and learner must use different local NPU indices')
+    out = args.output
     out.mkdir()
     packages = ('torch', 'torch-npu', 'transformers', 'vllm', 'vllm-ascend', 'numpy')
     record(out / 'environment.json', dict(python=sys.version, os=platform.platform(),
            versions={p: importlib.metadata.version(p) for p in packages}))
     ctx = mp.get_context('spawn')
     receiver, sender = ctx.Pipe(duplex=False)
-    worker = ctx.Process(target=produce, args=(sender,))
+    worker = ctx.Process(target=produce, args=(sender, models, args.sampler_index))
     worker.start()
     sender.close()
     try:
-        result = consume(receiver, out)
+        result = consume(receiver, out, models, args.sampler_index, args.learner_index, args.legacy_root)
     finally:
         receiver.close()
         worker.join()
-    if worker.exitcode or len(result) != 32:
+    if worker.exitcode or len(result) != len(models) * 32:
         raise RuntimeError('Partial parity matrix')
     record(out / 'summary.json', result)
