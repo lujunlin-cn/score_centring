@@ -1,0 +1,594 @@
+三、正式实验范围
+
+使用本地官方 Base 权重：
+
+/root/work/filestorage/Qwen3-0.6B-Base
+
+/root/work/filestorage/Qwen3-1.7B-Base
+
+首先核对模型、Tokenizer、配置和权重 SHA-256。
+
+不得静默替换为其他模型。
+
+0.6B 主实验
+
+执行 A/B 配对实验：
+
+A：普通 Policy Gradient Score。
+
+B：Full-Vocabulary Score Centering。
+
+两个训练臂必须满足：
+
+相同初始化权重。
+
+相同 Prompt。
+
+相同 Rollout。
+
+相同采样概率。
+
+相同 Reward。
+
+相同 Advantage。
+
+相同优化器和超参数。
+
+两个训练臂使用独立 Learner 状态。
+
+在同一张 NPU 1 上运行。可以顺序执行前向与反向，但必须分别保留参数和梯度。
+
+1.7B 规模复测
+
+只运行 A 臂。
+
+沿用原协议的较大模型基线复测设计。不要擅自增加 B 臂。
+
+Seed 和训练预算
+
+固定使用：
+
+2026121102
+
+2026121103
+
+2026121104
+
+每个 Seed：
+
+512 个训练 Prompt Group。
+
+64 个 Update。
+
+每个 Update 8 个 Prompt Group。
+
+每个 Prompt Group 8 条 Response。
+
+最大 Response 长度 1,024 Token。
+
+温度 1.0。
+
+完整词表 Multinomial Sampling。
+
+不使用 Top-p、Top-k 或重复惩罚。
+
+Sampler 的行为策略 (q_0) 在每个 Seed 开始时初始化，并冻结 64 个 Update。
+
+0.6B 的 A/B 两臂共享同一批 4,096 条 Response。
+
+1.7B 独立生成同等预算的 Response。
+
+总计：
+
+3 个 0.6B Seed。
+
+3 个 1.7B Seed。
+
+24,576 条正式训练 Response。
+
+不得减少 Seed 数量或 Update 数量。
+
+四、首先修复 Countdown 数据和奖励
+
+这是强制优先级最高的任务。
+
+此前 EXP-002 的 368 条 Response 全部得到零奖励。原始记录显示主要原因是 answer_format。
+
+当前实现要求 <answer>...</answer>，但 Reasoning Gym 官方 Countdown 要求直接输出表达式。
+
+必须修复这一问题。
+
+4.1 Prompt
+
+采用表达式直接输出格式：
+
+使用全部输入数字。
+
+每个数字恰好使用一次。
+
+仅允许 + - * / 和括号。
+
+不得使用等号。
+
+不得输出目标数字。
+
+不得输出解释、Markdown 或 XML 标签。
+
+保留模型官方 Chat Template。
+
+固定 enable_thinking=False。
+
+不要再要求 XML Answer Tag。
+
+4.2 Reward Verifier
+
+重新实现精确表达式验证器。
+
+要求：
+
+使用 Python AST 解析。
+
+使用 fractions.Fraction 精确计算。
+
+支持二元四则运算。
+
+支持一元正负号。
+
+支持括号。
+
+检查输入数字多重集完全一致。
+
+检查结果精确等于目标。
+
+拒绝变量、函数调用、幂运算、等号、文本和非法表达式。
+
+禁止使用浮点近似作为正确答案判据。
+
+正确答案映射为 +1，错误答案映射为 -1。
+
+保留每条 Response 的错误分类。
+
+4.3 数据可解性
+
+此前自定义验证器只接受 336 条上游参考答案，需要彻底审查。
+
+不要直接相信上游参考答案。
+
+使用 EXP-001 的精确枚举思路，实现 Countdown 可解性验证。
+
+对每道题进行有理数动态规划，检查是否存在使用全部输入数字恰好一次的表达式。
+
+只有通过精确可解性检查的题目才能进入正式数据集。
+
+保持原定数据划分：
+
+Train：20,000。
+
+Validation：1,000。
+
+Test：1,000。
+
+VCPO 样本量对照：9,000。
+
+保持原始输入范围和目标范围。
+
+如果 100,000 个候选样本不足以产生 22,000 道有效题目，可以扩大候选生成范围，最多检查 1,000,000 个索引。
+
+不得通过放宽正确答案判据增加数据量。
+
+保存每道题的精确可解性证明表达式、来源索引和语义 ID。
+
+完成数据哈希和交叉划分检查。
+
+五、统一训练目标
+
+严格区分普通 Score 和 Score Centering。
+
+令：
+
+[
+s_t(a)=\nabla_\theta\log p_\theta(a\mid h_t)
+]
+
+A 臂：
+
+[
+g_A= \sum_t A_i s_t(a_t)
+]
+
+B 臂：
+
+[
+g_B=\sum_t A_i
+\left[
+s_t(a_t)-\mathbb E_{a\sim q_0}[s_t(a)\mid h_t]
+\right]
+]
+
+其中：
+
+[
+A_i=R_i-\bar R_{\mathrm{group}}
+]
+
+B 臂必须使用完整词表计算条件中心。
+
+采样分布 (q_0) 必须 detach。
+
+可以采用等价的 Scalar Loss 实现，但必须先通过梯度等价性测试。
+
+建议使用以下等价形式：
+
+[
+\ell_B=
+-A_i\left[
+z_{a_t}-\sum_v q_0(v\mid h_t)z_v
+\right]
+]
+
+其中 (z) 为 Learner Logits。
+
+A 臂使用普通 Log-Probability 目标。
+
+优化器
+
+按照原始 Score Centering 论文的训练设置：
+
+SGD。
+
+Learning Rate：(10^{-2})。
+
+不使用 Momentum。
+
+Weight Decay：0。
+
+每个 Batch 执行一次更新。
+
+保留 EXP-002 原定的每步 8 个 Prompt Group，不要擅自改成原论文的 64 Prompt Batch。
+
+注意：当前模型使用 Base 而非原论文的 Instruct 检查点。必须在报告中明确该差异。
+
+Loss Normalization
+
+必须采用 Token-level Global Normalization：
+
+[
+L=
+-\frac{
+\sum_i A_i\sum_{t=1}^{L_i}f_{i,t}
+}{
+\sum_i L_i
+}
+]
+
+其中 (f_{i,t}) 是对应方法的 Score 项。
+
+不能继续使用当前代码中简单除以 Response 数量的归一化方式。
+
+实现时，每个 Prompt Group 的梯度先进行未归一化累积。
+
+完成一个 Update 的 8 个 Prompt Group 后，再按有效 Response Token 总数缩放梯度。
+
+最后只执行一次 SGD 更新。
+
+六、解决训推数值不一致
+
+EXP-003 RUN-002 已经发现：
+
+Qwen3 原生 vLLM 与 HF 整段前向存在明显差异。
+
+修复后的 vLLM 缓存路径与 HF 缓存增量路径已经达到 (2\times10^{-6}) 门槛。
+
+但是当前 RUN-002 只验证了单序列。
+
+不能直接将单序列 PASS 当成 Batch PASS。
+
+6.1 优先实现路径
+
+优先复用 EXP-003 已通过的缓存增量计算实现。
+
+分别测试：
+
+Batch Size：1、2、4、8。
+
+序列长度：32、128、512、1,024 Token。
+
+两个模型。
+
+完整词表概率。
+
+只有全部满足概率门禁，才允许采用 vLLM 对齐路径。
+
+如果 vLLM 无法通过 Batch 测试，改用 HF 缓存增量路径，同时用于 Sampler 和 Learner。
+
+不要使用 use_cache=False 的整段 Learner 前向代替缓存增量训练。
+
+6.2 概率一致性
+
+必须记录：
+
+[
+\max_v|q_0(v)-p_0(v)|
+]
+
+[
+D_{\mathrm{TV}}(q_0,p_0)
+]
+
+[
+D_{\mathrm{KL}}(q_0|p_0)
+]
+
+以及概率行归一误差。
+
+保留现有 (2\times10^{-6}) 的最大坐标误差门槛。
+
+Sampler 必须将实际用于 Multinomial Sampling 的 FP32 概率保存下来。
+
+禁止重新计算另一份 q 用于 Score Centering。
+
+6.3 完整参数反向传播
+
+这是正式运行前的强制门禁。
+
+Learner 必须使用可微的 KV Cache。
+
+不能对 past_key_values 执行 detach。
+
+验证：
+
+缓存增量前向能够保留计算图。
+
+完整文本模型参数能够获得梯度。
+
+梯度没有 NaN 或 Inf。
+
+A/B 两臂梯度分别正确。
+
+相同初始权重下的 Score Centering 梯度等价性成立。
+
+梯度累积后能够执行真实 SGD 更新。
+
+使用短序列前缀重算作为独立参考，检查缓存增量梯度。
+
+不能只检查第 0 层 Q Projection。
+
+必须检查完整训练参数集合。
+
+6.4 显存优化
+
+优先以一个 Prompt Group 为单位计算。
+
+一个 Prompt Group 的 8 条 Response 共用同一组 Learner 前向计算。
+
+如果 Batch 8 显存不足，可以依次尝试 Batch 4、2、1。
+
+但 Sampler 和 Learner 必须使用相同的微批次计算形状。
+
+不能通过改变采样分布或丢弃全词表概率解决 OOM。
+
+必须记录峰值 HBM。
+
+七、正式运行前的奖励门禁
+
+两个模型分别执行 32 个 Prompt Group 的无更新试验。
+
+每个模型产生 256 条 Response。
+
+要求：
+
+正奖励比例不低于 5%。
+
+混合奖励 Prompt Group 比例不低于 20%。
+
+Verifier 正确识别参考表达式。
+
+A/B 训练目标均能产生有效梯度。
+
+如果失败：
+
+检查 Prompt Template。
+
+检查 Tokenizer 和 Chat Template。
+
+检查 Reward Verifier。
+
+检查模型是否能够按照表达式格式输出。
+
+允许修复格式问题后重新执行一次预检。
+
+禁止在没有奖励信号的情况下启动 64 Update 正式训练。
+
+禁止静默切换模型权重。
+
+八、训练与数据记录
+
+每个 Update 记录：
+
+Seed。
+
+Model。
+
+Prompt Group 数量。
+
+Response 数量。
+
+正确答案数量。
+
+正奖励比例。
+
+混合奖励 Group 数量。
+
+平均 Response 长度。
+
+梯度范数。
+
+参数更新量。
+
+训练耗时。
+
+显存峰值。
+
+q 概率哈希。
+
+每个 Seed 保存：
+
+Base Checkpoint。
+
+Update 16 Checkpoint。
+
+Update 64 Checkpoint。
+
+训练恢复状态。
+
+Prompt Schedule。
+
+Sampler Seed。
+
+Reward 日志。
+
+Rollout 哈希。
+
+至少每 8 个 Update 保存一次恢复检查点。
+
+使用原子写入和 SHA-256 校验。
+
+不要把完整全词表概率永久堆积在磁盘上。每个 Prompt Group 完成梯度计算后即可释放概率缓存。
+
+如果任务中断，必须能够从最近的恢复检查点继续。
+
+恢复后重新生成的 Rollout 必须与历史 Token 和概率哈希一致。
+
+九、完整统计诊断
+
+保留 EXP-002 v0.2 的 H1–H4 定义和统计分析。
+
+重点输出：
+
+数值失配 (q_0-p_0)。
+
+策略失配 (p_0-p_k)。
+
+完整参数梯度能量。
+
+Local Gradient Energy。
+
+跨 Token 协方差项。
+
+Reward-weighted Cross Term。
+
+Full Score 与 Local Score 的方差差异。
+
+(B_{\mathrm{local}})、(B_{\mathrm{full}}) 和普通 Reward Baseline 对比。
+
+Lag 0、16、64 的策略变化。
+
+三个 Seed 的结果和 95% Bootstrap 区间。
+
+保留 v0.2 的诊断组抽样和 1,000 次 Bootstrap 设计。
+
+样本不足的局部梯度统计必须标记为探索性结果。
+
+不得将小样本 Bootstrap 结果描述为确认性证据。
+
+十、运行顺序
+
+严格按照以下顺序执行：
+
+拉取最新仓库并检查 AGENTS.md。
+
+创建 EXP-002 v0.3 协议。
+
+修复数据生成器和 Reward Verifier。
+
+完成两个模型的权重检查。
+
+完成双卡概率一致性测试。
+
+完成缓存增量全参数梯度测试。
+
+完成 32 Prompt Group 奖励预检。
+
+完成 SGD 更新和 Checkpoint 恢复测试。
+
+正式执行 Qwen3-0.6B，三个 Seed，A/B 两臂。
+
+正式执行 Qwen3-1.7B，三个 Seed，A 臂。
+
+完成全部统计诊断。
+
+生成聚合结果。
+
+执行独立结果审计。
+
+更新 tasks.md、README 和实验报告。
+
+提交并 Push 到 GitHub。
+
+不要在完成 0.6B 第一个 Seed 后提前宣布实验完成。
+
+必须完成全部六个 Seed Case。
+
+十一、最终交付
+
+EXP-002 v0.3 目录必须包含：
+
+spec_v0_3.md
+
+protocol_freeze.md
+
+implementation_audit.md
+
+run_manifest.json
+
+metrics.csv
+
+report.md
+
+paired_summary.json
+
+data_manifest.json
+
+checkpoint_manifest.json
+
+logs/
+
+figures/
+
+result_audit.md
+
+同时保留每个模型、每个 Seed 的独立运行目录。
+
+报告必须明确区分：
+
+已验证结果。
+
+未完成实验。
+
+数值异常。
+
+Reward 稀疏问题。
+
+统计不确定性。
+
+工程性能限制。
+
+只有六个 Seed Case 全部完成、原始数据可复核、统计诊断成功，才能将 EXP-002 标记为 COMPLETE。
+
+十二、执行原则
+
+这是一个完整科研实验，不是单纯的代码跑通任务。
+
+优先级：
+
+数学正确性 > 数据与奖励正确性 > 训推一致性 > 统计有效性 > 运行速度。
+
+充分利用两张 910B2。
+
+不要等待我逐步确认每个普通工程操作。
+
+在所有门禁通过后，自动启动正式实验。
+
+遇到真正的阻塞条件时，保留日志、Checkpoint 和错误现场，给出明确的阻塞原因及最小修复方案。
+
+最终目标：交付一份能够独立复现、完整审计的 EXP-002 实验结果。

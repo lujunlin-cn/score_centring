@@ -1,0 +1,4 @@
+* text=auto eol=lf
+requirements.txt -text
+*.gz -text
+*.png -text

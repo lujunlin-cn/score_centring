@@ -25,6 +25,7 @@
 | TASK-019 | EXP-002 首轮正式 Base 执行 | Codex | CANCELLED | 2026-12-11 | `experiments/EXP-002/runs/launch_verification/attempt_020c9cf/` |
 | TASK-020 | EXP-002 训练速度优化与后端验证 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/optimization/` |
 | TASK-021 | EXP-003 Qwen3 Dense 双模型概率与 Score 预检 | Codex | IN_REVIEW | 2026-12-12 | `experiments/EXP-003/preflight/runs/RUN-002/report.md` |
+| TASK-022 | EXP-002 v0.3 Countdown、双卡门禁和六个 Qwen3 Base 训练条件 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/v0.3/` |
 
 ## 当前状态
 
