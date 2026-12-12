@@ -27,14 +27,29 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def manifest_io(operation, *args, **kwargs):
+    # Windows can briefly deny either a read or a rename during atomic publication.
+    for attempt in range(6):
+        try:
+            return operation(*args, **kwargs)
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.02 * 2**attempt)
+
+
 def save_manifest(out, manifest):
     tmp = out / 'run_manifest.tmp'
     tmp.write_text(json.dumps(manifest, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    tmp.replace(out / 'run_manifest.json')
-    print(now(), manifest['stage'], manifest['status'], flush=True)
+    manifest_io(tmp.replace, out / 'run_manifest.json')
+    # The atomic rename commits this status even when the submitting terminal has closed.
+    try:
+        print(now(), manifest['stage'], manifest['status'], flush=True)
+    except (OSError, ValueError):
+        pass
 
 
-def jobs_for(stage, pairs, widths=None):
+def jobs_for(stage, pairs, widths=None, *, parity_dir='parity/merged'):
     for pair in pairs:
         model = pair['model']
         visible = ','.join(map(str, pair['devices']))
@@ -50,7 +65,7 @@ def jobs_for(stage, pairs, widths=None):
         elif stage == 'gradient':
             if 8 not in pair['batches']:
                 continue
-            args = ['gradient_gate.py', 'parity/merged', folder, '--model', model]
+            args = ['gradient_gate.py', parity_dir, folder, '--model', model]
         elif stage == 'reward':
             args = ['reward_gate.py', model, str(pair['reward_start']), str(widths[model]), folder]
         elif stage == 'recovery':
@@ -89,7 +104,7 @@ def interrupt(signum, frame):
     raise SystemExit(128 + signum)
 
 
-def run_parallel(out, stage, jobs):
+def run_parallel(out, stage, jobs, *, check_peer=None):
     children = {}
     try:
         for job in jobs:
@@ -102,6 +117,8 @@ def run_parallel(out, stage, jobs):
                                          start_new_session=os.name == 'posix')
             children[child] = log
         while children:
+            if check_peer is not None:
+                check_peer()
             for child, log in list(children.items()):
                 code = child.poll()
                 if code is None:
@@ -145,10 +162,10 @@ def load_tokenizer(data, name):
     return AutoTokenizer.from_pretrained(weights[name]['path'], local_files_only=True)
 
 
-def verify_rewards(out, jobs):
+def verify_rewards(out, jobs, models=MODELS):
     questions = rows(out / 'data/validation.jsonl')
     summaries = {}
-    for name in MODELS:
+    for name in models:
         groups = []
         prompts = rows(out / 'data' / f'{name}_validation.jsonl')
         for job in jobs:
@@ -209,11 +226,16 @@ def execute(out, plan, manifest):
         save_manifest(out, manifest)
 
 
-def prepare(out):
+def prepare(out, *, models=MODELS, cards=8):
     restore_data(ROOT, out)
     weights = json.loads((out / 'data/weights.json').read_text())
-    for pin in json.loads((CODE / 'model_pins.json').read_text()):
+    pins = json.loads((CODE / 'model_pins.json').read_text())
+    if sorted(Path(pin['path']).name for pin in pins) != sorted(MODELS):
+        raise ValueError('Incomplete model pin list')
+    for pin in pins:
         path = Path(pin['path'])
+        if path.name not in models:
+            continue
         saved = weights[path.name]
         if pin['path'] != saved['path'] or pin['hashes'] != saved['sha256']:
             raise ValueError('Model pins differ from the archive')
@@ -222,20 +244,24 @@ def prepare(out):
                 raise ValueError(f'Changed model input {path / filename}')
     device_info = subprocess.check_output(['npu-smi', 'info'], text=True)
     (out / 'logs/devices.txt').write_text(device_info, encoding='utf-8')
-    if device_info.count('910B2') < 8:
-        raise RuntimeError('Expected eight 910B2 cards. See logs/devices.txt')
+    if device_info.count('910B2') < cards:
+        raise RuntimeError(f'Expected {cards} 910B2 cards. See logs/devices.txt')
     visible = os.environ.get('ASCEND_RT_VISIBLE_DEVICES')
-    if visible and visible != '0,1,2,3,4,5,6,7':
+    if visible and visible != ','.join(map(str, range(cards))):
         raise RuntimeError(f'Conflicting parent device visibility {visible}')
 
 
+def make_manifest(plan, topology):
+    files = [*CODE.glob('*.py'), CODE / 'model_pins.json', ROOT / f'device_plan_{topology}.json',
+             ROOT / f'launch_{topology}_preflight.sh', ROOT / 'spec_v0_3.md', ROOT / 'protocol_freeze.md']
+    return dict(mode='preflight_only', topology=topology, status='RUNNING', stage='prepare', jobs={}, passed=[],
+                started=now(), command=sys.argv, python=sys.version, system=platform.platform(),
+                code={path.relative_to(ROOT).as_posix(): sha(path) for path in sorted(files)},
+                inputs=MANIFESTS, plan=plan, training_updates=0)
+
+
 def run(out, plan):
-    files = [*CODE.glob('*.py'), CODE / 'model_pins.json', ROOT / 'device_plan_8card.json',
-             ROOT / 'launch_8card_preflight.sh', ROOT / 'spec_v0_3.md', ROOT / 'protocol_freeze.md']
-    manifest = dict(mode='preflight_only', status='RUNNING', stage='prepare', jobs={}, passed=[],
-                    started=now(), command=sys.argv, python=sys.version, system=platform.platform(),
-                    code={str(path.relative_to(ROOT)): sha(path) for path in files},
-                    inputs=MANIFESTS, plan=plan, training_updates=0)
+    manifest = make_manifest(plan, '8card')
     out.mkdir(parents=True, exist_ok=False)
     (out / 'logs').mkdir()
     save_manifest(out, manifest)

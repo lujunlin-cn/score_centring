@@ -67,6 +67,37 @@ def group(name, row, index, correct):
                 outcomes=[good] * correct + [bad] * (8 - correct))
 
 
+def fake_workers(out, stage, jobs):
+    for job in jobs:
+        name = job['model']
+        folder = out / job['folder']
+        prompts = rows(out / 'data' / f'{name}_validation.jsonl')
+        args = job['args']
+        if stage == 'parity':
+            sizes = [int(args[i+1]) for i, arg in enumerate(args) if arg == '--batch']
+            fake_parity(folder, name, sizes, prompts[0])
+        elif stage == 'gradient':
+            fake_gradient(folder, name)
+        elif stage == 'reward':
+            if args[3] != '8':
+                raise ValueError('Incorrect replay width')
+            folder.mkdir()
+            questions = rows(out / 'data/validation.jsonl')
+            start = int(args[2])
+            for i in range(start, start + 16):
+                item = group(name, questions[i], i, 1)
+                record(folder / f'group_{i:02d}.json', dict(item, prompt=prompts[i]))
+        elif stage == 'recovery':
+            folder.mkdir()
+            states = {}
+            for arm in arms(name):
+                path = folder / f'{arm}.pt'
+                path.write_bytes(b'fixture')
+                states[arm] = dict(sha256=sha(path), step=dict(valid_tokens=64, delta_l2=0.01))
+            record(folder / 'summary.json', dict(model=name, arms=states, token_counts=[8] * 8,
+                                                 replayed_after_restore=8))
+
+
 class TestEightCard(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -139,33 +170,7 @@ class TestEightCard(unittest.TestCase):
     def test_end_to_end_with_synthetic_worker_outputs(self):
         def workers(out, stage, jobs):
             self.assertEqual(len(jobs), 2 if stage in ('gradient', 'recovery') else 4)
-            for job in jobs:
-                name = job['model']
-                folder = out / job['folder']
-                prompts = rows(out / 'data' / f'{name}_validation.jsonl')
-                args = job['args']
-                if stage == 'parity':
-                    sizes = [int(args[i+1]) for i, arg in enumerate(args) if arg == '--batch']
-                    fake_parity(folder, name, sizes, prompts[0])
-                elif stage == 'gradient':
-                    fake_gradient(folder, name)
-                elif stage == 'reward':
-                    self.assertEqual(args[3], '8')
-                    folder.mkdir()
-                    questions = rows(out / 'data/validation.jsonl')
-                    start = int(args[2])
-                    for i in range(start, start + 16):
-                        item = group(name, questions[i], i, 1)
-                        record(folder / f'group_{i:02d}.json', dict(item, prompt=prompts[i]))
-                else:
-                    folder.mkdir()
-                    states = {}
-                    for arm in arms(name):
-                        path = folder / f'{arm}.pt'
-                        path.write_bytes(b'fixture')
-                        states[arm] = dict(sha256=sha(path), step=dict(valid_tokens=64, delta_l2=0.01))
-                    record(folder / 'summary.json', dict(model=name, arms=states, token_counts=[8] * 8,
-                                                         replayed_after_restore=8))
+            fake_workers(out, stage, jobs)
 
         out = self.path / 'simulated'
         with patch.object(chain, 'prepare', lambda path: restore_data(chain.ROOT, path)), \

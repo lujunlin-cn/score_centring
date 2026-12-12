@@ -37,3 +37,9 @@ GPT 独立审查。协议 `13933ee`，数据与验证器 `37e44e1`，概率实�
 **本地复核通过。** Windows Python 3.11 下复跑两项恢复测试和四阶段合成调度测试。另以 CPU 设备替身和双类别合成目标调用 `accumulate_group`，八组共 192 个有效 token，含一组零优势。微批宽度 1、2、4、8 的 A、B 臂 FP32 累积梯度均与逐条解析计算一致。按总 token 数归一后，每臂四种宽度的更新哈希一致。从磁盘恢复到新实例后再执行一次触发裁剪的 SGD，FP32 master 和 BF16 参数哈希均与连续执行一致。[梯度累积](code/reward_gate.py) · [恢复实现](code/recovery_gate.py) · [恢复测试](code/test_recovery.py)
 
 第四阶段在奖励门禁通过后，每臂执行一次独立验证更新。脚本恢复 learner 并用原冻结 sampler 按种子重放八组。新机仍待验证实际 NPU 前后向、峰值 HBM、完整模型检查点读写及 token 与 q 哈希重放。跨进程中断续训留待正式执行入口核验。[调度器](code/preflight_8card.py)
+
+## 2026-12-13 双机各四卡预检复核（北京时间）
+
+**本地复核通过。** Windows Python 3.11 独立复跑双机专项 10 项，全部通过。两个本地进程用合成结果完成四阶段同步和 32 项概率比较合并。注入概率任务失败后两端均记录 `BLOCKED`，停止于梯度阶段之前。独立注入根清单重命名失败时，节点 0 记录 `BLOCKED`，全局成功清单缺失。原子发布后触发 `BrokenPipeError` 时，两端保留 `NODE_PASSED`，根清单保留 `GATES_PASSED`。节点 1 确认超时或实例不符时单独记录 `confirmation_error.json`。[双机入口](code/preflight_2x4.py) · [清单写入](code/preflight_8card.py) · [双机回归](code/test_preflight_2x4.py)
+
+待换机通知后在两台主机核对共享存储的原子替换、可见延迟与心跳，验证每机四卡映射、异常进程回收及真实 NPU 四阶段门禁。
