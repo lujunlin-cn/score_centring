@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 4234.01it/s]
+2026-12-12 10:49:31,427 - 6382 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.22.1+empty: default 1
+(EngineCore pid=6463) 2026-12-12 10:49:56,352 - 6463 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.22.1+empty: default 1
+(EngineCore pid=6463) `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(EngineCore pid=6463) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=6463) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.72it/s]
+(EngineCore pid=6463) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.72it/s]
+(EngineCore pid=6463) 
+Traceback (most recent call last):
+  File "/root/work/filestorage/hajimi2026/workspaces/exp003-path-20261212-01/path_probe.py", line 138, in <module>
+    main(sys.argv[1], Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve())
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/filestorage/hajimi2026/workspaces/exp003-path-20261212-01/path_probe.py", line 101, in main
+    report['classes'] = engine.apply_model(partial(ops.install, table_path=str(table_path)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/entrypoints/llm.py", line 613, in apply_model
+    return self.llm_engine.apply_model(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/v1/engine/llm_engine.py", line 420, in apply_model
+    return self.collective_rpc("apply_model", args=(func,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/v1/engine/llm_engine.py", line 417, in collective_rpc
+    return self.engine_core.collective_rpc(method, timeout, args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/v1/engine/core_client.py", line 911, in collective_rpc
+    return self.call_utility("collective_rpc", method, timeout, args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/v1/engine/core_client.py", line 848, in call_utility
+    self._send_input(EngineCoreRequestType.UTILITY, (0, call_id, method, args))
+  File "/vllm-workspace/vllm/vllm/v1/engine/core_client.py", line 834, in _send_input
+    msg = (self.core_engine, request_type.value, *self.encoder.encode(request))
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/v1/serial_utils.py", line 171, in encode
+    bufs[0] = self.encoder.encode(obj)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/v1/serial_utils.py", line 222, in enc_hook
+    raise TypeError(
+TypeError: Object of type <class 'functools.partial'> is not serializableSet VLLM_ALLOW_INSECURE_SERIALIZATION=1 to allow fallback to pickle-based serialization.
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

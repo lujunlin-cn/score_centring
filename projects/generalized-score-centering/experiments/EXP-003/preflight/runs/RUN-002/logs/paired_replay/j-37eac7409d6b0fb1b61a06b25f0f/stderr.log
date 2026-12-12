@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 4103.65it/s]
+2026-12-12 11:10:50,307 - 8355 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.22.1+empty: default 1
+(EngineCore pid=8414) 2026-12-12 11:11:15,748 - 8414 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.22.1+empty: default 1
+(EngineCore pid=8414) `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(EngineCore pid=8414) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=8414) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.21it/s]
+(EngineCore pid=8414) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.21it/s]
+(EngineCore pid=8414) 
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 4130.97it/s]
+2026-12-12 11:12:40,699 - 8681 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.22.1+empty: default 1
+(EngineCore pid=8751) 2026-12-12 11:13:05,387 - 8751 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.22.1+empty: default 1
+(EngineCore pid=8751) `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(EngineCore pid=8751) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=8751) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:02<00:00,  2.81s/it]
+(EngineCore pid=8751) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:02<00:00,  2.81s/it]
+(EngineCore pid=8751) 
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

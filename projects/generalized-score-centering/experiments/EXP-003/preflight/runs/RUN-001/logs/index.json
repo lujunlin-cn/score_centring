@@ -1,0 +1,30 @@
+[
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/manifest.json",
+    "sha256": "6148326883ba40b45ecdcdbeeb24c27eaab70a1d4815070d1471eba136a1a6cb"
+  },
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/stdout.log",
+    "sha256": "9d21cac9f139b2616463d2f78fd5dbd5c6200a57973901d55cf40403575f2a9b"
+  },
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/stderr.log",
+    "sha256": "74e925ddbf0ca6b157a86169fb5981331d648d40ae886b0753323eb8804abe94"
+  },
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/artifacts/results/0.6B.json",
+    "sha256": "f40879273f9026e3b25a7b8649be72ff0f0f72f254b59085be12e08ac58d20eb"
+  },
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/artifacts/results/1.7B.json",
+    "sha256": "83df671505c13c7ee5e4e1d33ef6f9a45e2a63c5a9777475a03a50076083e6d1"
+  },
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/artifacts/results/code.sha256",
+    "sha256": "41436cbd7571fa2130dbf98b1c6b27660209f3f152e10193f6c5daca838bf51b"
+  },
+  {
+    "path": "j-291e9f19fb7950a21002d3ddf0c7/artifacts/results/devices.txt",
+    "sha256": "675c8fe7b4d36674e3b59db0da20bb344c5a61f2068e2c578f0cb6643e9d0f43"
+  }
+]

@@ -1,0 +1,74 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>",
+    "<redacted>",
+    "<redacted>"
+  ],
+  "artifacts": [
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01/c/0.6B/summary.json",
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01/c/1.7B/summary.json",
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01/c/code.sha256"
+  ],
+  "boot": "d3f20ced-c9ae-480e-b42e-c589f237fe53",
+  "cwd": "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01",
+  "env_names": [],
+  "exit_code": 0,
+  "fingerprint": "dd889ce2e8574afd73bca4d1fe38c5c6eee4e5d76ece03322c9872d087c68366",
+  "finished_at": "2026-12-12T11:07:52.827+00:00",
+  "host": "dl-8ac854782b5f3462a53fb90760e21e38-r0-c998e6634491-0",
+  "init": "",
+  "instance": "dl-8ac854782b5f3462a53fb90760e21e38-0",
+  "interpreter": "/usr/bin/bash",
+  "job_id": "j-b9d9719ed1659b9ae496dc80b92d",
+  "pid": 7516,
+  "pid_start": "1771500814",
+  "python": "python3",
+  "request_id": "exp003-align-01",
+  "reserved_epoch": 1797073485.1446075,
+  "script_path": null,
+  "script_sha256": null,
+  "signal": null,
+  "started_at": "2026-12-12T11:04:45.543+00:00",
+  "state": "SUCCEEDED",
+  "stderr": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-b9d9719ed1659b9ae496dc80b92d/stderr.log",
+  "stdout": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-b9d9719ed1659b9ae496dc80b92d/stdout.log",
+  "submitted_at": "2026-12-12T11:04:45.144+00:00",
+  "supervisor_pid": 7515,
+  "supervisor_start": "1771500775",
+  "stdout_bytes": 28591,
+  "stderr_bytes": 1998,
+  "files": [
+    {
+      "path": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-b9d9719ed1659b9ae496dc80b92d/stdout.log",
+      "present": true,
+      "bytes": 28591,
+      "sha256": "cd6f5edc7e341ac391bc51e57e4eecc699fd32845ba0a5d3933968a3376570b4"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-b9d9719ed1659b9ae496dc80b92d/stderr.log",
+      "present": true,
+      "bytes": 1998,
+      "sha256": "b410cf09a57cc4f7877aa3e976568fe9a0660cb212fa11b833e441b85f035115"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01/c/0.6B/summary.json",
+      "present": true,
+      "bytes": 23545,
+      "sha256": "4c9723e72a12fef21e65e2351d3c0ce729f7a9fe2cddeef0476f34d491a4d63f"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01/c/1.7B/summary.json",
+      "present": true,
+      "bytes": 23506,
+      "sha256": "80251c6ad2d278616d33ee0fdf8ed73158964026cc6f9eab9788b3d477289111"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-align-20261212-01/c/code.sha256",
+      "present": true,
+      "bytes": 396,
+      "sha256": "21fc2deb161db8e94f108ed3efa86b3398c636ec4edc3406ce0a17cd1c4b55d1"
+    }
+  ],
+  "complete": true
+}

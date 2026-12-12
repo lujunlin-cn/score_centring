@@ -1,0 +1,26 @@
+[
+  {
+    "path": "j-a0bca1bc741de1a2cc0cb61b3737/manifest.json",
+    "sha256": "668c8b62f81ed8a08b882077b8125a10b3b31894858c50ad6dd9e1b8e0e528ec"
+  },
+  {
+    "path": "j-a0bca1bc741de1a2cc0cb61b3737/stdout.log",
+    "sha256": "786b608c5abd3a9c9e9288afaeff52fbdfc3d3d245c027d14a39df3e6a9727b8"
+  },
+  {
+    "path": "j-a0bca1bc741de1a2cc0cb61b3737/stderr.log",
+    "sha256": "b7813eb96938d56b9c26eb0aa19673b825887d6945cc4c6ab5a2e9728436d1c4"
+  },
+  {
+    "path": "j-a0bca1bc741de1a2cc0cb61b3737/artifacts/final/0.6B/summary.json",
+    "sha256": "5d3986538ac088af13fabb1a7de930ced279282e5c7a69eee20cc60ac5e03e18"
+  },
+  {
+    "path": "j-a0bca1bc741de1a2cc0cb61b3737/artifacts/final/1.7B/summary.json",
+    "sha256": "6cc6f9c59000ed0ab0df7efdfcd30fa838d8e70dae045572ab49bb3965bb23a5"
+  },
+  {
+    "path": "j-a0bca1bc741de1a2cc0cb61b3737/artifacts/final/code.sha256",
+    "sha256": "aaf27246b6074568c834ef4ed54b0453707f696276ea2be1144dfda610ab9194"
+  }
+]

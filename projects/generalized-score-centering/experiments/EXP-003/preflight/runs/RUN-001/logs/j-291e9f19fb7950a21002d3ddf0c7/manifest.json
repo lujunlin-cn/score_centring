@@ -1,0 +1,79 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>"
+  ],
+  "artifacts": [
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/0.6B.json",
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/1.7B.json",
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/code.sha256",
+    "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/devices.txt"
+  ],
+  "boot": "d3f20ced-c9ae-480e-b42e-c589f237fe53",
+  "cwd": "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01",
+  "env_names": [],
+  "exit_code": 0,
+  "fingerprint": "01ec94da3b07424d5fca225ee69a2be6fc8762260359bb96011a106299b077f0",
+  "finished_at": "2026-12-12T10:37:50.649+00:00",
+  "host": "dl-8ac854782b5f3462a53fb90760e21e38-r0-c998e6634491-0",
+  "init": "",
+  "instance": "dl-8ac854782b5f3462a53fb90760e21e38-0",
+  "interpreter": "/usr/bin/bash",
+  "job_id": "j-291e9f19fb7950a21002d3ddf0c7",
+  "pid": 4235,
+  "pid_start": "1771314609",
+  "python": "python3",
+  "request_id": "exp003-dense-20261212-01",
+  "reserved_epoch": 1797071623.0869224,
+  "script_path": null,
+  "script_sha256": null,
+  "signal": null,
+  "started_at": "2026-12-12T10:33:43.493+00:00",
+  "state": "SUCCEEDED",
+  "stderr": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-291e9f19fb7950a21002d3ddf0c7/stderr.log",
+  "stdout": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-291e9f19fb7950a21002d3ddf0c7/stdout.log",
+  "submitted_at": "2026-12-12T10:33:43.086+00:00",
+  "supervisor_pid": 4234,
+  "supervisor_start": "1771314570",
+  "stdout_bytes": 29331,
+  "stderr_bytes": 2292,
+  "files": [
+    {
+      "path": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-291e9f19fb7950a21002d3ddf0c7/stdout.log",
+      "present": true,
+      "bytes": 29331,
+      "sha256": "9d21cac9f139b2616463d2f78fd5dbd5c6200a57973901d55cf40403575f2a9b"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/hx-state/5833e8aed1a329b24e11/jobs/j-291e9f19fb7950a21002d3ddf0c7/stderr.log",
+      "present": true,
+      "bytes": 2292,
+      "sha256": "74e925ddbf0ca6b157a86169fb5981331d648d40ae886b0753323eb8804abe94"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/0.6B.json",
+      "present": true,
+      "bytes": 43344,
+      "sha256": "f40879273f9026e3b25a7b8649be72ff0f0f72f254b59085be12e08ac58d20eb"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/1.7B.json",
+      "present": true,
+      "bytes": 43639,
+      "sha256": "83df671505c13c7ee5e4e1d33ef6f9a45e2a63c5a9777475a03a50076083e6d1"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/code.sha256",
+      "present": true,
+      "bytes": 325,
+      "sha256": "41436cbd7571fa2130dbf98b1c6b27660209f3f152e10193f6c5daca838bf51b"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/workspaces/exp003-dense-20261212-01/results/devices.txt",
+      "present": true,
+      "bytes": 1881,
+      "sha256": "675c8fe7b4d36674e3b59db0da20bb344c5a61f2068e2c578f0cb6643e9d0f43"
+    }
+  ],
+  "complete": true
+}
