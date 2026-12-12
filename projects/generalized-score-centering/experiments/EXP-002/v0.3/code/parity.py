@@ -19,7 +19,7 @@ CHUNK = 16
 
 def check_worker(prompt):
     import torch
-    legacy = Path('../exp003-align-20261212-02').resolve()
+    legacy = Path('../exp003-replay-20261212-01').resolve()
     expected = {'worker_ops.py': '6a7e18fef024941ae156c045743b8bd1583805739e593e65651b58a61768059d',
                 'dense_worker.py': '48cd663de0d656a6cb9df7765026c63052a5a9028bb08cca72fcde32f69b98c8'}
     if any(sha(legacy / k) != v for k, v in expected.items()):
