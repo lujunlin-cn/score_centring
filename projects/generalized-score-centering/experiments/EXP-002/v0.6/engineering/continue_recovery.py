@@ -35,6 +35,12 @@ END = datetime(2026, 12, 15, 6, tzinfo=timezone.utc)
 ORIGINAL = WORK/'workspaces'/GATE
 
 
+# Both containers were recreated under the same development environment on December 14.
+# Historical evidence is still checked against the original hosts by handoff().
+RESUMED_HOSTS = ('dl-498b8f9679563a3282887d38768de58a-r0-2d1e85c847f3-0',
+                 'dl-498b8f9679563a3282887d38768de58a-worker-2d1e85c847f3-0')
+
+
 def check_time():
     if not START <= datetime.now(timezone.utc) < END:
         raise RuntimeError('Outside the December 14–15 Beijing allocation')
@@ -147,7 +153,8 @@ def inputs(deployment=ROOT):
     return dict(previous_freeze=PIN, snapshot=SNAPSHOT_SHA, original=str(ORIGINAL),
                 original_nodes=inventory, commit=manifest['commit'], deployment=str(deployment),
                 release_sha256=sha(deployment/'release.json'),
-                hosts=original['hosts'], start=START.isoformat(), deadline=END.isoformat(),
+                original_hosts=original['hosts'], hosts=list(RESUMED_HOSTS),
+                start=START.isoformat(), deadline=END.isoformat(),
                 environment=dict(OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='1',
                                  HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1'),
                 commands=[[str(deployment/'code/continue_recovery.py'), str(node), '<freeze_sha256>']
