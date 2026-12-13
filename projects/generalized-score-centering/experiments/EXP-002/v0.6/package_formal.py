@@ -30,10 +30,16 @@ def package(revision, output):
     if b'verify_completed_g03' in files['code/run_experiment.py']:
         for module in ('kv_replay', 'graph_sampling', 'parallel_sampling','verified_g03','test_verified_g03'):
             files[f'code/{module}.py'] = git('cat-file','blob',tree+f'/engineering/{module}.py')
+        if b'continue_recovery' in files['code/run_experiment.py']:
+            for module in ('continue_recovery', 'inspect_recovery', 'overlap_recovery', 'test_continue_recovery'):
+                files[f'code/{module}.py'] = git('cat-file', 'blob', tree+f'/engineering/{module}.py')
         files = dict(sorted(files.items()))
     hashes = {name: digest(raw) for name, raw in files.items()}
     release = json.dumps(dict(commit=commit, files=hashes), indent=2).encode() + b'\n'
     files['release.json'] = release
+    if 'code/continue_recovery.py' in files:
+        # Input archive is independently pinned by inspect_recovery and kept outside the source manifest.
+        files['g03_confirmation_b.tar.gz'] = git('cat-file', 'blob', tree+'/logs/g03_confirmation_b.tar.gz')
     with tarfile.open(output, 'x:gz') as tar:
         for name, raw in files.items():
             entry = tarfile.TarInfo(name)

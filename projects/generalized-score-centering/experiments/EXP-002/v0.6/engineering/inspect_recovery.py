@@ -29,6 +29,12 @@ def frozen_inputs(snapshot, node, workspace):
     fixed = {name for name in entries if name.startswith('reward/')}
     if workspace is not None:
         current = {f.relative_to(workspace).as_posix() for f in (workspace/'reward').rglob('*') if f.is_file()}
+        # The sampler opens these two zero-byte flock handles. Snapshot B carries the payloads.
+        for pair in ('pair_0_1', 'pair_2_3'):
+            lock = f'reward/{pair}/.overlap.lock'
+            path = workspace/lock
+            if lock in current and not path.is_symlink() and path.stat().st_size == 0:
+                current.remove(lock)
         if current != fixed:
             raise ValueError(f'Changed confirmation file set on node {node}')
         for name in sorted(fixed | {'inheritance.json'}):

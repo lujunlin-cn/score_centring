@@ -1,5 +1,6 @@
 """Freeze the exact dual-node gate evidence before running the six seed cases."""
 import argparse
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import importlib.metadata
 import math
@@ -140,6 +141,9 @@ def settings(args, evidence):
         raise RuntimeError('Git release does not match deployed source')
     commands = [[str(ROOT / 'launch_experiment.sh'), '--gates', args.gates, '--run-id', args.run_id,
                  '--commit', args.commit, '--release-sha256', args.release_sha256, '--node', str(i)] for i in (0, 1)]
+    if recovery_pin := evidence.get('provenance', {}).get('recovery_freeze'):
+        for command in commands:
+            command.extend(['--recovery-freeze-sha256', recovery_pin])
     return dict(protocol='EXP-002/v0.6', git=args.commit, code=files, inputs=MANIFESTS,
                 release_sha256=args.release_sha256, commands=commands, devices='0,1',
                 gates=evidence, seeds=list(SEEDS), models=list(MODELS), updates=64, groups_per_step=8,
@@ -188,7 +192,12 @@ def prepare(args, root):
     if validate_model(selected) != weights[name]:
         raise RuntimeError('Model changed after preflight')
     from verified_g03 import verify_gates as verify_completed_g03
-    evidence = verify_completed_g03(WORK / 'workspaces' / args.gates, tokenizers)
+    gate_root = WORK / 'workspaces' / args.gates
+    if args.recovery_freeze_sha256:
+        from continue_recovery import validate_result
+        evidence = validate_result(gate_root, tokenizers, args.recovery_freeze_sha256)
+    else:
+        evidence = verify_completed_g03(gate_root, tokenizers)
     if evidence['hosts'][args.node] != socket.gethostname():
         raise RuntimeError('Wrong execution host')
     freeze = settings(args, evidence)
@@ -232,15 +241,41 @@ def run(args, root, freeze, tokenizer):
         aggregate(root)
 
 
+def wait_for_main(root, freeze, *, timeout=1800):
+    """Use the held coordinator lock to distinguish an active run from an abandoned attempt."""
+    import fcntl
+    handoff = root/'node_0_verified.json'
+    deadline = time.monotonic() + timeout
+    seen = False
+    with (root/'node_0.lock').open('a') as owner:
+        while not handoff.exists():
+            try:
+                fcntl.flock(owner, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                seen = True
+            else:
+                fcntl.flock(owner, fcntl.LOCK_UN)
+                if handoff.exists():
+                    break
+                if seen or time.monotonic() >= deadline:
+                    raise RuntimeError('Main coordinator exited or failed to start before verified handoff')
+            time.sleep(2)
+    if read(handoff)['freeze'] != digest(encode(freeze)):
+        raise ValueError('Stale node handoff')
+
+
 def main():
     import fcntl
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gates', required=True)
+    parser.add_argument('--recovery-freeze-sha256')
     parser.add_argument('--run-id', required=True)
     parser.add_argument('--node', type=int, choices=(0, 1), required=True)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--release-sha256', required=True)
     args = parser.parse_args()
+    if args.recovery_freeze_sha256 is not None and not re.fullmatch('[a-f0-9]{64}', args.recovery_freeze_sha256):
+        parser.error('Invalid recovery freeze digest')
     if (not re.fullmatch(r'[a-zA-Z0-9_-]+', args.run_id)
             or not re.fullmatch(r'exp002-v06-2x4-[a-zA-Z0-9_-]+', args.gates)
             or not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}', args.commit)
@@ -248,7 +283,11 @@ def main():
         parser.error('Invalid frozen run identity')
     root = WORK / 'runs' / args.run_id
     root.mkdir(parents=True, exist_ok=True)
-    with (root / f'node_{args.node}.lock').open('a') as lock:
+    window = nullcontext()
+    if args.recovery_freeze_sha256:
+        from continue_recovery import allocation_timer
+        window = allocation_timer()
+    with window, (root / f'node_{args.node}.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         attempt = root / 'attempts' / uuid.uuid4().hex
         attempt.mkdir(parents=True)
@@ -258,10 +297,7 @@ def main():
             freeze, tokenizer = prepare(args, root)
             handoff = root / 'node_0_verified.json'
             if args.node == 1:
-                while not handoff.exists():
-                    time.sleep(20)
-                if read(handoff)['freeze'] != digest(encode(freeze)):
-                    raise ValueError('Stale node handoff')
+                wait_for_main(root, freeze)
             with (root / 'execution.lock').open('a') as execution:
                 fcntl.flock(execution, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 run(args, root, freeze, tokenizer)
