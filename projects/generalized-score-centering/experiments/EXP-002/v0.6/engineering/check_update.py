@@ -11,7 +11,10 @@ import threading
 import time
 from unittest.mock import patch
 
-os.environ.update(ASCEND_RT_VISIBLE_DEVICES='2,3', EXP002_PAIR='2,3', OMP_NUM_THREADS='4',
+PAIR = os.environ.get('GSC_PROBE_PAIR', '2,3')
+if PAIR not in ('0,1', '2,3'):
+    raise ValueError('Unknown physical pair')
+os.environ.update(ASCEND_RT_VISIBLE_DEVICES=PAIR, EXP002_PAIR=PAIR, OMP_NUM_THREADS='4',
                   OPENBLAS_NUM_THREADS='1', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
 BASE = Path('/root/work/hajimi2026/releases')
 CODE = BASE / 'gsc06-formal-2210709/code'
@@ -29,11 +32,23 @@ from training import take_step
 from kv_replay import prefix_replay, accumulate_prefix
 
 
+def available(state):
+    if state['host'] != socket.gethostname() or state['status'] != 'RUNNING':
+        return False
+    if state['stage'] == 'recovery':
+        return PAIR == '2,3'
+    if state['stage'] != 'gradient':
+        return False
+    if PAIR == '0,1' and 'gradient' not in state['passed']:
+        return False
+    return not any((GATE / 'node_0/gradient/pair_0_1').glob('*_B_long.json'))
+
+
 def check_spare_pair():
     while True:
         try:
             record = json.loads((GATE / f'node_{NODE}/run_manifest.json').read_text())
-            if record['stage'] not in ('gradient','recovery') or record['status'] != 'RUNNING':
+            if not available(record):
                 print('RELEASE_SPARE_PAIR', flush=True)
                 os._exit(3)
         except Exception:
@@ -107,15 +122,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('width',type=int,choices=(1,2))
     parser.add_argument('tag',choices=('a','b','c'))
+    parser.add_argument('--model-index', type=int, default=NODE, choices=(0, 1))
     args = parser.parse_args()
     state = json.loads((GATE/f'node_{NODE}/run_manifest.json').read_text())
-    if state['host'] != socket.gethostname() or state['stage'] not in ('gradient', 'recovery'):
+    if not available(state):
         raise RuntimeError('Spare pair required')
+    print('HOST', socket.gethostname(), 'PAIR', PAIR, flush=True)
     threading.Thread(target=check_spare_pair,daemon=True).start()
     os.chdir(GATE / f'node_{NODE}')
-    folder = GATE.parents[1] / f'engineering-sgd-{NODE}-{args.width}-{args.tag}'
+    folder = GATE.parents[1] / f'engineering-sgd-{args.model_index}-{args.width}-{args.tag}'
     folder.mkdir()
-    name = MODELS[NODE]
+    name = MODELS[args.model_index]
     source = GATE / 'parity/merged'
     matrix = verify_matrix(source)
     sampler = load(name,0)
