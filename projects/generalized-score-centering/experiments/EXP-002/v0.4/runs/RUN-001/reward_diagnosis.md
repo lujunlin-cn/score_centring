@@ -6,7 +6,7 @@
 
 ## 原论文做了什么
 
-对照 Marek 等《Score Centering Stabilizes Off-Policy Reinforcement Learning》arXiv 2609.20807v1 的 §2.2、§5 与附录 A.1，以及作者仓库 `martin-marek/score-centering` 提交 `fdca22b19793babdf08e33e5ba51537e82cbed2f`。表中的模板、数据生成与判分细节来自公开代码。题目统计是本次重建所得。
+对照 Marek 与 Ryabinin《Score Centering Stabilizes Off-Policy Reinforcement Learning》arXiv 2609.20807v1 的图 2、§5、附录 A.4 与 B.1 至 B.3，以及作者仓库 `martin-marek/score-centering` 提交 `fdca22b19793babdf08e33e5ba51537e82cbed2f`。表中的模板、数据生成与判分细节来自公开代码。题目统计是本次重建所得。
 
 | 环节 | 作者论文和发布代码 | EXP-002 v0.4 |
 |---|---|---|
@@ -15,6 +15,7 @@
 | 对话与输出 | system + user，指示在 `<think>` 中写过程，最后用 `<answer>` 包住算式，并提供格式示例。模板参数 `enable_thinking=False` | 单条 user，同样关闭模板思考模式，要求直接生成裸表达式，整条响应参与评分 |
 | 验证器 | 取最后一对完整答案标签的内容，审核字符、运算和数字多重集，目标绝对误差小于 `1e-9`。环境输出 0/1 | 整条可见文本经 AST 白名单验证，使用 `Fraction` 精确相等，正负一奖励 |
 | 优势 | 1.7B 比较三种奖励方式。组中心化模式先映射为正负一，再减组均值 | 采用该组中心化方式，两臂共享轨迹和优势 |
+| Score Centering | 论文主比较使用 `k=128` 近似条件中心，尾部质量单独处理，消融见附录 A.4。采样仍使用全词表 logits | B 臂计算全词表条件中心 |
 | 采样与预算 | 对 logits 作 categorical 抽样。每题 8 条，每步 64 题。0.6B 的序列总长 512，1.7B 的序列总长 1024，均包含提示。0.6B 两个 sweep 为 300 和 1200 步，1.7B 为 600 步 | 温度 1 的全词表抽样，每题 8 条，每步 8 题，响应上限 1024，计划每种子 64 步 |
 | 优化与失配 | SGD 0.01。1.7B 比较带噪声的在线和离线策略，0.6B 涉及权重噪声、量化和陈旧策略 | SGD 0.01，固定初始采样策略，按滞后步分析 H1 至 H4 |
 
