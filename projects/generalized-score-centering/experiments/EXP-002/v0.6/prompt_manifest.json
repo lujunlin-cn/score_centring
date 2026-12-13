@@ -1,0 +1,123 @@
+{
+  "enable_thinking": false,
+  "add_generation_prompt": true,
+  "eos": 151645,
+  "upstream_extra_leading_spaces": 1,
+  "upstream_user_sha256": "f29f7684338e67b9197e55f32125e40ebb5a295f3621498cdb9005e94efb3fdb",
+  "actual_user_sha256": "b7fcf94f54d4ea3eb29af716bf413e5b8519a1b60e38f902fabc195b84a6fad9",
+  "system_sha256": "a2f3a71a81293a6329f56c6d5066c90de381d87ff4196c8b421f35471ee94db1",
+  "cells": {
+    "A": {
+      "source": "rg",
+      "interface": "bare",
+      "templates": [
+        {
+          "role": "user",
+          "content": "Use each of the numbers {numbers} exactly once to make {target}. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags."
+        }
+      ],
+      "messages_sha256": "a3cda0f9f0ae4ed44edc73e83af125d4d2277b857c5707b30f2ec7d2a3fc5326"
+    },
+    "B": {
+      "source": "rg",
+      "interface": "tags",
+      "templates": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. You first thinks about the reasoning process in the mind and then provides the user with the answer."
+        },
+        {
+          "role": "user",
+          "content": "Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Show your work in <think> </think> tags. And return the final answer in <answer> </answer> tags, for example <answer> (1 + 2) / 3 </answer>."
+        }
+      ],
+      "messages_sha256": "4d0eeb475d40f94947cc8211cbc2ca2e2cd2cb6b2d3643b45d8fb09c724c387a"
+    },
+    "C": {
+      "source": "author",
+      "interface": "bare",
+      "templates": [
+        {
+          "role": "user",
+          "content": "Use each of the numbers {numbers} exactly once to make {target}. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags."
+        }
+      ],
+      "messages_sha256": "6d544e6680eb2c62bba3f195eb8cd97c29ae2fd3e517b6b330d69205de615e04"
+    },
+    "D": {
+      "source": "author",
+      "interface": "tags",
+      "templates": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. You first thinks about the reasoning process in the mind and then provides the user with the answer."
+        },
+        {
+          "role": "user",
+          "content": "Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Show your work in <think> </think> tags. And return the final answer in <answer> </answer> tags, for example <answer> (1 + 2) / 3 </answer>."
+        }
+      ],
+      "messages_sha256": "9721fa16e6595a11d36992dbfc18f5f19cd7d921e97131ee1834585ea0656223"
+    },
+    "P0": {
+      "source": "author",
+      "interface": "bare",
+      "templates": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant."
+        },
+        {
+          "role": "user",
+          "content": "Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Do not show your work. Return the final arithmetic expression alone without tags."
+        }
+      ],
+      "messages_sha256": "7de28cb4bb46473bc524a047b58459e5773d10d73796b2e018d39931efb99d67"
+    },
+    "P1": {
+      "source": "author",
+      "interface": "tags",
+      "templates": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant."
+        },
+        {
+          "role": "user",
+          "content": "Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Do not show your work. Return the final arithmetic expression in <answer> </answer> tags."
+        }
+      ],
+      "messages_sha256": "5af5506c124dd1d59a5a9c3c65283a112f19a7d2ecda56c084a59fe63c9201e6"
+    },
+    "P2": {
+      "source": "author",
+      "interface": "suffix",
+      "templates": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant."
+        },
+        {
+          "role": "user",
+          "content": "Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Show your work in <think> </think> tags. Return the final arithmetic expression alone without tags."
+        }
+      ],
+      "messages_sha256": "4bbe7cbe1138cf54c08e13326942c2b1415626ac97e053fe5e845b8d6ea46337"
+    },
+    "P3": {
+      "source": "author",
+      "interface": "tags",
+      "templates": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant."
+        },
+        {
+          "role": "user",
+          "content": "Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Show your work in <think> </think> tags. Return the final arithmetic expression in <answer> </answer> tags."
+        }
+      ],
+      "messages_sha256": "6631f45e71098c597983d6d3fd19b46c9bf8300b47e9802063c93c764a6e8b7a"
+    }
+  }
+}

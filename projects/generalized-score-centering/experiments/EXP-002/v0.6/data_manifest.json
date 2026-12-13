@@ -1,0 +1,128 @@
+{
+  "generator": {
+    "commit": "fdca22b19793babdf08e33e5ba51537e82cbed2f",
+    "source_sha256": "520c6fc0202b194bafe4fcc0b16fdb4c0cd02c30d5f007d02fb4d2229e4fe901",
+    "seed": 0,
+    "max_tries": 200,
+    "exact_matches": 20000,
+    "compared": [
+      "numbers",
+      "target",
+      "solution",
+      "rng_state"
+    ]
+  },
+  "rg_archive_sha256": "54345def575a7859f0a634acf38707abcc65e9f494d81f5df743c799dd04b893",
+  "rg": {
+    "count": 22000,
+    "semantic_ids": 22000,
+    "duplicates": 0,
+    "repeated_ids": {},
+    "ordered_duplicates": 0,
+    "operands": {
+      "5": 7407,
+      "4": 7211,
+      "6": 7382
+    },
+    "targets": [
+      100,
+      240.0,
+      999
+    ],
+    "target_below_100": 0,
+    "add_sub_only": 8361,
+    "solved": 22000,
+    "sha256": "d7d13ef9454b274e47eafbbe476f8c96cd0aa71a6eb5e049b3e0994fc23f653c"
+  },
+  "author": {
+    "count": 20000,
+    "semantic_ids": 19997,
+    "duplicates": 3,
+    "repeated_ids": {
+      "c2ffcf380215d72a4ee24ada0b21cbf53be5f75c2b40ff1b9dc8e5f7fb94c449": 2,
+      "0a3e900064d9cc61f1770174cc3ee7f0dcd0a8f7732b36038ed84031b51c147d": 2,
+      "376dc5599b56db9dcf6639b1fca424454db6bd27e107c9d25a386098050aab07": 2
+    },
+    "ordered_duplicates": 0,
+    "operands": {
+      "4": 20000
+    },
+    "targets": [
+      1,
+      124.0,
+      1000
+    ],
+    "target_below_100": 8231,
+    "add_sub_only": 12571,
+    "solved": 20000,
+    "sha256": "3f89f2f0b3e3aebd705324179f488bafe006331a7593eebe27a9f4cd7c2bbfc5"
+  },
+  "splits": {
+    "rg_train": {
+      "count": 20000,
+      "sha256": "7268e1bf5f3160a703c48e9c5e2303453c8ea6ba81bc3a69edbc5e57beb8b23b",
+      "ids_sha256": "a938f5bd5e0f520eb2d51ff0fa0aafafb89b0fd4f477d4943e4d5c790b061732"
+    },
+    "rg_test": {
+      "count": 1000,
+      "sha256": "686729f6b63e9d1c66ad510a2e0e3b0ad9b396faea449b2b073f9868380183ea",
+      "ids_sha256": "8cd63f879425c2ab706752f23aff2c6382bdef609c371893f26a5e4873dfdbb9"
+    },
+    "rg_screen": {
+      "count": 32,
+      "sha256": "6043c473b76f05073c92cc940b0477d86e4b33d73024d98965c479f15121320b",
+      "ids_sha256": "c04c091b862d66a7fcb54ece5f36ecf8aeae33b5eccf8663591928ddec179713"
+    },
+    "rg_ablate": {
+      "count": 32,
+      "sha256": "1a23894ad2017145cd5b9a0ad88a4b791327b5d4dd7d84d18b244de5eca3e0b5",
+      "ids_sha256": "37142cce84781eec5d72e2624cac478cb3384b1b9502c670218ff282ed8248eb"
+    },
+    "rg_reward": {
+      "count": 32,
+      "sha256": "81efdb9f753b9d860a4b6ead318fedb0076dae61075df07f03a02b7a34bd0d27",
+      "ids_sha256": "75d7e6f6641a7b737ac9662ae2a140e88aa86cd619beb64eeb18d56d22043ddd"
+    },
+    "rg_smoke": {
+      "count": 1,
+      "sha256": "b2dbe194ae9a4cacdecd509c9a826745081b379684479bb79c3a28fc1f1222af",
+      "ids_sha256": "9046508d3228d19084bc24de3461f37c325a054779ff7e08cddd5730acfd94c2"
+    },
+    "author_screen": {
+      "count": 32,
+      "sha256": "22919b5223112c288171b68c12934bbab5d6ff6c6ad665a12551bab2144819b2",
+      "ids_sha256": "d24ea2a564ab4583f0fba5dbd7d589392bbd0cd2c599920f1c5f2b613f68cee6"
+    },
+    "author_ablate": {
+      "count": 32,
+      "sha256": "69218f5282b6cfa7e20f9af1dbb574f03f524eab095bac9294a64d915c8d401a",
+      "ids_sha256": "cfe384ba625b62dab163b4fd32b98692f32d2a8c3989deee3e6dbfcf5df6aacc"
+    },
+    "author_reward": {
+      "count": 32,
+      "sha256": "346c18e2d33208f561baa9b6b561254e5addeb55b19cb9cedb5a99cc4f7b84c7",
+      "ids_sha256": "4bb875933198b04f68178af063417707ada85a2500b81022c50301a7d6b9bf63"
+    },
+    "author_smoke": {
+      "count": 1,
+      "sha256": "89abaa2500fd3ad088b41af183afda9547348cb6ef3dd1842c573437627f2fd2",
+      "ids_sha256": "d19ae52a93d917b030bead3d4bbfb32fef887a6e15798764de8918a2b850aacd"
+    },
+    "author_test": {
+      "count": 1000,
+      "sha256": "32cc59dcc0a66e0d77150c2ba6462276ce64c1f9445a3610b62bbed082c60e31",
+      "ids_sha256": "5990ff996e1dab7b682ad69ce69f01df524d95545914dc8add7b1422c853d1d4"
+    },
+    "author_train": {
+      "count": 18897,
+      "sha256": "fe294963e30e7e324c3567443ae787b60447700ffbfba8099097ab36059b080b",
+      "ids_sha256": "16e6865db7e8a579c40688f354f01000ac74a28946f864098a6f57d28bc60fb6"
+    }
+  },
+  "overlap": [
+    "3170bd037c0037827897c200648cc8fac4faf5bb2adbb03e8603f405839d9c3b",
+    "61bae2150402e29b21f21c7c2959994d6d7b625f04f1ccfbf6240c6f47a85887",
+    "f1ae60143e9f6ac66fe1ed5ed028bcebce7945c7dccbe4edc3acf898a0eb290a"
+  ],
+  "split_intersection_count": 0
+}
