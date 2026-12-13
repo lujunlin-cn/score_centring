@@ -1,0 +1,54 @@
+test_fraction_and_unary (test_countdown.TestCountdown.test_fraction_and_unary) ... ok
+test_reject (test_countdown.TestCountdown.test_reject) ... ok
+test_solver (test_countdown.TestCountdown.test_solver) ... ok
+test_input_snapshot (test_posttrained.PosttrainedInputs.test_input_snapshot) ... ok
+test_shard_set_and_index (test_posttrained.PosttrainedInputs.test_shard_set_and_index) ... ok
+test_closed_stdout_after_global_commit (test_preflight_2x4.TestTwoContainers.test_closed_stdout_after_global_commit) ... ok
+test_concurrent_reader_retries_only_temporary_denial (test_preflight_2x4.TestTwoContainers.test_concurrent_reader_retries_only_temporary_denial) ... ok
+test_failure_propagates_before_next_gate (test_preflight_2x4.TestTwoContainers.test_failure_propagates_before_next_gate) ... ok
+test_invalid_device_and_model (test_preflight_2x4.TestTwoContainers.test_invalid_device_and_model) ... ok
+test_late_confirmation_preserves_committed_status (test_preflight_2x4.TestTwoContainers.test_late_confirmation_preserves_committed_status) ... ok
+2026-12-13T01:42:06.265203+00:00 recovery NODE_PASSED
+test_manifest_rename_contention (test_preflight_2x4.TestTwoContainers.test_manifest_rename_contention) ... ok
+2026-12-13T01:42:06.395588+00:00 prepare RUNNING
+2026-12-13T01:42:06.420197+00:00 prepare BLOCKED
+test_mismatched_identity (test_preflight_2x4.TestTwoContainers.test_mismatched_identity) ... ok
+2026-12-13T01:42:06.519570+00:00 prepare RUNNING
+2026-12-13T01:42:06.708899+00:00 prepare BLOCKED
+2026-12-13T01:42:06.812875+00:00 prepare RUNNING
+2026-12-13T01:42:06.839718+00:00 prepare BLOCKED
+test_peer_timeout_and_retry (test_preflight_2x4.TestTwoContainers.test_peer_timeout_and_retry) ... ok
+MERGED 32 parity rows into C:\Users\usb20\AppData\Local\Temp\tmptnkntskv\trial\parity\merged
+test_two_process_success (test_preflight_2x4.TestTwoContainers.test_two_process_success) ... ok
+test_wrong_attempt_rejected (test_preflight_2x4.TestTwoContainers.test_wrong_attempt_rejected) ... ok
+2026-12-13T01:42:22.069327+00:00 prepare RUNNING
+2026-12-13T01:42:22.860418+00:00 parity RUNNING
+MERGED 32 parity rows into C:\Users\usb20\AppData\Local\Temp\tmpkg3dyh6x\simulated\parity\merged
+2026-12-13T01:42:25.322647+00:00 parity RUNNING
+2026-12-13T01:42:25.327882+00:00 gradient RUNNING
+2026-12-13T01:42:25.411812+00:00 gradient RUNNING
+2026-12-13T01:42:25.415939+00:00 reward RUNNING
+2026-12-13T01:42:26.050171+00:00 reward RUNNING
+2026-12-13T01:42:26.057553+00:00 recovery RUNNING
+2026-12-13T01:42:26.145989+00:00 recovery RUNNING
+2026-12-13T01:42:26.152453+00:00 recovery GATES_PASSED
+test_end_to_end_with_synthetic_worker_outputs (test_preflight_8card.TestEightCard.test_end_to_end_with_synthetic_worker_outputs) ... ok
+test_reject_corrupted_evidence (test_preflight_8card.TestEightCard.test_reject_corrupted_evidence) ... ok
+test_reject_overlap_and_missing_batches (test_preflight_8card.TestEightCard.test_reject_overlap_and_missing_batches) ... ok
+2026-12-13T01:42:26.387759+00:00 prepare RUNNING
+2026-12-13T01:42:26.396690+00:00 parity RUNNING
+2026-12-13T01:42:27.936241+00:00 parity BLOCKED
+test_subprocess_failure_stops_chain (test_preflight_8card.TestEightCard.test_subprocess_failure_stops_chain) ... ok
+test_thresholds (test_preflight_8card.TestEightCard.test_thresholds) ... ok
+MERGED 32 parity rows into C:\Users\usb20\AppData\Local\Temp\tmpl_5uf7af\merged
+test_two_model_merge_and_rejections (test_preflight_8card.TestEightCard.test_two_model_merge_and_rejections) ... ok
+test_global_step_and_fresh_restore (test_recovery.TestRecovery.test_global_step_and_fresh_restore) ... ok
+test_incomplete_or_nonfinite_gradient (test_recovery.TestRecovery.test_incomplete_or_nonfinite_gradient) ... ok
+test_zero_signal_and_master_delta (test_recovery.TestRecovery.test_zero_signal_and_master_delta) ... ok
+test_complete_history_and_accumulation (test_time_reduction.TimeReduction.test_complete_history_and_accumulation) ... ok
+test_intervals (test_time_reduction.TimeReduction.test_intervals) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 32.136s
+
+OK
