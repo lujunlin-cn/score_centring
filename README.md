@@ -1,5 +1,7 @@
 # Generalized Score Centering
 
+EXP-002 v0.6 最后一轮预实验已获批准并冻结。固定 D，独立确认一次。双模型 32 项初始概率与短梯度对照通过，满长反向和后续门禁见运行记录。状态 `PARTIAL`。[运行报告](projects/generalized-score-centering/experiments/EXP-002/v0.6/report.md) · [协议](projects/generalized-score-centering/experiments/EXP-002/v0.6/spec_v0_6.md)
+
 EXP-002 v0.5 在 8 张 910B2 上完成 2,048 条响应的筛选和 1,000 次题组 Bootstrap。Qwen3-0.6B 在 A、C 两个裸表达式条件各为 0/256，触发联合停止。D 为唯一达到双模型筛选数值门槛的配置。独立确认待执行，正式训练 0/6，状态为 `BLOCKED`。[实验报告](projects/generalized-score-centering/experiments/EXP-002/v0.5/report.md) · [独立审查](projects/generalized-score-centering/experiments/EXP-002/v0.5/result_audit.md)
 
 EXP-001 v0.2 使用 CPU 精确枚举验证有限维恒等式和反例。RUN-001 的状态为 `COMPLETE`，独立结果审计为 `VERIFIED`。 [项目](projects/generalized-score-centering/README.md) · [实验报告](projects/generalized-score-centering/experiments/EXP-001/runs/RUN-001/report.md) · [结果审计](projects/generalized-score-centering/experiments/EXP-001/result_audit.md)

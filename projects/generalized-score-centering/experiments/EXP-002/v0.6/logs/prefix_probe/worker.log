@@ -1,0 +1,13 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3720.91it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3908.13it/s]
+INPUT Qwen3-1.7B 8 55c6ef029851ee451e00cbb4230dd364760e03f13198a4f6c9662d37c50db388
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+MEASURE {"mode": "g02", "arm": "A", "length": 8, "forward_s": 0.9500396307557821, "backward_s": 16.486448945477605, "elapsed_s": 17.436488576233387, "peak_bytes": 19760080384, "norm": 1341.5069201610556, "tensors": 310, "elements": 1720574976}
+MEASURE {"mode": "prefix_storage", "arm": "A", "length": 8, "forward_s": 0.8773622941225767, "backward_s": 3.9207010436803102, "elapsed_s": 4.798063337802887, "peak_bytes": 17962218496, "norm": 1341.5069201610554, "tensors": 310, "elements": 1720574976, "identical_losses": true, "rel_l2": 0.0, "prefix_count": 392, "max_abs": 0.0}
+INPUT Qwen3-1.7B 32 94369a9f2a890a4207cec773db149e28b7584ae436050920ec204be3f916c350
+MEASURE {"mode": "g02", "arm": "A", "length": 32, "forward_s": 3.86160440556705, "backward_s": 74.21319114603102, "elapsed_s": 78.07479555159807, "peak_bytes": 20855908352, "norm": 2479.9757201090706, "tensors": 310, "elements": 1720574976}
+MEASURE {"mode": "prefix_storage", "arm": "A", "length": 32, "forward_s": 3.3972932882606983, "backward_s": 15.740321131423116, "elapsed_s": 19.137614419683814, "peak_bytes": 18464225280, "norm": 2479.97572010907, "tensors": 310, "elements": 1720574976, "identical_losses": true, "rel_l2": 0.0, "prefix_count": 1736, "max_abs": 0.0}
+INPUT Qwen3-1.7B 128 836662b91f817e1019db844b6f8c870fcb3c9b09a59b9c0a04ac44e11f1f8a3a
+MEASURE {"mode": "g02", "arm": "A", "length": 128, "forward_s": 16.6154957562685, "backward_s": 319.80720384046435, "elapsed_s": 336.42269959673285, "peak_bytes": 24471477760, "norm": 5562.2326681022305, "tensors": 310, "elements": 1720574976}
+MEASURE {"mode": "prefix_storage", "arm": "A", "length": 128, "forward_s": 14.105244152247906, "backward_s": 65.97349649481475, "elapsed_s": 80.07874064706266, "peak_bytes": 20508144128, "norm": 5562.23266810223, "tensors": 310, "elements": 1720574976, "identical_losses": true, "rel_l2": 0.0, "prefix_count": 7112, "max_abs": 0.0}

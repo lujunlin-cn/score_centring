@@ -1,0 +1,79 @@
+{
+  "experiment": "EXP-002",
+  "version": "v0.6",
+  "run": "RUN-001",
+  "task": "TASK-029",
+  "status": "PARTIAL",
+  "snapshot_time": "2026-12-13T18:35:46+08:00",
+  "scope": "g02 probability and short gradient engineering evidence only",
+  "protocol": "protocol_freeze.md",
+  "preflight": "gate_freeze_g02.json",
+  "formal_release": "formal_launch.json",
+  "nodes": [
+    {
+      "model": "Qwen3-0.6B",
+      "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+      "instance": "52fc1581042b4a9b9563a38ec2a7af52",
+      "started": "2026-12-13T09:15:04.664108+00:00",
+      "stage": "gradient",
+      "passed": [
+        "prepare",
+        "parity_files",
+        "parity"
+      ],
+      "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+      "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "command": [
+        "/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py",
+        "--node",
+        "0",
+        "--run-id",
+        "run001-g02"
+      ]
+    },
+    {
+      "model": "Qwen3-1.7B",
+      "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
+      "instance": "7132c4a57ec64e52b92e52f8c2efd481",
+      "started": "2026-12-13T09:15:43.935482+00:00",
+      "stage": "gradient",
+      "passed": [
+        "prepare",
+        "parity_files",
+        "parity"
+      ],
+      "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+      "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "command": [
+        "/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py",
+        "--node",
+        "1",
+        "--run-id",
+        "run001-g02"
+      ]
+    }
+  ],
+  "gate_identity": "4a89bdb115f553a30dd3faebe365dd69f2f3555e3495cf2ae1a5efc1c28215c0",
+  "hx_jobs": {
+    "gates": "j-2d98afca172658d056f4f707d0c4",
+    "observer": "j-3158b3f01b2161e7b2886015b740",
+    "handoff": "j-5019bd45422cf050782f3388c055"
+  },
+  "worker_pids": {
+    "gates": 4337,
+    "handoff": 4832
+  },
+  "confirmation_responses": 0,
+  "formal_updates": 0,
+  "completed_seed_cases": 0,
+  "formal_execution_freeze": null,
+  "paper_stage": "awaiting measurements and audit",
+  "files": {
+    "protocol_freeze.md": "4178048bcc57901c42c209ef041ad3ba51e047d0e317c055594cc5ff34f7dd0d",
+    "gate_freeze_g02.json": "0106918d5dd4cce98f14563cc550425846b1fec374e03d358cfe57d1237de901",
+    "formal_launch.json": "7c347ac730e0a6f35d90cb3131d466cfad6faabe6f4003d498c3ddadc3d644eb",
+    "logs/g02_parity_short.tar.gz": "9f87f2d4cfcc9c97ef491b29c20b2737febe7278f95b74c3fd617e6ee59e0062",
+    "logs/g02_parity_short.csv": "51258cabd206135439ccb21cb4fb8cd3371751dc64cf73a0e39942eb022b4aa3",
+    "chain_review.md": "30b98b109b0b5d043f271dfe8e93f4a471aec35f5ebecf5fb14f7c8ee5ac5374"
+  }
+}
