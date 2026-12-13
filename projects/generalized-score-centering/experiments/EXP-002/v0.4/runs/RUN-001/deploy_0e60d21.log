@@ -1,0 +1,6 @@
+DEPLOYED /root/work/hajimi2026/releases/gsc04-0e60d21 0e60d216c2cde72390a922584053987f519a4cbb 35
+PARITY 32
+Qwen3-0.6B gradient RUNNING changed gate files []
+Qwen3-0.6B verified three- and eight-token gradients
+Qwen3-1.7B gradient RUNNING changed gate files []
+Qwen3-1.7B verified three- and eight-token gradients

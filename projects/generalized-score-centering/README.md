@@ -1,22 +1,16 @@
 # Generalized Score Centering — Research Package V1.2
 
-本包包含 Claude 的 Idea V1.1 经 GPT 独立审查后的修订稿，以及 CPU 数学预实验协议。
+本项目研究训练与推理分布失配下的 Score Centering、跨 token 协方差和完整梯度方差。实验进度以 [任务表](tasks.md) 与各次运行归档为准。
 
 ## 当前状态
 
 - `idea.md`：V1.2，已修正数学定义、证明边界和反例数值。
 - `research_proposal.md`：V2.0，明确当前只建议 CPU 精确枚举。
-- `experiments/EXP-001/spec.md`：v0.2，`READY_FOR_HUMAN_APPROVAL`；尚未批准、冻结、实现或运行。
+- [EXP-001](experiments/EXP-001/result_audit.md) 已完成有限维精确枚举与独立结果审查。
+- [EXP-002 v0.4](experiments/EXP-002/v0.4/spec_v0_4.md) 使用 Qwen3-0.6B 和 Qwen3-1.7B 后训练权重，在两台各四卡的 910B2 容器执行。[RUN-001 记录](experiments/EXP-002/v0.4/runs/RUN-001/report.md)
 - `writing/reviews/gpt_independent_review.md`：本轮独立审查报告。
 - `literature_notes/`：文献矩阵与证据锚点。
 
 ## 执行边界
 
-1. 当前只准备 P0–P5 的 CPU 精确枚举。
-2. Human 批准并完成 Protocol Freeze 前，Codex 不得执行。
-3. 任何数学枚举通过，只能确认有限维公式，不能证明真实 LLM 中跨 Token 项显著或研究新颖性。
-4. 当前不批准 LLM 训练预实验。
-
-## 下一步
-
-Human 审查 `research_proposal.md` 和 `experiments/EXP-001/spec.md`。批准后，由 GPT 完成 Protocol Freeze，再交 Codex 实现和执行。运行结果由 GPT 独立审查。
+EXP-001 的结论限于协议中的有限维命题。Human 已批准执行 EXP-002，四阶段真机门禁和执行冻结通过后依次运行六个种子条件。局部梯度样本分析按探索性结果报告。科研结论以独立结果审查为准。
