@@ -36,7 +36,7 @@ class TrialLearner:
             p.copy_(self.master[name])
 
     @torch.no_grad()
-    def step(self, gradients, token_counts):
+    def step(self, gradients, token_counts, *, require_signal=True):
         if len(token_counts) != 8 or any(type(n) is not int or n <= 0 for n in token_counts):
             raise ValueError('Expected eight complete token counts')
         if self.master.keys() != gradients.keys():
@@ -45,18 +45,19 @@ class TrialLearner:
         for name, master in self.master.items():
             master.grad = gradients[name].to(device='cpu', dtype=torch.float32, copy=True).div_(total)
         norm = torch.nn.utils.clip_grad_norm_(list(self.master.values()), 1.0, error_if_nonfinite=True).item()
-        if norm <= 0:
+        if require_signal and norm <= 0:
             raise ValueError('No update signal')
+        before = {name: master.detach().clone() for name, master in self.master.items()}
         self.optimizer.step()
         self.optimizer.zero_grad(set_to_none=True)
         squared_delta = 0.
         changed = 0
         for name, p in self.model.named_parameters():
             value = self.master[name]
-            before = p.detach().cpu()
-            squared_delta += (value - before.float()).norm().item() ** 2
-            changed += (before != value.to(before.dtype)).sum().item()
-        if not math.isfinite(squared_delta) or squared_delta <= 0:
+            original = before.pop(name)
+            squared_delta += (value - original).norm().item() ** 2
+            changed += (original.to(p.dtype) != value.to(p.dtype)).sum().item()
+        if not math.isfinite(squared_delta) or (require_signal and squared_delta <= 0):
             raise RuntimeError('Invalid FP32 update')
         self.project()
         return dict(valid_tokens=total, norm=norm, delta_l2=math.sqrt(squared_delta), bf16_changes=changed)

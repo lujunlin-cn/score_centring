@@ -29,7 +29,7 @@
 | TASK-023 | EXP-002 八卡预检并行编排与设备分配脚本 | Codex | IN_REVIEW | 待定 | `experiments/EXP-002/v0.3/launch_8card_preflight.sh` |
 | TASK-024 | EXP-002 双机各四卡预检、跨容器阶段同步与汇总 | Codex | IN_REVIEW | 待定 | `experiments/EXP-002/v0.3/launch_2x4_preflight.sh` |
 | TASK-025 | EXP-002 v0.4 后训练版 Qwen3 双容器部署与共享资产校验 | Codex | DONE | 2026-12-13 | `experiments/EXP-002/v0.4/report.md` |
-| TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | TODO | 待定 | `experiments/EXP-002/v0.4/` |
+| TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/v0.4/` |
 
 ## 当前状态
 

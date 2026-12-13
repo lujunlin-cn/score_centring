@@ -8,7 +8,7 @@ import time
 
 from build_data import record, rows
 from policy import DATA, MODELS, load, sample, seed_for, torch
-from objective import prefix_reference, replay, verify_equivalence
+from objective import backward_fp32, prefix_reference, replay, verify_equivalence
 from verify_inputs import verify_matrix
 
 
@@ -37,16 +37,16 @@ def sample_case(model, name, batch, length, matrix, folder):
 
 
 @torch.no_grad()
-def inspect(model, reference=None):
+def inspect(model, gradients, reference=None):
     stats = []
     names = []
     count = 0
     for name, param in model.named_parameters():
-        if not param.requires_grad or param.grad is None or param.grad.shape != param.shape:
+        if not param.requires_grad or name not in gradients or gradients[name].shape != param.shape:
             raise RuntimeError(f'Incomplete gradient {name}')
         names.append(name)
         count += param.numel()
-        actual = param.grad.float()
+        actual = gradients[name]
         measurements = [actual.norm()]
         if reference is not None:
             expected = reference[name].to(actual.device).float()
@@ -65,34 +65,37 @@ def inspect(model, reference=None):
     return result
 
 
-def snapshot(model):
-    return {key: p.grad.detach().cpu() for key, p in model.named_parameters()}
-
-
-def short_test(name, sampler, learner, matrix, folder, output):
-    prompt, ids, q, checksum = sample_case(sampler, name, 8, 3, matrix, folder)
+def short_test(name, sampler, learner, matrix, folder, output, length):
+    prompt, ids, q, checksum = sample_case(sampler, name, 8, length, matrix, folder)
     factors = torch.tensor([[1., -1.] * 4] * len(ids), device='npu:1')
     arms = ['A', 'B'] if name == MODELS[0] else ['A']
     reports = {}
     for arm in arms:
         key = f'{name}_{arm}'
         learner.zero_grad(set_to_none=True)
-        loss = replay(learner, prompt, ids, q, factors, arm, blocks=(2, 1))
-        loss.backward()
-        candidate = inspect(learner, baseline if arm == 'B' else None)
-        cached = snapshot(learner)
+        terms = replay(learner, prompt, ids, q, factors, arm, blocks=(2, 1))
+        grads = {}
+        backward_fp32(learner, terms, grads)
+        candidate = inspect(learner, grads, baseline if arm == 'B' else None)
+        cached = {k: g.cpu() for k, g in grads.items()}
+        del grads
         if arm == 'A':
             baseline = cached
-        reports[arm] = dict(cached=candidate, q_sha256=checksum, loss=loss.item())
+        reports[arm] = dict(cached=candidate, q_sha256=checksum, loss=torch.stack(terms).sum().item(),
+                            tokens=ids.squeeze(-1).tolist(), length=length)
+        del terms
         for label in ('prefix', 'whole_prefix'):
             learner.zero_grad(set_to_none=True)
             reference = prefix_reference(learner, prompt, ids, q, factors, arm, monolithic=label == 'whole_prefix')
-            reference.backward()
-            reports[arm][label] = inspect(learner, cached)
-        print('SHORT', key, candidate['tensors'], candidate['elements'], 'norm', candidate['norm'],
+            grads = {}
+            backward_fp32(learner, reference, grads)
+            reports[arm][label] = inspect(learner, grads, cached)
+            del grads, reference
+        print('SHORT', length, key, candidate['tensors'], candidate['elements'], 'norm', candidate['norm'],
               'AB', candidate.get('rel_l2'), 'prefix', reports[arm]['prefix']['rel_l2'],
               'whole_prefix', reports[arm]['whole_prefix']['rel_l2'], flush=True)
-        record(output / f'{key}_short.json', reports[arm])
+        suffix = 'short' if length == 3 else f'short_{length}'
+        record(output / f'{key}_{suffix}.json', reports[arm])
         # Two unit roundoffs at BF16 1.0 spacing for the system-level gradient comparison.
         # Packed prefixes change matmul shapes and are recorded as a separate numerical diagnostic.
         if max(candidate.get('rel_l2', 0), reports[arm]['prefix']['rel_l2']) > 2 * torch.finfo(torch.bfloat16).eps:
@@ -112,10 +115,12 @@ def long_test(name, sampler, learner, batch, matrix, folder, output):
     results = {}
     for arm in ('A', 'B') if name == MODELS[0] else ('A',):
         learner.zero_grad(set_to_none=True)
-        loss = replay(learner, prompt, ids, q, factors, arm)
-        print('FORWARD', name, batch, arm, loss.item(), torch.npu.max_memory_allocated(1), flush=True)
-        loss.backward()
-        stats = inspect(learner)
+        terms = replay(learner, prompt, ids, q, factors, arm)
+        print('FORWARD', name, batch, arm, torch.stack(terms).sum().item(), torch.npu.max_memory_allocated(1), flush=True)
+        grads = {}
+        backward_fp32(learner, terms, grads)
+        stats = inspect(learner, grads)
+        del terms, grads
         record(output / f'{name}_{batch}_{arm}_long.json', stats)
         results[arm] = dict(norm=stats['norm'], tensors=stats['tensors'], elements=stats['elements'],
                             q_sha256=checksum, sampler_peak_bytes=torch.npu.max_memory_allocated(0),
@@ -131,8 +136,9 @@ def run(folder, output, selected_models):
     print('SCALAR', result['scalar_grad_error'], flush=True)
     for name in selected_models:
         sampler, learner = load(name, 0), load(name, 1)
-        short = short_test(name, sampler, learner, matrix, folder, output)
-        info = dict(short=short, oom=[])
+        short = short_test(name, sampler, learner, matrix, folder, output, 3)
+        multi = short_test(name, sampler, learner, matrix, folder, output, 8)
+        info = dict(short=short, short_8=multi, oom=[])
         for batch in (8, 4, 2, 1):
             try:
                 info['long'] = long_test(name, sampler, learner, batch, matrix, folder, output)

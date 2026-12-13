@@ -31,8 +31,8 @@ def verify_equivalence():
     return (actual - expected).abs().max().item()
 
 
-def replay(model, prompt, tokens, q, factors, arm, *, blocks=(128, 16, 2)):
-    """Sum token losses. Each checkpoint recreates its own mutable cache wrapper."""
+def replay(model, prompt, tokens, q, factors, arm, *, blocks=(128, 16, 2), trace=False):
+    """Return per-position losses, or scores and logits for sequence diagnostics."""
     def part(start, stop, kv, splits):
         if splits:
             terms = []
@@ -40,16 +40,16 @@ def replay(model, prompt, tokens, q, factors, arm, *, blocks=(128, 16, 2)):
             for i in range(start, stop, width):
                 loss, kv = checkpoint(part, i, min(stop, i + width), kv, splits[1:],
                                       use_reentrant=False, preserve_rng_state=False)
-                terms.append(loss)
-            return torch.stack(terms).sum(), kv
+                terms.extend(loss)
+            return tuple(terms), kv
         past = DynamicCache(kv) if kv else None
         terms = []
         for i in range(start, stop):
             inputs = prompt if i == 0 else tokens[i-1]
             logits, past = incremental(model, inputs, past)
             score = objective(logits, tokens[i], None if arm == 'A' else q[i], arm)
-            terms.append(-(score * factors[i]).sum())
-        return torch.stack(terms).sum(), tuple((k, v) for k, v, _ in past)
+            terms.append((score, logits) if trace else -(score * factors[i]).sum())
+        return tuple(terms), tuple((k, v) for k, v, _ in past)
 
     loss, history = part(0, len(tokens), (), blocks)
     if len(history) != model.config.num_hidden_layers or not all(x.requires_grad for pair in history for x in pair):
@@ -75,4 +75,27 @@ def prefix_reference(model, prompt, tokens, q, factors, arm, *, monolithic=False
         if arm == 'B':
             chosen = chosen - (q[end].detach() * logs).sum(-1)
         terms.append(-(chosen * factors[end]).sum())
-    return torch.stack(terms).sum()
+    return tuple(terms)
+
+
+def time_intervals(length):
+    if length < 1:
+        raise ValueError('Empty response')
+    count = min(4, length)
+    return [(i*length//count, (i+1)*length//count) for i in range(count)]
+
+
+def backward_fp32(model, terms, accumulated):
+    """Split the loss in time, preserving the entire causal graph for every VJP."""
+    for start, stop in time_intervals(len(terms)):
+        model.zero_grad(set_to_none=True)
+        loss = torch.stack(terms[start:stop]).sum()
+        loss.backward(retain_graph=stop < len(terms))
+        for key, param in model.named_parameters():
+            if not param.requires_grad or param.grad is None:
+                raise RuntimeError(f'Missing gradient for {key}')
+            if key not in accumulated:
+                accumulated[key] = param.grad.detach().to(torch.float32, copy=True)
+            else:
+                accumulated[key].add_(param.grad)
+            param.grad = None

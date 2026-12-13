@@ -4,8 +4,6 @@ import os
 from pathlib import Path
 
 import torch
-import torch_npu
-from transformers import Qwen3ForCausalLM
 
 from build_data import digest, encode, sha
 from verify_inputs import MODELS
@@ -20,6 +18,9 @@ def seed_for(*keys):
 
 
 def load(name, index, *, learner=None):
+    import torch_npu
+    from transformers import Qwen3ForCausalLM
+
     if os.environ.get('EXP002_PAIR') and torch.npu.device_count() != 2:
         raise RuntimeError('Expected two process-local NPUs per pair')
     torch.npu.set_device(index)

@@ -55,6 +55,16 @@ class TestRecovery(unittest.TestCase):
             trial.step({'weight': torch.tensor([[float('nan'), 1.]])}, [8] * 8)
         self.assertTrue(torch.equal(trial.master['weight'], torch.zeros(1, 2)))
 
+    def test_zero_signal_and_master_delta(self):
+        trial = self.learner()
+        trial.master['weight'].data.fill_(0.701)
+        trial.project()
+        before = trial.master['weight'].detach().clone()
+        trial.step({'weight': torch.ones(1, 2)}, [8] * 8, require_signal=False)
+        self.assertFalse(torch.equal(trial.master['weight'], before))
+        zero = trial.step({'weight': torch.zeros(1, 2)}, [8] * 8, require_signal=False)
+        self.assertEqual((zero['delta_l2'], zero['norm'], zero['bf16_changes']), (0., 0., 0))
+
 
 if __name__ == '__main__':
     unittest.main()

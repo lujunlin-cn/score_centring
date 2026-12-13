@@ -73,9 +73,10 @@ def summarize(name, groups, questions, tokenizer):
 
 def sample_microbatch(sampler, prompt, width, seed, eos):
     from policy import sample, torch
-    rng = torch.Generator(device='npu:0').manual_seed(seed)
-    inputs = torch.tensor([prompt] * width, device='npu:0')
-    done = torch.zeros(width, dtype=torch.bool, device='npu:0')
+    device = next(sampler.parameters()).device
+    rng = torch.Generator(device=device).manual_seed(seed)
+    inputs = torch.tensor([prompt] * width, device=device)
+    done = torch.zeros(width, dtype=torch.bool, device=device)
     tokens, probabilities = [], []
     past = None
     with torch.no_grad():
@@ -91,14 +92,14 @@ def sample_microbatch(sampler, prompt, width, seed, eos):
     return ids, weights
 
 
-def generate(sampler, tokenizer, valid, prompt, row, width):
-    from policy import seed_for
+def generate(sampler, tokenizer, valid, prompt, row, width, *, seed=2026121102, purpose='reward'):
+    from policy import seed_for, torch
     outcomes, parts, seeds = [], [], []
     max_error = 0.
     for offset in range(0, 8, width):
-        seed = seed_for(2026121102, 'reward', row['semantic_id'], offset)
-        seeds.append(seed)
-        ids, q = sample_microbatch(sampler, prompt, width, seed, tokenizer.eos_token_id)
+        draw_seed = seed_for(seed, purpose, row['semantic_id'], offset)
+        seeds.append(draw_seed)
+        ids, q = sample_microbatch(sampler, prompt, width, draw_seed, tokenizer.eos_token_id)
         lengths = []
         for lane in range(width):
             response = ids[:, lane, 0].tolist()
@@ -108,7 +109,7 @@ def generate(sampler, tokenizer, valid, prompt, row, width):
             lengths.append(length)
             outcome = decode_outcome(tokenizer, valid, response, row)
             weights = q[:length, lane].contiguous()
-            error = (weights.double().sum(-1) - 1).abs().max().item()
+            error = (weights.sum(-1, dtype=torch.float64) - 1).abs().max().item()
             if not 0 <= error <= 2e-6 or weights.min().item() < 0 or (weights.gather(1, ids[:length, lane]) <= 0).any():
                 raise ValueError('Invalid multinomial distribution')
             max_error = max(max_error, error)
@@ -119,28 +120,21 @@ def generate(sampler, tokenizer, valid, prompt, row, width):
 
 
 def accumulate_group(learner, prompt, parts, rewards, arm, accumulated):
-    from objective import replay
+    from objective import backward_fp32, replay
     from policy import torch
-    advantage = torch.tensor(rewards, dtype=torch.float32, device='npu:1')
+    device = next(learner.parameters()).device
+    advantage = torch.tensor(rewards, dtype=torch.float32, device=device)
     advantage -= advantage.mean()
     start = 0
     for ids, q, lengths in parts:
         learner.zero_grad(set_to_none=True)
         width = len(lengths)
-        inputs = torch.tensor([prompt] * width, device='npu:1')
-        mask = torch.arange(len(ids), device='npu:1')[:, None] < torch.tensor(lengths, device='npu:1')
+        inputs = torch.tensor([prompt] * width, device=device)
+        mask = torch.arange(len(ids), device=device)[:, None] < torch.tensor(lengths, device=device)
         factors = mask * advantage[start:start + width]
-        loss = replay(learner, inputs, ids.to('npu:1'), q.to('npu:1'), factors, arm)
-        loss.backward()
-        for key, parameter in learner.named_parameters():
-            if parameter.grad is None or not parameter.requires_grad:
-                raise RuntimeError(f'Missing gradient for {key}')
-            if key not in accumulated:
-                accumulated[key] = parameter.grad.detach().float()
-            else:
-                accumulated[key].add_(parameter.grad)
-            parameter.grad = None
-        del loss
+        terms = replay(learner, inputs, ids.to(device), q.to(device), factors, arm)
+        backward_fp32(learner, terms, accumulated)
+        del terms
         start += width
     if start != 8 or len(rewards) != 8:
         raise ValueError('Incomplete prompt group')
