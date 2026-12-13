@@ -31,10 +31,12 @@
 | TASK-025 | EXP-002 v0.4 后训练版 Qwen3 双容器部署与共享资产校验 | Codex | DONE | 2026-12-13 | `experiments/EXP-002/v0.4/report.md` |
 | TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | BLOCKED | 待定 | 两模型在唯一格式重试中均无法达到 7 个混合组，正式训练 0/6。[RUN-001](experiments/EXP-002/v0.4/runs/RUN-001/report.md) |
 | TASK-027 | EXP-002 v0.5 双题库与提示筛选、独立确认、六个种子条件及统计诊断 | Codex | BLOCKED | 待定 | 0.6B 在 A 和 C 各为 0/256，触发联合停止。 [协议](experiments/EXP-002/v0.5/spec_v0_5.md) · [运行报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md) |
-| TASK-028 | 最后一轮预实验的必要性、门槛敏感性与 EXP-003 准入决策 | GPT + Codex | IN_REVIEW | 待定 | [门槛复核与提案](experiments/EXP-002/pilot-review/decision.md) |
+| TASK-028 | 最后一轮预实验的必要性、门槛敏感性与 EXP-003 准入决策 | GPT + Codex | DONE | 2026-12-13 | [门槛复核与提案](experiments/EXP-002/pilot-review/decision.md) |
+| TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | IN_PROGRESS | 待定 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) |
 
 ## 当前状态
 
+- 2026-12-13 Human 批准 TASK-028 的三项调整。最后一轮 v0.6 已完成协议冻结，进入实现。
 - 2026-12-13 TASK-028 已复算 D 的逐题信号和空批停机风险。建议 v0.6 仅做一轮 D 确认与六条件梯度诊断。省略提示消融、连续四批零优势停机与 EXP-003 准入标准待研究者审定。提案见[门槛复核](experiments/EXP-002/pilot-review/decision.md)，v0.5 保留 BLOCKED。
 - 2026-12-13 TASK-027 完成 20,000 道作者题的逐题核验、八卡筛选与独立结果审查。D 条件下 0.6B 和 1.7B 分别正确 29/256、144/256，混合组 15/32、20/32。按采样前冻结的模型与条件判定单位，0.6B 两个零分对照格阻止晋级。确认集尚未采样，正式训练 0/6，H1–H4 待测。继续验证 D 涉及停止条件的研究决策。[判定记录](experiments/EXP-002/v0.5/logs/screen_decision.json)
 - `idea.md` 已更新为 V1.2；GPT 发现并修正了 V1.1 中的实质性数学与数值错误。
