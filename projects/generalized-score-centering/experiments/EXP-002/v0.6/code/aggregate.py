@@ -8,6 +8,7 @@ import uuid
 from analysis_metrics import clustered, estimate, interval, missing_reason
 from build_data import MODELS, sha
 from policy import seed_for
+from precision import sensitivity
 from training import SEEDS, publish, read
 
 
@@ -54,6 +55,7 @@ def paired(first, second, seed):
 def aggregate(root):
     from verify_case import check_case
     summaries, comparisons, table, checkpoints = [], [], [], {}
+    planning = {}
     for model in MODELS:
         for seed in SEEDS:
             case = root / model / str(seed)
@@ -65,6 +67,19 @@ def aggregate(root):
                                   *(data['ci95'] or [None, None]), data['valid_resamples'],
                                   data['reason'] or 'defined', data['exploratory']])
 
+            primary = conditions['A64']
+            calibration, held, _ = primary[1]
+            updates = [read(case / 'logs' / f'update_{i:02d}.json') for i in range(1,65)]
+            steps = {}
+            for arm in updates[0]['arms']:
+                arm_updates = [x['arms'][arm] for x in updates]
+                steps[arm] = dict(nonzero=sum(u['norm'] > 0 for u in arm_updates),
+                                  master_changed=sum(u['delta_l2'] > 0 for u in arm_updates),
+                                  bf16_changed=sum(u['bf16_changes'] > 0 for u in arm_updates))
+            planning.setdefault(model, []).append(dict(
+                seed=seed, tim=primary[2]['tim'], precision=sensitivity(calibration+held),
+                sgd=steps, wall_s_training=sum(x['elapsed_s'] for x in updates),
+                empty_batches=sum(x['mixed_groups'] == 0 for x in updates)))
             for label, (_, _, summary, _) in conditions.items():
                 summaries.append(dict(model=model, seed=seed, **summary))
                 add_rows(label, summary['metrics'])
@@ -89,6 +104,10 @@ def aggregate(root):
                                sample_sd=stdev(values) if len(values)>1 else None,
                                same_direction=(min(values)>0 or max(values)<0) if len(values)==3 else None))
     publish(root / 'checkpoint_manifest.json', checkpoints)
+    primary = planning[MODELS[0]]
+    publish(root / 'planning.json', dict(
+        models=planning, tim_seeds=sum(row['tim']['distinguishable'] for row in primary),
+        tim_passed=sum(row['tim']['distinguishable'] for row in primary) >= 2))
     publish(root / 'paired_summary.json', dict(conditions=summaries, paired=comparisons, across_seeds=across))
     path = root / 'metrics.csv'
     temporary = root / f'{uuid.uuid4().hex}.csv.pending'
