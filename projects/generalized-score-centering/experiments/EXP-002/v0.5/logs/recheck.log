@@ -1,0 +1,3 @@
+{"zero_cells": [["Qwen3-0.6B", "A"], ["Qwen3-0.6B", "C"]], "benefit": true, "ablate": false, "candidates": ["D"], "selected": null, "stop": "zero_reward"}
+screen verified: 8 cells, 256 groups, 2048 responses, 42 series x 1000 group resamples
+Device decision {"zero_cells": [["Qwen3-0.6B", "A"], ["Qwen3-0.6B", "C"]], "benefit": true, "ablate": false, "candidates": ["D"], "selected": null, "stop": "zero_reward"}

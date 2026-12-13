@@ -1,0 +1,14 @@
+[
+  {
+    "path": "j-6d68903816b60a737cf729d8ec15/manifest.json",
+    "sha256": "69c96c945850e7f4fb6d92070551628fc8806e0b911dc0d94999c6d1400b6717"
+  },
+  {
+    "path": "j-6d68903816b60a737cf729d8ec15/stdout.log",
+    "sha256": "de9527e45cd8083456e755abccd0f4b18f8c4bd0b514b0c460a86bd591c285e7"
+  },
+  {
+    "path": "j-6d68903816b60a737cf729d8ec15/stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

@@ -1,0 +1,3 @@
+model,executed,selected,groups_run,responses_run,correct,mixed,finite_nonzero_gradient,parity,reason
+Qwen3-0.6B,false,,0,0,,,,,stage_1_zero_reward
+Qwen3-1.7B,false,,0,0,,,,,stage_1_zero_reward

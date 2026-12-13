@@ -1,0 +1,19 @@
+{
+  "zero_cells": [
+    [
+      "Qwen3-0.6B",
+      "A"
+    ],
+    [
+      "Qwen3-0.6B",
+      "C"
+    ]
+  ],
+  "benefit": true,
+  "ablate": false,
+  "candidates": [
+    "D"
+  ],
+  "selected": null,
+  "stop": "zero_reward"
+}

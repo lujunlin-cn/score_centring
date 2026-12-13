@@ -1,0 +1,12 @@
+{
+  "model": "Qwen3-1.7B",
+  "seed": 2026121102,
+  "arms": [
+    "A"
+  ],
+  "started": false,
+  "updates": 0,
+  "rollouts": 0,
+  "checkpoints": [],
+  "reason": "stage_1_zero_reward"
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "model": "Qwen3-0.6B",
+    "cell": "A",
+    "details": {
+      "answer_format": 250,
+      "number_multiset": 6
+    },
+    "format_inspection": {
+      "format": 250,
+      "contains_equals": 249,
+      "equation_number_multiset": 136,
+      "other_format": 74,
+      "equation_value": 38,
+      "equation_true": 2
+    },
+    "tokens": 27501,
+    "max_row_error": 4.724000222111613e-07,
+    "peak_allocated_bytes": 2362632704
+  },
+  {
+    "model": "Qwen3-0.6B",
+    "cell": "B",
+    "details": {
+      "answer_format": 72,
+      "number_multiset": 79,
+      "value": 31,
+      "missing_answer": 65,
+      "correct": 9
+    },
+    "format_inspection": {
+      "format": 137,
+      "contains_equals": 130
+    },
+    "tokens": 87069,
+    "max_row_error": 5.091690722380804e-07,
+    "peak_allocated_bytes": 2415956480
+  },
+  {
+    "model": "Qwen3-0.6B",
+    "cell": "C",
+    "details": {
+      "answer_format": 251,
+      "number_multiset": 4,
+      "syntax": 1
+    },
+    "format_inspection": {
+      "format": 251,
+      "contains_equals": 250,
+      "equation_value": 52,
+      "other_format": 114,
+      "equation_number_multiset": 72,
+      "equation_true": 13
+    },
+    "tokens": 42026,
+    "max_row_error": 4.6904229566990807e-07,
+    "peak_allocated_bytes": 2356210176
+  },
+  {
+    "model": "Qwen3-0.6B",
+    "cell": "D",
+    "details": {
+      "correct": 29,
+      "number_multiset": 55,
+      "missing_answer": 59,
+      "answer_format": 61,
+      "value": 52
+    },
+    "format_inspection": {
+      "format": 120,
+      "contains_equals": 118
+    },
+    "tokens": 71265,
+    "max_row_error": 5.964569558258859e-07,
+    "peak_allocated_bytes": 2408783360
+  },
+  {
+    "model": "Qwen3-1.7B",
+    "cell": "A",
+    "details": {
+      "answer_format": 155,
+      "value": 99,
+      "correct": 2
+    },
+    "format_inspection": {
+      "format": 155,
+      "contains_equals": 149,
+      "other_format": 15,
+      "equation_value": 117,
+      "equation_number_multiset": 16,
+      "equation_true": 7
+    },
+    "tokens": 7999,
+    "max_row_error": 2.8009596197975384e-07,
+    "peak_allocated_bytes": 4611412992
+  },
+  {
+    "model": "Qwen3-1.7B",
+    "cell": "B",
+    "details": {
+      "missing_answer": 107,
+      "answer_format": 72,
+      "correct": 38,
+      "value": 18,
+      "number_multiset": 21
+    },
+    "format_inspection": {
+      "format": 179,
+      "contains_equals": 179
+    },
+    "tokens": 190070,
+    "max_row_error": 2.994152246138526e-07,
+    "peak_allocated_bytes": 4665421824
+  },
+  {
+    "model": "Qwen3-1.7B",
+    "cell": "C",
+    "details": {
+      "answer_format": 115,
+      "value": 106,
+      "correct": 34,
+      "number_multiset": 1
+    },
+    "format_inspection": {
+      "format": 115,
+      "contains_equals": 115,
+      "equation_value": 99,
+      "other_format": 8,
+      "equation_true": 8
+    },
+    "tokens": 4328,
+    "max_row_error": 1.9380248139633238e-07,
+    "peak_allocated_bytes": 3714830336
+  },
+  {
+    "model": "Qwen3-1.7B",
+    "cell": "D",
+    "details": {
+      "correct": 144,
+      "answer_format": 44,
+      "missing_answer": 56,
+      "value": 12
+    },
+    "format_inspection": {
+      "format": 100,
+      "contains_equals": 100
+    },
+    "tokens": 123458,
+    "max_row_error": 3.1910182274330623e-07,
+    "peak_allocated_bytes": 4658308096
+  }
+]

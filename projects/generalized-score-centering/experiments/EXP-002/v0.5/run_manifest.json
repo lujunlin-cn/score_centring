@@ -1,0 +1,190 @@
+{
+  "experiment": "EXP-002",
+  "version": "v0.5",
+  "run": "RUN-001",
+  "status": "BLOCKED",
+  "date_asia_shanghai": "2026-12-13",
+  "task": "TASK-027",
+  "git": {
+    "base_github": "8e74647af401234501ad9f9dc1c58e4688627b55cbff1521c0a89bf5caacc6e7",
+    "protocol": "395dc6a4699eb39209a4a6e704dfcd253c9b95d7",
+    "smoke": "a4463bb0e03dc539c40f3237cdd4f3459fd17e55",
+    "screen": "0fa7793fcf9b32a592979ff4ee4d492e04ab9ca1",
+    "execution_freeze": "0495596f603509cefa9b682693f5a6e816094ba8",
+    "supervisor": "8cdf28e7ad357f6c39a300fe91b4e230746900c8",
+    "published_input_snapshot": "6f9fb48b93374b9403610a9b8a65c19d41b1a17df629a6c967f2bf20d593919e",
+    "upstream": "fdca22b19793babdf08e33e5ba51537e82cbed2f"
+  },
+  "paths": {
+    "code": "/root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5",
+    "data": "/root/work/filestorage/datasets/exp002-countdown-v0.5",
+    "raw": "/root/work/filestorage/ckpt/exp002-v05/RUN-001",
+    "worker_log": "/root/work/hajimi2026/gsc05-screen1/worker.log"
+  },
+  "hosts": [
+    {
+      "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+      "model": "Qwen3-0.6B",
+      "visible": "0,2,6,7",
+      "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "python": "3.12.13",
+      "versions": {
+        "torch": "2.10.0+cpu",
+        "torch-npu": "2.10.0",
+        "transformers": "5.5.4",
+        "numpy": "1.26.4",
+        "tokenizers": "0.22.2"
+      },
+      "node": 0
+    },
+    {
+      "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
+      "model": "Qwen3-1.7B",
+      "visible": "5,0,1,4",
+      "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "python": "3.12.13",
+      "versions": {
+        "torch": "2.10.0+cpu",
+        "torch-npu": "2.10.0",
+        "transformers": "5.5.4",
+        "numpy": "1.26.4",
+        "tokenizers": "0.22.2"
+      },
+      "node": 1
+    }
+  ],
+  "hardware": "2 x 4 Ascend 910B2",
+  "sampling": {
+    "weight_and_tokenizer_hashes": "screen_freeze.json#files",
+    "device": "one logical NPU per A/B/C/D on each model host",
+    "seed": 2026121102,
+    "seed_rule": "low63(first64(SHA256(compact_json([seed,stage,semantic_id,0]))))",
+    "temperature": 1,
+    "limit": 1024,
+    "eos": 151645,
+    "batch": 8,
+    "probability_precision": "FP32",
+    "model_precision": "BF16",
+    "enable_thinking": false,
+    "method": "full vocabulary multinomial, HF eager incremental cache",
+    "optimizer": null,
+    "commands": [
+      "bash /root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5/launch.sh screen 0",
+      "bash /root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5/launch.sh screen 1"
+    ],
+    "verification": "python3 -Bu /root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5/code/analyze.py screen /root/work/filestorage/ckpt/exp002-v05/RUN-001/screen /root/work/filestorage/ckpt/exp002-v05/RUN-001/screen_analysis --on-device"
+  },
+  "jobs": {
+    "smoke": "j-c298f62c3f9d22a925cca5ddd08a",
+    "smoke_worker_pid": 2529,
+    "screen": "j-21a351295c86c8e5fffb942b0efb",
+    "worker_pid": 2964,
+    "collector": "j-6d68903816b60a737cf729d8ec15",
+    "collector_script_sha256": "72a161228508ba2944132f6c965e333173bd305175f198075ed4dbaf45d869f3",
+    "collector_exit": 3
+  },
+  "started": "2026-12-13T06:47:21.652+00:00",
+  "finished": "2026-12-13T07:27:43.416+00:00",
+  "stage_0": {
+    "generator_matches": 20000,
+    "author_rows": 20000,
+    "rg_rows": 22000,
+    "smoke_devices": 8
+  },
+  "stage_1": {
+    "models": 2,
+    "cells_per_model": 4,
+    "groups_per_cell": 32,
+    "responses_per_group": 8,
+    "total_groups": 256,
+    "responses": 2048,
+    "valid_response_tokens": 553716,
+    "updates": 0,
+    "maximum_sampling_row_error": 5.964569558258859e-7,
+    "row_error_limit": 0.000002,
+    "bootstrap": {
+      "resamples": 1000,
+      "series": 42,
+      "unit": "prompt group",
+      "seed": 2026121102,
+      "estimator": "paired within source, independent across sources, percentile 95% CI"
+    },
+    "decision": {
+      "zero_cells": [
+        [
+          "Qwen3-0.6B",
+          "A"
+        ],
+        [
+          "Qwen3-0.6B",
+          "C"
+        ]
+      ],
+      "benefit": true,
+      "ablate": false,
+      "candidates": [
+        "D"
+      ],
+      "selected": null,
+      "stop": "zero_reward"
+    }
+  },
+  "stage_2": {
+    "executed": false,
+    "reason": "stage_1_zero_reward_precedes_prompt_effect_trigger"
+  },
+  "stage_3": {
+    "executed": false,
+    "reason": "stage_1_zero_reward",
+    "confirmation_groups": 0,
+    "probability_matrix": false,
+    "gradient_gate": false,
+    "sgd_recovery": false
+  },
+  "stage_4": {
+    "executed": false,
+    "cases_completed": 0,
+    "planned_cases": 6,
+    "training_updates": 0,
+    "diagnostic_bootstrap_replicates": 0,
+    "hypotheses_tested": [],
+    "case_records": [
+      "checkpoints/Qwen3-0.6B/2026121102/status.json",
+      "checkpoints/Qwen3-0.6B/2026121103/status.json",
+      "checkpoints/Qwen3-0.6B/2026121104/status.json",
+      "checkpoints/Qwen3-1.7B/2026121102/status.json",
+      "checkpoints/Qwen3-1.7B/2026121103/status.json",
+      "checkpoints/Qwen3-1.7B/2026121104/status.json"
+    ],
+    "planned_sgd": {
+      "lr": 0.01,
+      "momentum": 0,
+      "weight_decay": 0,
+      "clip": 1,
+      "normalization": "global valid response tokens",
+      "save_interval": 8
+    }
+  },
+  "result_audit": "result_audit.md",
+  "sha256": {
+    "data_manifest.json": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
+    "prompt_manifest.json": "0fab9644339484c28854c165de0105bdb2ec12e10a86b0416be15ab61b31b03c",
+    "spec_v0_5.md": "12f8cbd5b74ef4c05b83d29bea0660342a2121084cc7589183a80042fbd6a0da",
+    "protocol_freeze.md": "58322a64a56f09fccb63c0877a9f26acf45da452d4d72ca3479fc77d5be95e30",
+    "implementation_audit.md": "15a1cc4707eb914dd21ca5c3d0f06ed4cdc6aa516186732174dfd1a05732fb27",
+    "screen_freeze.json": "2b6567dae1074c7c79f6ed309c5b1ea148b0b5475039f6fb80ba28dedee96d8f",
+    "screening_results.csv": "435714a7be415424e55027ec34329fb5c45125ce38960a6142fdc7221cdaa04b",
+    "confirmation_results.csv": "9bcbaca1b18103a0704287882db948db369d429d24d855d875ee94d162c430f6",
+    "metrics.csv": "66839a6f186208430c3b06093e577d93311845f70aff0a907bfaea2962457ae0",
+    "logs/screen.tar.gz": "6b6ffcbdcb0cc1618a0bce00bff1f8a71ce4e461f72cf11149af7dbffd11c33f",
+    "logs/worker.log": "c21499d7861e001cc67ddbdb4e3636dc27ed9a0e69a19a3bd90fa0f66abaf876",
+    "logs/screen_decision.json": "27cce1e5f9cc45e0be6d617248ec9ce16befc4449c03a0c8f28b7a683922744b",
+    "logs/screen_groups.csv": "480956f166e48c2d29f226fb091671bbc3a10e773882264f15173879b87df986",
+    "logs/dataset.tar.gz": "1b791b01354a46555606d80691b75d6fc96fa0b3d009c9b4623268d73db740c0",
+    "logs/smoke.tar.gz": "406f6f2745cefb4a7191e1fadff031c047ff92996f9189a9a9cd4b0d03f522a9",
+    "logs/screen_source.tar.gz": "dedb1db7cf6a095448a5b1f17d46562e4fc158a2a52a5b35c091cc354fd871f8",
+    "logs/screen_release.json": "850584b595fe91f78fe0f87e6d67a46da73c1ea59baff2b3faae0479799b5c55",
+    "logs/learner_cpu.tar.gz": "9107d2c089d5f5e5115f96059a6d85d3b800eae63ba0e9819b186e69135595d6",
+    "figures/screen.png": "3e5bde2e2b19980af7cdaeb73ad3033165d34635f6b1f1c7206cae400ac7bfba"
+  }
+}

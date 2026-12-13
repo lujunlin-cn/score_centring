@@ -4,6 +4,7 @@
 
 ## 当前状态
 
+- EXP-002 v0.5 在 8 张 910B2 上完成 2,048 条响应的筛选和 1,000 次题组 Bootstrap。Qwen3-0.6B 在 A、C 两个裸表达式条件各为 0/256，触发联合停止。D 为唯一达到双模型筛选数值门槛的配置。独立确认待执行，正式训练 0/6，状态为 `BLOCKED`。[实验报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md)
 - `idea.md`：V1.2，已修正数学定义、证明边界和反例数值。
 - `research_proposal.md`：V2.0，明确当前只建议 CPU 精确枚举。
 - [EXP-001](experiments/EXP-001/result_audit.md) 已完成有限维精确枚举与独立结果审查。

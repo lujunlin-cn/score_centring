@@ -30,10 +30,11 @@
 | TASK-024 | EXP-002 双机各四卡预检、跨容器阶段同步与汇总 | Codex | IN_REVIEW | 待定 | `experiments/EXP-002/v0.3/launch_2x4_preflight.sh` |
 | TASK-025 | EXP-002 v0.4 后训练版 Qwen3 双容器部署与共享资产校验 | Codex | DONE | 2026-12-13 | `experiments/EXP-002/v0.4/report.md` |
 | TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | BLOCKED | 待定 | 两模型在唯一格式重试中均无法达到 7 个混合组，正式训练 0/6。[RUN-001](experiments/EXP-002/v0.4/runs/RUN-001/report.md) |
-| TASK-027 | EXP-002 v0.5 双题库与提示筛选、独立确认、六个种子条件及统计诊断 | Codex | IN_PROGRESS | 待定 | [协议](experiments/EXP-002/v0.5/spec_v0_5.md) · [运行报告](experiments/EXP-002/v0.5/report.md) |
+| TASK-027 | EXP-002 v0.5 双题库与提示筛选、独立确认、六个种子条件及统计诊断 | Codex | BLOCKED | 待定 | 0.6B 在 A 和 C 各为 0/256，触发联合停止。 [协议](experiments/EXP-002/v0.5/spec_v0_5.md) · [运行报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md) |
 
 ## 当前状态
 
+- 2026-12-13 TASK-027 完成 20,000 道作者题的逐题核验、八卡筛选与独立结果审查。D 条件下 0.6B 和 1.7B 分别正确 29/256、144/256，混合组 15/32、20/32。按采样前冻结的模型与条件判定单位，0.6B 两个零分对照格阻止晋级。确认集尚未采样，正式训练 0/6，H1–H4 待测。继续验证 D 涉及停止条件的研究决策。[判定记录](experiments/EXP-002/v0.5/logs/screen_decision.json)
 - `idea.md` 已更新为 V1.2；GPT 发现并修正了 V1.1 中的实质性数学与数值错误。
 - `research_proposal.md` 已更新为 V2.0；仅建议开展 CPU 精确枚举，不建议启动 LLM 训练。
 - Human 已批准 EXP-001 v0.2 的全部 P0–P5。GPT 已完成 Protocol Freeze，记录于 `experiments/EXP-001/protocol_freeze.md`。
