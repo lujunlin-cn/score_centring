@@ -1,0 +1,60 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>",
+    "<redacted>",
+    "-Bu",
+    "-m",
+    "<redacted>",
+    "<redacted>",
+    "-s",
+    "<redacted>",
+    "-p",
+    "<redacted>",
+    "-v"
+  ],
+  "artifacts": [],
+  "boot": "0eef2430-0a74-497f-91d1-0da2e6291809",
+  "cwd": "/root/work/hajimi2026",
+  "env_names": [],
+  "exit_code": 0,
+  "fingerprint": "a055eeb784ca8fff10dd2d0ee793d07969f690fcc93c8537d099749be31cfeac",
+  "finished_at": "2026-12-13T09:30:58.981+00:00",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+  "init": "",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "interpreter": "/usr/local/python3.12.13/bin/python3",
+  "job_id": "j-51ff9312e70ff9c4a50532df202a",
+  "pid": 59567,
+  "pid_start": "1779578396",
+  "python": "python3",
+  "request_id": "7d33e21ec168e59d6b3482e7dc8543ca",
+  "reserved_epoch": 1797154224.9712372,
+  "script_path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-51ff9312e70ff9c4a50532df202a/source.py",
+  "script_sha256": "dfa9cbf8aa78baf3347af33edd0199b51899febbdd13580a5b415446efb450a5",
+  "signal": null,
+  "started_at": "2026-12-13T09:30:25.356+00:00",
+  "state": "SUCCEEDED",
+  "stderr": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-51ff9312e70ff9c4a50532df202a/stderr.log",
+  "stdout": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-51ff9312e70ff9c4a50532df202a/stdout.log",
+  "submitted_at": "2026-12-13T09:30:24.971+00:00",
+  "supervisor_pid": 59566,
+  "supervisor_start": "1779578358",
+  "stdout_bytes": 126,
+  "stderr_bytes": 1687,
+  "files": [
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-51ff9312e70ff9c4a50532df202a/stdout.log",
+      "present": true,
+      "bytes": 126,
+      "sha256": "c62aefef0184d17e0384ec986a92282942e413ebf702bde9edac2b9bbd4b1b6b"
+    },
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-51ff9312e70ff9c4a50532df202a/stderr.log",
+      "present": true,
+      "bytes": 1687,
+      "sha256": "153000bd318a82795d8a42f139e71d1152bc99811b5b0ac289e2dab425edd52f"
+    }
+  ],
+  "complete": true
+}

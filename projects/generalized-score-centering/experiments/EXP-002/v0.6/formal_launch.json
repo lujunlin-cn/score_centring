@@ -1,0 +1,43 @@
+{
+  "commit": "2210709731f5e972f9049e5a02b01adff6ad6a9f",
+  "release_sha256": "1c472d6d0d24e5015c210f5e9525b81f9a1cbbd272a20af34e047cb9e8f2de3e",
+  "archive_sha256": "885586264dcad71c2d0ee886286c028b3f4ab63bde3179cc89a256efd9164090",
+  "commands": [
+    [
+      "bash",
+      "/root/work/hajimi2026/releases/gsc06-formal-2210709/launch_experiment.sh",
+      "--gates",
+      "exp002-v06-2x4-run001-g02",
+      "--run-id",
+      "RUN-001",
+      "--commit",
+      "2210709731f5e972f9049e5a02b01adff6ad6a9f",
+      "--release-sha256",
+      "1c472d6d0d24e5015c210f5e9525b81f9a1cbbd272a20af34e047cb9e8f2de3e",
+      "--node",
+      "0"
+    ],
+    [
+      "bash",
+      "/root/work/hajimi2026/releases/gsc06-formal-2210709/launch_experiment.sh",
+      "--gates",
+      "exp002-v06-2x4-run001-g02",
+      "--run-id",
+      "RUN-001",
+      "--commit",
+      "2210709731f5e972f9049e5a02b01adff6ad6a9f",
+      "--release-sha256",
+      "1c472d6d0d24e5015c210f5e9525b81f9a1cbbd272a20af34e047cb9e8f2de3e",
+      "--node",
+      "1"
+    ]
+  ],
+  "gate": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g02",
+  "output": "/root/work/filestorage/ckpt/exp002-v06/runs/RUN-001",
+  "prerequisite": "Two NODE_PASSED statuses, GATES_PASSED, formal verification, environment handshake and execution freeze",
+  "sources": {
+    "formal_audit.md": "246a11852bf24eedd8fe7a913fd6b98f531a3dbec6cf1a9863e76d2101d8559e",
+    "continue_after_gates.py": "8cf0e79abf28882403b45b1b1e032483b1a5a12fc8b721c74db9e4f4d3bdcf53",
+    "gate_freeze_g02.json": "0106918d5dd4cce98f14563cc550425846b1fec374e03d358cfe57d1237de901"
+  }
+}

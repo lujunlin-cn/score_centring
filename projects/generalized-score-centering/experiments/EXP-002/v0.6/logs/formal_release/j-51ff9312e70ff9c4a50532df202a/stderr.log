@@ -1,0 +1,23 @@
+test_gradient_evidence (test_formal.FormalTests.test_gradient_evidence) ... ok
+test_negative_sign_and_gram (test_formal.FormalTests.test_negative_sign_and_gram) ... ok
+test_normalized_conditional_gradient (test_formal.FormalTests.test_normalized_conditional_gradient) ... ok
+test_paired_recovery (test_formal.FormalTests.test_paired_recovery) ... ok
+test_process_interrupt (test_formal.FormalTests.test_process_interrupt) ... ok
+test_sampling (test_formal.FormalTests.test_sampling) ... ok
+test_sequence_vjp (test_formal.FormalTests.test_sequence_vjp) ... ok
+test_undefined_relative_interval (test_formal.FormalTests.test_undefined_relative_interval) ... ok
+test_influence_and_positions (test_precision.Planning.test_influence_and_positions) ... ok
+test_global_step_and_fresh_restore (test_recovery.TestRecovery.test_global_step_and_fresh_restore) ... ok
+test_incomplete_or_nonfinite_gradient (test_recovery.TestRecovery.test_incomplete_or_nonfinite_gradient) ... ok
+test_zero_signal_and_master_delta (test_recovery.TestRecovery.test_zero_signal_and_master_delta) ... ok
+test_binary (test_signal.Signals.test_binary) ... ok
+test_energy (test_signal.Signals.test_energy) ... ok
+test_streak_across_checkpoint (test_signal.Signals.test_streak_across_checkpoint) ... ok
+test_checkpoint_retains_history_gradients (test_time_reduction.TimeReduction.test_checkpoint_retains_history_gradients) ... ok
+test_complete_history_and_accumulation (test_time_reduction.TimeReduction.test_complete_history_and_accumulation) ... ok
+test_intervals (test_time_reduction.TimeReduction.test_intervals) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 19.779s
+
+OK
