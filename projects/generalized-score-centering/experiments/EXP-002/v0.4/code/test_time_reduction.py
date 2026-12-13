@@ -4,10 +4,23 @@ import unittest
 import torch
 from torch.utils.checkpoint import checkpoint
 
-from objective import backward_fp32, time_intervals
+from objective import _checkpoint_part, backward_fp32, time_intervals
 
 
 class TimeReduction(unittest.TestCase):
+    def test_checkpoint_retains_history_gradients(self):
+        def block(start, end, history, splits):
+            k, v = history[0]
+            return ((k*v).sum(),), ((k+1, v*2),)
+
+        key = torch.tensor([2., 3.], requires_grad=True)
+        value = torch.tensor([4., 5.], requires_grad=True)
+        first, past = _checkpoint_part(block, 0, 1, ((key, value),), ())
+        second, _ = _checkpoint_part(block, 1, 2, past, ())
+        dk, dv = torch.autograd.grad(first[0] + second[0], (key, value))
+        torch.testing.assert_close(dk, 3*value)
+        torch.testing.assert_close(dv, 3*key+2)
+
     def test_intervals(self):
         for length in (1, 2, 3, 4, 7, 8, 1024):
             pieces = time_intervals(length)

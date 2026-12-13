@@ -6,6 +6,17 @@ from transformers import DynamicCache
 from policy import incremental
 
 
+def _checkpoint_part(part, start, stop, kv, splits):
+    """Pass the differentiable KV history as flat tensor arguments to limit saved-container overhead."""
+    flat = tuple(tensor for key, value in kv for tensor in (key, value))
+
+    def replay_part(begin, end, *history):
+        restored = tuple(zip(history[::2], history[1::2], strict=True))
+        return part(begin, end, restored, splits)
+
+    return checkpoint(replay_part, start, stop, *flat, use_reentrant=False, preserve_rng_state=False)
+
+
 def objective(logits, ids, q, arm):
     if arm == 'A':
         return logits.log_softmax(-1).gather(-1, ids).squeeze(-1)
@@ -38,8 +49,7 @@ def replay(model, prompt, tokens, q, factors, arm, *, blocks=(128, 16, 2), trace
             terms = []
             width = splits[0]
             for i in range(start, stop, width):
-                loss, kv = checkpoint(part, i, min(stop, i + width), kv, splits[1:],
-                                      use_reentrant=False, preserve_rng_state=False)
+                loss, kv = _checkpoint_part(part, i, min(stop, i + width), kv, splits[1:])
                 terms.extend(loss)
             return tuple(terms), kv
         past = DynamicCache(kv) if kv else None
