@@ -74,6 +74,29 @@
     "formal_launch.json": "7c347ac730e0a6f35d90cb3131d466cfad6faabe6f4003d498c3ddadc3d644eb",
     "logs/g02_parity_short.tar.gz": "9f87f2d4cfcc9c97ef491b29c20b2737febe7278f95b74c3fd617e6ee59e0062",
     "logs/g02_parity_short.csv": "51258cabd206135439ccb21cb4fb8cd3371751dc64cf73a0e39942eb022b4aa3",
-    "chain_review.md": "30b98b109b0b5d043f271dfe8e93f4a471aec35f5ebecf5fb14f7c8ee5ac5374"
+    "chain_review.md": "30b98b109b0b5d043f271dfe8e93f4a471aec35f5ebecf5fb14f7c8ee5ac5374",
+    "logs/g02_kv_1024.tar.gz": "9e44d9a30c52d6486be0485b4813e32c2aec1981cd1c305771238e04eab91c4c",
+    "engineering/paired_times.csv": "59427756444f33b37836976054444d5fa474d137b4b8b09827004a2e7c2eb72f",
+    "engineering/long_results.csv": "db7f6f5750d32064dd36460b805589b4a705d789dfe6c2bf18ad86b472252b72"
+  },
+  "engineering_update": "2026-12-13T19:22:30+08:00",
+  "gradient_stage": {
+    "oom_widths": [
+      8,
+      4
+    ],
+    "in_progress_width": 2,
+    "formal_gate_passed": false
+  },
+  "isolated_jobs": {
+    "short": "j-c1ca9bee4c541f31b9ea3a3b4ab3",
+    "long": "j-53a66ba4774aea0224af9b155bac",
+    "paired": "j-83655ad6c93d91c41862a89dfff7",
+    "worker_pids": [
+      4852,
+      4953,
+      5053,
+      5122
+    ]
   }
 }
