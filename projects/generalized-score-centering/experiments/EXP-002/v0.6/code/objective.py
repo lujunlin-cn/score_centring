@@ -91,7 +91,8 @@ def prefix_reference(model, prompt, tokens, q, factors, arm, *, monolithic=False
 def time_intervals(length):
     if length < 1:
         raise ValueError('Empty response')
-    count = min(4, length)
+    # Short losses share BF16 prefix adjoints. Split before the FP32 reduction.
+    count = min(8, length)
     return [(i*length//count, (i+1)*length//count) for i in range(count)]
 
 

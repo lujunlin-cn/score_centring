@@ -9,7 +9,7 @@ import torch
 
 from aggregate import paired
 from analysis_metrics import estimate, summarize
-from diagnostics import accumulate, inner, local_point, ordered_rows, positions
+from diagnostics import accumulate, inner, local_point, ordered_rows, positions, sequence_gradient, signal_summary
 from recovery_gate import TrialLearner, tensor_digest
 from training import SEEDS, checkpoint, publish, restore, schedule
 from verify_inputs import MODELS
@@ -90,11 +90,23 @@ if read(folder / 'expected.json') != {a: tensor_digest(l.master) for a,l in lear
     def test_normalized_conditional_gradient(self):
         weights = torch.tensor([.1, .2, .7])
         logits = torch.tensor([0., 1., 2.], requires_grad=True)
-        row = local_point(logits, weights, weights, weights, (logits,), 0, 1, logits[0])
-        self.assertGreater(row['raw_conditional_norm'], 0.)
+        row = local_point(logits, weights, weights, weights, (logits,), 0, 1, logits[0], weights)
+        self.assertEqual(row['raw_conditional_norm'], 0.)
         self.assertAlmostEqual(row['raw_conditional_norm'], row['raw_logit_norm'], delta=1e-14)
-        self.assertEqual(row['raw_conditional_norm'], row['centered_residual_norm'])
-        self.assertEqual(row['stored_decomposition_norm'], 0.)
+        self.assertGreater(row['centered_residual_norm'], 0.)
+        self.assertEqual(row['decomposition_norm'], 0.)
+        self.assertFalse(signal_summary([row])['distinguishable'])
+        current = torch.tensor([.3, .1, .6])
+        shifted = local_point(logits, weights, weights, current, (logits,), 0, 1, logits[0], current)
+        self.assertTrue(signal_summary([shifted])['distinguishable'])
+        replay = local_point(logits, weights, weights, current, (logits,), 0, 1, logits[0], weights)
+        self.assertFalse(signal_summary([replay])['distinguishable'])
+
+    def test_sequence_vjp(self):
+        param = torch.arange(9., requires_grad=True)
+        outputs = list(param.square().cumsum(0).unbind())
+        got, = sequence_gradient(outputs, (param,))
+        torch.testing.assert_close(got, 2*param*torch.arange(9., 0., -1))
 
     def test_undefined_relative_interval(self):
         groups = [[dict(reward=r, full_energy=1., local_energy_ht=2. if r<0 else 1.,

@@ -1,0 +1,54 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>",
+    "--node",
+    "<redacted>",
+    "--run-id",
+    "<redacted>"
+  ],
+  "artifacts": [],
+  "boot": "0eef2430-0a74-497f-91d1-0da2e6291809",
+  "cwd": "/root/work/hajimi2026",
+  "env_names": [],
+  "exit_code": 1,
+  "fingerprint": "3026f6bb7abffb817f395846bc907f9fe74df234d9b39e51b1ed3ffa70e54bbe",
+  "finished_at": "2026-12-13T09:04:51.418+00:00",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+  "init": "",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "interpreter": "/usr/bin/bash",
+  "job_id": "j-e07714985c2b1074df23baec7014",
+  "pid": 58031,
+  "pid_start": "1779371151",
+  "python": "python3",
+  "request_id": "gsc06-run001-g01",
+  "reserved_epoch": 1797152152.5150216,
+  "script_path": null,
+  "script_sha256": null,
+  "signal": null,
+  "started_at": "2026-12-13T08:55:52.908+00:00",
+  "state": "FAILED",
+  "stderr": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-e07714985c2b1074df23baec7014/stderr.log",
+  "stdout": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-e07714985c2b1074df23baec7014/stdout.log",
+  "submitted_at": "2026-12-13T08:55:52.514+00:00",
+  "supervisor_pid": 58030,
+  "supervisor_start": "1779371112",
+  "stdout_bytes": 508,
+  "stderr_bytes": 715,
+  "files": [
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-e07714985c2b1074df23baec7014/stdout.log",
+      "present": true,
+      "bytes": 508,
+      "sha256": "3fb7b48d9d08a0f2027d03efd3df70bd16cab62856c4be22066454078ed9c26b"
+    },
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-e07714985c2b1074df23baec7014/stderr.log",
+      "present": true,
+      "bytes": 715,
+      "sha256": "23576c719ec780f2fc59e2d233b6ace552aa4478a28efe363c3a4b3d418a518f"
+    }
+  ],
+  "complete": true
+}

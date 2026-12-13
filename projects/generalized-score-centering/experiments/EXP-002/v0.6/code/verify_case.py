@@ -101,7 +101,7 @@ def verify_positions(path, group, expected):
     if sha(path) != group['probability_sha256']:
         raise ValueError('Changed position archive')
     keys = {f'{lane}_{t}_{kind}' for lane, points in enumerate(expected) for t, _ in points
-            for kind in ('q', 'p0', 'p')}
+            for kind in ('q', 'p0', 'p', 'repeat')}
     with np.load(path, allow_pickle=False) as arrays:
         if set(arrays.files) != keys:
             raise ValueError('Missing local distribution')

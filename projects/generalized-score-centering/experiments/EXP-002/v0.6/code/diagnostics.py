@@ -9,7 +9,7 @@ import torch
 
 from analysis_metrics import clustered, interval, summarize
 from build_data import MODELS, digest, rows, sha
-from objective import replay
+from objective import objective, replay, time_intervals
 from policy import ATOL, DATA, incremental, probabilities, seed_for
 from recovery_gate import TrialLearner, tensor_digest
 from training import publish, read, rollout
@@ -40,15 +40,21 @@ def accumulate(total, values, reward):
 
 
 @torch.no_grad()
-def distributions(initial, prefix, ids, q, outputs, sites, shared):
+def distributions(initial, model, prefix, ids, q, outputs, sites, shared):
     """Use the actual FP32 q for centering and normalized FP64 measures for KL."""
-    past = None
+    past = replay_cache = None
+    repeats = {}
     # Bound the workspace used for reductions over the full vocabulary.
     chunks, saved = [], {}
     for start in range(0, len(ids), 8):
         part = []
         for t in range(start, min(start+8, len(ids))):
             z0, past = incremental(initial, prefix if t == 0 else ids[t-1], past)
+            if sites:
+                other, replay_cache = incremental(model, prefix if t == 0 else ids[t-1], replay_cache)
+                for at, lane in sites:
+                    if at == t:
+                        repeats[t, lane] = probabilities(other)[lane].clone()
             part.append((z0, outputs[t][1]))
         z0, z = [torch.stack(tensors) for tensors in zip(*part)]
         p0 = torch.stack([probabilities(a) for a, _ in part]).cpu()
@@ -58,6 +64,10 @@ def distributions(initial, prefix, ids, q, outputs, sites, shared):
         log0 = z0.cpu().double().log_softmax(-1)
         logp = z.cpu().double().log_softmax(-1)
         actual = weights.double()
+        for values in (p0, p, weights):
+            if (not torch.isfinite(values).all() or values.min() < 0 or
+                    (values.double().sum(-1) - 1).abs().max() > ATOL):
+                raise ValueError('Unnormalized or invalid diagnostic probabilities')
         actual /= actual.sum(-1, keepdim=True)
         logq = torch.where(actual > 0, actual.log(), 0.)
         row = torch.stack([(weights-p0).abs().amax(-1), (p0-p).abs().amax(-1),
@@ -69,7 +79,13 @@ def distributions(initial, prefix, ids, q, outputs, sites, shared):
         chunks.append(row.cpu())
         for t, lane in sites:
             if start <= t < start+len(part):
-                saved[t, lane] = (p0[t-start, lane].to(q.device), p[t-start, lane].to(q.device))
+                current = p[t-start, lane].to(q.device)
+                repeat = repeats[t, lane]
+                if (not torch.isfinite(repeat).all() or repeat.min() < 0 or
+                        abs(repeat.cpu().double().sum().item()-1) > ATOL or
+                        (current-repeat).abs().max() > ATOL):
+                    raise ValueError('Changed learner distribution at fixed weights')
+                saved[t, lane] = (p0[t-start, lane].to(q.device), current, repeat)
     values = torch.cat(chunks)
     if (not torch.isfinite(values).all() or values[:, :, 0].max() > ATOL
             or (shared and values[:, :, 1].max() != 0)):
@@ -77,7 +93,7 @@ def distributions(initial, prefix, ids, q, outputs, sites, shared):
     return values, saved
 
 
-def local_point(logits, q, p0, p, params, step, weight, scalar):
+def local_point(logits, q, p0, p, params, step, weight, scalar, repeat):
     def gradient(value):
         return torch.autograd.grad(value, params, retain_graph=True)
 
@@ -86,26 +102,58 @@ def local_point(logits, q, p0, p, params, step, weight, scalar):
     del local
     weights, initial, current = (v.detach().cpu().double() for v in (q, p0, p))
     effective = weights / weights.sum()
-    numerical = (weights-initial).to(logits)
+    initial = initial / initial.sum()
+    current = current / current.sum()
+    observed = repeat.detach().cpu().double()
+    numerical = (effective-initial).to(logits)
     drift = (initial-current).to(logits)
+    noise = (observed / observed.sum()-current).to(logits)
     first = gradient((logits * numerical).sum())
     second = gradient((logits * drift).sum())
     n2, d2, product = inner(first, first), inner(second, second), inner(first, second)
     del first, second
+    repeat_grad = gradient((logits * noise).sum())
+    repeat_norm = math.sqrt(inner(repeat_grad, repeat_grad))
+    del repeat_grad
     raw = gradient((logits * (effective-current).to(logits)).sum())
     raw_norm = math.sqrt(inner(raw, raw))
     del raw
     residual = (effective-weights).to(logits)
     centered = gradient((logits * residual).sum())
     return dict(position=step, ht_weight=weight, local_energy=local_energy,
+                replay_logit_norm=noise.norm().item(), replay_parameter_norm=repeat_norm,
                 weight_sum=weights.sum().item(), raw_logit_norm=(effective-current).norm().item(),
                 centered_logit_norm=(effective-weights).norm().item(),
                 numerical_logit_norm=numerical.norm().item(), policy_logit_norm=drift.norm().item(),
                 numerical_parameter_energy=n2, policy_parameter_energy=d2, parameter_inner=product,
                 numerical_parameter_norm=math.sqrt(n2), policy_parameter_norm=math.sqrt(d2),
-                stored_decomposition_norm=math.sqrt(max(0., n2+d2+2*product)),
+                decomposition_norm=math.sqrt(max(0., n2+d2+2*product)),
                 raw_conditional_norm=raw_norm,
                 centered_residual_norm=math.sqrt(inner(centered, centered)))
+
+
+def sequence_gradient(scores, params):
+    """Preserve causal history in each VJP and sum parameter blocks in FP32."""
+    total = None
+    for start, end in time_intervals(len(scores)):
+        block = torch.autograd.grad(torch.stack(scores[start:end]).sum(), params, retain_graph=True)
+        if total is None:
+            total = [g.detach().to(torch.float32, copy=True) for g in block]
+        else:
+            accumulate(total, block, 1.)
+        del block
+    return total
+
+
+def signal_summary(points):
+    rms = {}
+    for space in ('logit', 'parameter'):
+        rms[space] = {}
+        for component in ('policy', 'numerical', 'replay'):
+            key = f'{component}_{space}_norm'
+            rms[space][component] = math.sqrt(mean(p[key] ** 2 for p in points))
+    valid = all(row['policy'] > max(row['numerical'], row['replay']) for row in rms.values())
+    return dict(rms=rms, distinguishable=valid, positions=len(points))
 
 
 def measure_part(model, initial, trace, part, offset, selected, totals, reward_sums, shared):
@@ -116,13 +164,17 @@ def measure_part(model, initial, trace, part, offset, selected, totals, reward_s
     ids, q = ids.to(device), q.to(device)
     outputs = replay(model, prefix, ids, q, None, 'B', trace=True)
     sites = [(t, lane) for lane, points in enumerate(selected) for t, _ in points]
-    values, vectors = distributions(initial, prefix, ids, q, outputs, sites, shared)
+    values, vectors = distributions(initial, model, prefix, ids, q, outputs, sites, shared)
     records, arrays = [], {}
     for lane, length in enumerate(lengths):
         index = offset + lane
         reward = trace['rewards'][index]
-        scores = torch.stack([outputs[i][0][lane] for i in range(length)])
-        gradients = torch.autograd.grad(scores.sum(), params, retain_graph=True)
+        raw_scores = [objective(outputs[t][1][lane], ids[t, lane], None, 'A') for t in range(length)]
+        raw = sequence_gradient(raw_scores, params)
+        raw_energy = inner(raw, raw)
+        del raw, raw_scores
+        scores = [outputs[t][0][lane] for t in range(length)]
+        gradients = sequence_gradient(scores, params)
         energy = inner(gradients, gradients)
         accumulate(totals, gradients, 1)
         if reward_sums is not None:
@@ -130,6 +182,7 @@ def measure_part(model, initial, trace, part, offset, selected, totals, reward_s
         del gradients
         v = values[:length, lane]
         row = dict(reward=reward, response_tokens=length, full_energy=energy,
+                   raw_full_energy=raw_energy, paired_energy_delta=energy-raw_energy,
                    max_numerical_error=v[:, 0].max().item(), policy_change=v[:, 1].max().item(),
                    tv_qp=v[:, 8].mean().item(), kl_qp=v[:, 2].mean().item(), kl_p0p=v[:, 3].mean().item(),
                    log_ratios=v[:, 4].tolist(), mean_abs_log_ratio=v[:, 4].abs().mean().item(),
@@ -138,10 +191,10 @@ def measure_part(model, initial, trace, part, offset, selected, totals, reward_s
         if selected[lane]:
             points = []
             for t, weight in selected[lane]:
-                p0, p = vectors[t, lane]
+                p0, p, repeat = vectors[t, lane]
                 points.append(local_point(outputs[t][1][lane], q[t, lane], p0, p, params,
-                                          t, weight, outputs[t][0][lane]))
-                for label, tensor in [('q', q[t, lane]), ('p0', p0), ('p', p)]:
+                                          t, weight, outputs[t][0][lane], repeat))
+                for label, tensor in [('q', q[t, lane]), ('p0', p0), ('p', p), ('repeat', repeat)]:
                     arrays[f'{index}_{t}_{label}'] = tensor.cpu().numpy()
             local = math.fsum(point['ht_weight'] * point['local_energy'] for point in points)
             row.update(positions=points, local_energy_ht=local, cross_energy_ht=energy-local,
@@ -215,6 +268,7 @@ def condition(case, label, model, initial, sampler, tokenizer, valid, config, te
         'full_energy', 'logit_local_energy', 'tv_qp', 'kl_qp', 'kl_p0p', 'mean_abs_log_ratio',
         'raw_logit_mean_norm', 'centered_logit_residual', 'reward', 'response_tokens')}
     sites = [point for item in metrics for point in item.get('positions', [])]
+    report['tim'] = signal_summary(sites)
     report['position_means'] = {key: mean(s[key] for s in sites) for key in (
         'numerical_logit_norm', 'policy_logit_norm', 'numerical_parameter_norm', 'policy_parameter_norm',
         'parameter_inner', 'raw_conditional_norm', 'centered_residual_norm')}

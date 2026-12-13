@@ -24,7 +24,7 @@ class TimeReduction(unittest.TestCase):
     def test_intervals(self):
         for length in (1, 2, 3, 4, 7, 8, 1024):
             pieces = time_intervals(length)
-            self.assertEqual(len(pieces), min(length, 4))
+            self.assertEqual(len(pieces), min(length, 8))
             self.assertEqual([t for lo, hi in pieces for t in range(lo, hi)], list(range(length)))
         with self.assertRaises(ValueError):
             time_intervals(0)

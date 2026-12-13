@@ -146,7 +146,7 @@ def settings(args, evidence):
                 optimizer='SGD', lr=0.01, momentum=0., weight_decay=0., clipping=1.,
                 advantage='group centered 2R-1, R in {0,1}', normalization='global valid response tokens',
                 sampler='frozen q0', precision='BF16 model, FP32 gradient sums and master',
-                intervals=4, bootstrap=1000, threshold=0.05)
+                backward_intervals=8, ht_intervals=4, bootstrap=1000, threshold=0.05)
 
 
 def run_case(root, freeze, name, seed, tokenizer):

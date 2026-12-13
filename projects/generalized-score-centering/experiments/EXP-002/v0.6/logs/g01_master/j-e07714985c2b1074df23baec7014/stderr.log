@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/root/work/hajimi2026/releases/gsc06-d5402e3f/code/preflight_2x4.py", line 218, in <module>
+    run(args.shared_root / f'exp002-v06-2x4-{args.run_id}', args.node, plan, args.peer_timeout)
+  File "/root/work/hajimi2026/releases/gsc06-d5402e3f/code/preflight_2x4.py", line 177, in run
+    execute(link, plan)
+  File "/root/work/hajimi2026/releases/gsc06-d5402e3f/code/preflight_2x4.py", line 138, in execute
+    chain.run_parallel(out, stage, jobs, check_peer=link.poll)
+  File "/root/work/hajimi2026/releases/gsc06-d5402e3f/code/preflight_8card.py", line 126, in run_parallel
+    raise RuntimeError(f'{log.name} exited {code}')
+RuntimeError: gradient_pair_0_1.log exited 1

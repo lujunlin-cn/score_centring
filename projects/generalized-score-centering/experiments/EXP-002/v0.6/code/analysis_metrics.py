@@ -75,10 +75,10 @@ def missing_reason(point, key):
 def clustered(groups, values, seed, collapse):
     """Resample prompt clusters. Reuse each draw for all paired conditions."""
     local = sum('positions' in g['metrics'][0] for g in groups)
-    full = ('full_energy', 'logit_local_energy', 'tv_qp', 'kl_qp', 'kl_p0p', 'mean_abs_log_ratio',
+    full = ('full_energy', 'raw_full_energy', 'paired_energy_delta', 'logit_local_energy', 'tv_qp', 'kl_qp', 'kl_p0p', 'mean_abs_log_ratio',
             'raw_logit_mean_norm', 'centered_logit_residual', 'reward', 'response_tokens',
             'max_numerical_error', 'policy_change')
-    sites = ('numerical_logit_norm', 'policy_logit_norm', 'numerical_parameter_norm',
+    sites = ('replay_logit_norm', 'replay_parameter_norm', 'numerical_logit_norm', 'policy_logit_norm', 'numerical_parameter_norm',
              'policy_parameter_norm', 'parameter_inner', 'raw_conditional_norm',
              'centered_residual_norm', 'raw_logit_norm', 'centered_logit_norm')
     series = {'accuracy': [[x] for x in values], 'collapse_rate': [[x] for x in collapse]}
