@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/root/work/hajimi2026/releases/continue_g02.py", line 82, in <module>
+    main(int(sys.argv[1]))
+  File "/root/work/hajimi2026/releases/continue_g02.py", line 62, in main
+    raise RuntimeError([s.get('error') for s in states])
+RuntimeError: ['RuntimeError("Peer blocked at reward: RuntimeError(\'Reward gate failed. See reward/summary.json and per-group outputs.\')")', "RuntimeError('Reward gate failed. See reward/summary.json and per-group outputs.')"]

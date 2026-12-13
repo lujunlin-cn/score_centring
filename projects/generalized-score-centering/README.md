@@ -7,7 +7,7 @@
 - `idea.md`：V1.2，已修正数学定义、证明边界和反例数值。
 - `research_proposal.md`：V2.0，明确当前只建议 CPU 精确枚举。
 - [EXP-001](experiments/EXP-001/result_audit.md) 已完成有限维精确枚举与独立结果审查。
-- [EXP-002 v0.4](experiments/EXP-002/v0.4/spec_v0_4.md) 使用 Qwen3-0.6B 和 Qwen3-1.7B 后训练权重，在两台各四卡的 910B2 容器执行。[RUN-001 记录](experiments/EXP-002/v0.4/runs/RUN-001/report.md)
+- [EXP-002 v0.4](experiments/EXP-002/v0.4/spec_v0_4.md) `BLOCKED`。Qwen3-0.6B 和 1.7B 后训练权重在两容器共八张 910B2 上通过原提示概率与 1024 token 全参数梯度门禁。两个模型在唯一格式重试中均未达到混合奖励组门槛。正式条件 0/6，H1 至 H4 待验证。[RUN-001 记录](experiments/EXP-002/v0.4/runs/RUN-001/report.md)
 - `writing/reviews/gpt_independent_review.md`：本轮独立审查报告。
 - `literature_notes/`：文献矩阵与证据锚点。
 

@@ -1,3 +1,4 @@
 *-probe/** -text
 *.log -text
 release_*.json -text
+logs/** -text

@@ -1,0 +1,309 @@
+{
+  "distributions": {
+    "author_seed0": {
+      "total": 20000,
+      "operands": {
+        "4": 20000
+      },
+      "target_below_100": 8231,
+      "median_target": 124.0,
+      "additive": 12571
+    },
+    "author_target_ge100": {
+      "total": 11769,
+      "operands": {
+        "4": 11769
+      },
+      "target_below_100": 0,
+      "median_target": 205,
+      "additive": 6073
+    },
+    "v04_train": {
+      "total": 20000,
+      "operands": {
+        "5": 6766,
+        "4": 6549,
+        "6": 6685
+      },
+      "target_below_100": 0,
+      "median_target": 240.0,
+      "additive": 7587
+    },
+    "v04_validation": {
+      "total": 1000,
+      "operands": {
+        "4": 335,
+        "5": 336,
+        "6": 329
+      },
+      "target_below_100": 0,
+      "median_target": 235.5,
+      "additive": 385
+    },
+    "v04_gate": {
+      "total": 32,
+      "operands": {
+        "4": 11,
+        "5": 9,
+        "6": 12
+      },
+      "target_below_100": 0,
+      "median_target": 330.0,
+      "additive": 13
+    },
+    "v04_train_four": {
+      "total": 6549,
+      "operands": {
+        "4": 6549
+      },
+      "target_below_100": 0,
+      "median_target": 210,
+      "additive": 2936
+    }
+  },
+  "audit": [
+    {
+      "model": "Qwen3-0.6B",
+      "phase": "first",
+      "reasons": {
+        "answer_format": 252,
+        "value": 3,
+        "number_multiset": 1
+      },
+      "correct_by_size": {},
+      "format_audit": {
+        "equation_value": 60,
+        "other_format": 93,
+        "equation_number_multiset": 88,
+        "outside_format_errors": 4,
+        "equation_true": 11
+      },
+      "true_equation_locations": [
+        [
+          6,
+          1
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          13,
+          6
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          21,
+          2
+        ],
+        [
+          21,
+          3
+        ],
+        [
+          21,
+          5
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          7
+        ]
+      ],
+      "distinct_texts": 233,
+      "all_identical": 0,
+      "complete_q_hashes": 23,
+      "lane0_tokens": 919,
+      "median_first_mode": 0.616590678691864,
+      "first_event": {
+        "equals": 32
+      },
+      "median_equals_mass": 0.9394657866409595,
+      "median_eos_mass": 1.6256861954389024e-05,
+      "equals_more_likely": 32
+    },
+    {
+      "model": "Qwen3-1.7B",
+      "phase": "first",
+      "reasons": {
+        "value": 112,
+        "answer_format": 125,
+        "correct": 7,
+        "number_multiset": 12
+      },
+      "correct_by_size": {
+        "4": 7
+      },
+      "format_audit": {
+        "outside_format_errors": 131,
+        "equation_value": 72,
+        "equation_number_multiset": 24,
+        "other_format": 26,
+        "equation_true": 3
+      },
+      "true_equation_locations": [
+        [
+          10,
+          2
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          22,
+          6
+        ]
+      ],
+      "distinct_texts": 119,
+      "all_identical": 4,
+      "complete_q_hashes": 32,
+      "lane0_tokens": 665,
+      "median_first_mode": 0.999884843826294,
+      "first_event": {
+        "eos": 17,
+        "equals": 15
+      },
+      "median_equals_mass": 0.23384512490766907,
+      "median_eos_mass": 0.6273682713508606,
+      "equals_more_likely": 16
+    },
+    {
+      "model": "Qwen3-0.6B",
+      "phase": "format",
+      "reasons": {
+        "answer_format": 234,
+        "value": 3,
+        "number_multiset": 13,
+        "syntax": 6
+      },
+      "correct_by_size": {},
+      "format_audit": {
+        "equation_value": 74,
+        "other_format": 43,
+        "equation_number_multiset": 111,
+        "outside_format_errors": 22,
+        "equation_true": 6
+      },
+      "true_equation_locations": [
+        [
+          13,
+          6
+        ],
+        [
+          21,
+          5
+        ],
+        [
+          21,
+          6
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          7
+        ]
+      ],
+      "distinct_texts": 231,
+      "all_identical": 0,
+      "complete_q_hashes": 30,
+      "lane0_tokens": 732,
+      "median_first_mode": 0.7318060398101807,
+      "first_event": {
+        "equals": 28,
+        "eos": 4
+      },
+      "median_equals_mass": 0.9342218771058559,
+      "median_eos_mass": 0.005493547534570098,
+      "equals_more_likely": 28
+    },
+    {
+      "model": "Qwen3-1.7B",
+      "phase": "format",
+      "reasons": {
+        "answer_format": 204,
+        "value": 49,
+        "number_multiset": 3
+      },
+      "correct_by_size": {},
+      "format_audit": {
+        "equation_value": 159,
+        "outside_format_errors": 52,
+        "equation_number_multiset": 18,
+        "equation_true": 9,
+        "other_format": 18
+      },
+      "true_equation_locations": [
+        [
+          8,
+          3
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          22,
+          1
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          3
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          6
+        ],
+        [
+          22,
+          7
+        ]
+      ],
+      "distinct_texts": 105,
+      "all_identical": 7,
+      "complete_q_hashes": 29,
+      "lane0_tokens": 800,
+      "median_first_mode": 0.9999977648258209,
+      "first_event": {
+        "equals": 27,
+        "eos": 5
+      },
+      "median_equals_mass": 0.9985196663173769,
+      "median_eos_mass": 0.0008777013281360269,
+      "equals_more_likely": 27
+    }
+  ]
+}

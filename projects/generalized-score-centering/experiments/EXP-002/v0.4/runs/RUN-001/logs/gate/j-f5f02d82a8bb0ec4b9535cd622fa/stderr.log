@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/root/work/hajimi2026/releases/gsc04-8fb620f/code/preflight_2x4.py", line 218, in <module>
+    run(args.shared_root / f'exp002-v04-2x4-{args.run_id}', args.node, plan, args.peer_timeout)
+  File "/root/work/hajimi2026/releases/gsc04-8fb620f/code/preflight_2x4.py", line 177, in run
+    execute(link, plan)
+  File "/root/work/hajimi2026/releases/gsc04-8fb620f/code/preflight_2x4.py", line 138, in execute
+    chain.run_parallel(out, stage, jobs, check_peer=link.poll)
+  File "/root/work/hajimi2026/releases/gsc04-8fb620f/code/preflight_8card.py", line 120, in run_parallel
+    check_peer()
+  File "/root/work/hajimi2026/releases/gsc04-8fb620f/code/preflight_2x4.py", line 74, in poll
+    self.read_peer()
+  File "/root/work/hajimi2026/releases/gsc04-8fb620f/code/preflight_2x4.py", line 56, in read_peer
+    raise RuntimeError(f"Peer blocked at {other['stage']}: {other.get('error')}")
+RuntimeError: Peer blocked at reward: RuntimeError('Reward gate failed. See reward/summary.json and per-group outputs.')

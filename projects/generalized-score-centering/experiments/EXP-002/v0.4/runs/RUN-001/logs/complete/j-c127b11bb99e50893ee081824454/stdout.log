@@ -1,0 +1,1 @@
+{"model": "Qwen3-0.6B", "correct": 0, "total": 256, "positive_rate": 0.0, "mixed": 0, "mixed_rate": 0.0, "reasons": {"answer_format": 252, "value": 3, "number_multiset": 1}, "gradient_checks": {}, "passed": false}

@@ -53,9 +53,16 @@ for node in sorted(root.glob('node_*')):
             outcomes = [o for g in groups.values() for o in g['outcomes']]
             mixed = sum(len({o['reward'] for o in g['outcomes']}) > 1 for g in groups.values())
             longest = max(groups.values(), key=lambda g:g['elapsed_s'])
-            print(phase, 'groups', len(groups), 'mixed', mixed, dict(Counter(o['reason'] for o in outcomes)),
+            print(manifest['model'], phase, 'groups', len(groups), 'mixed', mixed, dict(Counter(o['reason'] for o in outcomes)),
                   'tokens', sum(len(o['tokens']) for o in outcomes),'truncated',sum(o['truncated'] for o in outcomes),
                   'slowest',longest['index'],round(longest['elapsed_s'],1),'gradients', [i for i,g in groups.items() if g['gradients']])
+        if phase == 'format':
+            folder = sources[0]
+            for log in sorted(folder.glob('pair_*.log')):
+                lines = log.read_text(errors='replace').splitlines()
+                print('PAIR', node.name, log.name, lines[-1][-120:] if lines else 'starting')
+            if (folder/'summary.json').exists():
+                print('FINISHED', node.name, json.loads((folder/'summary.json').read_text())['passed'])
 if (root / 'run_manifest.json').exists():
     print(json.loads((root / 'run_manifest.json').read_text())['status'])
 run_id = sys.argv[1] + '-formal'
