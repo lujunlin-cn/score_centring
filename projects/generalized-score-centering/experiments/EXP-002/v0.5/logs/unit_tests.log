@@ -1,0 +1,14 @@
+test_effects (test_v05.Gates.test_effects) ... ok
+test_promotion (test_v05.Gates.test_promotion) ... ok
+test_threshold (test_v05.Gates.test_threshold) ... ok
+test_advantage (test_v05.Interfaces.test_advantage) ... ok
+test_eos (test_v05.Interfaces.test_eos) ... ok
+test_exact (test_v05.Interfaces.test_exact) ... ok
+test_generator (test_v05.Interfaces.test_generator) ... ok
+test_interfaces (test_v05.Interfaces.test_interfaces) ... ok
+test_smoke (test_v05.Interfaces.test_smoke) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.103s
+
+OK
