@@ -1,0 +1,8 @@
+# Preserve hashes across Windows and Linux checkouts, including hx's CRLF manifests.
+*.json text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.log text eol=lf
+logs/**/manifest.json -text !eol whitespace=cr-at-eol

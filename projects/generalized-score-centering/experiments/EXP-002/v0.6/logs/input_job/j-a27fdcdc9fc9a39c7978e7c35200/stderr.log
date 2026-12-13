@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/root/work/hajimi2026/releases/gsc06-input-c5866ca/code/build_data.py", line 157, in <module>
+    build()
+  File "/root/work/hajimi2026/releases/gsc06-input-c5866ca/code/build_data.py", line 142, in build
+    prepare_questions(SOURCE, data)
+  File "/root/work/hajimi2026/releases/gsc06-input-c5866ca/code/build_data.py", line 72, in prepare_questions
+    pins = frozen('data_manifest.json')['splits']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/hajimi2026/releases/gsc06-input-c5866ca/code/build_data.py", line 66, in frozen
+    raise ValueError(f'Changed protocol input {filename}')
+ValueError: Changed protocol input data_manifest.json

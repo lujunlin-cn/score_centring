@@ -1,0 +1,53 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>",
+    "<redacted>",
+    "-Bu",
+    "<redacted>"
+  ],
+  "artifacts": [],
+  "boot": "0eef2430-0a74-497f-91d1-0da2e6291809",
+  "cwd": "/root/work/hajimi2026",
+  "env_names": [],
+  "exit_code": 0,
+  "fingerprint": "d7854436ace678bee80156b0edfee52d3515025c326af65bb057c89d95a1d7ac",
+  "finished_at": "2026-12-13T08:45:02.793+00:00",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+  "init": "",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "interpreter": "/usr/local/python3.12.13/bin/python3",
+  "job_id": "j-ea144bd0cb178af51a1ac2242a4b",
+  "pid": 57648,
+  "pid_start": "1779302161",
+  "python": "python3",
+  "request_id": "gsc06-input-c5866ca-lf",
+  "reserved_epoch": 1797151462.6041307,
+  "script_path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-ea144bd0cb178af51a1ac2242a4b/source.py",
+  "script_sha256": "dfa9cbf8aa78baf3347af33edd0199b51899febbdd13580a5b415446efb450a5",
+  "signal": null,
+  "started_at": "2026-12-13T08:44:23.000+00:00",
+  "state": "SUCCEEDED",
+  "stderr": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-ea144bd0cb178af51a1ac2242a4b/stderr.log",
+  "stdout": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-ea144bd0cb178af51a1ac2242a4b/stdout.log",
+  "submitted_at": "2026-12-13T08:44:22.604+00:00",
+  "supervisor_pid": 57647,
+  "supervisor_start": "1779302121",
+  "stdout_bytes": 888,
+  "stderr_bytes": 0,
+  "files": [
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-ea144bd0cb178af51a1ac2242a4b/stdout.log",
+      "present": true,
+      "bytes": 888,
+      "sha256": "c5790981a53671240ec2dd8415f7bcbcafe67a58525185948bb1d219b9862ddd"
+    },
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-ea144bd0cb178af51a1ac2242a4b/stderr.log",
+      "present": true,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "complete": true
+}

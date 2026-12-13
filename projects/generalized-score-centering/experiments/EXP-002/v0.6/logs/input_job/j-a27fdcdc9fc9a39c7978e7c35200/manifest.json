@@ -1,0 +1,53 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>",
+    "<redacted>",
+    "-Bu",
+    "<redacted>"
+  ],
+  "artifacts": [],
+  "boot": "0eef2430-0a74-497f-91d1-0da2e6291809",
+  "cwd": "/root/work/hajimi2026",
+  "env_names": [],
+  "exit_code": 1,
+  "fingerprint": "95689b17d8761dbaf1356da3c3feaa82b36814e70fab1c338a566f7c66e29f6b",
+  "finished_at": "2026-12-13T08:41:15.389+00:00",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+  "init": "",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "interpreter": "/usr/local/python3.12.13/bin/python3",
+  "job_id": "j-a27fdcdc9fc9a39c7978e7c35200",
+  "pid": 57599,
+  "pid_start": "1779283366",
+  "python": "python3",
+  "request_id": "gsc06-input-c5866ca",
+  "reserved_epoch": 1797151274.6609414,
+  "script_path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-a27fdcdc9fc9a39c7978e7c35200/source.py",
+  "script_sha256": "dfa9cbf8aa78baf3347af33edd0199b51899febbdd13580a5b415446efb450a5",
+  "signal": null,
+  "started_at": "2026-12-13T08:41:15.049+00:00",
+  "state": "FAILED",
+  "stderr": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-a27fdcdc9fc9a39c7978e7c35200/stderr.log",
+  "stdout": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-a27fdcdc9fc9a39c7978e7c35200/stdout.log",
+  "submitted_at": "2026-12-13T08:41:14.660+00:00",
+  "supervisor_pid": 57598,
+  "supervisor_start": "1779283327",
+  "stdout_bytes": 125,
+  "stderr_bytes": 696,
+  "files": [
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-a27fdcdc9fc9a39c7978e7c35200/stdout.log",
+      "present": true,
+      "bytes": 125,
+      "sha256": "f3cbc6c938ae7913502189802a7386423a7240c18c3ab76d1aa37f21b7369305"
+    },
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-a27fdcdc9fc9a39c7978e7c35200/stderr.log",
+      "present": true,
+      "bytes": 696,
+      "sha256": "39410ba3f5550345040b8512ee711cca43508d7b06efe3b4fa66d6d48963b6b9"
+    }
+  ],
+  "complete": true
+}
