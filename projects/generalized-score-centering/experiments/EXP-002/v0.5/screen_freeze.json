@@ -1,0 +1,100 @@
+{
+  "stage": "screen",
+  "run": "RUN-001",
+  "protocol": "EXP-002 v0.5",
+  "date_asia_shanghai": "2026-12-13",
+  "commit": "0fa7793fcf9b32a592979ff4ee4d492e04ab9ca1",
+  "release_sha256": "850584b595fe91f78fe0f87e6d67a46da73c1ea59baff2b3faae0479799b5c55",
+  "audit_sha256": "15a1cc4707eb914dd21ca5c3d0f06ed4cdc6aa516186732174dfd1a05732fb27",
+  "smoke_sha256": "406f6f2745cefb4a7191e1fadff031c047ff92996f9189a9a9cd4b0d03f522a9",
+  "hosts": [
+    {
+      "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+      "model": "Qwen3-0.6B",
+      "visible": "0,2,6,7",
+      "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "python": "3.12.13",
+      "versions": {
+        "torch": "2.10.0+cpu",
+        "torch-npu": "2.10.0",
+        "transformers": "5.5.4",
+        "numpy": "1.26.4",
+        "tokenizers": "0.22.2"
+      },
+      "node": 0
+    },
+    {
+      "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
+      "model": "Qwen3-1.7B",
+      "visible": "5,0,1,4",
+      "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "python": "3.12.13",
+      "versions": {
+        "torch": "2.10.0+cpu",
+        "torch-npu": "2.10.0",
+        "transformers": "5.5.4",
+        "numpy": "1.26.4",
+        "tokenizers": "0.22.2"
+      },
+      "node": 1
+    }
+  ],
+  "commands": [
+    "bash /root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5/launch.sh screen 0",
+    "bash /root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5/launch.sh screen 1"
+  ],
+  "verification": "python3 -Bu /root/work/hajimi2026/releases/gsc05-0fa7793f/v0.5/code/analyze.py screen /root/work/filestorage/ckpt/exp002-v05/RUN-001/screen /root/work/filestorage/ckpt/exp002-v05/RUN-001/screen_analysis --on-device",
+  "files": [
+    {
+      "path": "/root/work/filestorage/models/Qwen3-0.6B",
+      "hashes": {
+        "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+        "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+      }
+    },
+    {
+      "path": "/root/work/filestorage/models/Qwen3-1.7B",
+      "hashes": {
+        "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+        "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+        "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+        "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+        "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+      }
+    }
+  ],
+  "data_sha256": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
+  "templates_sha256": "0fab9644339484c28854c165de0105bdb2ec12e10a86b0416be15ab61b31b03c",
+  "spec_sha256": "12f8cbd5b74ef4c05b83d29bea0660342a2121084cc7589183a80042fbd6a0da",
+  "seed": 2026121102,
+  "seed_rule": "low63(first64(SHA256(compact_json([seed,stage,semantic_id,0]))))",
+  "groups": 32,
+  "width": 8,
+  "limit": 1024,
+  "eos": 151645,
+  "temperature": 1,
+  "distribution": "full vocabulary multinomial",
+  "atol": 0.000002,
+  "optimizer": null,
+  "updates": 0,
+  "stop": "zero reward in a complete model cell at joint barrier or any invalid distribution, evidence or stage failure",
+  "candidate_minimum": {
+    "correct": 13,
+    "mixed": 7
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 2026121102,
+    "unit": "prompt_group",
+    "rng": "PCG64"
+  }
+}
