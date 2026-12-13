@@ -1,0 +1,65 @@
+COMMAND ['bash', '-n', 'launch_g03.sh']
+COMMAND ['/usr/local/python3.12.13/bin/python3', '-Bu', 'code/switch_gates.py', '0']
+({'pid': 58928, 'state': 'S', 'parent': 58927, 'start': 1779486266, 'exit': 0, 'argv': ['python3', '-Bu', '/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py', '--node', '0', '--run-id', 'run001-g02']}, {'pid': 59364, 'state': 'S', 'parent': 58928, 'start': 1779531303, 'exit': 0, 'argv': ['/usr/local/python3.12.13/bin/python3', '-Bu', '/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/gradient_gate.py', '/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g02/parity/merged', 'gradient/pair_0_1', '--model', 'Qwen3-0.6B']})
+COMMAND ['/usr/local/python3.12.13/bin/python3', '-B', '-m', 'unittest', 'discover', '-s', 'code', '-v']
+test_gradient_evidence (test_formal.FormalTests.test_gradient_evidence) ... ok
+test_negative_sign_and_gram (test_formal.FormalTests.test_negative_sign_and_gram) ... ok
+test_normalized_conditional_gradient (test_formal.FormalTests.test_normalized_conditional_gradient) ... ok
+test_paired_recovery (test_formal.FormalTests.test_paired_recovery) ... ok
+test_process_interrupt (test_formal.FormalTests.test_process_interrupt) ... ok
+test_sampling (test_formal.FormalTests.test_sampling) ... ok
+test_sequence_vjp (test_formal.FormalTests.test_sequence_vjp) ... ok
+test_undefined_relative_interval (test_formal.FormalTests.test_undefined_relative_interval) ... ok
+test_early_and_late_eos (test_graph_sampling.GraphSamplingTests.test_early_and_late_eos) ... ok
+test_group_assembly (test_graph_sampling.GraphSamplingTests.test_group_assembly) ... ok
+test_model_lifetime_and_replacement (test_graph_sampling.GraphSamplingTests.test_model_lifetime_and_replacement) ... ok
+test_pressure_length (test_graph_sampling.GraphSamplingTests.test_pressure_length) ... ok
+test_reject_width_and_training_mode (test_graph_sampling.GraphSamplingTests.test_reject_width_and_training_mode) ... ok
+test_reuse_different_prefixes_and_calling_threads (test_graph_sampling.GraphSamplingTests.test_reuse_different_prefixes_and_calling_threads) ... ok
+test_mismatched_prefix_or_missing_value (test_kv_replay.PrefixTests.test_mismatched_prefix_or_missing_value) ... ok
+test_multiple_lengths_and_backward_calls (test_kv_replay.PrefixTests.test_multiple_lengths_and_backward_calls) ... ok
+test_shared_graph (test_kv_replay.PrefixTests.test_shared_graph) ... ok
+test_bad_archived_fields_or_gaps_stop_before_sampling (test_overlap_reward.OverlapTests.test_bad_archived_fields_or_gaps_stop_before_sampling) ... ok
+test_changed_replay_rejected_before_backward (test_overlap_reward.OverlapTests.test_changed_replay_rejected_before_backward) ... ok
+test_cpu_gradient_contract (test_overlap_reward.OverlapTests.test_cpu_gradient_contract) ... ok
+test_interrupted_publish_recovers_without_resampling (test_overlap_reward.OverlapTests.test_interrupted_publish_recovers_without_resampling) ... ok
+test_invalid_gradients_never_publish (test_overlap_reward.OverlapTests.test_invalid_gradients_never_publish) ... ok
+test_mixed_pending_restart_replays_only_witness (test_overlap_reward.OverlapTests.test_mixed_pending_restart_replays_only_witness) ... ok
+test_overlap_and_frozen_merge (test_overlap_reward.OverlapTests.test_overlap_and_frozen_merge) ... ok
+test_recover_old_shard_and_skip_completed_draws (test_overlap_reward.OverlapTests.test_recover_old_shard_and_skip_completed_draws) ... ok
+test_unrecorded_draw_requires_evidence (test_overlap_reward.OverlapTests.test_unrecorded_draw_requires_evidence) ... ok
+test_corruption_is_rejected (test_parallel_sampling.SamplingTests.test_corruption_is_rejected) ... ok
+test_model_mode (test_parallel_sampling.SamplingTests.test_model_mode) ... ok
+test_overwritten_graph_outputs (test_parallel_sampling.SamplingTests.test_overwritten_graph_outputs) ... ok
+test_repeated_decode (test_parallel_sampling.SamplingTests.test_repeated_decode) ... ok
+test_influence_and_positions (test_precision.Planning.test_influence_and_positions) ... ok
+test_global_step_and_fresh_restore (test_recovery.TestRecovery.test_global_step_and_fresh_restore) ... ok
+test_incomplete_or_nonfinite_gradient (test_recovery.TestRecovery.test_incomplete_or_nonfinite_gradient) ... ok
+test_zero_signal_and_master_delta (test_recovery.TestRecovery.test_zero_signal_and_master_delta) ... ok
+test_binary (test_signal.Signals.test_binary) ... ok
+test_energy (test_signal.Signals.test_energy) ... ok
+test_streak_across_checkpoint (test_signal.Signals.test_streak_across_checkpoint) ... ok
+test_checkpoint_retains_history_gradients (test_time_reduction.TimeReduction.test_checkpoint_retains_history_gradients) ... ok
+test_complete_history_and_accumulation (test_time_reduction.TimeReduction.test_complete_history_and_accumulation) ... ok
+test_intervals (test_time_reduction.TimeReduction.test_intervals) ... ok
+test_child_exit_during_pause (test_transition.Handoff.test_child_exit_during_pause) ... ok
+test_reject_prior_confirmation (test_transition.Handoff.test_reject_prior_confirmation) ... ok
+test_reject_wrong_barrier (test_transition.Handoff.test_reject_wrong_barrier) ... ok
+test_reject_wrong_child (test_transition.Handoff.test_reject_wrong_child) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 36.944s
+
+OK
+COMMAND ['/usr/local/python3.12.13/bin/python3', '-Bu', 'code/overlap_recovery.py', '--self-test']
+test_changed_probability_after_restore (__main__.self_test.<locals>.RecoveryTests.test_changed_probability_after_restore) ... ok
+test_invalid_gradient (__main__.self_test.<locals>.RecoveryTests.test_invalid_gradient) ... ok
+test_paired (__main__.self_test.<locals>.RecoveryTests.test_paired) ... ok
+test_sgd_exception (__main__.self_test.<locals>.RecoveryTests.test_sgd_exception) ... ok
+test_single (__main__.self_test.<locals>.RecoveryTests.test_single) ... ok
+test_width (__main__.self_test.<locals>.RecoveryTests.test_width) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.200s
+
+OK

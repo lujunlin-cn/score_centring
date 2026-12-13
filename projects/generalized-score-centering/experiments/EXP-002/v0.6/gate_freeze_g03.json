@@ -1,0 +1,201 @@
+{
+  "created": "2026-12-13T21:12:10.514588+08:00",
+  "run": "RUN-001",
+  "status": "REVIEWED",
+  "phase": "conditional continuation after both g02 gradient checks, one reward confirmation and recovery only",
+  "previous_identity": "4a89bdb115f553a30dd3faebe365dd69f2f3555e3495cf2ae1a5efc1c28215c0",
+  "previous": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g02",
+  "destination": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g03",
+  "hosts": [
+    "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+    "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0"
+  ],
+  "protocol": "79f405b5fdbc918ea8059f171f249da7b652e67e8dd84f84ab486c05905953c8",
+  "commit": "61f7c822ef8edbfa48ff48d812fa010362d7535b",
+  "files": {
+    "code/aggregate.py": "fa938ea593ef0aac6a9fe9fea51a48e00d65c1493b553d3d73f93d3a6f0c8dda",
+    "code/analysis_metrics.py": "8d5ecae82ffb7b6b3677df1666d0cc3d76d81b07a75f8d91c56aafb6c34319ec",
+    "code/build_data.py": "19f82c8f4ce13ca413dc45696fe528a971321e930ca9331527c92be0838743aa",
+    "code/check_node.py": "4c4c88600465ef12f97d84d17dc02b7a7b17165d66bed4e7dbe9ab36353ad597",
+    "code/countdown.py": "e8244f93faf3aca72def7f5cb15b088cd269003c05c1a4e1ae6735cdaae02063",
+    "code/diagnostics.py": "d1c1ea2a4e44ecfc360e8e2d697b45bb9e7a194081eb9198c767a67c13164137",
+    "code/gradient_gate.py": "8fa1c8ccbb94797a41457c4d2fa985027b16b79acd5bce2156d6396e560a6d78",
+    "code/graph_sampling.py": "22dac4940e83a4bc1f03378a4c56f51afd0cd19ed4d5cb119a5bedef9997c5fd",
+    "code/input_pins.json": "8a902b13030cea2ccb2b78526a77ffd8757c49a4dc4cd6402f29943b0da8a6ee",
+    "code/interfaces.py": "b915a8eed3fdcac56b578949b56578f3340d8b229bc973e476cb5a8eb7dc3829",
+    "code/kv_replay.py": "5b37ca5abdfb4bac1d882ca63c35ec3026f92a261fe6f98acf8eebd7a973dc1d",
+    "code/merge_parity.py": "24cf8bb1cb75820c29f9b53d0c12246cadfe106b69e433b7358fb263f281862b",
+    "code/model_pins.json": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
+    "code/objective.py": "fe0e80ac86948b005ce2a98af2b2d88a0108e7d9c924714a0d3a5c8c1c217304",
+    "code/overlap_recovery.py": "3290d0f3dd4665294298b297401fa217ce67470ae3c84cba0ab993672dfcb453",
+    "code/overlap_reward.py": "568121efac6ae4ddd18749b4db5d3abfe8ea8cde16ca69894837788f79b09c78",
+    "code/parallel_sampling.py": "1c90ecbb02190853e4b314537d7053c9f05037ea8989c3498374675402d400d7",
+    "code/parity.py": "a916c5e6f737155ebba65af3f77ac6ada23dfcf58e8910dd47ccd4b623f5e3fa",
+    "code/policy.py": "9b1e0bb7ed38e3f1c64030e29d0ea3cafe3338477edf40b9aa3598f97fc12ffd",
+    "code/precision.py": "5c798d41c1227a32a6342cf1396e9701c695b10125a9bae00b85e107e8343333",
+    "code/preflight_2x4.py": "2a915f18ad19725fd5e9245ec3a189d133f5ac5f5ebe31f74b565f8216cf5e59",
+    "code/preflight_8card.py": "82683332a5eeb0f012753b2f97481637e867bd961d3a3978669f65b7bb54d82f",
+    "code/recovery_gate.py": "5ba6e188fb9d00ef9bddfb34d3fda76ed8f642d1c1d255cf91b332ebc3a9cda1",
+    "code/resume_gates.py": "4bbe618d4b6f38610e603928bf155079ae8bbc8acdec35a21b409864b3039984",
+    "code/reward_gate.py": "8e44ca6d3a621b7dccfee377340b85c5639161a0ceb80b19a4516a1fe7708360",
+    "code/run_experiment.py": "e298bbdcf1612adacb9aaa73f3df091876b25ab4dbf5b5d1fb77aef9915513d9",
+    "code/switch_gates.py": "b0f6ffc13134c0b672985652498e0977bdf33094b7c3b6a5b71f10bee4d8f6f6",
+    "code/test_formal.py": "85f2f8c93451c450273d697aa7d8f68563430e4e8bda4ed7c973a1fade3ceb63",
+    "code/test_graph_sampling.py": "3de24e2abe443c2ab5182f872e4e72c14dea57143fde9f9fca9ccc8245eef90e",
+    "code/test_kv_replay.py": "b3e61d05ff485aed19d31f6c1d3b5415ed4e950d3b644fcc566f963f4c937559",
+    "code/test_overlap_reward.py": "0eb8dd58b6eb83e643e7ea29f8d013846d7787b0d73e9a13aeb6c5edf33641bf",
+    "code/test_parallel_sampling.py": "e711c39aa6290aaff563f363cb2c4dff7fb4c643095ce499dd61f2f111705863",
+    "code/test_precision.py": "b5e10b8ce33412b9f1af5519b2ee2d3a516a2a9ecd5f4ee977df548856720c98",
+    "code/test_recovery.py": "6aa8bdde947dc3da49096aff8580172582f3d9b8038b3cd3cba09c4fba5e1f69",
+    "code/test_signal.py": "e67242cdf20bc458f692ff171e9bb4b31a70359a4fe65f2066d66ec670e5c69e",
+    "code/test_time_reduction.py": "dd90a445d6ca622249ef94f466492730f79cc82fd39772c0916892a614843d9d",
+    "code/test_transition.py": "496132fa05d632462dd84f6fa461684378a275d5e0546f3a7de141639d87843e",
+    "code/training.py": "db26c29bab5c684e6db20bc55c518f41f54bbbbc497360a9fff3c15ef80a50f1",
+    "code/validate_8card_plan.py": "7cf6b62c622722dd959a2d9bee5fbe0ccdd398fb39d4c2e5274c112f7c32a75d",
+    "code/verify_case.py": "9e765ebd47a1eeed6c7e77fd9049aaa6ebd8e8141c9138541730f8e49327ee56",
+    "code/verify_inputs.py": "77a280e6e634afa7161b8772d3baf1458425d4d9f97bd429f79b3dd0243a1de4",
+    "device_plan_2x4.json": "268ffbbc94172cf0eccdab39127f9966d48ed32b08388cf3e13f0594a2add16d",
+    "gate_freeze_g02.json": "0106918d5dd4cce98f14563cc550425846b1fec374e03d358cfe57d1237de901",
+    "launch_2x4_preflight.sh": "6b833104702651c1eba27a0dbe40f1716c92ebc25841fa9ff4b078dedefeb022",
+    "launch_experiment.sh": "5471613381e31002176edf62c0796d6869414f8689d6a5f600c8fa0f9e199bc5",
+    "launch_g03.sh": "a2e610eb634a136e4414dcaf4647262ea5642bcf36d5d857f30d9e70a6055b03",
+    "protocol_freeze.md": "4178048bcc57901c42c209ef041ad3ba51e047d0e317c055594cc5ff34f7dd0d",
+    "spec_v0_6.md": "79f405b5fdbc918ea8059f171f249da7b652e67e8dd84f84ab486c05905953c8"
+  },
+  "sources": {
+    "spec_v0_6.md": "spec_v0_6.md",
+    "protocol_freeze.md": "protocol_freeze.md",
+    "device_plan_2x4.json": "device_plan_2x4.json",
+    "launch_2x4_preflight.sh": "launch_2x4_preflight.sh",
+    "launch_experiment.sh": "launch_experiment.sh",
+    "gate_freeze_g02.json": "gate_freeze_g02.json",
+    "launch_g03.sh": "launch_g03.sh",
+    "code/aggregate.py": "code/aggregate.py",
+    "code/analysis_metrics.py": "code/analysis_metrics.py",
+    "code/build_data.py": "code/build_data.py",
+    "code/check_node.py": "code/check_node.py",
+    "code/countdown.py": "code/countdown.py",
+    "code/diagnostics.py": "code/diagnostics.py",
+    "code/gradient_gate.py": "code/gradient_gate.py",
+    "code/input_pins.json": "code/input_pins.json",
+    "code/interfaces.py": "code/interfaces.py",
+    "code/merge_parity.py": "code/merge_parity.py",
+    "code/model_pins.json": "code/model_pins.json",
+    "code/objective.py": "code/objective.py",
+    "code/parity.py": "code/parity.py",
+    "code/policy.py": "code/policy.py",
+    "code/precision.py": "code/precision.py",
+    "code/preflight_2x4.py": "code/preflight_2x4.py",
+    "code/preflight_8card.py": "code/preflight_8card.py",
+    "code/recovery_gate.py": "code/recovery_gate.py",
+    "code/reward_gate.py": "code/reward_gate.py",
+    "code/run_experiment.py": "code/run_experiment.py",
+    "code/test_formal.py": "code/test_formal.py",
+    "code/test_precision.py": "code/test_precision.py",
+    "code/test_recovery.py": "code/test_recovery.py",
+    "code/test_signal.py": "code/test_signal.py",
+    "code/test_time_reduction.py": "code/test_time_reduction.py",
+    "code/training.py": "code/training.py",
+    "code/validate_8card_plan.py": "code/validate_8card_plan.py",
+    "code/verify_case.py": "code/verify_case.py",
+    "code/verify_inputs.py": "code/verify_inputs.py",
+    "code/switch_gates.py": "engineering/switch_gates.py",
+    "code/resume_gates.py": "engineering/resume_gates.py",
+    "code/kv_replay.py": "engineering/kv_replay.py",
+    "code/parallel_sampling.py": "engineering/parallel_sampling.py",
+    "code/graph_sampling.py": "engineering/graph_sampling.py",
+    "code/overlap_reward.py": "engineering/overlap_reward.py",
+    "code/overlap_recovery.py": "engineering/overlap_recovery.py",
+    "code/test_graph_sampling.py": "engineering/test_graph_sampling.py",
+    "code/test_kv_replay.py": "engineering/test_kv_replay.py",
+    "code/test_parallel_sampling.py": "engineering/test_parallel_sampling.py",
+    "code/test_overlap_reward.py": "engineering/test_overlap_reward.py",
+    "code/test_transition.py": "engineering/test_transition.py"
+  },
+  "archive_sha256": "43aecfea4aaa9aedbc295782f50f6fc2d372c686e561526b72271f90b6daf7bb",
+  "github": "51a77b88f6fb2b99f7a1073ed116f4246510c554f387656b1daf7546c7345049",
+  "physical_ids": [
+    "0,2,6,7",
+    "5,0,1,4"
+  ],
+  "pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "environment": {
+    "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+    "python": "3.12.13",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "transformers": "5.5.4",
+    "numpy": "1.26.4"
+  },
+  "seed": 2026121102,
+  "width": 2,
+  "input_manifest": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
+  "prompt_manifest": "0fab9644339484c28854c165de0105bdb2ec12e10a86b0416be15ab61b31b03c",
+  "model_pins": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
+  "thresholds": {
+    "max_abs": 2e-06,
+    "max_row": 2e-06,
+    "relative": 0.015625,
+    "minimum_correct": 13,
+    "minimum_mixed": 7,
+    "backward_intervals": 8
+  },
+  "confirmation": {
+    "split": "author_reward",
+    "groups": 32,
+    "group_size": 8,
+    "maximum": 1024,
+    "shards": [
+      [
+        0,
+        15
+      ],
+      [
+        16,
+        31
+      ]
+    ],
+    "sampler": "HF eager BF16, graph sections, FP32 q and multinomial",
+    "learner": "differentiable KV, FP32 gradient sums"
+  },
+  "recovery": {
+    "update": 1,
+    "groups": 8,
+    "lr": 0.01,
+    "momentum": 0,
+    "weight_decay": 0,
+    "clipping": 1,
+    "optimizer": "SGD",
+    "denominator": "global_valid_tokens"
+  },
+  "audit": {
+    "g03_audit.md": "ca1f57f0baf4290158409ba5a184a229d863c024a8b8f621ffacf99935a9629c",
+    "logs/unit_g03_61f7c82.log": "6b2ef1daf33238c6ce0f0f0a6da1186f688f8ef2cf43c378a2a1b3fa16f566ad",
+    "logs/g02_acceleration_a.tar.gz": "9861857bc9d6469bfb7b2abc62cc6d982b4a7ca9aba5d17c948911465fda4713",
+    "logs/g02_acceleration_b.tar.gz": "3eb2277749f8bf3e0360d7c90c989c989ee6c69490c41fff16e3d7535eb2c7ef",
+    "gate_freeze_g02.json": "0106918d5dd4cce98f14563cc550425846b1fec374e03d358cfe57d1237de901"
+  },
+  "commands": [
+    [
+      "bash",
+      "/root/work/hajimi2026/releases/gsc06-g03-61f7c82/launch_g03.sh",
+      "0",
+      "<sha256 of gate_freeze_g03.json>"
+    ],
+    [
+      "bash",
+      "/root/work/hajimi2026/releases/gsc06-g03-61f7c82/launch_g03.sh",
+      "1",
+      "<sha256 of gate_freeze_g03.json>"
+    ]
+  ]
+}
