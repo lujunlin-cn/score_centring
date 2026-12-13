@@ -1,0 +1,55 @@
+{
+  "argv": [
+    "<redacted>",
+    "<redacted>",
+    "<redacted>",
+    "-Bu",
+    "<redacted>",
+    "<redacted>",
+    "<redacted>"
+  ],
+  "artifacts": [],
+  "boot": "0eef2430-0a74-497f-91d1-0da2e6291809",
+  "cwd": "/root/work/hajimi2026",
+  "env_names": [],
+  "exit_code": 0,
+  "fingerprint": "367252cf94d6cac0dc42bb4cc21d8c15b7d454ce22b6f7c734388f6ed9e410f9",
+  "finished_at": "2026-12-13T08:50:43.818+00:00",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+  "init": "",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "interpreter": "/usr/local/python3.12.13/bin/python3",
+  "job_id": "j-7e0e2ed8080723364801234d9cd9",
+  "pid": 57802,
+  "pid_start": "1779334300",
+  "python": "python3",
+  "request_id": "gsc06-smoke-d5402e3f",
+  "reserved_epoch": 1797151783.998328,
+  "script_path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-7e0e2ed8080723364801234d9cd9/source.py",
+  "script_sha256": "dfa9cbf8aa78baf3347af33edd0199b51899febbdd13580a5b415446efb450a5",
+  "signal": null,
+  "started_at": "2026-12-13T08:49:44.389+00:00",
+  "state": "SUCCEEDED",
+  "stderr": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-7e0e2ed8080723364801234d9cd9/stderr.log",
+  "stdout": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-7e0e2ed8080723364801234d9cd9/stdout.log",
+  "submitted_at": "2026-12-13T08:49:43.998+00:00",
+  "supervisor_pid": 57801,
+  "supervisor_start": "1779334261",
+  "stdout_bytes": 153,
+  "stderr_bytes": 588,
+  "files": [
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-7e0e2ed8080723364801234d9cd9/stdout.log",
+      "present": true,
+      "bytes": 153,
+      "sha256": "c16b876b0d9468836fbc6d527601480b61dae32eea5ee2ad4de49d041e909e34"
+    },
+    {
+      "path": "/root/work/hajimi2026/hx-state/5addbe8f9c581ca97239/jobs/j-7e0e2ed8080723364801234d9cd9/stderr.log",
+      "present": true,
+      "bytes": 588,
+      "sha256": "c98408f3fd601a67c33b9e2a25a7ecce232c02b05aae56881b089211ceab7593"
+    }
+  ],
+  "complete": true
+}

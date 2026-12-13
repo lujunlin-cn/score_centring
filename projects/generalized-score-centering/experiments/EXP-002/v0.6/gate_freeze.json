@@ -1,0 +1,105 @@
+{
+  "run": "RUN-001",
+  "phase": "parity, gradient, independent D confirmation, isolated SGD/recovery",
+  "created": "2026-12-13T08:55:29.352539+00:00",
+  "release": {
+    "commit": "d5402e3faed0856c4476913de34bc41adb383813",
+    "tar_sha256": "962b0c09089bb9e29e4ecad82632964a84bb3cc4a754724a9c1c9af88a43c8bc",
+    "files": {
+      "code/aggregate.py": "5c306d864e78ce784e486d5cadf4bcf4520613d0988a85a8ef7be983a3ba1a46",
+      "code/analysis_metrics.py": "74e0d2b13c78726e342911bf884ac571050211f8c11a11bb48f217ca21446ca5",
+      "code/build_data.py": "19f82c8f4ce13ca413dc45696fe528a971321e930ca9331527c92be0838743aa",
+      "code/check_node.py": "4c4c88600465ef12f97d84d17dc02b7a7b17165d66bed4e7dbe9ab36353ad597",
+      "code/countdown.py": "e8244f93faf3aca72def7f5cb15b088cd269003c05c1a4e1ae6735cdaae02063",
+      "code/diagnostics.py": "486ed862ab1c671b5e1e5d65a7c473986de6ab1fa0e8a9b6d871d073d33c0272",
+      "code/gradient_gate.py": "8fa1c8ccbb94797a41457c4d2fa985027b16b79acd5bce2156d6396e560a6d78",
+      "code/input_pins.json": "8a902b13030cea2ccb2b78526a77ffd8757c49a4dc4cd6402f29943b0da8a6ee",
+      "code/interfaces.py": "b915a8eed3fdcac56b578949b56578f3340d8b229bc973e476cb5a8eb7dc3829",
+      "code/merge_parity.py": "24cf8bb1cb75820c29f9b53d0c12246cadfe106b69e433b7358fb263f281862b",
+      "code/model_pins.json": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
+      "code/objective.py": "99367b6540f8b05af3abc225cadcc1947580d07953555498aa54170b90f55a12",
+      "code/parity.py": "a916c5e6f737155ebba65af3f77ac6ada23dfcf58e8910dd47ccd4b623f5e3fa",
+      "code/policy.py": "9b1e0bb7ed38e3f1c64030e29d0ea3cafe3338477edf40b9aa3598f97fc12ffd",
+      "code/preflight_2x4.py": "2a915f18ad19725fd5e9245ec3a189d133f5ac5f5ebe31f74b565f8216cf5e59",
+      "code/preflight_8card.py": "82683332a5eeb0f012753b2f97481637e867bd961d3a3978669f65b7bb54d82f",
+      "code/recovery_gate.py": "5ba6e188fb9d00ef9bddfb34d3fda76ed8f642d1c1d255cf91b332ebc3a9cda1",
+      "code/reward_gate.py": "8e44ca6d3a621b7dccfee377340b85c5639161a0ceb80b19a4516a1fe7708360",
+      "code/run_experiment.py": "3bdac0c84d22706ec06899c30cac31224179719fcd246f0cbeba6c207d23a68f",
+      "code/test_formal.py": "091a75282921d9c9cf58a2a184fbb139a96f1ccc6aa7b32c27ad6a693ecba7ce",
+      "code/test_recovery.py": "6aa8bdde947dc3da49096aff8580172582f3d9b8038b3cd3cba09c4fba5e1f69",
+      "code/test_signal.py": "e67242cdf20bc458f692ff171e9bb4b31a70359a4fe65f2066d66ec670e5c69e",
+      "code/test_time_reduction.py": "eddb5625a4082d55bf1778541350f6f84556575d1d832d6bad67efb203493081",
+      "code/training.py": "db26c29bab5c684e6db20bc55c518f41f54bbbbc497360a9fff3c15ef80a50f1",
+      "code/validate_8card_plan.py": "7cf6b62c622722dd959a2d9bee5fbe0ccdd398fb39d4c2e5274c112f7c32a75d",
+      "code/verify_case.py": "1b95019b9a41621b66d5d035ce5fdc466ea2530aba250475aa567d4e5c80b1b6",
+      "code/verify_inputs.py": "77a280e6e634afa7161b8772d3baf1458425d4d9f97bd429f79b3dd0243a1de4",
+      "data_manifest.json": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
+      "device_plan_2x4.json": "268ffbbc94172cf0eccdab39127f9966d48ed32b08388cf3e13f0594a2add16d",
+      "launch_2x4_preflight.sh": "6b833104702651c1eba27a0dbe40f1716c92ebc25841fa9ff4b078dedefeb022",
+      "launch_experiment.sh": "5471613381e31002176edf62c0796d6869414f8689d6a5f600c8fa0f9e199bc5",
+      "prompt_manifest.json": "0fab9644339484c28854c165de0105bdb2ec12e10a86b0416be15ab61b31b03c",
+      "protocol_freeze.md": "4178048bcc57901c42c209ef041ad3ba51e047d0e317c055594cc5ff34f7dd0d",
+      "spec_v0_6.md": "79f405b5fdbc918ea8059f171f249da7b652e67e8dd84f84ab486c05905953c8"
+    }
+  },
+  "host": [
+    "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+    "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0"
+  ],
+  "physical_ids": [
+    "0,2,6,7",
+    "5,0,1,4"
+  ],
+  "environment": {
+    "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+    "python": "3.12.13",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "transformers": "5.5.4",
+    "numpy": "1.26.4"
+  },
+  "verification": {
+    "implementation_audit.md": "2cae5c0a5697e014ae82ea933ef1c3544c75ab9ea5e1ee392a86b534c0b2558e",
+    "logs/smoke.tar.gz": "e3e695282168f8b4091cd0a6885cf08052bed2793f26a5578cac3003e55865b9",
+    "logs/unit_first.log": "d8e556700b7155128c40a97e529ba694c2098a0fa609a6f725eef7b493497324"
+  },
+  "commands": [
+    [
+      "bash",
+      "/root/work/hajimi2026/releases/gsc06-d5402e3f/launch_2x4_preflight.sh",
+      "--node",
+      "0",
+      "--run-id",
+      "run001-g01"
+    ],
+    [
+      "bash",
+      "/root/work/hajimi2026/releases/gsc06-d5402e3f/launch_2x4_preflight.sh",
+      "--node",
+      "1",
+      "--run-id",
+      "run001-g01"
+    ]
+  ],
+  "output": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g01",
+  "seed": 2026121102,
+  "pressure": "author_smoke",
+  "validation": "author_reward",
+  "batch": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "lengths": [
+    32,
+    128,
+    512,
+    1024
+  ],
+  "max_abs": 2e-06,
+  "max_row": 2e-06,
+  "relative": 0.015625,
+  "minimum_correct": 13,
+  "minimum_mixed": 7
+}
