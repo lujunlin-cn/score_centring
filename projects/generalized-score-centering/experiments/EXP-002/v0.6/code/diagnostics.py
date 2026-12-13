@@ -9,10 +9,11 @@ import torch
 
 from analysis_metrics import clustered, interval, summarize
 from build_data import MODELS, digest, rows, sha
-from objective import objective, replay, time_intervals
+from objective import objective, time_intervals
 from policy import ATOL, DATA, incremental, probabilities, seed_for
 from recovery_gate import TrialLearner, tensor_digest
 from training import publish, read, rollout
+from kv_replay import prefix_replay as replay
 
 
 def positions(length, seed):

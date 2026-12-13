@@ -94,7 +94,8 @@ def verify_gates(root, tokenizers):
                 or state['instance'] != summary['instances'][node] or state['peer_id'] != summary['instances'][1-node]
                 or state['identity'] != identity or identity != summary['identity'] or state['plan'] != plan):
             raise RuntimeError('Preflight provenance mismatch')
-        for filename in [*(f'code/{k}' for k in GATED_FILES), 'spec_v0_6.md', 'protocol_freeze.md',
+        for filename in [*(f'code/{k}' for k in GATED_FILES), 'code/graph_sampling.py',
+                         'code/parallel_sampling.py', 'code/kv_replay.py', 'spec_v0_6.md', 'protocol_freeze.md',
                          'device_plan_2x4.json', 'launch_2x4_preflight.sh']:
             if state['code'][filename] != versions[filename]:
                 raise RuntimeError(f'Changed gated code {filename}')
@@ -146,6 +147,9 @@ def settings(args, evidence):
                 optimizer='SGD', lr=0.01, momentum=0., weight_decay=0., clipping=1.,
                 advantage='group centered 2R-1, R in {0,1}', normalization='global valid response tokens',
                 sampler='frozen q0', precision='BF16 model, FP32 gradient sums and master',
+                behavior_decode='g03 graph sections, HF eager dynamic attention, width 2',
+                learner_replay='g03 full differentiable KV prefixes, BF16 bit checks',
+                evaluation_decode='HF eager incremental',
                 backward_intervals=8, ht_intervals=4, bootstrap=1000, threshold=0.05)
 
 
@@ -183,7 +187,8 @@ def prepare(args, root):
     selected = next(pin for pin in pins if Path(pin['path']).name == name)
     if validate_model(selected) != weights[name]:
         raise RuntimeError('Model changed after preflight')
-    evidence = verify_gates(WORK / 'workspaces' / args.gates, tokenizers)
+    from verified_g03 import verify_gates as verify_completed_g03
+    evidence = verify_completed_g03(WORK / 'workspaces' / args.gates, tokenizers)
     if evidence['hosts'][args.node] != socket.gethostname():
         raise RuntimeError('Wrong execution host')
     freeze = settings(args, evidence)

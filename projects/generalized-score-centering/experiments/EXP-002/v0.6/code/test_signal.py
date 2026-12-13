@@ -31,6 +31,16 @@ class Signals(unittest.TestCase):
         with self.assertRaises(ValueError):
             advantages([-1]+[1]*7)
 
+    def test_confirmed_width_and_evaluation(self):
+        outcomes = [dict(reward=0, q_sha256='a'*64, tokens=[151645]) for _ in range(8)]
+        sample = (outcomes, [], [1, 2, 3, 4], 0.)
+        with patch('training.generate', return_value=sample) as eager, \
+                patch('training.generate_behavior', return_value=sample) as graph:
+            for purpose in ('training', 'diagnostic', 'evaluation'):
+                rollout(None, None, None, dict(semantic_id='test'), [8], 2, 3, purpose)
+            self.assertEqual([call.kwargs['purpose'] for call in graph.call_args_list], ['training', 'diagnostic'])
+            self.assertEqual([call.kwargs['purpose'] for call in eager.call_args_list], ['evaluation'])
+
     def test_energy(self):
         rows = [[dict(reward=0, local_energy_ht=3., full_energy=1., cross_energy_ht=-2.),
                  dict(reward=1, local_energy_ht=1., full_energy=3., cross_energy_ht=2.)]]

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import random
+import sys
 import time
 import uuid
 
@@ -13,7 +14,13 @@ from build_data import digest, encode, rows, sha
 from policy import DATA, load, seed_for
 from interfaces import advantages
 from recovery_gate import TrialLearner, tensor_digest
-from reward_gate import accumulate_group, arms, generate
+from reward_gate import arms, generate
+
+# These modules are packaged beside this file. The source tree keeps the reviewed probes in engineering/.
+if not Path(__file__).with_name('kv_replay.py').exists():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'engineering'))
+from graph_sampling import generate as generate_behavior
+from kv_replay import accumulate_prefix as accumulate_group
 
 SEEDS = (2026121102, 2026121103, 2026121104)
 UPDATES = 64
@@ -45,8 +52,9 @@ def schedule(seed, train):
 
 
 def rollout(model, tokenizer, valid, question, prompt, width, seed, purpose):
-    outcomes, parts, seeds, error = generate(model, tokenizer, valid, prompt, question, width,
-                                             seed=seed, purpose=purpose)
+    sample_group = generate_behavior if width == 2 and purpose in ('training', 'diagnostic') else generate
+    outcomes, parts, seeds, error = sample_group(model, tokenizer, valid, prompt, question, width,
+                                                 seed=seed, purpose=purpose)
     rewards = [item['reward'] for item in outcomes]
     trace = dict(semantic_id=question['semantic_id'], prompt=prompt, seeds=seeds, width=width,
                  outcomes=outcomes, row_error=error, rewards=rewards,
