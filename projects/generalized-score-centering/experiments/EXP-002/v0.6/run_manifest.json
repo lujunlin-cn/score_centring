@@ -4,70 +4,13 @@
   "run": "RUN-001",
   "task": "TASK-029",
   "status": "PARTIAL",
-  "snapshot_time": "2026-12-13T18:35:46+08:00",
-  "scope": "g02 probability and short gradient engineering evidence only",
+  "scope": "Independent D confirmation and real mixed-group gradients. Recovery in progress.",
   "protocol": "protocol_freeze.md",
-  "preflight": "gate_freeze_g02.json",
-  "formal_release": "formal_launch.json",
-  "nodes": [
-    {
-      "model": "Qwen3-0.6B",
-      "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
-      "instance": "52fc1581042b4a9b9563a38ec2a7af52",
-      "started": "2026-12-13T09:15:04.664108+00:00",
-      "stage": "gradient",
-      "passed": [
-        "prepare",
-        "parity_files",
-        "parity"
-      ],
-      "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
-      "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
-      "command": [
-        "/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py",
-        "--node",
-        "0",
-        "--run-id",
-        "run001-g02"
-      ]
-    },
-    {
-      "model": "Qwen3-1.7B",
-      "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
-      "instance": "7132c4a57ec64e52b92e52f8c2efd481",
-      "started": "2026-12-13T09:15:43.935482+00:00",
-      "stage": "gradient",
-      "passed": [
-        "prepare",
-        "parity_files",
-        "parity"
-      ],
-      "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
-      "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
-      "command": [
-        "/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py",
-        "--node",
-        "1",
-        "--run-id",
-        "run001-g02"
-      ]
-    }
-  ],
-  "gate_identity": "4a89bdb115f553a30dd3faebe365dd69f2f3555e3495cf2ae1a5efc1c28215c0",
-  "hx_jobs": {
-    "gates": "j-2d98afca172658d056f4f707d0c4",
-    "observer": "j-3158b3f01b2161e7b2886015b740",
-    "handoff": "j-5019bd45422cf050782f3388c055"
-  },
-  "worker_pids": {
-    "gates": 4337,
-    "handoff": 4832
-  },
-  "confirmation_responses": 0,
+  "confirmation_responses": 512,
   "formal_updates": 0,
   "completed_seed_cases": 0,
   "formal_execution_freeze": null,
-  "paper_stage": "awaiting measurements and audit",
+  "paper_stage": "DEFER EXP-003",
   "files": {
     "protocol_freeze.md": "4178048bcc57901c42c209ef041ad3ba51e047d0e317c055594cc5ff34f7dd0d",
     "gate_freeze_g02.json": "0106918d5dd4cce98f14563cc550425846b1fec374e03d358cfe57d1237de901",
@@ -77,16 +20,33 @@
     "chain_review.md": "30b98b109b0b5d043f271dfe8e93f4a471aec35f5ebecf5fb14f7c8ee5ac5374",
     "logs/g02_kv_1024.tar.gz": "9e44d9a30c52d6486be0485b4813e32c2aec1981cd1c305771238e04eab91c4c",
     "engineering/paired_times.csv": "59427756444f33b37836976054444d5fa474d137b4b8b09827004a2e7c2eb72f",
-    "engineering/long_results.csv": "db7f6f5750d32064dd36460b805589b4a705d789dfe6c2bf18ad86b472252b72"
-  },
-  "engineering_update": "2026-12-13T19:22:30+08:00",
-  "gradient_stage": {
-    "oom_widths": [
-      8,
-      4
-    ],
-    "in_progress_width": 2,
-    "formal_gate_passed": false
+    "engineering/long_results.csv": "db7f6f5750d32064dd36460b805589b4a705d789dfe6c2bf18ad86b472252b72",
+    "spec_v0_6.md": "79f405b5fdbc918ea8059f171f249da7b652e67e8dd84f84ab486c05905953c8",
+    "gate_freeze_g03.json": "623cc39f4d9604c734567af82529c0eb758481d851561dbb1fab1cc3752809b2",
+    "g03_audit.md": "ca1f57f0baf4290158409ba5a184a229d863c024a8b8f621ffacf99935a9629c",
+    "result_audit.md": "bf39868488d1b34554e5429bcc39ce95de89458255b1ed6f0bc6df4396a4c598",
+    "report.md": "9abe96273442fbadf94030129ce857d48d9381c082e4f2628a4029e0c1cf11c5",
+    "code/model_pins.json": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
+    "code/input_pins.json": "8a902b13030cea2ccb2b78526a77ffd8757c49a4dc4cd6402f29943b0da8a6ee",
+    "data_manifest.json": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
+    "prompt_manifest.json": "0fab9644339484c28854c165de0105bdb2ec12e10a86b0416be15ab61b31b03c",
+    "logs/g02.tar.gz": "269e7c3296fc713f91a8283c22e42671dd86a5e376e8abb1fe217d5479af0477",
+    "logs/g03_confirmation_a.tar.gz": "a3b959fbf391d104467cf16046a6afdaa6c4e09de65acccbe7324dc3998010b5",
+    "logs/g03_confirmation_b.tar.gz": "a4551615ff82980df97c40963b22ac79844353b899daee517b4f938d0071d1f0",
+    "logs/g02_acceleration_a.tar.gz": "9861857bc9d6469bfb7b2abc62cc6d982b4a7ca9aba5d17c948911465fda4713",
+    "logs/g02_acceleration_b.tar.gz": "3eb2277749f8bf3e0360d7c90c989c989ee6c69490c41fff16e3d7535eb2c7ef",
+    "logs/host_check_b.json": "71a4f70358df3213bc1d074847abfa95359216e5f9c93572411b0edc6c6fb7ca",
+    "logs/host_confirmation_b.json": "2312a9456cef4057edb377f859f20bcb9ee24afb4383f9256910abe78b379817",
+    "logs/formal_g03_aebb4f9.log": "cba139840d67d54894fc3aa7e97745293930ca0031eb35e7bba531417d45e3d5",
+    "logs/device_location.txt": "90a09c5b3962d1c0936f8cd01fa0069caac44f26c3b2ef7edfac9ed1f6430995",
+    "metrics.csv": "aa188ecfd1599ac7335d11c81b2caf41291e9fc997eb096a0b09ab83e841aee0",
+    "confirmation_results.csv": "a9f37411d2dae7d066239ed519961fd4bba6c76bd11cce488a821fa4ebea501c",
+    "verify_host.py": "5f779939e2535cb95404210933caa2adbaad80ae22c24e680bbe48011055c1bb",
+    "verify_confirmation.py": "73fee5a019a6b29cbd7189311e8db59d7df1f0dcba49b4ec08b858b6df573f72",
+    "plot_confirmation.py": "4c98f8ba5c61fa9b361950874dda22914743b1875f14058c14dde70cf5cb73f7",
+    "figures/confirmation.png": "6ee056bc4b4f2b60d2516dd2e54e871651a88f92109eeb21b7e27260b4ae21df",
+    "engineering/recovery_budget.py": "309cab8b894f2caf5a822432b98111af92efcea61ce1b4e41b8d3b8dfab05e8f",
+    "engineering/recovery_budget.csv": "8cd520d4c74d2b66fd9fc12e88794dbbfffefde0f468df1380373238c14d6d8c"
   },
   "isolated_jobs": {
     "short": "j-c1ca9bee4c541f31b9ea3a3b4ab3",
@@ -98,5 +58,344 @@
       5053,
       5122
     ]
-  }
+  },
+  "g02_history": {
+    "snapshot_time": "2026-12-13T18:35:46+08:00",
+    "preflight": "gate_freeze_g02.json",
+    "formal_release": "formal_launch.json",
+    "nodes": [
+      {
+        "model": "Qwen3-0.6B",
+        "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+        "instance": "52fc1581042b4a9b9563a38ec2a7af52",
+        "started": "2026-12-13T09:15:04.664108+00:00",
+        "stage": "gradient",
+        "passed": [
+          "prepare",
+          "parity_files",
+          "parity"
+        ],
+        "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+        "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+        "command": [
+          "/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py",
+          "--node",
+          "0",
+          "--run-id",
+          "run001-g02"
+        ]
+      },
+      {
+        "model": "Qwen3-1.7B",
+        "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
+        "instance": "7132c4a57ec64e52b92e52f8c2efd481",
+        "started": "2026-12-13T09:15:43.935482+00:00",
+        "stage": "gradient",
+        "passed": [
+          "prepare",
+          "parity_files",
+          "parity"
+        ],
+        "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+        "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+        "command": [
+          "/root/work/hajimi2026/releases/gsc06-e4bcb3f3/code/preflight_2x4.py",
+          "--node",
+          "1",
+          "--run-id",
+          "run001-g02"
+        ]
+      }
+    ],
+    "gate_identity": "4a89bdb115f553a30dd3faebe365dd69f2f3555e3495cf2ae1a5efc1c28215c0",
+    "hx_jobs": {
+      "gates": "j-2d98afca172658d056f4f707d0c4",
+      "observer": "j-3158b3f01b2161e7b2886015b740",
+      "handoff": "j-5019bd45422cf050782f3388c055"
+    },
+    "worker_pids": {
+      "gates": 4337,
+      "handoff": 4832
+    },
+    "engineering_update": "2026-12-13T19:22:30+08:00",
+    "gradient_stage": {
+      "oom_widths": [
+        8,
+        4
+      ],
+      "in_progress_width": 2,
+      "formal_gate_passed": false
+    }
+  },
+  "snapshot_time": "2026-12-13T22:45:22.637625+08:00",
+  "preflight": "gate_freeze_g03.json",
+  "gate_identity": "d942aeca7d068b6ff3c7cdc1898b98483dbf3442db7e932d3078f5785543c3ea",
+  "code_commit": "61f7c822ef8edbfa48ff48d812fa010362d7535b",
+  "github_commit": "51a77b88f6fb2b99f7a1073ed116f4246510c554f387656b1daf7546c7345049",
+  "hardware": "Ascend 910B2",
+  "physical_ids": [
+    "0,2,6,7",
+    "5,0,1,4"
+  ],
+  "environment": {
+    "platform": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+    "python": "3.12.13",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "transformers": "5.5.4",
+    "numpy": "1.26.4"
+  },
+  "hx_jobs": {
+    "gates": "j-42da287f2dd873eac2d794db638b"
+  },
+  "worker_pids": {
+    "gates": 6746
+  },
+  "nodes": [
+    {
+      "node": 0,
+      "model": "Qwen3-0.6B",
+      "host": "dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0",
+      "instance": "27cd9fb2141643dab89d31c8be9320d7",
+      "started": "2026-12-13T13:47:00.034522+00:00",
+      "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+      "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "command": [
+        "/root/work/hajimi2026/releases/gsc06-g03-61f7c82/code/resume_gates.py",
+        "0",
+        "623cc39f4d9604c734567af82529c0eb758481d851561dbb1fab1cc3752809b2"
+      ],
+      "jobs": {
+        "reward": [
+          {
+            "key": "pair_0_1",
+            "model": "Qwen3-0.6B",
+            "visible": "0,1",
+            "args": [
+              "overlap_reward.py",
+              "Qwen3-0.6B",
+              "0",
+              "2",
+              "reward/pair_0_1"
+            ],
+            "folder": "reward/pair_0_1"
+          },
+          {
+            "key": "pair_2_3",
+            "model": "Qwen3-0.6B",
+            "visible": "2,3",
+            "args": [
+              "overlap_reward.py",
+              "Qwen3-0.6B",
+              "16",
+              "2",
+              "reward/pair_2_3"
+            ],
+            "folder": "reward/pair_2_3"
+          }
+        ],
+        "recovery": [
+          {
+            "key": "pair_0_1",
+            "model": "Qwen3-0.6B",
+            "visible": "0,1",
+            "args": [
+              "overlap_recovery.py",
+              "Qwen3-0.6B",
+              "recovery/pair_0_1",
+              "reward/pair_0_1",
+              "reward/pair_2_3"
+            ],
+            "folder": "recovery/pair_0_1"
+          }
+        ]
+      },
+      "status": "RUNNING",
+      "stage": "recovery",
+      "passed": [
+        "prepare",
+        "parity_files",
+        "parity",
+        "gradient",
+        "reward"
+      ],
+      "verified_microbatch": {
+        "Qwen3-0.6B": 2
+      }
+    },
+    {
+      "node": 1,
+      "model": "Qwen3-1.7B",
+      "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
+      "instance": "e6fd1c165c2849e9bd5680fcfec772c4",
+      "started": "2026-12-13T13:47:12.137095+00:00",
+      "python": "3.12.13 (main, May 15 2026, 02:51:13) [GCC 11.4.0]",
+      "system": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "command": [
+        "/root/work/hajimi2026/releases/gsc06-g03-61f7c82/code/resume_gates.py",
+        "1",
+        "623cc39f4d9604c734567af82529c0eb758481d851561dbb1fab1cc3752809b2"
+      ],
+      "jobs": {
+        "reward": [
+          {
+            "key": "pair_0_1",
+            "model": "Qwen3-1.7B",
+            "visible": "0,1",
+            "args": [
+              "overlap_reward.py",
+              "Qwen3-1.7B",
+              "0",
+              "2",
+              "reward/pair_0_1"
+            ],
+            "folder": "reward/pair_0_1"
+          },
+          {
+            "key": "pair_2_3",
+            "model": "Qwen3-1.7B",
+            "visible": "2,3",
+            "args": [
+              "overlap_reward.py",
+              "Qwen3-1.7B",
+              "16",
+              "2",
+              "reward/pair_2_3"
+            ],
+            "folder": "reward/pair_2_3"
+          }
+        ],
+        "recovery": [
+          {
+            "key": "pair_0_1",
+            "model": "Qwen3-1.7B",
+            "visible": "0,1",
+            "args": [
+              "overlap_recovery.py",
+              "Qwen3-1.7B",
+              "recovery/pair_0_1",
+              "reward/pair_0_1",
+              "reward/pair_2_3"
+            ],
+            "folder": "recovery/pair_0_1"
+          }
+        ]
+      },
+      "status": "RUNNING",
+      "stage": "recovery",
+      "passed": [
+        "prepare",
+        "parity_files",
+        "parity",
+        "gradient",
+        "reward"
+      ],
+      "verified_microbatch": {
+        "Qwen3-1.7B": 2
+      }
+    }
+  ],
+  "gradient_stage": {
+    "passed": true,
+    "oom_widths": [
+      8,
+      4
+    ],
+    "width": 2,
+    "length": 1024,
+    "parameters_per_model": [
+      596049920,
+      1720574976
+    ]
+  },
+  "reward_gate": [
+    {
+      "model": "Qwen3-0.6B",
+      "correct": 37,
+      "total": 256,
+      "positive_rate": 0.14453125,
+      "mixed": 19,
+      "mixed_rate": 0.59375,
+      "reasons": {
+        "format": 108,
+        "numbers": 46,
+        "math": 65,
+        "correct": 37
+      },
+      "gradient_checks": {
+        "A": 2,
+        "B": 2
+      },
+      "passed": true
+    },
+    {
+      "model": "Qwen3-1.7B",
+      "correct": 147,
+      "total": 256,
+      "positive_rate": 0.57421875,
+      "mixed": 22,
+      "mixed_rate": 0.6875,
+      "reasons": {
+        "format": 89,
+        "correct": 147,
+        "math": 13,
+        "numbers": 7
+      },
+      "gradient_checks": {
+        "A": 2
+      },
+      "passed": true
+    }
+  ],
+  "confirmation_bootstrap": {
+    "scope": "descriptive only",
+    "draws": 1000,
+    "unit": "32 paired prompt groups",
+    "seed": 2026121102
+  },
+  "recovery": {
+    "groups": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "valid_tokens": [
+      17307,
+      26173
+    ],
+    "verified_arm_updates": 0,
+    "verified_checkpoints": 0,
+    "status": "RUNNING"
+  },
+  "formal_release": null,
+  "formal_case_target": 6,
+  "formal_step_target": 384,
+  "formal_training_responses_target": 24576,
+  "formal_seeds": [
+    2026121102,
+    2026121103,
+    2026121104
+  ],
+  "formal_diagnostics": null,
+  "formal_candidate": {
+    "code_commit": "aebb4f9d010db4809f40fef72e6683f1696840b6",
+    "github_commit": "a90ff21b64f78e5a91b60441ee307c5498c1f9f69d392642abb48515392b6f78",
+    "files": 39,
+    "archive_sha256": "7d72f8ad38b2590aa9edc54269f1f56575b5371a1be3d83f11aed4598c27a735",
+    "release_sha256": "d76d798d420860b762fbce9daf71eb8be72d0d30feec53aecf4375b41a2835d6",
+    "scope": "Single-pair integration tests only. Formal execution is pending recovery and execution freeze."
+  },
+  "decision_basis": [
+    "recovery pending",
+    "0/6 trained",
+    "TIM, H2 and precision budget pending",
+    "full result audit pending"
+  ],
+  "checkpoints": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g03",
+  "formal_root": "/root/work/filestorage/ckpt/exp002-v06/runs/RUN-001"
 }

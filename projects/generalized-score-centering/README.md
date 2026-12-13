@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- EXP-002 v0.6 最后一轮预实验已获批准并冻结。固定 D，独立确认一次。双模型 32 项初始概率与短梯度对照通过，满长反向和后续门禁见运行记录。状态 `PARTIAL`。[运行报告](experiments/EXP-002/v0.6/report.md) · [协议](experiments/EXP-002/v0.6/spec_v0_6.md)
+- EXP-002 v0.6 为 `PARTIAL`，暂缓进入 EXP-003。D 的独立奖励门禁通过，0.6B 和 1.7B 分别答对 37/256、147/256，混合组 19/32、22/32。三臂满长反向通过。双机正在验证真实 SGD 和断点恢复，正式训练 0/6。[运行报告](experiments/EXP-002/v0.6/report.md) · [协议](experiments/EXP-002/v0.6/spec_v0_6.md)
 - EXP-002 v0.5 在 8 张 910B2 上完成 2,048 条响应的筛选和 1,000 次题组 Bootstrap。Qwen3-0.6B 在 A、C 两个裸表达式条件各为 0/256，触发联合停止。D 为唯一达到双模型筛选数值门槛的配置。独立确认待执行，正式训练 0/6，状态为 `BLOCKED`。[实验报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md)
 - `idea.md`：V1.2，已修正数学定义、证明边界和反例数值。
 - `research_proposal.md`：V2.0，明确当前只建议 CPU 精确枚举。

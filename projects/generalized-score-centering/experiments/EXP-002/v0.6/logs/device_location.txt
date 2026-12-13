@@ -1,0 +1,16 @@
+2026-12-13T22:51:40.472957+08:00 dl-498b8f9679563a3282887d38768de58a-r0-55b3e32dba7f-0 logical 192 affinity 192
+cpu/cpu.cfs_quota_us 8000000
+cpu/cpu.cfs_period_us 100000
+cpu,cpuacct/cpu.cfs_quota_us 8000000
+cpu,cpuacct/cpu.cfs_period_us 100000
+PID 63846 resume_gates.py main 5 {'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '4'} cpu_cores 0.0
+PID 64628 overlap_recovery.py main 42 {'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '4', 'ASCEND_RT_VISIBLE_DEVICES': '0,1', 'EXP002_PAIR': '0,1'} cpu_cores 1.333
+NODE 0 recovery RUNNING ['prepare', 'parity_files', 'parity', 'gradient', 'reward'] None
+0 pair_0_1 group_01_before_backward.json 3727 seconds_ago {'A': 7274.302734375, 'B': 7274.39404296875}
+0 pair_2_3 group_17_before_backward.json 3758 seconds_ago {'A': 6437.9755859375, 'B': 6436.91552734375}
+recovery_pair_0_1.log ['RECOVERY_TIMING {"index": 0, "phase": "before_sgd", "sampling_s": 53.47811556607485}', 'RECOVERY_TIMING {"index": 1, "phase": "before_sgd", "sampling_s": 47.4089176133275}']
+NODE 1 recovery RUNNING ['prepare', 'parity_files', 'parity', 'gradient', 'reward'] None
+1 pair_0_1 group_01_before_backward.json 3710 seconds_ago {'A': 7515.7041015625}
+1 pair_2_3 group_17_before_backward.json 3775 seconds_ago {'A': 10735.212890625}
+recovery_pair_0_1.log ['RECOVERY_TIMING {"index": 0, "phase": "before_sgd", "sampling_s": 71.55750526301563}', 'RECOVERY_TIMING {"index": 1, "phase": "before_sgd", "sampling_s": 35.31011674180627}']
+formal False

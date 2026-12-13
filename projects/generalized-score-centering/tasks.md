@@ -32,9 +32,11 @@
 | TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | BLOCKED | 待定 | 两模型在唯一格式重试中均无法达到 7 个混合组，正式训练 0/6。[RUN-001](experiments/EXP-002/v0.4/runs/RUN-001/report.md) |
 | TASK-027 | EXP-002 v0.5 双题库与提示筛选、独立确认、六个种子条件及统计诊断 | Codex | BLOCKED | 待定 | 0.6B 在 A 和 C 各为 0/256，触发联合停止。 [协议](experiments/EXP-002/v0.5/spec_v0_5.md) · [运行报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md) |
 | TASK-028 | 最后一轮预实验的必要性、门槛敏感性与 EXP-003 准入决策 | GPT + Codex | DONE | 2026-12-13 | [门槛复核与提案](experiments/EXP-002/pilot-review/decision.md) |
-| TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | IN_PROGRESS | 待定 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) |
+| TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | IN_PROGRESS | 待定 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v0.6/report.md) · [阶段审查](experiments/EXP-002/v0.6/result_audit.md) |
 
 ## 当前状态
+
+- 2026-12-13 22:45 北京时间，TASK-029 保持 IN_PROGRESS。双模型完成 D 的 512 条一次独立确认、三臂 1,024 位置反向及四个真实混合组的六个梯度检查。独立复核通过。双机已进入隔离 SGD 和恢复，训练完成 0/6。EXP-002 v0.6 为 PARTIAL，暂缓进入 EXP-003。[决策报告](experiments/EXP-002/v0.6/report.md) · [审查增补](experiments/EXP-002/v0.6/result_audit.md)
 
 - 2026-12-13 TASK-029 已部署双机门禁与自动接续。g01 留存原始停机，g02 的 32 项概率和三臂短梯度复核通过。满长反向和独立确认进度见[运行报告](experiments/EXP-002/v0.6/report.md)及[工程对照](experiments/EXP-002/v0.6/engineering/measurements.md)。
 - 2026-12-13 Human 批准 TASK-028 的三项调整。最后一轮 v0.6 已完成协议冻结，进入实现。
