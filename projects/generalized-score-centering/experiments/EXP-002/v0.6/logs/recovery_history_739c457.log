@@ -1,0 +1,11 @@
+test_changed_sources_and_handoff (__main__.ArchivedHandoffTests.test_changed_sources_and_handoff) ... ok
+test_frozen_deployment_and_old_evidence (__main__.ArchivedHandoffTests.test_frozen_deployment_and_old_evidence) ... ok
+test_original_verifier_is_required (__main__.ArchivedHandoffTests.test_original_verifier_is_required) ... ok
+test_tampered_completion (__main__.ArchivedHandoffTests.test_tampered_completion) ... ok
+test_missing_and_partial_completion (__main__.RefusalTests.test_missing_and_partial_completion) ... ok
+test_new_package_cannot_supply_the_original_release (__main__.RefusalTests.test_new_package_cannot_supply_the_original_release) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 20.298s
+
+OK
