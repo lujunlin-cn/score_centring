@@ -1,0 +1,27 @@
+{
+  "template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+  "eos": 151645,
+  "im_end": 151645,
+  "prompt": "Use each of the numbers {numbers} exactly once to make {target}. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags.",
+  "splits": {
+    "train": {
+      "sha256": "80cba442f67a2a9d6db6e35896d534b8d25aeaa80fbeea9365a2a32cb081032b",
+      "min": 71,
+      "max": 85,
+      "count": 20000
+    },
+    "validation": {
+      "sha256": "39e8706f3759aca6f0e5ababbe3556ca653cbbf1cbaba455900eaba66f9e37e8",
+      "min": 72,
+      "max": 84,
+      "count": 1000
+    },
+    "test": {
+      "sha256": "04e988a57408752ce2f79ee9ff8f7ea3943993970636e3ae8da94626a93e1f4e",
+      "min": 72,
+      "max": 85,
+      "count": 1000
+    }
+  },
+  "example": "<|im_start|>user\nUse each of the numbers 35, 3, 6, 81 exactly once to make 455. Use only +, -, *, / and parentheses. Return only the arithmetic expression. Do not include an equals sign, the target result, explanations, Markdown or XML tags.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+}

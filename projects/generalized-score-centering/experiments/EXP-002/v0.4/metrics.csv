@@ -1,0 +1,14 @@
+scope,subject,metric,value,unit,status
+archive,datasets,crc_and_length_verified,223347,files,PASS
+archive,datasets,extracted_size,51524698460,bytes,PASS
+archive,benchmarks,crc_and_length_verified,14352,files,PASS
+archive,benchmarks,extracted_size,27605987416,bytes,PASS
+countdown,all,distinct_questions,22000,questions,PASS
+countdown,all,verified_expressions,44000,expressions,PASS
+prefill,Qwen3-0.6B,verified_devices,4,NPU,PASS
+prefill,Qwen3-0.6B,max_abs,0,probability,PASS
+prefill,Qwen3-0.6B,max_row_error,4.710607903746222e-9,probability,PASS
+prefill,Qwen3-1.7B,verified_devices,4,NPU,PASS
+prefill,Qwen3-1.7B,max_abs,0,probability,PASS
+prefill,Qwen3-1.7B,max_row_error,4.3522244252969244e-8,probability,PASS
+training,all,completed_seed_cases,0,cases,PENDING

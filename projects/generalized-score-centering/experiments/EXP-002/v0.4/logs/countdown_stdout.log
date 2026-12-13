@@ -1,0 +1,8 @@
+Verified 22000 questions, 44000 witnesses, split order and VCPO
+Qwen3-0.6B train 20000 71 85
+Qwen3-0.6B validation 1000 72 84
+Qwen3-0.6B test 1000 72 85
+Qwen3-1.7B train 20000 71 85
+Qwen3-1.7B validation 1000 72 84
+Qwen3-1.7B test 1000 72 85
+Verified /root/work/filestorage/hajimi2026/exp002-countdown-v0.4/verified_posttrained.tar.gz 54345def575a7859f0a634acf38707abcc65e9f494d81f5df743c799dd04b893

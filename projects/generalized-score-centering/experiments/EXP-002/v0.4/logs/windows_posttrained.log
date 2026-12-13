@@ -1,0 +1,51 @@
+test_fraction_and_unary (test_countdown.TestCountdown.test_fraction_and_unary) ... ok
+test_reject (test_countdown.TestCountdown.test_reject) ... ok
+test_solver (test_countdown.TestCountdown.test_solver) ... ok
+test_input_snapshot (test_posttrained.PosttrainedInputs.test_input_snapshot) ... ok
+test_shard_set_and_index (test_posttrained.PosttrainedInputs.test_shard_set_and_index) ... ok
+test_closed_stdout_after_global_commit (test_preflight_2x4.TestTwoContainers.test_closed_stdout_after_global_commit) ... ok
+test_concurrent_reader_retries_only_temporary_denial (test_preflight_2x4.TestTwoContainers.test_concurrent_reader_retries_only_temporary_denial) ... ok
+test_failure_propagates_before_next_gate (test_preflight_2x4.TestTwoContainers.test_failure_propagates_before_next_gate) ... ok
+test_invalid_device_and_model (test_preflight_2x4.TestTwoContainers.test_invalid_device_and_model) ... ok
+test_late_confirmation_preserves_committed_status (test_preflight_2x4.TestTwoContainers.test_late_confirmation_preserves_committed_status) ... ok
+2026-12-13T00:33:40.363626+00:00 recovery NODE_PASSED
+test_manifest_rename_contention (test_preflight_2x4.TestTwoContainers.test_manifest_rename_contention) ... ok
+2026-12-13T00:33:40.508093+00:00 prepare RUNNING
+2026-12-13T00:33:40.556495+00:00 prepare BLOCKED
+test_mismatched_identity (test_preflight_2x4.TestTwoContainers.test_mismatched_identity) ... ok
+2026-12-13T00:33:40.745879+00:00 prepare RUNNING
+2026-12-13T00:33:40.899726+00:00 prepare BLOCKED
+2026-12-13T00:33:41.191473+00:00 prepare RUNNING
+2026-12-13T00:33:41.211952+00:00 prepare BLOCKED
+test_peer_timeout_and_retry (test_preflight_2x4.TestTwoContainers.test_peer_timeout_and_retry) ... ok
+MERGED 32 parity rows into C:\Users\usb20\AppData\Local\Temp\tmptn1y2wuw\trial\parity\merged
+test_two_process_success (test_preflight_2x4.TestTwoContainers.test_two_process_success) ... ok
+test_wrong_attempt_rejected (test_preflight_2x4.TestTwoContainers.test_wrong_attempt_rejected) ... ok
+2026-12-13T00:33:52.744088+00:00 prepare RUNNING
+2026-12-13T00:33:53.118384+00:00 parity RUNNING
+MERGED 32 parity rows into C:\Users\usb20\AppData\Local\Temp\tmp8qgc6r7s\simulated\parity\merged
+2026-12-13T00:33:54.187615+00:00 parity RUNNING
+2026-12-13T00:33:54.189133+00:00 gradient RUNNING
+2026-12-13T00:33:54.215217+00:00 gradient RUNNING
+2026-12-13T00:33:54.215833+00:00 reward RUNNING
+2026-12-13T00:33:54.463720+00:00 reward RUNNING
+2026-12-13T00:33:54.465731+00:00 recovery RUNNING
+2026-12-13T00:33:54.497600+00:00 recovery RUNNING
+2026-12-13T00:33:54.498602+00:00 recovery GATES_PASSED
+test_end_to_end_with_synthetic_worker_outputs (test_preflight_8card.TestEightCard.test_end_to_end_with_synthetic_worker_outputs) ... ok
+test_reject_corrupted_evidence (test_preflight_8card.TestEightCard.test_reject_corrupted_evidence) ... ok
+test_reject_overlap_and_missing_batches (test_preflight_8card.TestEightCard.test_reject_overlap_and_missing_batches) ... ok
+2026-12-13T00:33:54.622464+00:00 prepare RUNNING
+2026-12-13T00:33:54.624465+00:00 parity RUNNING
+2026-12-13T00:33:55.137739+00:00 parity BLOCKED
+test_subprocess_failure_stops_chain (test_preflight_8card.TestEightCard.test_subprocess_failure_stops_chain) ... ok
+test_thresholds (test_preflight_8card.TestEightCard.test_thresholds) ... ok
+MERGED 32 parity rows into C:\Users\usb20\AppData\Local\Temp\tmp_bcrdfvb\merged
+test_two_model_merge_and_rejections (test_preflight_8card.TestEightCard.test_two_model_merge_and_rejections) ... ok
+test_global_step_and_fresh_restore (test_recovery.TestRecovery.test_global_step_and_fresh_restore) ... ok
+test_incomplete_or_nonfinite_gradient (test_recovery.TestRecovery.test_incomplete_or_nonfinite_gradient) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 24.036s
+
+OK

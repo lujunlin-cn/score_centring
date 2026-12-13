@@ -1,0 +1,12 @@
+MODEL Qwen3-0.6B /root/work/filestorage/models/Qwen3-0.6B
+MODEL Qwen3-1.7B /root/work/filestorage/models/Qwen3-1.7B
+MODEL Qwen3-0.6B-Base /root/work/filestorage/models/Qwen3-0.6B-Base
+MODEL Qwen3-1.7B-Base /root/work/filestorage/models/Qwen3-1.7B-Base
+MODEL Qwen3-4B /root/work/filestorage/models/Qwen3-4B
+MODEL Qwen3-8B /root/work/filestorage/models/Qwen3-8B
+MODEL Qwen3-14B /root/work/filestorage/models/Qwen3-14B
+MODEL Qwen3.8-27B /root/work/filestorage/models/Qwen3.8-27B
+Qwen3-0.6B model.safetensors 311 tensors
+Qwen3-1.7B model-00001-of-00002.safetensors 310 tensors
+Qwen3-1.7B model-00002-of-00002.safetensors 1 tensors
+verified ['/root/work/filestorage/models/Qwen3-0.6B', '/root/work/filestorage/models/Qwen3-1.7B']

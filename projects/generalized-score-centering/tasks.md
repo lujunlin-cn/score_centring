@@ -25,9 +25,11 @@
 | TASK-019 | EXP-002 首轮正式 Base 执行 | Codex | CANCELLED | 2026-12-11 | `experiments/EXP-002/runs/launch_verification/attempt_020c9cf/` |
 | TASK-020 | EXP-002 训练速度优化与后端验证 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/optimization/` |
 | TASK-021 | EXP-003 Qwen3 Dense 双模型概率与 Score 预检 | Codex | IN_REVIEW | 2026-12-12 | `experiments/EXP-003/preflight/runs/RUN-002/report.md` |
-| TASK-022 | EXP-002 v0.3 Countdown、双卡门禁和六个 Qwen3 Base 训练条件 | Codex | IN_PROGRESS | 待定 | `experiments/EXP-002/v0.3/` |
+| TASK-022 | EXP-002 v0.3 Countdown、双卡门禁和六个 Qwen3 Base 训练条件 | Codex | CANCELLED | 待定 | `experiments/EXP-002/v0.3/`，Human 改用后训练权重，后续按 v0.4 执行 |
 | TASK-023 | EXP-002 八卡预检并行编排与设备分配脚本 | Codex | IN_REVIEW | 待定 | `experiments/EXP-002/v0.3/launch_8card_preflight.sh` |
 | TASK-024 | EXP-002 双机各四卡预检、跨容器阶段同步与汇总 | Codex | IN_REVIEW | 待定 | `experiments/EXP-002/v0.3/launch_2x4_preflight.sh` |
+| TASK-025 | EXP-002 v0.4 后训练版 Qwen3 双容器部署与共享资产校验 | Codex | DONE | 2026-12-13 | `experiments/EXP-002/v0.4/report.md` |
+| TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | TODO | 待定 | `experiments/EXP-002/v0.4/` |
 
 ## 当前状态
 
@@ -52,3 +54,4 @@
 - 2026-12-12 EXP-003 的 Qwen3-0.6B-Base 和 1.7B-Base 单序列缓存重放预检通过 2e-6 概率门禁，最大误差 1.3113e-6。覆盖 13 个固定前缀、8 和 32 token 生成及同种子重放。批量长序列、完整参数方差与正式训练仍待验证。[预检报告](experiments/EXP-003/preflight/runs/RUN-002/report.md)
 - 2026-12-12 TASK-023 四组双卡并行预检脚本进入复审。Windows 已复算 22000 道题并用模拟输出测试概率、梯度、奖励、恢复的阶段接续，CPU 实测单步 SGD 与检查点恢复。等待 Human 换机通知后核对八卡环境、实测各门禁。TASK-022 正式训练进度 0/6。[八卡运行说明](experiments/EXP-002/v0.3/8card_runbook.md)
 - 2026-12-12 TASK-024 已按 Human 要求并存单机 8 卡和双机各 4 卡两个入口。双机采用共享目录、各节点本地设备 0 至 3，分别负责 0.6B 和 1.7B。Windows 两进程模拟通过，实际共享挂载与四卡逻辑映射待换机后核验。[两套部署说明](experiments/EXP-002/v0.3/8card_runbook.md)
+- 2026-12-13 Human 指定两容器各四卡及 Qwen3-0.6B / 1.7B 后训练权重。v0.3 Base 训练分支停止，保留历史脚本和题库。TASK-025 通过独立本地审查与双容器实机检查。两个 ZIP 共校验 237699 个文件，两模型各自四卡在单个验证提示词上的首步概率哈希一致。完整门禁和正式训练另见 TASK-026，训练进度 0/6。[部署报告](experiments/EXP-002/v0.4/report.md)

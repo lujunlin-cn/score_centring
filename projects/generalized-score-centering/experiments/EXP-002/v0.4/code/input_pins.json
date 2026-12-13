@@ -1,0 +1,9 @@
+{
+  "archive": "54345def575a7859f0a634acf38707abcc65e9f494d81f5df743c799dd04b893",
+  "manifests": {
+    "Qwen3-0.6B.json": "94167127ec33bb64322ff2a54e06b96b6b20cc3d2b15df9b6fd2e3b409fad082",
+    "Qwen3-1.7B.json": "94167127ec33bb64322ff2a54e06b96b6b20cc3d2b15df9b6fd2e3b409fad082",
+    "data_manifest.json": "512ceefb08d2f459aad00a87d775127d3716f281b501592816c7e6ec01ea291a",
+    "weights.json": "5c16d9d026dde271187fb560aabe06d061ed55140e8c59fa4b86d418c291326c"
+  }
+}

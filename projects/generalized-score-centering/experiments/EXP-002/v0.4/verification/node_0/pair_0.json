@@ -1,0 +1,20 @@
+{
+  "visible": "0,1",
+  "devices": [
+    {
+      "device": "npu:0",
+      "name": "Ascend910B2",
+      "probability_sha256": "5caa02ed93c81f53010ea893cf5c2c441280fcc0216608122b96c17b354bd1c8",
+      "row_error": 4.710607903746222e-09
+    },
+    {
+      "device": "npu:1",
+      "name": "Ascend910B2",
+      "probability_sha256": "5caa02ed93c81f53010ea893cf5c2c441280fcc0216608122b96c17b354bd1c8",
+      "row_error": 4.710607903746222e-09
+    }
+  ],
+  "prompt_tokens": 73,
+  "max_abs": 0.0,
+  "torch": "2.10.0+cpu"
+}

@@ -1,0 +1,79 @@
+{
+  "host": "dl-498b8f9679563a3282887d38768de58a-worker-55b3e32dba7f-0",
+  "node": 1,
+  "model": "Qwen3-1.7B",
+  "pairs": [
+    {
+      "visible": "0,1",
+      "devices": [
+        {
+          "device": "npu:0",
+          "name": "Ascend910B2",
+          "probability_sha256": "1de3eb7c80495a49edeba1f5cf28f2c5b4268c4c7e814cb726bdabe365f85b0a",
+          "row_error": 4.3522244252969244e-08
+        },
+        {
+          "device": "npu:1",
+          "name": "Ascend910B2",
+          "probability_sha256": "1de3eb7c80495a49edeba1f5cf28f2c5b4268c4c7e814cb726bdabe365f85b0a",
+          "row_error": 4.3522244252969244e-08
+        }
+      ],
+      "prompt_tokens": 73,
+      "max_abs": 0.0,
+      "torch": "2.10.0+cpu"
+    },
+    {
+      "visible": "2,3",
+      "devices": [
+        {
+          "device": "npu:0",
+          "name": "Ascend910B2",
+          "probability_sha256": "1de3eb7c80495a49edeba1f5cf28f2c5b4268c4c7e814cb726bdabe365f85b0a",
+          "row_error": 4.3522244252969244e-08
+        },
+        {
+          "device": "npu:1",
+          "name": "Ascend910B2",
+          "probability_sha256": "1de3eb7c80495a49edeba1f5cf28f2c5b4268c4c7e814cb726bdabe365f85b0a",
+          "row_error": 4.3522244252969244e-08
+        }
+      ],
+      "prompt_tokens": 73,
+      "max_abs": 0.0,
+      "torch": "2.10.0+cpu"
+    }
+  ],
+  "physical_ids": "5,0,1,4",
+  "inputs": "9035bfb3d15efc335bb4c8ecfd841916f60c51335a4e4fe5c977351ebc560106",
+  "code": {
+    "code/build_data.py": "aa4e3d0724e2c849d723c1fec9a799de82c71d5e5a78393a595826bf2dfaf000",
+    "code/check_node.py": "e622cadd92ff3eed09de15f694b359f8e28ee572c82169b52f2fa52011334729",
+    "code/countdown.py": "e8244f93faf3aca72def7f5cb15b088cd269003c05c1a4e1ae6735cdaae02063",
+    "code/gradient_gate.py": "f4ab8a833a0181e11655c76b3d294bb435f42e1d8b00ec9fb962b2040e085bd1",
+    "code/input_pins.json": "9035bfb3d15efc335bb4c8ecfd841916f60c51335a4e4fe5c977351ebc560106",
+    "code/merge_parity.py": "24cf8bb1cb75820c29f9b53d0c12246cadfe106b69e433b7358fb263f281862b",
+    "code/model_pins.json": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
+    "code/objective.py": "4b83ef0f68648b65de12e63be106eacc8888564b1d3f965736d9483551f8485b",
+    "code/parity.py": "49aaec2c89d3e89f37a9d7155179d7a43af722591b5327eb2f0e56fd8a8a7508",
+    "code/policy.py": "ae50a47086fa36b638c18b4fdf9062b7d9bd5aaed863cd68f02c2202ee5fe120",
+    "code/preflight_2x4.py": "81b22788caa5ec41d377ce9ecb113f5a0c63e4635d14b0ca64efe3270912a1d9",
+    "code/preflight_8card.py": "d199614146e278a1e7891fd6ec6f699b9c40ee77e3e0e5fd6efa43fab5905078",
+    "code/recovery_gate.py": "86f5a10b6e42be244d4754d913863a17b7dea9765553f09b7e7653b09118ebee",
+    "code/reward_gate.py": "56f512051cf5f9c69e2717f8b22ad87718ef8a3524c520b4547e5346ae9dfc87",
+    "code/test_countdown.py": "fb7972a2b118dc255f3fa7e4808ee6117960e02e8ebf591f95e8b1a09d7ceb2a",
+    "code/test_posttrained.py": "6ecae76b845f9a295e64949f8d3ce86a5b520b958625004352038229c82112d9",
+    "code/test_preflight_2x4.py": "c86d5983735f869559811fe8d9412516653277e61873f039112aa4fde69c8411",
+    "code/test_preflight_8card.py": "b2bf47205a58e8bb7529cf738ef8d7afbb4f513945c137ece457996ec30652b1",
+    "code/test_recovery.py": "d6a9c9430057d5fd8896e523c617ad5094ebb0f2bc962dfa08a2b8f508952c17",
+    "code/validate_8card_plan.py": "7cf6b62c622722dd959a2d9bee5fbe0ccdd398fb39d4c2e5274c112f7c32a75d",
+    "code/verify_archive.py": "78d94403798e95408bad4617b160a672bde6d4ec1bfa9dc2585152b1757e7bdb",
+    "code/verify_inputs.py": "7cafd33092c4cd248b22a637ae924b54e38339401bac4ad191bc0bd9839976a9",
+    "device_plan_2x4.json": "268ffbbc94172cf0eccdab39127f9966d48ed32b08388cf3e13f0594a2add16d",
+    "launch_2x4_preflight.sh": "6b833104702651c1eba27a0dbe40f1716c92ebc25841fa9ff4b078dedefeb022",
+    "protocol_freeze.md": "8f16f4e77e89e1e443839ee7170e32a1812a3a7030cce62510bbf8013bfe91f5",
+    "spec_v0_4.md": "901ab524656a831bc887f69c90d930221af1690a7567aae4e3c87419630df40d"
+  },
+  "prefill_only": true,
+  "training_updates": 0
+}

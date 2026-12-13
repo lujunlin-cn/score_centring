@@ -1,0 +1,31 @@
+{
+  "experiment": "EXP-002",
+  "version": "0.4",
+  "scope": "TASK-025 deployment and one-prompt prefill smoke test",
+  "deployment_status": "COMPLETE",
+  "experiment_status": "PARTIAL",
+  "date_asia_shanghai": "2026-12-13",
+  "baseline_commit": "936913006c80b2ac6613bdcc90e10936bc278413",
+  "code_root": "/root/work/hajimi2026/projects/generalized-score-centering/experiments/EXP-002/v0.4",
+  "storage_root": "/root/work/filestorage",
+  "input_root": "/root/work/filestorage/datasets/exp002-countdown-v0.4/data",
+  "checkpoint_root": "/root/work/filestorage/ckpt/exp002-v04/workspaces",
+  "archives": ["verification/datasets_inventory.json", "verification/benchmarks_inventory.json"],
+  "model_pins": "code/model_pins.json",
+  "input_pins": "code/input_pins.json",
+  "hx_jobs": {
+    "datasets": "j-69a05f070c294c74b4949ade8b13",
+    "benchmarks": "j-c50ea361232b3d69c74600f543b4",
+    "models": "j-61a2702b418fd9150df68c0e67f9",
+    "countdown": "j-2a6c0ad53a3d75444869b5c6b528",
+    "prefill_node_0": "j-2eb5612c1ed84af0f019294360cd"
+  },
+  "prefill_node_1_transport": "Huanxin worker web terminal",
+  "prefill_evidence": ["verification/node_0/node.json", "verification/node_1/node.json"],
+  "hardware": "2 x 4 Ascend 910B2",
+  "row_error_limit": 2e-6,
+  "coordinate_error_limit": 2e-6,
+  "formal_updates": 0,
+  "completed_seed_cases": 0,
+  "planned_seed_cases": 6
+}

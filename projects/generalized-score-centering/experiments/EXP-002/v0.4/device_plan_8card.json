@@ -1,0 +1,9 @@
+{
+  "hardware": "Ascend 910B2",
+  "preflight_pairs": [
+    {"devices": [0, 1], "model": "Qwen3-0.6B", "batches": [1, 8], "reward_start": 0},
+    {"devices": [2, 3], "model": "Qwen3-0.6B", "batches": [2, 4], "reward_start": 16},
+    {"devices": [4, 5], "model": "Qwen3-1.7B", "batches": [1, 8], "reward_start": 0},
+    {"devices": [6, 7], "model": "Qwen3-1.7B", "batches": [2, 4], "reward_start": 16}
+  ]
+}

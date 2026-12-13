@@ -1,0 +1,11 @@
+{
+  "hardware": "Ascend 910B2",
+  "nodes": [
+    {"node": 0, "model": "Qwen3-0.6B"},
+    {"node": 1, "model": "Qwen3-1.7B"}
+  ],
+  "local_pairs": [
+    {"devices": [0, 1], "batches": [1, 8], "reward_start": 0},
+    {"devices": [2, 3], "batches": [2, 4], "reward_start": 16}
+  ]
+}
