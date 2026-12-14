@@ -45,6 +45,7 @@ def verify_release(folder):
 
 def physical_devices(info, expected_count):
     # npu-smi reports host IDs. ASCEND_RT_VISIBLE_DEVICES indexes the container.
+    info = re.split(r'(?m)^\s*\|\s*NPU\s+Chip\s*\|\s*Process\s+id\b', info, maxsplit=1)[0]
     rows = re.findall(r'^\s*\|\s*(\d+)\s+([^\s|]+)\s*\|\s*([^\s|]+)', info, re.MULTILINE)
     devices = [int(device) for device, _, _ in rows]
     if (len(rows) != expected_count or len(set(devices)) != expected_count

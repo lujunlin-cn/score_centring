@@ -38,6 +38,7 @@ class DeviceTests(unittest.TestCase):
         ids = ['1', '2', '3', '5', '6', '7']
         rows = [f'| {i} 910B2 | OK | 95.0 |\n| 0 | 0000:C2:00.0 | 0 0 / 0 |' for i in ids]
         info = '\n'.join(rows)
+        info += '\n| NPU Chip | Process id | Process name | Process memory(MB) |\n| 1 0 | 18135 | python3 | 3100 |'
         self.assertEqual(job.physical_devices(info, 6), ids)
         self.assertEqual(job.physical_devices('\n'.join(rows[:4]), 4), ids[:4])
         for bad in (rows[:-1], rows + [rows[0]], [rows[0]] + rows[:-1],
