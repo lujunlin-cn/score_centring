@@ -37,6 +37,7 @@
 | TASK-031 | 单机四卡共享采样、veRL 异步搬运、保序预取、并行评测与初始 logits 缓存 | Codex | IN_REVIEW | 工程验证窗口 | [四卡报告](experiments/EXP-002/v0.6/engineering/single_host_report_20261214.md) · [证据](experiments/EXP-002/v0.6/logs/single_host_20261214.tar.gz) · 主测 21/23，独立重放 24/24，历史 FP32 逐位对照失败 |
 | TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_REVIEW | 2026-12-14 | [协议草案](experiments/EXP-002/v1.0/spec_v1_0.md) · [交互图](experiments/EXP-002/v1.0/decision.html) · [核对记录](experiments/EXP-002/v1.0/review/record_review.md) |
 | TASK-033 | EXP-002 v1.1 末轮四卡 0.6B 预实验重设计、题组隔离与焕新训练任务交接 | GPT + Codex | IN_REVIEW | 2026-12-14 | [方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [训练任务](experiments/EXP-002/v1.1/training_job.md) |
+| TASK-034 | EXP-002 v1.1 单机入口、完整梯度内积、恢复、工程计时及独立实现审查 | Codex + GPT | IN_PROGRESS | 正式启动前 | [协议冻结](experiments/EXP-002/v1.1/protocol_freeze.md) |
 
 ## 当前状态
 
