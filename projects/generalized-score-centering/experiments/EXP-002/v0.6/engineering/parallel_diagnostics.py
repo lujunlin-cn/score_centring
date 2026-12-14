@@ -29,7 +29,11 @@ OWNERS = {'A': ('shared0', 'A16', 'A64'), 'B': ('B16', 'B64')}
 
 
 def parallel_plan():
-    return dict(conditions=list(LABELS), owners={arm: list(labels) for arm, labels in OWNERS.items()},
+    from frozen_logits import BUDGET
+    return dict(frozen_logits=dict(model=MODELS[0], capacity_bytes_per_seed=BUDGET,
+                                    key='two full int64 lanes: prompt and response including padding',
+                                    scope='one arm and one initial policy across 0.6B checkpoints'),
+                conditions=list(LABELS), owners={arm: list(labels) for arm, labels in OWNERS.items()},
                 replay='accelerated_learner.replay', conditional='fast_diagnostics.local_point',
                 distributions='paired_distributions.distributions', distribution_plan=paired_distributions.plan(),
                 evaluation='fused_rollout.generate',
@@ -149,7 +153,7 @@ def prefetch(sampler, tokenizer, valid, config, test, prompts, pair=None):
 
 
 @contextmanager
-def kernels(pair=None):
+def kernels(pair=None, *, cache=None):
     """Bind once per isolated seed process, after all training threads have joined."""
     import diagnostics
     import fast_diagnostics
@@ -165,7 +169,11 @@ def kernels(pair=None):
 
     with _bindings, ExitStack() as stack:
         stack.enter_context(patch.object(diagnostics, 'replay', replay))
-        stack.enter_context(patch.object(diagnostics, 'distributions', paired_distributions.distributions))
+        distribution = paired_distributions.distributions
+        if cache is not None:
+            from functools import partial
+            distribution = partial(distribution, cache=cache)
+        stack.enter_context(patch.object(diagnostics, 'distributions', distribution))
         stack.enter_context(patch.object(diagnostics, 'local_point', fast_diagnostics.local_point))
         if pair is not None:
             stack.enter_context(patch.object(diagnostics, 'publish', write))
@@ -233,8 +241,10 @@ def evaluate(case, sampler, tokenizer, valid, config, checkpoints, pair):
     torch.npu.empty_cache()
     learner = TrialLearner(load(name, 1))
     initial = load(name, 1, learner=False)
+    from frozen_logits import FrozenLogits
+    cache = FrozenLogits(initial)
     results = {}
-    with kernels(pair):
+    with kernels(pair, cache=cache):
         for label in OWNERS[pair.arm]:
             if (pair.peer/'failure.json').exists():
                 raise RuntimeError('Peer failed before diagnostic replay')
@@ -246,4 +256,5 @@ def evaluate(case, sampler, tokenizer, valid, config, checkpoints, pair):
             with prefetch(sampler, tokenizer, valid, config, test, prompts, pair):
                 results[label] = diagnostics.condition(case, label, learner.model, initial, sampler, tokenizer,
                                                        valid, config, test, prompts)
+            print('FROZEN_LOGITS', pair.arm, label, cache.size, cache.hits, cache.misses, flush=True)
     return collect(case, pair, results, identity)

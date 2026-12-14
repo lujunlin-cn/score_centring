@@ -21,7 +21,7 @@ def digest(raw):
 
 PARALLEL_MODULES = (
     'parallel_entry', 'parallel_cases', 'paired_training_entry', 'paired_training', 'large_training',
-    'parallel_diagnostics', 'fast_diagnostics', 'paired_distributions', 'initial_cache', 'accelerated_learner',
+    'parallel_diagnostics', 'fast_diagnostics', 'paired_distributions', 'initial_cache', 'frozen_logits', 'accelerated_learner',
     'fused_rollout', 'fused_behavior', 'block_replay', 'exact_forward', 'input_shapes', 'ordered_attention',
     'graph_norms', 'graph_dx', 'triton_kv', 'triton_kv_kernel', 'triton_projection', 'triton_weight',
     'triton_weight_kernel', 'wide_replay', 'wide_exact_layout',

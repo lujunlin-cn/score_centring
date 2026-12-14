@@ -76,6 +76,65 @@ class PairedDistributionTests(unittest.TestCase):
         return (self.initial, self.current, self.prompt, self.ids, self.q,
                 outputs, self.sites if sites is None else sites, shared)
 
+    def test_frozen_hits_match_both_independent_decoders_after_sgd(self):
+        from frozen_logits import FrozenLogits
+        self.initial.eval()
+        cache = FrozenLogits(self.initial)
+        inputs = self.inputs()
+        cold = paired.distributions(*inputs, cache=cache)
+        self.assertTrue(probe.compare(paired.distributions(*inputs), cold)['exact'])
+        with torch.no_grad():
+            self.current.weight.copy_(torch.tensor([.05, -.2, .4, -.1, .3]))
+        for sites in (self.sites, []):
+            inputs = self.inputs(False, sites)
+            expected = paired.distributions(*inputs)
+            self.captured[self.initial].steps.clear()
+            self.captured[self.current].steps.clear()
+            result = paired.distributions(*inputs, cache=cache)
+            self.assertTrue(probe.compare(expected, result)['exact'])
+            self.assertEqual(self.captured[self.initial].steps, [])
+            self.assertEqual(len(self.captured[self.current].steps), len(self.ids) if sites else 0)
+        self.assertEqual((cache.hits, cache.misses), (2, 1))
+
+    def test_cache_key_includes_both_lanes_and_prefix_and_rejects_corruption(self):
+        from frozen_logits import FrozenLogits
+        self.initial.eval()
+        cache = FrozenLogits(self.initial)
+        paired.distributions(*self.inputs(), cache=cache)
+        self.ids[-1, 1, 0] = (self.ids[-1, 1, 0]+1)%5
+        paired.distributions(*self.inputs(), cache=cache)
+        self.prompt[0, 1] += 1
+        paired.distributions(*self.inputs(), cache=cache)
+        self.assertEqual((cache.hits, cache.misses), (0, 3))
+        for entry in cache.entries.values():
+            entry[0][0].zero_()
+        with self.assertRaisesRegex(RuntimeError, 'Changed cached logits'):
+            paired.distributions(*self.inputs(), cache=cache)
+        self.initial.weight.add_(1.)
+        with self.assertRaisesRegex(RuntimeError, 'Frozen replay model changed'):
+            paired.distributions(*self.inputs(), cache=cache)
+
+    def test_no_cache_entry_after_error_or_budget_exhaustion(self):
+        from frozen_logits import FrozenLogits
+        self.initial.eval()
+        cache = FrozenLogits(self.initial, budget=1)
+        paired.distributions(*self.inputs(), cache=cache)
+        self.assertFalse(cache.entries)
+        cache = FrozenLogits(self.initial)
+        self.q.zero_()
+        with self.assertRaises(ValueError):
+            paired.distributions(*self.inputs(), cache=cache)
+        self.assertFalse(cache.entries)
+
+    def test_storage_is_exact_for_native_bf16_and_non_bf16_logits(self):
+        from frozen_logits import FrozenLogits
+        for dtype, value in ((torch.bfloat16, .5), (torch.float32, .12345)):
+            values = torch.tensor([[[value, -0.], [0., -.5]]])
+            block = FrozenLogits.pack(values)
+            self.assertEqual(block[0].dtype, dtype)
+            clone = torch.stack(FrozenLogits.unpack(block, 'cpu'))
+            self.assertTrue(torch.equal(values.view(torch.int32), clone.view(torch.int32)))
+
     def test_both_decoders_follow_original_causal_prefix_and_all_nine_columns(self):
         args = self.inputs()
         baseline = fast_diagnostics.distributions(*args)

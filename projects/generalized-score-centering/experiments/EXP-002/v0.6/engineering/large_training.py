@@ -21,6 +21,7 @@ LABELS = ('shared0', 'A64')
 def plan():
     """A JSON-stable description folded into the two-host execution freeze."""
     diagnostics = parallel_diagnostics.parallel_plan()
+    diagnostics['frozen_logits'] = None
     diagnostics.update(conditions=list(LABELS), owners={'node_0': ['shared0'], 'node_1': ['A64']})
     return dict(model=MODELS[1], arms=['A'], training_node=1, publisher=1, diagnostics=diagnostics,
                 replay='fused_rollout.generate', gradient='accelerated_learner.accumulate_group',

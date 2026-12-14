@@ -77,6 +77,7 @@ def run(output, node, args):
     import diagnostics
     import fast_diagnostics
     import paired_distributions
+    from frozen_logits import FrozenLogits
     from build_data import record, rows
     from parallel_sampling import hashes, replay
     from policy import DATA, load, seed_for
@@ -93,7 +94,7 @@ def run(output, node, args):
     sites = [(t, lane) for lane in range(2) for t, _ in diagnostics.positions(
         args.length, seed_for(SEEDS[0], 'positions', row['semantic_id'], lane))]
     modules = ('policy', 'diagnostics', 'graph_sampling', 'parallel_sampling', 'fast_diagnostics',
-               'paired_distributions', 'probe_block_reference', 'probe_adapted_diagnostics')
+               'paired_distributions', 'frozen_logits', 'probe_block_reference', 'probe_adapted_diagnostics')
     sources = [Path(__file__), *(Path(sys.modules[key].__file__) for key in modules)]
     record(output/'input.json', dict(engineering_only=True, updates=0, source=identity, command=sys.argv,
            host=socket.gethostname(), model=name, device=args.device, length=args.length, sites=sites,
@@ -109,6 +110,7 @@ def run(output, node, args):
     q = q.to(prompt.device)
     verification = dict(semantic_id=row['semantic_id'], prompt=prompt[0].cpu().tolist())
     print('VERIFIED_G02_PRESSURE', name, args.length, expected, flush=True)
+    cache = FrozenLogits(initial) if args.cache else None
     first_hash = tensor_digest(dict(initial.named_parameters()))
     if first_hash != tensor_digest(dict(model.named_parameters())):
         raise ValueError('Different initial policies')
@@ -122,14 +124,20 @@ def run(output, node, args):
         before = tensor_digest(dict(model.named_parameters()))
         outputs, prepare = timed(snapshot, (model, prompt, ids))
         tail = initial, model, prompt, ids, q, outputs, sites, shared
-        baseline, clock = timed(fast_diagnostics.distributions, tail)
+        reference = paired_distributions.distributions if cache is not None else fast_diagnostics.distributions
+        baseline, clock = timed(reference, tail)
         record(output/f'{stage}_reference.json', dict(current=before, setup=prepare, clock=clock,
                rows=baseline[0].tolist(), q_site_hashes={f'{t}_{lane}':q_hash(q[t, lane]) for t, lane in sites}))
         print('REFERENCE_DISTRIBUTIONS', stage, clock, flush=True)
         measurements = {}
         for run_name in ('first', 'reuse'):
             detail = {}
-            candidate, measured = timed(paired_distributions.distributions, tail, workers=args.workers, timings=detail)
+            candidate, measured = timed(paired_distributions.distributions, tail, workers=args.workers,
+                                         timings=detail, cache=cache)
+            if cache is not None:
+                detail.update(hits=cache.hits, misses=cache.misses, bytes=cache.size)
+                if cache.misses != 1 or not cache.size:
+                    raise RuntimeError('Expected one cold initial replay per process')
             comparison = compare(baseline, candidate)
             measurement = dict(timing=measured, detail=detail, speedup=clock['seconds']/measured['seconds'],
                                comparison=comparison)
@@ -155,7 +163,8 @@ def run(output, node, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--length', choices=(128, 512), default=128, type=int)
+    parser.add_argument('--cache', action='store_true', help='Compare initial-logit caching to the paired replay')
+    parser.add_argument('--length', choices=(128, 512, 1024), default=128, type=int)
     parser.add_argument('--device', choices=range(4), required=True, type=int)
     parser.add_argument('--workers', choices=range(1, 5), default=1, type=int)
     args = parser.parse_args()

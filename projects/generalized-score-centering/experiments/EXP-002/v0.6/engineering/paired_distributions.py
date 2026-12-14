@@ -46,13 +46,16 @@ def _repeated(session, prefix, ids, sites):
     return repeats
 
 
-def _host_block(decoder, past, prefix, ids, q, outputs, start):
-    initial, current = [], []
+def _host_block(decoder, past, prefix, ids, q, outputs, start, cached=None):
     stop = min(start+CHUNK, len(ids))
-    for t in range(start, stop):
-        z0, past = incremental(decoder, prefix if t == 0 else ids[t-1], past)
-        initial.append(z0.clone())
-        current.append(outputs[t][1].detach())
+    if cached is None:
+        initial = []
+        for t in range(start, stop):
+            z0, past = incremental(decoder, prefix if t == 0 else ids[t-1], past)
+            initial.append(z0.clone())
+    else:
+        initial = cached
+    current = [outputs[t][1].detach() for t in range(start, stop)]
     # Preserve the [2, vocab] probability call shape. One contiguous host transfer
     # serves all five FP32 arrays, with the original per-row memory layout.
     p0 = [probabilities(x) for x in initial]
@@ -97,7 +100,7 @@ def _save_sites(block, start, repeats, saved, device):
 
 
 @torch.no_grad()
-def distributions(initial, model, prefix, ids, q, outputs, sites, shared, *, workers=1, timings=None):
+def distributions(initial, model, prefix, ids, q, outputs, sites, shared, *, workers=1, timings=None, cache=None):
     """Drop-in for fast_diagnostics.distributions. CPU futures own immutable host chunks."""
     if (initial is model or any(p.requires_grad for p in initial.parameters()) or prefix.ndim != 2
             or len(prefix) != 2 or ids.shape[1:] != (2, 1) or not 1 <= len(ids) <= 1024
@@ -110,6 +113,10 @@ def distributions(initial, model, prefix, ids, q, outputs, sites, shared, *, wor
     pointers = [{(row[0], row[2]) for row in signature} for signature in before]
     if not pointers[0].isdisjoint(pointers[1]):
         raise ValueError('Initial and current policies share weight storage')
+    blocks = []
+    saved_initial = None
+    if cache is not None:
+        key, saved_initial = cache.lookup(initial, prefix, ids)
     initial_session = _bind(initial, 2)
     current_session = _bind(model, 2) if sites else None
     if initial_session is current_session:
@@ -127,7 +134,12 @@ def distributions(initial, model, prefix, ids, q, outputs, sites, shared, *, wor
     with ThreadPoolExecutor(max_workers=workers) as pool, initial_session.activate() as decoder:
         past = None
         for start in range(0, len(ids), CHUNK):
-            past, block = _host_block(decoder, past, prefix, ids, q, outputs, start)
+            cached = None
+            if saved_initial is not None:
+                cached = cache.unpack(saved_initial[start // CHUNK], ids.device)
+            past, block = _host_block(decoder, past, prefix, ids, q, outputs, start, cached)
+            if cache is not None and saved_initial is None:
+                blocks.append(cache.pack(block[0]))
             pending.append(pool.submit(_metrics, block, actions[start:start+CHUNK]))
             _save_sites(block, start, repeats, saved, q.device)
             del block
@@ -145,6 +157,10 @@ def distributions(initial, model, prefix, ids, q, outputs, sites, shared, *, wor
     if (not torch.isfinite(values).all() or values[:, :, 0].max() > ATOL
             or (shared and values[:, :, 1].max() != 0)):
         raise RuntimeError('Diagnostic initial policy or probability gate failed')
+    if cache is not None:
+        cache.check(initial)
+        if saved_initial is None:
+            cache.store(key, blocks)
     if timings is not None:
         timings.update(current_replay_s=repeated_s, initial_and_metrics_s=perf_counter()-begin,
                        host_wait_s=wait_s, blocks=len(rows), workers=workers, sites=len(saved))
