@@ -1,0 +1,91 @@
+{
+  "protocol": "EXP-002/v1.1",
+  "run": "RUN-001",
+  "timezone": "Asia/Shanghai",
+  "project": "d7687d000a3e4355bdcda1ed5362b85d",
+  "image": "rlinfra V3",
+  "priority": "medium",
+  "retry_limit": 1,
+  "allocation": {
+    "instances": 1,
+    "ascend_910b2": 6,
+    "cpu": 120,
+    "ram_gb": 1440
+  },
+  "attempts": [
+    {
+      "task": "gsc-exp002-v11-06b-run001",
+      "id": "dt-55fc53b3d9f04dbbadafee6db170bb89",
+      "pod_suffix": "master-4af9d2464458-0",
+      "submitted": "2026-12-14 22:22:21",
+      "start": "2026-12-14 22:23:40",
+      "end": "2026-12-14 22:23:58",
+      "status": "FAILED",
+      "phase": "shell",
+      "log_excerpt": "syntax error near unexpected token `;&'",
+      "cause": "The submitted && was escaped by the platform as &amp;&amp;."
+    },
+    {
+      "task": "gsc-exp002-v11-06b-run001-r1",
+      "id": "dt-9c7d1f55ed6a4baca598a7fc97b98dd3",
+      "pod_suffix": "master-396b19a3784f-0",
+      "submitted": "2026-12-14 22:25:09",
+      "start": "2026-12-14 22:25:16",
+      "end": "2026-12-14 22:25:44",
+      "status": "FAILED",
+      "phase": "--check",
+      "log_excerpt": "ValueError: Expected healthy 910B2 012345, found ['1', '2', '3', '5', '6', '7']"
+    },
+    {
+      "task": "gsc-exp002-v11-06b-run001-r2",
+      "id": "dt-a4fca7be2824444f80cf7ed88cd3ac9c",
+      "pod_suffix": "master-3efc566697b4-0",
+      "node": "kcs-aihx-haerbin-s-h2p7w",
+      "submitted": "2026-12-14 22:31:52",
+      "start": "2026-12-14 22:32:04",
+      "first_phase_unix": 1797258747.5166743,
+      "phase": "gate",
+      "observed": "2026-12-14 22:35:58",
+      "status_at_observation": "运行中",
+      "qualification_invocation": "cbcbb077e02f4ed1ab17860b8ed5b0a7",
+      "numerical_attempt": "7f74ab15bdc64e5cb379e2ede0efed0d",
+      "logical_to_physical": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "gate_processes": [
+        {
+          "slot": 0,
+          "pid": 356,
+          "physical": [
+            1,
+            2
+          ]
+        },
+        {
+          "slot": 1,
+          "pid": 357,
+          "physical": [
+            3,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "pid": 358,
+          "physical": [
+            6,
+            7
+          ]
+        }
+      ],
+      "initial_free_bytes": 1187694772224,
+      "dispatch_sha256": "934f18190de6852be54f4de4398b5a006faace768e3a0fe530ce506b6bd7c925",
+      "command_sha256": "e584953811173ddc6846c8859e0f6a10c17cdc33b9488519ccb4307c6e840e55"
+    }
+  ]
+}

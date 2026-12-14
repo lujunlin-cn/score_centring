@@ -1,0 +1,5 @@
+# EXP-002 v1.1 incremental implementation review
+
+2026-12-14, Beijing. Independent GPT review, recorded by Codex. PASS for 7317a4222083a43e0964c0d8d53b6b29fb2b388a, release eedeef9de346451e019a5c9fef57de7d0f9635cacdd36686e29a6ab0fc991ce5. Prior review for 1fe5b35 applies to all unchanged components.
+
+The original launcher required contiguous host IDs. The first revision 80add37 misread active process rows in 193 of 203 captures. Final job11.py separates the device and process tables and requires six distinct healthy 910B2 devices. Independent replay accepted 203/203 archived four-device captures and 203/203 reconstructed non-contiguous six-device cases. It rejected all 1,015 missing, additional, duplicated, unhealthy or wrong-model variants. Only code/job11.py changed in the 184-member manifest. The worker checks for two visible runtime devices, fixed logical pairs, numerical acceptance tests and absolute clock still apply. Actual assignment and qualification require verification in the training container.
