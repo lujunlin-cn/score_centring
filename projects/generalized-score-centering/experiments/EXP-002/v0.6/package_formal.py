@@ -39,7 +39,7 @@ TEST_HELPERS = (
     'probe_block_reference', 'probe_exact_forward', 'probe_fused_rollout', 'probe_graph_dx',
     'probe_graph_norms', 'probe_initial_cache', 'probe_input_shapes', 'probe_paired_step',
     'probe_shared_sampler', 'probe_triton_kv', 'probe_triton_projection', 'probe_triton_weight',
-    'probe_wide_first_difference', 'probe_wide_replay', 'probe_paired_distributions', 'probe_linked_sampling', 'probe_dx_difference', 'probe_folded_projections', 'probe_tied_segments',
+    'probe_wide_first_difference', 'probe_wide_replay', 'probe_paired_distributions',
 )
 
 
@@ -111,4 +111,3 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     package(args.revision, args.output)
-
