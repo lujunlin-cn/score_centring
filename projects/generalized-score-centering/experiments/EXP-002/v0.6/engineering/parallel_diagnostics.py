@@ -15,6 +15,7 @@ from unittest.mock import patch
 import torch
 
 from build_data import MODELS, digest, encode, rows, sha
+import paired_distributions
 from policy import ATOL, DATA, load
 from recovery_gate import TrialLearner, tensor_digest
 from training import publish, read
@@ -30,7 +31,8 @@ OWNERS = {'A': ('shared0', 'A16', 'A64'), 'B': ('B16', 'B64')}
 def parallel_plan():
     return dict(conditions=list(LABELS), owners={arm: list(labels) for arm, labels in OWNERS.items()},
                 replay='accelerated_learner.replay', conditional='fast_diagnostics.local_point',
-                distributions='fast_diagnostics.distributions', evaluation='fused_rollout.generate',
+                distributions='paired_distributions.distributions', distribution_plan=paired_distributions.plan(),
+                evaluation='fused_rollout.generate',
                 lookahead=1, behavior='fused_rollout.generate', rollout='training.rollout', full_pair_hashes=True,
                 evaluation_identity='one learner, device, dtype, parameter pointer and version per condition',
                 handoff='one immutable behavior trace per seed and semantic ID')
@@ -163,7 +165,7 @@ def kernels(pair=None):
 
     with _bindings, ExitStack() as stack:
         stack.enter_context(patch.object(diagnostics, 'replay', replay))
-        stack.enter_context(patch.object(diagnostics, 'distributions', fast_diagnostics.distributions))
+        stack.enter_context(patch.object(diagnostics, 'distributions', paired_distributions.distributions))
         stack.enter_context(patch.object(diagnostics, 'local_point', fast_diagnostics.local_point))
         if pair is not None:
             stack.enter_context(patch.object(diagnostics, 'publish', write))

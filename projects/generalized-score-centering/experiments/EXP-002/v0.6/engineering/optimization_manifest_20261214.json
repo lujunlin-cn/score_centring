@@ -1,0 +1,45 @@
+{
+  "date_bj": "2026-12-14",
+  "window_bj": [
+    "08:00",
+    "15:00"
+  ],
+  "hardware": {
+    "nodes": 2,
+    "npu_per_node": 4,
+    "npu": "Ascend 910B2",
+    "sampler_plan": "logical 0",
+    "learner_plan": "logical 1,2,3"
+  },
+  "protocol_changed": false,
+  "formal_training_started": false,
+  "linux_regression": {
+    "tests": 179,
+    "passed": 175,
+    "skipped": 4,
+    "failed": 0
+  },
+  "local_tests": {
+    "paired_distributions": "9/9",
+    "parallel_diagnostics": "14/14",
+    "folded_projections": "4/4"
+  },
+  "evidence_archives": {
+    "acceleration_c.tar.gz": {
+      "sha256": "d177a05f90c32bc703a8f66e32ddad4cd460b91fe2cd276f2923520806c32fb8",
+      "members": 596
+    }
+  },
+  "files": {
+    "optimization_report_20261214.md": "4e6485fcc88cb12edef998e346b37ca29038d9e0162e4b831bba8e2341e91947",
+    "optimization_metrics_20261214.csv": "c7511dbd5268f1bd7709c0552b88e384814ddf2326e5017b60d2d7da93eb43da",
+    "paired_distributions.py": "db42b6d8b18f84656227e0fdcbbaf31520b9daa02afa1cdf836d065ef9751fbb",
+    "parallel_diagnostics.py": "a56d37ebaf6c63ac5c47f5eb6e47b3dce146bed1d6b445eba5b06138765e2916",
+    "folded_projections.py": "13391dd03bcf96b65c585ec87375ddf4dfcb8e5e18137e88285917d0a9738847",
+    "probe_paired_distributions.py": "d06e2ffab2b2175fcee15f086eab8647632d97bf9d4a6f17984c3cefeda5b75d",
+    "probe_folded_projections.py": "829f93bc26de48566540b9849af5ff331c5b5cad678c0f023c8fd84f7d27ee1f",
+    "probe_tied_segments.py": "8c3cdff2818179bf6d87a2565b967c56ae8f4debbd56723f3f6afce586db7adc"
+  },
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0"
+}

@@ -14,9 +14,13 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'code'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import diagnostics
+import fast_diagnostics
+import graph_sampling
+import paired_distributions
 import fused_rollout
 import training
 from fused_behavior import FusedDecoder
+from parallel_sampling import Decoder
 from recovery_gate import TrialLearner
 from reward_gate import generate as eager
 import parallel_diagnostics as parallel
@@ -138,6 +142,21 @@ class ParallelDiagnosticTests(unittest.TestCase):
             original.assert_called_once()
             self.assertIs(diagnostics.rollout, original)
 
+    def test_both_models_freeze_the_replay_and_the_host_worker(self):
+        import large_training
+        for plan in (parallel.parallel_plan(), large_training.plan()['diagnostics']):
+            self.assertEqual(plan['distributions'], 'paired_distributions.distributions')
+            self.assertEqual(plan['distribution_plan'], paired_distributions.plan())
+            self.assertEqual(plan['distribution_plan']['workers'], 1)
+            self.assertEqual(plan['distribution_plan']['max_pending'], 2)
+        reference = diagnostics.distributions
+        for partner in (None, self.a):
+            with parallel.kernels(partner):
+                self.assertIs(diagnostics.distributions, paired_distributions.distributions)
+                self.assertIs(diagnostics.local_point, fast_diagnostics.local_point)
+                self.assertIs(fast_diagnostics.reference_distributions, reference)
+            self.assertIs(diagnostics.distributions, reference)
+
     def test_restore_kernels_after_failure(self):
         old = diagnostics.replay, diagnostics.distributions, diagnostics.local_point, diagnostics.publish
         with self.assertRaisesRegex(RuntimeError, 'simulated'):
@@ -199,6 +218,47 @@ class FusedDiagnosticTests(unittest.TestCase):
             self.assertTrue(torch.equal(actual_pair[0], expected_pair[0]))
             self.assertTrue(torch.equal(actual_pair[1].view(torch.int32), expected_pair[1].view(torch.int32)))
             self.assertFalse(actual_pair[1].requires_grad)
+
+    def test_paired_distribution_entry_matches_full_parameter_diagnostics(self):
+        from block_replay import block_replay
+        from policy import incremental, probabilities
+
+        def replay(*args, **kwargs):
+            # Exercise the real differentiable prefix and the original FP32 sums
+            # on a CPU model whose projection sizes differ from the NPU models.
+            return block_replay(*args, block=1, vectorized=False, **kwargs)
+
+        self.enterContext(patch.object(graph_sampling, 'Decoder', new=lambda model: Decoder(
+            model, capture=lambda fn, inputs: fn)))
+        prefix = torch.tensor([self.prompts[0]]*2)
+        ids = torch.arange(18).reshape(9, 2, 1)
+        q = []
+        history = None
+        with torch.no_grad():
+            for t in range(len(ids)):
+                z, history = incremental(self.sampler, prefix if t == 0 else ids[t-1], history)
+                q.append(probabilities(z))
+        lengths = [9, 5]
+        part = ids, torch.stack(q), lengths
+        trace = dict(prompt=self.prompts[0], rewards=[1, 0])
+        selected = [diagnostics.positions(length, seed=5+lane) for lane, length in enumerate(lengths)]
+
+        def measure():
+            totals = [torch.zeros_like(p, dtype=torch.float32) for p in self.learner.parameters()]
+            sums = [torch.zeros_like(p) for p in totals]
+            records, arrays = diagnostics.measure_part(self.learner, self.sampler, trace, part, 0,
+                                                        selected, totals, sums, True)
+            return records, {k: v.tobytes() for k, v in arrays.items()}, totals + sums
+
+        with patch.object(diagnostics, 'replay', replay):
+            expected = measure()
+        with patch('accelerated_learner.replay', replay), parallel.kernels():
+            actual = measure()
+        self.assertEqual(actual[:2], expected[:2])
+        self.assertEqual(len(actual[1]), 32)
+        for observed, original in zip(actual[2], expected[2], strict=True):
+            self.assertTrue(torch.equal(observed.view(torch.int32), original.view(torch.int32)))
+        self.assertTrue(all(p.grad is None for p in self.learner.parameters()))
 
     def test_both_purposes_explicitly_select_fusion_and_keep_all_probability_bytes(self):
         original = training.rollout
