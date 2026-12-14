@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="277" viewBox="0 0 980 277" font-family="sans-serif" fill="#18344a" font-size="13">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="29" font-size="19" font-weight="bold">EXP-002 v1.1 · Four-card engineering windows</text>
+<text x="24" y="51">AI Core averages and zero-use shares use covered time. HBM is sampled peak per card.</text>
+<text x="24" y="83" font-weight="bold">Window</text>
+<text x="143" y="83" font-weight="bold">NPU</text>
+<text x="198" y="83" font-weight="bold">AI Core mean</text>
+<text x="465" y="83" font-weight="bold">Idle</text>
+<text x="540" y="83" font-weight="bold">Coverage</text>
+<text x="631" y="83" font-weight="bold">Mean W</text>
+<text x="722" y="83" font-weight="bold">HBM peak / capacity (MB)</text>
+<path d="M24 91H954" stroke="#afc2c8"/>
+<rect x="198" y="102" width="48.3" height="11" fill="#197d88"/>
+<text x="24" y="112">window</text>
+<text x="143" y="112">0</text>
+<text x="394" y="112">25.4%</text>
+<text x="465" y="112">55.2%</text>
+<text x="540" y="112">100.0%</text>
+<text x="631" y="112">112.3</text>
+<text x="722" y="112">38,254 / 65,536</text>
+<rect x="198" y="138" width="39.5" height="11" fill="#197d88"/>
+<text x="24" y="148">window</text>
+<text x="143" y="148">1</text>
+<text x="394" y="148">20.8%</text>
+<text x="465" y="148">21.5%</text>
+<text x="540" y="148">100.0%</text>
+<text x="631" y="148">102.4</text>
+<text x="722" y="148">44,195 / 65,536</text>
+<rect x="198" y="174" width="37.3" height="11" fill="#197d88"/>
+<text x="24" y="184">window</text>
+<text x="143" y="184">2</text>
+<text x="394" y="184">19.6%</text>
+<text x="465" y="184">15.1%</text>
+<text x="540" y="184">100.0%</text>
+<text x="631" y="184">103.8</text>
+<text x="722" y="184">24,044 / 65,536</text>
+<rect x="198" y="210" width="29.6" height="11" fill="#197d88"/>
+<text x="24" y="220">window</text>
+<text x="143" y="220">3</text>
+<text x="394" y="220">15.6%</text>
+<text x="465" y="220">26.7%</text>
+<text x="540" y="220">100.0%</text>
+<text x="631" y="220">106.1</text>
+<text x="722" y="220">23,964 / 65,536</text>
+</svg>

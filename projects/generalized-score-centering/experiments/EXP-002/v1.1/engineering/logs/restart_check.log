@@ -1,0 +1,6 @@
+Mon Dec 14 14:13:30 2026 True True
+False
+False
+CHECK 0 {"mounts": {"/root/work/hajimi2026/releases/gsc11-six-1fe5b35e24": "/root/work nfs", "/root/work/filestorage": "/root/work/filestorage nfs"}, "python": "3.12.13", "packages": {"torch": "2.10.0+cpu", "torch-npu": "2.10.0", "transformers": "5.5.4", "verl": "0.9.1"}, "machine": "aarch64", "host": "dl-498b8f9679563a3282887d38768de58a-r0-2e1bc7eb9c24-0", "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35", "devices": ["0", "1", "2", "3"], "free_bytes": 1187694772224}
+
+e72c03fc4e035aef7bc10f2cbdce258ccdbcb32480079572d86a317910959248

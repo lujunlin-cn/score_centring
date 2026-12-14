@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- EXP-002 v1.1 为最后一轮 0.6B 预实验设计，待审查。用同题配对留出检验单条与整组更新排序反转，1.7B 与 14B 按独立证据决定。将通过焕新训练任务从单机四卡执行。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [资源和恢复](experiments/EXP-002/v1.1/training_job.md) · [输入核验](experiments/EXP-002/v1.1/input_check.json)
+- EXP-002 v1.1 单机六卡 Qwen3-0.6B 末轮预实验已完成代码审查和部署。三种子各 32 步的正式派发待研究者指令，任务容器先做资格测试与盲态计时。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [六卡修订](experiments/EXP-002/v1.1/six_card_amendment.md) · [审查](experiments/EXP-002/v1.1/implementation_audit.md) · [真机验收](experiments/EXP-002/v1.1/engineering/report.md)
 
 - EXP-002 v1.0 是本轮重排前的研究设计。拟用 Qwen3-0.6B 测量同题各条回答之间的梯度协方差，初步选择 1.7B 与 14B 的验证方向。尚未冻结和运行。[交互图与估时](experiments/EXP-002/v1.0/decision.html) · [预实验协议](experiments/EXP-002/v1.0/spec_v1_0.md) · [历史核对](experiments/EXP-002/v1.0/review/record_review.md) · [文献边界](literature_notes/pilot_evidence.md)
 
