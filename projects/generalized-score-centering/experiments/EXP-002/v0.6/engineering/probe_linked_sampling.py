@@ -18,7 +18,7 @@ import time
 from probe_block_reference import CANDIDATE, G03, WIDTH, bind, checksum
 
 SEEDS = (2026121102, 2026121103, 2026121104)
-MODES = ('linked', 'slots', 'copy', 'stream')
+MODES = ('linked', 'slots', 'copy', 'stream', 'verl')
 
 
 def read(path):
@@ -92,6 +92,10 @@ def run(output, args, node):
     seed = SEEDS[args.index]
     seeds = [seed_for(seed, args.purpose, row['semantic_id'], offset) for offset in range(0, 8, WIDTH)]
     modes = ['current', *args.modes]
+    if 'verl' in modes:
+        from verl.utils.activation_offload import SynchronizedGroupOffloadHandler
+        if not callable(SynchronizedGroupOffloadHandler.offload):
+            raise RuntimeError('Missing veRL pinned offload method')
     archive = G03.parents[1]/f'gsc14-shared-{node}-01'/f'reference_{seed}.json'
     expected = read(archive)['trace'] if args.purpose == 'training' else None
     tokenizer = AutoTokenizer.from_pretrained(read(DATA/'weights.json')[name]['path'], local_files_only=True)
@@ -119,6 +123,8 @@ def run(output, args, node):
             torch.npu.synchronize()
             elapsed = time.monotonic()-start
             peak = torch.npu.max_memory_allocated(0)
+            if mode == 'verl' and not stats['verl_offload']:
+                raise RuntimeError('veRL offload was not used on the device')
             trace = evidence(result)
             del result
             if expected is None:

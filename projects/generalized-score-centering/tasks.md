@@ -34,6 +34,8 @@
 | TASK-028 | 最后一轮预实验的必要性、门槛敏感性与 EXP-003 准入决策 | GPT + Codex | DONE | 2026-12-13 | [门槛复核与提案](experiments/EXP-002/pilot-review/decision.md) |
 | TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | BLOCKED | 研究者另定全量窗口 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v0.6/report.md) · [阶段审查](experiments/EXP-002/v0.6/result_audit.md) |
 | TASK-030 | EXP-002 连续 30 小时排程与 EXP-003 七天训练、诊断及精度预算 | Codex + GPT | IN_REVIEW | 2026-12-14 | [资源规划](experiments/EXP-003/compute_budget.md) · [复算工具](experiments/EXP-003/compute_budget.py) |
+| TASK-031 | 单机四卡共享采样、veRL 异步搬运、保序预取、并行评测与初始 logits 缓存 | Codex | IN_PROGRESS | 工程验证窗口 | [训练](experiments/EXP-002/v0.6/engineering/single_training.py) · [诊断](experiments/EXP-002/v0.6/engineering/single_diagnostics.py) |
+| TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_PROGRESS | 2026-12-14 | `experiments/EXP-002/v1.0/` |
 
 ## 当前状态
 

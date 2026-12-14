@@ -4,6 +4,7 @@ linked   reuse graph-backed residual/cos/sin, with an ordinary dynamic KV histor
 slots    additionally append only one K/V timestep to a time-major allocation
 stream   additionally overlap chunked host copies and pair grading
 copy     linked graph inputs and chunked host copies with the original dynamic KV
+verl     copy path using veRL's pinned, nonblocking offload primitive
 """
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
@@ -14,7 +15,7 @@ from fused_behavior import BATCH, PAIRS, WIDTH, build_sections, sample_four
 from fused_rollout import _bind, _grade_pair
 from policy import probabilities, sample, seed_for
 
-MODES = ('linked', 'slots', 'stream', 'copy')
+MODES = ('linked', 'slots', 'stream', 'copy', 'verl')
 CHUNK = 64
 
 
@@ -120,8 +121,12 @@ class LinkedDecoder:
 
 class HostCopies:
     """Chunked D2H with a bounded set of live NPU source tensors and pinned destinations."""
-    def __init__(self, device):
+    def __init__(self, device, *, use_verl=False):
         self.device = device
+        self.offload = None
+        if use_verl and device.type == 'npu':
+            from verl.utils.activation_offload import SynchronizedGroupOffloadHandler
+            self.offload = SynchronizedGroupOffloadHandler.offload
         self.stream = torch.npu.Stream() if device.type == 'npu' else None
         self.blocks = [[] for _ in range(PAIRS)]
         self.next = [0]*PAIRS
@@ -143,12 +148,15 @@ class HostCopies:
         if self.stream is None:
             self.blocks[pair].append((ids, q))
             return
-        host = tuple(torch.empty_like(t, device='cpu', pin_memory=True) for t in (ids, q))
         self.stream.wait_stream(torch.npu.current_stream())
-        with torch.npu.stream(self.stream):
-            host[0].copy_(ids, non_blocking=True)
-            host[1].copy_(q, non_blocking=True)
         self.pending.append((ids, q))
+        with torch.npu.stream(self.stream):
+            if self.offload is not None:
+                host = tuple(self.offload(t, pin_memory=True)[1] for t in (ids, q))
+            else:
+                host = tuple(torch.empty_like(t, device='cpu', pin_memory=True) for t in (ids, q))
+                host[0].copy_(ids, non_blocking=True)
+                host[1].copy_(q, non_blocking=True)
         self.blocks[pair].append(host)
 
     def drain(self):
@@ -169,7 +177,7 @@ class HostCopies:
         return results
 
 
-def stream_four(model, prompt, seeds, length, decoder, *, eos, on_pair, statistics):
+def stream_four(model, prompt, seeds, length, decoder, *, eos, on_pair, statistics, use_verl=False):
     """Keep four original prefills and RNGs. Flush CPU copies at EOS or every 64 positions."""
     if (prompt.ndim != 2 or len(prompt) != WIDTH or not 1 <= length <= 1024 or len(set(seeds)) != PAIRS
             or len(seeds) != PAIRS or decoder.model is not model or model.training):
@@ -177,7 +185,9 @@ def stream_four(model, prompt, seeds, length, decoder, *, eos, on_pair, statisti
     generators = [torch.Generator(device=prompt.device).manual_seed(seed) for seed in seeds]
     tokens, weights = [[] for _ in seeds], [[] for _ in seeds]
     histories = []
-    transfers = HostCopies(prompt.device)
+    transfers = HostCopies(prompt.device, use_verl=use_verl)
+    if use_verl:
+        statistics['verl_offload'] = transfers.offload is not None
     for i, rng in enumerate(generators):
         ids, q, past = sample(model, prompt, None, rng)
         tokens[i].append(ids)
@@ -263,9 +273,9 @@ def generate(sampler, tokenizer, valid, prompt, row, width, *, seed=2026121102, 
             decoder = base.experiments[slots]
             statistics['capture'] = not decoder.ready
             started = monotonic()
-            if mode in ('stream', 'copy'):
+            if mode in ('stream', 'copy', 'verl'):
                 stream_four(base.model, inputs, seeds, 1024, decoder, eos=tokenizer.eos_token_id,
-                            on_pair=receive, statistics=statistics)
+                            on_pair=receive, statistics=statistics, use_verl=mode == 'verl')
             else:
                 sample_four(base.model, inputs, seeds, 1024, decoder, eos=tokenizer.eos_token_id, on_pair=receive)
             decoder.verify()
