@@ -1,9 +1,11 @@
 """Verify an indexed single-host engineering tarball without loading torch or extracting files.
 
-    python -B engineering/verify_single_host.py FILE.tar.gz [--sha256 HASH] [--csv NEW.csv]
+    python -B engineering/verify_single_host.py FILE.tar.gz --paired logs/acceleration_e.tar.gz [--csv NEW.csv]
 
 Reports verify receipts and timings. Original q and parameter tensors remain on the NPU host.
-Failed attempts remain indexed and are listed separately from successful comparisons.
+PASS requires all 23 cases, the pinned dual-host control, and exact prefetch pairs.
+Missing coverage is PARTIAL. A failed current case or comparison is FAILED (exit 1).
+Archived failed-* attempts remain visible alongside the current verification.
 """
 import argparse
 import csv
@@ -18,6 +20,11 @@ import tarfile
 
 SEEDS = (2026121102, 2026121103, 2026121104)
 SMALL, LARGE = 'Qwen3-0.6B', 'Qwen3-1.7B'
+CONTROL_PIN = 'a60b2877c0be8a81a4e16c034437b5ac38155a76ee89deb74e8310d7525164e7'
+# Number of groups, within-step lookahead. Only tr01 executes SGD.
+TRAINING = {'pre01': (3, 1), 'pre02': (3, 2), 'tr01': (8, 2)}
+EXPECTED = {f'{stage}/case{i}' for stage in ('copy01', 'verl01') for i in range(4)}
+EXPECTED.update(f'{stage}/{seed}' for stage in (*TRAINING, 'diag07', 'diag17') for seed in SEEDS)
 
 
 def require(ok, why):
@@ -62,7 +69,7 @@ def read_archive(path, expected):
                 raw = archive.extractfile(member).read()
                 require(len(raw) == member.size, f'Truncated member {name}')
                 observed[name] = (len(raw), hashlib.sha256(raw).hexdigest())
-                if name.endswith('.json') and not parts.parts[0].startswith('failed'):
+                if name.endswith('.json') and (not name.startswith('failed') or name.endswith('/failure.json')):
                     payload[name] = json.loads(raw, object_pairs_hook=checked_dict)
     index = payload.pop('index.json')
     observed.pop('index.json')
@@ -180,10 +187,12 @@ def training(case, files, hashes):
     config, summary = files['input.json'], files['summary.json']
     seed = int(case.split('/')[-1])
     model = config['model']
-    arms = ['A', 'B'] if model == SMALL else ['A']
-    full = case.startswith('tr')
-    n, depth = (8, 2) if full else (3, 1)
-    require(model in (SMALL, LARGE) and config['arms'] == arms and config['split'] == 'author_smoke'
+    arms = ['A', 'B']
+    stage = case.split('/')[0]
+    full = stage == 'tr01'
+    n, depth = TRAINING[stage]
+    require(model == SMALL and config['arms'] == arms and config['split'] == 'author_smoke'
+            and config['mode'] == 'verl'
             and config['group_size'] == 8 and config['width'] == 2 and config['seed'] == seed
             and config['prefetch'] == depth and summary['steps'] == int(full) and config['groups'] == n
             and summary['replayed'] == n and len(summary['timings']) == n and len(files['schedule.json']) == n
@@ -218,6 +227,7 @@ def training(case, files, hashes):
     require(mixed and all(update[k] == v for k, v in totals.items()) and positive(summary['replay_s'])
             and 0 < summary['sampling_backward_s'] <= summary['training_s'] < summary['elapsed_s'] < math.inf,
             'Training totals or clocks disagree')
+    gradients = {}
     if full:
         require(positive(summary['sgd_s']) and summary['sgd_s'] == summary['training_s']-summary['sampling_backward_s'],
                 'Incorrect SGD clock')
@@ -228,13 +238,16 @@ def training(case, files, hashes):
         for arm in arms:
             grad = files[f'backward_{arm}.json']
             require(valid(grad['gradient_sha256']) and positive(grad['norm']), f'Invalid prefetch gradient {arm}')
+            gradients[arm] = dict(gradient_sha256=grad['gradient_sha256'], norm=grad['norm'])
     first = summary['timings'][:3]
     wait = sum(r['wait_s'] for r in first)
     backward = sum(sum(r['backward_s'].values()) for r in first)
     return dict(model=model, seed=seed, mode=config['mode'], prefetch=depth, tokens=tokens, groups=n, mixed=mixed,
                 correct=correct, steps=int(full), arms=update['arms'], replayed=n, recovery_verified=full,
                 training_s=summary['training_s'], wall_s=summary['elapsed_s'], first_three_wait_s=wait,
-                first_three_backward_s=backward, first_three_pairs_sha256=digest(groups[:3]))
+                sampling_backward_s=summary['sampling_backward_s'], first_three_backward_s=backward,
+                first_three_pairs_sha256=digest(groups[:3]), first_three_trace_sha256=digest(pins[:3]),
+                first_three_q_sha256=digest(probs[:3]), gradients=gradients, recovery=summary['recovery'])
 
 
 def check_diagnostic(result, lengths):
@@ -270,6 +283,7 @@ def diagnostics(case, files, rows):
             and config['split'] == 'author_smoke' and config['training_updates'] == 0
             and all(summary[k] == v for k, v in config.items()), 'Diagnostic identity mismatch')
     previous = None
+    cache_size = None
     for i, ((arm, trial), entry) in enumerate(zip(trials, summary['comparisons'], strict=True)):
         ref, cand = (files[f'{arm}_{trial}_{mode}.json'] for mode in ('reference', 'candidate'))
         require(canonical(ref['diagnostic']) == canonical(cand['diagnostic']) and ref['evaluations'] == cand['evaluations'],
@@ -293,11 +307,14 @@ def diagnostics(case, files, rows):
                     and (previous is None or record == previous), 'Changed evaluation receipt')
             previous = record
         else:
-            require(not ref['evaluations'] and entry['cache_hits'] == i and entry['cache_misses'] == 1
-                    and 0 < entry['cache_bytes'] <= 80 << 30, 'Missing cross-arm cache reuse')
+            if i == 0:
+                cache_size = cand['cache_bytes']
+            require(not ref['evaluations'] and ref['cache_hits'] == 0 and ref['cache_misses'] == i
+                    and ref['cache_bytes'] == i*cache_size and entry['cache_hits'] == i and entry['cache_misses'] == 1
+                    and 0 < entry['cache_bytes'] == cache_size <= 80 << 30, 'Missing cross-arm cache reuse')
         rows.append(detail)
     return dict(model=config['model'], seed=config['seed'], comparison=config['comparison'], lengths=config['lengths'],
-                trials=len(trials), elapsed_s=summary['elapsed_s'])
+                trials=len(trials), elapsed_s=summary['elapsed_s'], cache_bytes=cache_size)
 
 
 def paired_reference(files, paired, count):
@@ -319,56 +336,94 @@ def paired_reference(files, paired, count):
                 'Dual-host SGD statistics differ')
         for arm, entry in reference['arms'].items():
             for key in ('master_sha256', 'bf16_sha256'):
-                require(entry['recovery'][key] == files['restored.json'][key][arm], f'Changed {arm} {key}')
+                prior = entry['recovery'][key]
+                current = files['restored.json'][key][arm]
+                require(prior == current, f'Changed {arm} {key} from {prior} to {current}')
     return reference['training_s']
+
+
+def compare_prefetch(reports, rows, errors):
+    """Compare only matching runs with three groups, no SGD and the same RNG schedule."""
+    pairs = {}
+    for seed in SEEDS:
+        left, right = f'pre01/{seed}', f'pre02/{seed}'
+        if left not in reports or right not in reports:
+            continue
+        baseline, candidate = reports[left], reports[right]
+        fields = ('model', 'mode', 'seed', 'first_three_trace_sha256', 'first_three_q_sha256',
+                  'first_three_pairs_sha256')
+        checks = {k: baseline[k] == candidate[k] for k in fields}
+        for arm in ('A', 'B'):
+            for key in ('norm', 'gradient_sha256'):
+                checks[f'{arm}_{key}'] = baseline['gradients'][arm][key] == candidate['gradients'][arm][key]
+        mismatches = [k for k, same in checks.items() if not same]
+        status = 'FAILED' if mismatches else 'PASS'
+        if mismatches:
+            errors[f'prefetch/{seed}'] = 'Changed ' + ', '.join(mismatches)
+        pairs[str(seed)] = dict(status=status, baseline=left, candidate=right, checks=checks)
+        for field, metric in (('first_three_wait_s', 'first_three_wait'),
+                              ('sampling_backward_s', 'three_group_sampling_backward')):
+            a, b = baseline[field], candidate[field]
+            rows.append(dict(case=right, metric=metric, baseline_s=a, candidate_s=b,
+                             speedup=a/b if b else None, saved_s=a-b, status=status))
+    return pairs
 
 
 def verify(path, expected=None, paired_archive=None):
     sha, entries, payload = read_archive(path, expected)
-    failures = {n.split('/')[0] for n in entries if n.startswith('failed')}
-    failures.update(n.rsplit('/', 1)[0] for n in entries if n.endswith('/failure.json'))
-    pattern = re.compile(r'((?:copy01|verl01)/case[0-3]|(?:tr01|pre01|diag07|diag17)/202612110[234])/')
-    cases = {m[1] for name in entries if (m := pattern.match(name))}
+    history = sorted({n.split('/')[0] for n in entries if n.startswith('failed')})
+    historical_errors = {n: v for n, v in payload.items() if n.startswith('failed') and n.endswith('/failure.json')}
+    errors = {n.rsplit('/', 1)[0]: str(v.get('error', v)) for n, v in payload.items()
+              if n.endswith('/failure.json') and not n.startswith('failed')}
     paired = None
     if paired_archive:
-        _, _, paired = read_archive(paired_archive, 'a60b2877c0be8a81a4e16c034437b5ac38155a76ee89deb74e8310d7525164e7')
+        _, _, paired = read_archive(paired_archive, CONTROL_PIN)
     reports, rows = {}, []
-    for case in sorted(cases):
-        if any(case == item or case.startswith(item+'/') for item in failures):
+    for case in sorted(EXPECTED):
+        if case in errors or case+'/summary.json' not in payload:
             continue
         files = {n[len(case)+1:]: value for n, value in payload.items() if n.startswith(case+'/')}
         hashes = {n: entries[case+'/'+n]['sha256'] for n in files}
+        case_rows = []
         try:
-            require(files['input.json']['engineering_only'] and files['summary.json']['engineering_only'],
+            require(files['input.json']['engineering_only'] is True and files['summary.json']['engineering_only'] is True,
                     'Unmarked engineering experiment')
             if case.startswith(('copy', 'verl')):
-                reports[case] = sampling(case, files, hashes, rows)
+                result = sampling(case, files, hashes, case_rows)
             elif case.startswith('diag'):
-                reports[case] = diagnostics(case, files, rows)
+                result = diagnostics(case, files, case_rows)
             else:
                 result = training(case, files, hashes)
-                if paired and result['model'] == SMALL:
-                    prior = paired_reference(files, paired, result['groups'])
-                    result['dual_host_receipts_verified'] = True
-                    if result['steps']:
-                        rows.append(comparison(case, 'dual_vs_single_host_step', prior, result['training_s']))
-                reports[case] = result
+            reports[case] = result
+            rows.extend(case_rows)
         except (KeyError, ValueError, TypeError, IndexError) as error:
-            raise ValueError(f'{case}: {error}') from error
-    require(reports or failures, 'Missing single-host evidence')
-    for key, report in reports.items():
-        if key.startswith('verl'):
-            ref = reports.get(key.replace('verl01', 'copy01'))
-            if ref:
-                require(ref['trace_sha256'] == report['trace_sha256'], f'Copy and veRL trace disagree {key}')
-        if key.startswith('pre'):
-            deeper = reports.get(key.replace('pre01', 'tr01'))
-            if deeper:
-                require(all(deeper[k] == report[k] for k in ('model', 'seed', 'mode', 'first_three_pairs_sha256')),
-                        f'Paired prefetch mismatch {key}')
-                rows.append(comparison(key, 'first_three_wait', report['first_three_wait_s'], deeper['first_three_wait_s']))
-    return dict(archive=path.name, sha256=sha, indexed_members=len(entries), status='PASS' if reports else 'FAILED',
-                failed_attempts=sorted(failures), verified_cases=reports, comparisons=rows)
+            errors[case] = str(error)
+            continue
+        if case.split('/')[0] in TRAINING and paired is not None:
+            try:
+                prior = paired_reference(files, paired, result['groups'])
+                result['dual_host_receipts_verified'] = True
+                if result['steps']:
+                    rows.append(comparison(case, 'dual_vs_single_host_step', prior, result['training_s']))
+            except (KeyError, ValueError, TypeError, IndexError) as error:
+                result['dual_host_receipts_verified'] = False
+                errors[case+'/paired'] = str(error)
+    for i in range(4):
+        ref, other = reports.get(f'copy01/case{i}'), reports.get(f'verl01/case{i}')
+        if ref and other and ref['trace_sha256'] != other['trace_sha256']:
+            errors[f'verl01/case{i}/paired'] = 'Copy and veRL traces differ'
+    pairs = compare_prefetch(reports, rows, errors)
+    missing = sorted(EXPECTED - reports.keys() - errors.keys())
+    status = 'PASS'
+    if errors:
+        status = 'FAILED'
+    elif missing or paired is None:
+        status = 'PARTIAL'
+    return dict(archive=path.name, sha256=sha, indexed_members=len(entries), status=status,
+                required_cases=len(EXPECTED), verified_count=len(reports), missing_cases=missing,
+                paired_sha256=CONTROL_PIN if paired is not None else None, prefetch_pairs=pairs,
+                failed_attempts=history, historical_errors=historical_errors, failures=errors,
+                verified_cases=reports, comparisons=rows)
 
 
 def main():
@@ -386,8 +441,15 @@ def main():
             writer.writeheader()
             writer.writerows(result['comparisons'])
             for case in result['failed_attempts']:
-                writer.writerow(dict(case=case, status='FAILED'))
+                writer.writerow(dict(case=case, metric='historical_attempt', status='FAILED'))
+            for case in result['failures']:
+                writer.writerow(dict(case=case, metric='verification', status='FAILED'))
+            for case in result['missing_cases']:
+                writer.writerow(dict(case=case, metric='coverage', status='PARTIAL'))
+            writer.writerow(dict(case='archive', metric='overall', status=result['status']))
     print(json.dumps(result, indent=2, allow_nan=False))
+    if result['status'] == 'FAILED':
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':

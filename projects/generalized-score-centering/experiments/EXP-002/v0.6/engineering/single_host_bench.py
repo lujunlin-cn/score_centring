@@ -1,7 +1,7 @@
 """Four-NPU, author_smoke-only controls. No formal case can be launched here.
 
 Run with the frozen release installed and the engineering files in this directory.
-    python -Bu single_host_bench.py NEW_LOG_ROOT NEW_CKPT_ROOT --stages tr01 pre01 diag07 diag17
+    python -Bu single_host_bench.py NEW_LOG_ROOT NEW_CKPT_ROOT --stages pre01 pre02 tr01 diag07 diag17
 """
 import argparse
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ from utilization import sample
 
 HERE = Path(__file__).resolve().parent
 REFERENCE = Path('/root/work/filestorage/ckpt/exp002-v06/engineering-paired-step/paired06-tri-01')
-STAGES = ('verl01', 'tr01', 'pre01', 'diag07', 'diag17')
+STAGES = ('verl01', 'tr01', 'pre01', 'pre02', 'diag07', 'diag17')
 
 
 def now():
@@ -36,6 +36,11 @@ def record(path, data):
 
 
 def commands(stage, output):
+    if stage == 'lookup01':
+        for device in range(4):
+            yield str(device), str(device), ['probe_single_lookup.py', str(output/str(device)),
+                                            str(REFERENCE), '--shard', str(device)]
+        return
     if stage == 'verl01':
         for device in range(4):
             yield f'case{device}', str(device), [
@@ -45,8 +50,9 @@ def commands(stage, output):
         return
     for learner, seed in enumerate(SEEDS, 1):
         folder = str(output/str(seed))
-        if stage in ('tr01', 'pre01'):
-            depth, groups = ('2', '8') if stage == 'tr01' else ('1', '3')
+        if stage in ('tr01', 'pre01', 'pre02'):
+            depth = '1' if stage == 'pre01' else '2'
+            groups = '8' if stage == 'tr01' else '3'
             args = ['single_training.py', folder, '--model', '0', '--seed', str(seed),
                     '--code', str(RELEASE/'code'), '--mode', 'verl', '--prefetch', depth,
                     '--groups', groups, '--reference', str(REFERENCE)]
@@ -61,7 +67,7 @@ def run(stage, work, checkpoints):
     folder = work/stage
     folder.mkdir(parents=True)
     output = folder
-    if stage in ('tr01', 'pre01'):
+    if stage in ('tr01', 'pre01', 'pre02'):
         output = checkpoints/stage
         output.mkdir(parents=True)
     _, devices = sample()
@@ -117,7 +123,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
     parser.add_argument('checkpoints', type=Path)
-    parser.add_argument('--stages', nargs='+', choices=STAGES, default=STAGES)
+    parser.add_argument('--stages', nargs='+', choices=STAGES + ('lookup01',), default=STAGES)
     args = parser.parse_args()
     if len(set(args.stages)) != len(args.stages):
         parser.error('Use each stage at most once per invocation')
