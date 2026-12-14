@@ -174,14 +174,17 @@ def stage_usage(stage, monitor, files, index, paired):
     result['observed_seed_clocks_s'] = {seed: event['elapsed_s'] for seed, event in events.items()}
     result['matched_reference_seeds'] = verified
     result['reference_mismatches'] = mismatches
-    if set(events) == set(SEEDS) and not failed and len(verified)+len(mismatches) == len(SEEDS):
+    if set(events) == set(SEEDS):
         first, last, main = main_span(events, 4)
         require(start <= first < last <= finish, 'Step outside the recorded interval')
         main['prefetch'] = 1 if kind == 'pre01' else 2
         main['updates_per_seed'] = int(kind == 'tr01')
         main['groups_per_seed'] = 8 if kind == 'tr01' else 3
-        result['main'] = main
-        result['main_usage'] = usage(monitor, first, last)
+        # A completed SGD journal can precede a later recovery or replay failure.
+        # Retain this resource clock separately from fully verified comparisons.
+        key = 'observed_main' if failed else 'main'
+        result[key] = main
+        result[key+'_usage'] = usage(monitor, first, last)
     return result
 
 

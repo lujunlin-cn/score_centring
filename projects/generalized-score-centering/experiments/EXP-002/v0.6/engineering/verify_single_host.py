@@ -369,6 +369,70 @@ def compare_prefetch(reports, rows, errors):
     return pairs
 
 
+
+def independent_replay(entries, data, paired, control_entries):
+    """Cross-check fresh NPU recovery against the server CPU audit and both original arms."""
+    folder = 'replay01/'
+    if folder+'independent.json' not in data:
+        return {}
+    require(paired is not None, 'Independent replay requires the paired control')
+    receipt = data[folder+'independent.json']
+    report = {}
+    for seed in SEEDS:
+        base = f'{folder}{seed}/'
+        source = f'tr01/{seed}/'
+        prior = f'paired/paired06-tri-01/cases/{SMALL}/{seed}/'
+        config = data[base+'input.json']
+        out = data[base+'summary.json']
+        update = data[source+'logs/update_01.json']
+        reference = paired[prior+'engineering_summary.json']
+        require(config['seed'] == seed == out['seed'] and out['engineering_only'] and out['model'] == SMALL
+                and config['schedule'] == data[source+'schedule.json'] == paired[prior+'schedule.json']
+                and config['reference_summary_sha256'] == control_entries[prior+'engineering_summary.json']['sha256'],
+                'Changed replay identity or schedule')
+        files = {name[len(base):]: row['sha256'] for name, row in entries.items()
+                 if name.startswith(base) and name != base+'summary.json' and name.endswith('.json')}
+        require(files == out['files'] and out['own_restore_verified'] and out['replay_matches_both']
+                and out['replayed'] == 8 and out['responses'] == 64, 'Incomplete independent replay')
+        for name, pin in config['source_files'].items():
+            require(entries[source+name]['sha256'] == pin, 'Original journal changed')
+        q, tokens = [], 0
+        for i in range(8):
+            key = f'group_{i:03d}.json'
+            item = data[base+key]
+            trace = item['trace']
+            require(trace == data[source+'logs/'+key] == paired[prior+'logs/'+key]
+                    and item['hashes'] == data[source+'pairs/'+key] and item['position'] == i
+                    and item['engineering_seed'] == seed+3*i, 'Changed fused replay')
+            for arm in ('A', 'B'):
+                require(item['hashes'] == paired[f'paired/paired06-tri-01/receipts/{seed}/{arm}/{key}'],
+                        'Changed original full-vocabulary or token receipt')
+            tokens += tracing(trace, seed+3*i, 'training', trace['semantic_id'], item['hashes']['parts'])
+            q.append(trace['q_sha256'])
+        require(digest(q) == update['q_sha256'] == out['q_sha256'] and tokens == update['valid_tokens']
+                == out['valid_tokens'], 'Independent replay q or token totals differ')
+        for arm in ('A', 'B'):
+            cpu_key = f'{seed}-{arm}.json'
+            current = data[base+f'restored_{arm}.json']
+            cpu = data['compare02/'+cpu_key]
+            candidate = dict(cpu['candidate'])
+            require(candidate.pop('cpu_restore_verified') and cpu['reference']['cpu_restore_verified']
+                    and data['compare02/summary.json']['files'][cpu_key] == entries['compare02/'+cpu_key]['sha256'],
+                    'Incomplete CPU verification')
+            require(current['current'] == dict(candidate, cpu_master_verified=True, projection_device='npu:0')
+                    and current['reference'] == reference['arms'][arm]['recovery']
+                    and current['history'] == out['history'][arm] == {key: cpu[key] for key in
+                        ('fp32_equal', 'bf16_equal', 'sgd_equal')} and cpu['optimizer_equal']
+                    and candidate['checkpoint_sha256'] == data[source+'checkpoints/step_01.json'][arm]['sha256']
+                    and candidate['step'] == update['arms'][arm], 'NPU and CPU recovery results differ')
+        same = all(all(checks.values()) for checks in out['history'].values())
+        require(same == out['historical_exact'] and receipt['history'][str(seed)] == out['history']
+                and receipt['exit_codes'][str(seed)] == (0 if same else 2), 'Incorrect historical comparison')
+        report[str(seed)] = dict(replayed=8, tokens=tokens, own_restore_verified=True,
+                                 historical_exact=same, history=out['history'])
+    return report
+
+
 def verify(path, expected=None, paired_archive=None):
     sha, entries, payload = read_archive(path, expected)
     history = sorted({n.split('/')[0] for n in entries if n.startswith('failed')})
@@ -377,7 +441,7 @@ def verify(path, expected=None, paired_archive=None):
               if n.endswith('/failure.json') and not n.startswith('failed')}
     paired = None
     if paired_archive:
-        _, _, paired = read_archive(paired_archive, CONTROL_PIN)
+        _, control_entries, paired = read_archive(paired_archive, CONTROL_PIN)
     reports, rows = {}, []
     for case in sorted(EXPECTED):
         if case in errors or case+'/summary.json' not in payload:
@@ -414,6 +478,15 @@ def verify(path, expected=None, paired_archive=None):
             errors[f'verl01/case{i}/paired'] = 'Copy and veRL traces differ'
     pairs = compare_prefetch(reports, rows, errors)
     missing = sorted(EXPECTED - reports.keys() - errors.keys())
+    replay = {}
+    if paired is not None and 'replay01/independent.json' in payload:
+        try:
+            replay = independent_replay(entries, payload, paired, control_entries)
+            for seed, result in replay.items():
+                if not result['historical_exact']:
+                    errors['replay01/'+seed] = 'Independent replay matched with a strict historical discrepancy'
+        except (KeyError, ValueError, TypeError, IndexError) as error:
+            errors['replay01'] = str(error)
     status = 'PASS'
     if errors:
         status = 'FAILED'
@@ -423,7 +496,7 @@ def verify(path, expected=None, paired_archive=None):
                 required_cases=len(EXPECTED), verified_count=len(reports), missing_cases=missing,
                 paired_sha256=CONTROL_PIN if paired is not None else None, prefetch_pairs=pairs,
                 failed_attempts=history, historical_errors=historical_errors, failures=errors,
-                verified_cases=reports, comparisons=rows)
+                verified_cases=reports, independent_replay=replay, comparisons=rows)
 
 
 def main():
