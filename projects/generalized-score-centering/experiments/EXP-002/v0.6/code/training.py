@@ -1,4 +1,6 @@
 """Frozen-sampler SGD and restartable paired training for EXP-002 v0.6."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import json
 import os
@@ -13,6 +15,7 @@ import torch
 from build_data import digest, encode, rows, sha
 from policy import DATA, load, seed_for
 from interfaces import advantages
+from preflight_8card import manifest_io
 from recovery_gate import TrialLearner, tensor_digest
 from reward_gate import arms, generate
 
@@ -28,14 +31,14 @@ GROUPS = 8
 
 
 def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(manifest_io(path.read_text, encoding='utf-8'))
 
 
 def publish(path, value):
     """Commit a new record, or require an exact replay of a committed record."""
     payload = encode(value) + b'\n'
     if path.exists():
-        if path.read_bytes() != payload:
+        if manifest_io(path.read_bytes) != payload:
             raise RuntimeError(f'Replay mismatch at {path}')
         return
     temporary = path.with_suffix(f'.{uuid.uuid4().hex}.pending')
@@ -43,7 +46,7 @@ def publish(path, value):
         stream.write(payload)
         stream.flush()
         os.fsync(stream.fileno())
-    temporary.rename(path)
+    manifest_io(temporary.rename, path)
 
 
 def schedule(seed, train):
@@ -51,8 +54,9 @@ def schedule(seed, train):
     return [dict(index=i, semantic_id=train[i]['semantic_id']) for i in order]
 
 
-def rollout(model, tokenizer, valid, question, prompt, width, seed, purpose):
-    sample_group = generate_behavior if width == 2 and purpose in ('training', 'diagnostic') else generate
+def rollout(model, tokenizer, valid, question, prompt, width, seed, purpose, *, sample_group=None):
+    if sample_group is None:
+        sample_group = generate_behavior if width == 2 and purpose in ('training', 'diagnostic') else generate
     outcomes, parts, seeds, error = sample_group(model, tokenizer, valid, prompt, question, width,
                                                  seed=seed, purpose=purpose)
     rewards = [item['reward'] for item in outcomes]
@@ -117,7 +121,31 @@ def take_step(learner, gradients, counts, mixed):
     return info
 
 
-def train(case, sampler, tokenizer, valid, config):
+def ordered_groups(draw, start, stop, pool):
+    """At most one subsequent group may be generated within the current SGD step."""
+    if pool is None:
+        for position in range(start, stop):
+            yield position, draw(position)
+        return
+    if start >= stop:
+        return
+    pending = pool.submit(draw, start)
+    for position in range(start, stop):
+        group = pending.result()
+        pending = pool.submit(draw, position+1) if position+1 < stop else None
+        yield position, group
+        del group
+
+
+def train(case, sampler, tokenizer, valid, config, *, sample_group=None, accumulate=None, prefetch=False):
+    """Keep a single sampler thread across resume and training when overlap is enabled."""
+    pool = ThreadPoolExecutor(max_workers=1) if prefetch else nullcontext()
+    with pool as executor:
+        return _train(case, sampler, tokenizer, valid, config, sample_group,
+                      accumulate_group if accumulate is None else accumulate, executor)
+
+
+def _train(case, sampler, tokenizer, valid, config, sample_group, accumulate, pool):
     name, seed, width = config['model'], config['seed'], config['width']
     train_rows = rows(DATA / 'train.jsonl')
     prompts = rows(DATA / f'{name}_train.jsonl')
@@ -138,10 +166,17 @@ def train(case, sampler, tokenizer, valid, config):
         raise ValueError('Non-contiguous recovery history')
 
     def draw(position):
+        if pool is not None:
+            device = next(sampler.parameters()).device
+            if device.type == 'npu':
+                torch.npu.set_device(device.index)
         i = plan[position]['index']
-        trace, parts = rollout(sampler, tokenizer, valid, train_rows[i], prompts[i], width, seed, 'training')
+        trace, parts = rollout(sampler, tokenizer, valid, train_rows[i], prompts[i], width, seed, 'training',
+                               sample_group=sample_group)
         trace.update(position=position, step=position // GROUPS + 1)
-        publish(logs / f'group_{position:03d}.json', trace)
+        if sample_group is not None:
+            from verify_case import verify_trace
+            verify_trace(trace, train_rows[i], prompts[i], config, 'training', tokenizer, valid)
         return trace, parts
 
     for step in range(1, completed+1):
@@ -156,8 +191,9 @@ def train(case, sampler, tokenizer, valid, config):
         from verify_case import verify_training
         verify_training(case, config, tokenizer, valid, completed)
         restore(folder, learners, identity, completed, traces)
-        for position in range((completed-1)*GROUPS, completed*GROUPS):
-            draw(position)
+        for position, (trace, parts) in ordered_groups(draw, (completed-1)*GROUPS, completed*GROUPS, pool):
+            publish(logs / f'group_{position:03d}.json', trace)
+            del parts
         print('RESTORED', name, seed, completed, flush=True)
 
     # The hashed update journal carries the streak across every paired checkpoint.
@@ -169,8 +205,8 @@ def train(case, sampler, tokenizer, valid, config):
         accumulators = {arm: {} for arm in learners}
         counts, group_hashes, q_hashes = [], [], []
         mixed = correct = collapsed = 0
-        for position in range((step-1)*GROUPS, step*GROUPS):
-            trace, parts = draw(position)
+        for position, (trace, parts) in ordered_groups(draw, (step-1)*GROUPS, step*GROUPS, pool):
+            publish(logs / f'group_{position:03d}.json', trace)
             counts.append(trace['valid_tokens'])
             group_hashes.append(sha(logs / f'group_{position:03d}.json'))
             q_hashes.append(trace['q_sha256'])
@@ -181,7 +217,7 @@ def train(case, sampler, tokenizer, valid, config):
             if len(set(trace['rewards'])) > 1:
                 mixed += 1
                 for arm, learner in learners.items():
-                    accumulate_group(learner.model, trace['prompt'], parts, trace['rewards'], arm, accumulators[arm])
+                    accumulate(learner.model, trace['prompt'], parts, trace['rewards'], arm, accumulators[arm])
             del parts
         if not mixed and streak == 3:
             publish(logs / 'stopped.json', dict(step=step, seed=seed, model=name, empty_streak=4,

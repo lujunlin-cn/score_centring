@@ -133,7 +133,16 @@ def verify_gates(root, tokenizers):
                                                                'checkpoint_manifest.json', 'parity/merged/summary.json')})
 
 
-def settings(args, evidence):
+def runtime_packages(parallel=False):
+    packages = {dist: importlib.metadata.version(dist) for dist in ('torch', 'torch-npu', 'numpy', 'transformers')}
+    if parallel:
+        # Ascend installations can expose the triton module under a different distribution name.
+        import triton
+        packages['triton'] = triton.__version__
+    return packages
+
+
+def settings(args, evidence, *, parallel=False):
     release = ROOT / 'release.json'
     files = source_files()
     if (sha(release) != args.release_sha256 or read(release) != dict(commit=args.commit, files=files)
@@ -144,7 +153,7 @@ def settings(args, evidence):
     if recovery_pin := evidence.get('provenance', {}).get('recovery_freeze'):
         for command in commands:
             command.extend(['--recovery-freeze-sha256', recovery_pin])
-    return dict(protocol='EXP-002/v0.6', git=args.commit, code=files, inputs=MANIFESTS,
+    freeze = dict(protocol='EXP-002/v0.6', git=args.commit, code=files, inputs=MANIFESTS,
                 release_sha256=args.release_sha256, commands=commands, devices='0,1',
                 gates=evidence, seeds=list(SEEDS), models=list(MODELS), updates=64, groups_per_step=8,
                 samples_per_group=8, max_tokens=1024, sampling='multinomial', temperature=1.,
@@ -155,6 +164,25 @@ def settings(args, evidence):
                 learner_replay='g03 full differentiable KV prefixes, BF16 bit checks',
                 evaluation_decode='HF eager incremental',
                 backward_intervals=8, ht_intervals=4, bootstrap=1000, threshold=0.05)
+    if parallel:
+        from accelerated_learner import plan as learner_plan
+        from fused_rollout import BATCH, PAIRS, WIDTH
+        from parallel_cases import plan as case_plan
+        schedule, learner = case_plan(), learner_plan()
+        if (evidence['widths'] != {model: 2 for model in MODELS} or learner['width'] != 2
+                or (WIDTH, PAIRS, BATCH) != (2, 4, freeze['samples_per_group'])
+                or learner['backward_intervals'] != freeze['backward_intervals']):
+            raise RuntimeError('Parallel execution requires width-two evidence and matching replay intervals')
+        roles = dict(sampler=0, learners_by_seed={str(seed): i for i, seed in enumerate(SEEDS, 1)})
+        if schedule['visible'] != [f'0,{i}' for i in roles['learners_by_seed'].values()]:
+            raise RuntimeError('Changed sampler and learner assignment')
+        freeze.update(devices='0,1,2,3', parallel_cases=schedule, accelerated_learner=learner,
+                      packages=runtime_packages(parallel=True), microbatch_width=WIDTH,
+                      fused_microbatches=PAIRS, device_roles=roles,
+                      behavior_decode='fused_rollout.generate', learner_replay='accelerated_learner.replay',
+                      evaluation_decode='training.rollout(sample_group=fused_rollout.generate)',
+                      diagnostic_decode='training.rollout(sample_group=fused_rollout.generate)')
+    return freeze
 
 
 def run_case(root, freeze, name, seed, tokenizer):
@@ -181,16 +209,36 @@ def run_case(root, freeze, name, seed, tokenizer):
     publish(case / 'outcome.json', outcome)
 
 
-def prepare(args, root):
+def validate_tokenizer(data, model, tokenizer):
+    from interfaces import messages
+    manifest = read(data / f'{model}.json')
+    if (tokenizer.eos_token_id != 151645 or manifest['eos'] != tokenizer.eos_token_id
+            or tokenizer.convert_tokens_to_ids('<|im_end|>') != tokenizer.eos_token_id
+            or digest(tokenizer.chat_template.encode()) != manifest['template_sha256']):
+        raise RuntimeError(f'Changed tokenizer configuration for {model}')
+    prompts = [messages('D', row) for row in rows(data / 'smoke.jsonl')]
+    actual = tokenizer.apply_chat_template(prompts, tokenize=True, add_generation_prompt=True,
+                                           enable_thinking=False, return_dict=False)
+    if not actual or actual != rows(data / f'{model}_smoke.jsonl'):
+        raise RuntimeError(f'Changed smoke tokenization for {model}')
+
+
+def prepare(args, root, *, parallel=False):
     from transformers import AutoTokenizer
     os.chdir(CORPUS)
+    data = CORPUS / 'data'
     pins = read(ROOT / 'code/model_pins.json')
-    weights = read(CORPUS / 'data/weights.json')
-    tokenizers = {n: AutoTokenizer.from_pretrained(weights[n]['path'], local_files_only=True) for n in MODELS}
+    weights = read(data / 'weights.json')
     name = MODELS[args.node]
-    selected = next(pin for pin in pins if Path(pin['path']).name == name)
-    if validate_model(selected) != weights[name]:
-        raise RuntimeError('Model changed after preflight')
+    required_models = MODELS if parallel else (name,)
+    for model in required_models:
+        selected, = [pin for pin in pins if Path(pin['path']).name == model]
+        if validate_model(selected) != weights[model]:
+            raise RuntimeError(f'Model changed after preflight for {model}')
+    tokenizers = {n: AutoTokenizer.from_pretrained(weights[n]['path'], local_files_only=True) for n in MODELS}
+    if parallel:
+        for model in MODELS:
+            validate_tokenizer(data, model, tokenizers[model])
     from verified_g03 import verify_gates as verify_completed_g03
     gate_root = WORK / 'workspaces' / args.gates
     if args.recovery_freeze_sha256:
@@ -200,16 +248,19 @@ def prepare(args, root):
         evidence = verify_completed_g03(gate_root, tokenizers)
     if evidence['hosts'][args.node] != socket.gethostname():
         raise RuntimeError('Wrong execution host')
-    freeze = settings(args, evidence)
+    freeze = settings(args, evidence, parallel=parallel)
     expected = evidence['environments'][args.node]
-    packages = {dist: importlib.metadata.version(dist) for dist in ('torch', 'torch-npu', 'numpy', 'transformers')}
+    packages = freeze['packages'] if parallel else runtime_packages()
     actual = dict(command=sys.argv, host=socket.gethostname(), system=platform.platform(), python=sys.version,
                   packages=packages, devices=os.environ['ASCEND_RT_VISIBLE_DEVICES'], freeze=digest(encode(freeze)))
     required = {'--gates': args.gates, '--run-id': args.run_id, '--commit': args.commit,
                 '--release-sha256': args.release_sha256, '--node': str(args.node)}
     argv = list(sys.argv[1:])
     positions = {argv[i]: argv[i + 1] for i in range(len(argv)-1) if argv[i].startswith('--')}
-    if (any(expected['versions'][k] != v for k, v in packages.items()) or actual['devices'] != '0,1'
+    if parallel and (argv != freeze['commands'][args.node][1:] or os.environ.get('EXP002_PAIR')):
+        raise RuntimeError('Parallel coordinator requires the exact frozen command and all four devices')
+    if (any(expected['versions'].get(k) != v for k, v in packages.items()
+            if k != 'triton' or k in expected['versions']) or actual['devices'] != freeze['devices']
             or expected['python'] != sys.version or expected['os'] != actual['system']
             or any(positions.get(key) != value for key, value in required.items())):
         raise RuntimeError('Invocation or runtime differs from gate')
@@ -222,7 +273,8 @@ def prepare(args, root):
         time.sleep(5)
     peer = read(peer_path)
     if (peer['host'] != evidence['hosts'][1-args.node] or peer['freeze'] != actual['freeze']
-            or peer['command'][1:] != freeze['commands'][1-args.node][1:] or peer['packages'] != packages):
+            or peer['command'][1:] != freeze['commands'][1-args.node][1:] or peer['packages'] != packages
+            or peer['devices'] != freeze['devices']):
         raise RuntimeError('Peer runtime mismatch')
     return freeze, tokenizers[name]
 
