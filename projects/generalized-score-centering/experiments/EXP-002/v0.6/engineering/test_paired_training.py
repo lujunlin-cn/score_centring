@@ -134,6 +134,30 @@ class PairedTraining(unittest.TestCase):
         self.assertEqual(self.draws, {'A': 8, 'B': 8})
         self.assertEqual(original, sha(self.case / 'checkpoint_manifest.json'))
 
+    def test_partial_notice_cannot_authorize_receipt(self):
+        a, b = [paired.Pair(self.root / 'notice', arm, timeout=.12) for arm in ('A', 'B')]
+        target = a.folder / 'group_000.json'
+        publish(target, dict(ok=True))
+        a._notify(target)
+        notice = a.channel.read_bytes()
+        a.channel.write_bytes(notice[:-1])
+        with self.assertRaises(TimeoutError):
+            b.wait(target, notified=True)
+        a.channel.write_bytes(notice)
+        self.assertEqual(b.wait(target, notified=True), dict(ok=True))
+        target.write_bytes(b'{')
+        with self.assertRaises(ValueError):
+            b.wait(target, notified=True)
+
+    def test_announced_failure_stops_wait_even_if_lookup_is_stale(self):
+        a, b = [paired.Pair(self.root / 'notice', arm, timeout=.12) for arm in ('A', 'B')]
+        with self.assertRaisesRegex(RuntimeError, 'injected'):
+            with a.guard():
+                raise RuntimeError('injected')
+        with patch.object(Path, 'exists', return_value=False):
+            with self.assertRaisesRegex(RuntimeError, 'Partner failed'):
+                b.wait(a.folder / 'group_000.json', notified=True)
+
     def test_q_change_prevents_even_one_backward(self):
         self.bad = 'q'
         for result in self.run_pair('mismatch'):

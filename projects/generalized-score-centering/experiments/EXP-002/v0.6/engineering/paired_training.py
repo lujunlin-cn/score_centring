@@ -9,6 +9,7 @@ model, FP32 master and gradients and writes B.pt in the agreed directory.
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import math
+import os
 import time
 import uuid
 
@@ -37,29 +38,60 @@ class Pair:
         self.peer = directory / roles[1-roles.index(arm)]
         self.timeout = timeout
         self.folder.mkdir(parents=True, exist_ok=False)
+        self.channel = self.folder / 'published.log'
+        self.channel.touch(exist_ok=False)
+
+    def _notify(self, path):
+        # One writer per fresh arm directory. Reopening an existing file avoids
+        # caching ENOENT for a receipt name before its atomic rename on NFS.
+        notice = digest(os.fsencode(path.absolute())).encode() + b'\n'
+        with self.channel.open('ab') as stream:
+            stream.write(notice)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    def _announced(self, path):
+        try:
+            notices = (self.peer / 'published.log').read_bytes()
+        except FileNotFoundError:
+            return False
+        # A partial trailing line never authorizes a read. Every receipt still
+        # goes through the original JSON, value and digest checks.
+        finished = notices.split(b'\n')[:-1]
+        failure = digest(os.fsencode((self.peer / 'failure.json').absolute())).encode()
+        if failure in finished:
+            raise RuntimeError(f'Partner failed while waiting for {path.name}')
+        return digest(os.fsencode(path.absolute())).encode() in finished
 
     @contextmanager
     def guard(self):
         try:
             yield
         except BaseException as error:
-            publish(self.folder / 'failure.json', dict(time=now(), error=repr(error)))
+            marker = self.folder / 'failure.json'
+            publish(marker, dict(time=now(), error=repr(error)))
+            self._notify(marker)
             raise
 
-    def wait(self, path):
+    def wait(self, path, *, notified=False):
         deadline = time.monotonic()+self.timeout
         while True:
             if (self.peer / 'failure.json').exists():
                 raise RuntimeError(f'Partner failed while waiting for {path.name}')
-            if path.exists():
-                return read(path)
+            if (not notified or self._announced(path)) and path.exists():
+                value = read(path)
+                if (self.peer / 'failure.json').exists():
+                    raise RuntimeError(f'Partner failed while reading {path.name}')
+                return value
             if time.monotonic() >= deadline:
                 raise TimeoutError(f'Missing paired receipt {path.name}')
             time.sleep(.05)
 
     def exchange(self, key, value):
-        publish(self.folder / f'{key}.json', value)
-        return self.wait(self.peer / f'{key}.json')
+        path = self.folder / f'{key}.json'
+        publish(path, value)
+        self._notify(path)
+        return self.wait(self.peer / path.name, notified=True)
 
     def agree(self, key, value):
         if self.exchange(key, value) != value:
@@ -68,7 +100,8 @@ class Pair:
     def commit(self, path, value):
         if self.arm == self.publisher:
             publish(path, value)
-        elif self.wait(path) != value:
+            self._notify(path)
+        elif self.wait(path, notified=True) != value:
             raise RuntimeError(f'Committed evidence differs at {path.name}')
         pin = digest(encode(value) + b'\n')
         if sha(path) != pin:
@@ -115,9 +148,11 @@ def checkpoint(pair, folder, learner, identity, step, history):
     if pair.arm == 'A':
         directory = folder / f'{key}_{uuid.uuid4().hex}'
         directory.mkdir()
-        publish(pair.folder / f'{key}_directory.json', directory.name)
+        announced = pair.folder / f'{key}_directory.json'
+        publish(announced, directory.name)
+        pair._notify(announced)
     else:
-        directory = folder / pair.wait(pair.peer / f'{key}_directory.json')
+        directory = folder / pair.wait(pair.peer / f'{key}_directory.json', notified=True)
         if directory.parent != folder or directory.is_symlink() or not directory.name.startswith(key+'_'):
             raise ValueError('Unexpected paired checkpoint directory')
     metadata = dict(identity=identity, step=step, arm=pair.arm, traces=list(history))
@@ -198,7 +233,7 @@ def update(pair, logs, learner, gradients, counts, batch, started):
         event.update(elapsed_s=time.monotonic()-started, finished=now(),
                      peak_bytes=[max(x, y) for x, y in zip(a['peak'], b['peak'], strict=True)])
     else:
-        committed = pair.wait(path)
+        committed = pair.wait(path, notified=True)
         for key in ('elapsed_s', 'finished', 'peak_bytes'):
             event[key] = committed[key]
     pin = pair.commit(path, event)
