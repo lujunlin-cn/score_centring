@@ -1,0 +1,136 @@
+{
+  "problem_contract_version": "EXP-002 v1.1 · TASK-033 · design 2026-12-14",
+  "candidate_set_version": "U F P T L / Gram and diagonal",
+  "model_id": "Qwen3-0.6B post-trained",
+  "validation_vs_verification": {
+    "validation_question": "在 A32 的独立留出题上，完整梯度能量加权会否降低单项二阶矩却提高组方差，独立校准能否降低代价？",
+    "verification_handoff": "training_job.md 中的工程门禁、独立实现审查和执行冻结。输入核验见 input_check.json 和 split_summary.json。"
+  },
+  "claims": [
+    {
+      "claim_id": "H1",
+      "claim": "主条件的策略移动在概率和全参数空间均可辨",
+      "claim_strength": "给定采样器和权重的诊断",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H1-01",
+          "threat": "同形重放偏差、舍入误差或无更新",
+          "design": "每种子 A32 详细 16 题，初始点配对复测 8 题，固定位置和真实抽样概率，比对同一 Jacobian 下的 VJP。",
+          "independence": "独立诊断题，重放 RNG 与训练隔离",
+          "baseline": "初始数值残差与同权重重放",
+          "metric": "策略项 RMS 相对两项误差",
+          "direction": "higher",
+          "unit": "概率 L2、梯度 L2",
+          "acceptance": "至少两个种子在两个空间均超过各自两项噪声",
+          "threshold_basis": "继承 v0.6 可辨性标准，仅为必要条件",
+          "artifact": "logs/ht/",
+          "failure_action": "停止 TIM 归因。分开判定 T2 同组机制和数值质量。",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H2",
+      "claim": "奖励与跨 token 能量的关联在留出有实用影响",
+      "claim_strength": "探索性方向和精度",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H2-01",
+          "threat": "位置抽样不稳，基线差不等于方差收益",
+          "design": "每种子 8 校准、8 留出，各条 4 段 HT。A32 4 题复抽检验噪声。",
+          "independence": "按题分开校准与留出",
+          "baseline": "奖励均值、零、局部和完整能量常数基线",
+          "metric": "sum(RC)/sum(F)，留出配对完整二阶矩差",
+          "direction": "qualitative",
+          "unit": "无量纲、梯度平方",
+          "acceptance": "报告符号和 0.05 参考量级，留出代价同向才考虑后续复测",
+          "threshold_basis": "旧 H2 规则，0.05 不能解释为方差相对变化",
+          "artifact": "logs/ht/",
+          "failure_action": "恒定奖励、不可辨或精度不足时记未决。单独记录局部与完整代价。",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H3",
+      "claim": "完整能量留一降低单项二阶矩但可能提高整组方差",
+      "claim_strength": "唯一主比较，条件于三个种子",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H3-01",
+          "threat": "有限题数、相互依赖、选择 lag、全错题删除、均值改变",
+          "design": "全参数 Gram，A32 同轨迹重新计算 SC，K=8，F 减 U。K=2 代数对照，K=4 全部 35 种划分作探索。",
+          "independence": "每种子留出 48 或 64 题，题号跨种子互斥。5000 次分层配对重抽，各题是一个单位。",
+          "baseline": "均匀留一，另有 K=2 精确恒等对照",
+          "metric": "d、g、r=g−d，联合 97.5% 边际区间",
+          "direction": "qualitative",
+          "unit": "相对参考整组二阶矩",
+          "acceptance": "每种子至少 8 个混合留出组及正分母，至少 4750 次联合有效重抽。d<0<g 且 g≥0.05，至少两种子反转并通过影响分析。两个 97.5% 边际区间各在正确半轴才算较强信号。",
+          "threshold_basis": "实用线为 U 整组二阶矩的 5%，待研究者确认。数值误差检查按 0.005M_U。",
+          "artifact": "logs/gram/ + logs/bootstrap.json",
+          "failure_action": "条件均值无法保证时只报二阶矩。未反转则撤回相应主张，精度不足时未决。",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H4",
+      "claim": "完整矩阵校准能改善低成本留一权重",
+      "claim_strength": "次要方法筛选",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H4-01",
+          "threat": "同组自拟合、长度替代解释、单纯混合收益",
+          "design": "在校准题分别拟合全 Gram 和对角 λ，重抽时重拟合",
+          "independence": "24 或 32 道同种子校准题，全体种子 λ 和摘要封存后解盲留出。删除校准题和重抽均重拟合。",
+          "baseline": "U、P、P 对角校准、固定 0.5 和长度 T",
+          "metric": "各对照减去 P 整组校准的二阶矩差",
+          "direction": "higher",
+          "unit": "相对参考整组二阶矩",
+          "acceptance": "每种子至少 4 个混合校准组及合格留出，P 两种校准可拟合，五对照至少 4750 次共同有效重抽。对 U ≥0.05，其余四项均正，至少两种子对 U 改善，五项删题和删种子方向稳定。",
+          "threshold_basis": "拟议实用目标，分母统一为参考二阶矩",
+          "artifact": "logs/calibration.json + logs/bootstrap.json",
+          "failure_action": "不晋级方法。保留 H3 机制的单独判断。",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H5",
+      "claim": "未裁剪的观察是否能解释训练更新",
+      "claim_strength": "描述性迁移检查",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H5-01",
+          "threat": "随机 token 分母、裁剪、固定行为奖励或跨题项遗漏",
+          "design": "八题批 2×2 跨题内积重建，14/N、14/64 和 1/8 三种缩放，逐批裁剪。各初始化点及 A32、B32 共享 32 题自采。",
+          "independence": "合成更新按原序八题批重抽，三种子自采 32 题同步重抽。",
+          "baseline": "A、B 自采与 U 合成批更新",
+          "metric": "裁剪、方向、位移、每题正确率和有效率",
+          "direction": "qualitative",
+          "unit": "角度余弦、范数、比例",
+          "acceptance": "报告裁剪、方向、合成位移、实际训练位移和成本。研究者评估能否训练候选。",
+          "threshold_basis": "无学习收益的确认性检验，本轮不训练校准候选",
+          "artifact": "logs/updates.csv + logs/self_eval.csv",
+          "failure_action": "缺跨题项或量级不足时限于离线现象，保留合成与实际 SGD 的区分。",
+          "status": "not_run"
+        }
+      ]
+    }
+  ],
+  "correction_promotion_tests": [
+    "H4",
+    "H5"
+  ],
+  "cross_stage_tests": [
+    "H1",
+    "H3",
+    "spec_v1_1.md"
+  ],
+  "overall_status": "conditional"
+}

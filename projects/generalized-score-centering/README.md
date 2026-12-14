@@ -4,7 +4,9 @@
 
 ## 当前状态
 
-- EXP-002 v1.0 四卡方案待研究者审查。拟用 Qwen3-0.6B 测量同题各条回答之间的梯度协方差，初步选择 1.7B 与 14B 的验证方向。尚未冻结和运行。[交互图与估时](experiments/EXP-002/v1.0/decision.html) · [预实验协议](experiments/EXP-002/v1.0/spec_v1_0.md) · [历史核对](experiments/EXP-002/v1.0/review/record_review.md) · [文献边界](literature_notes/pilot_evidence.md)
+- EXP-002 v1.1 为最后一轮 0.6B 预实验设计，待审查。用同题配对留出检验单条与整组更新排序反转，1.7B 与 14B 按独立证据决定。将通过焕新训练任务从单机四卡执行。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [资源和恢复](experiments/EXP-002/v1.1/training_job.md) · [输入核验](experiments/EXP-002/v1.1/input_check.json)
+
+- EXP-002 v1.0 是本轮重排前的研究设计。拟用 Qwen3-0.6B 测量同题各条回答之间的梯度协方差，初步选择 1.7B 与 14B 的验证方向。尚未冻结和运行。[交互图与估时](experiments/EXP-002/v1.0/decision.html) · [预实验协议](experiments/EXP-002/v1.0/spec_v1_0.md) · [历史核对](experiments/EXP-002/v1.0/review/record_review.md) · [文献边界](literature_notes/pilot_evidence.md)
 
 - EXP-002 v0.6 为 `PARTIAL`。2026 年 12 月 14 日，双机联合恢复门禁通过。研究者暂停全量预实验，两个协调器均已退出。0.6B 三种子分别完成 3、4、4 步，共 11/384 个排程步、22 次臂更新、704 条唯一训练响应，完整条件 0/6。首个正式检查点在第 8 步。单机四卡待排期，EXP-003 等待完整统计与独立审查。原预算为预实验和调试 240 卡时、EXP-003 1,344 卡时，最多另加 200 卡时。[协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [工程结论与四卡建议](experiments/EXP-002/v0.6/engineering/optimization_report_20261214.md) · [停机报告](experiments/EXP-002/v0.6/report.md) · [运行清单](experiments/EXP-002/v0.6/run_manifest.json) · [原资源预算](experiments/EXP-003/compute_budget.md)
 - EXP-002 v0.5 在 8 张 910B2 上完成 2,048 条响应的筛选和 1,000 次题组 Bootstrap。Qwen3-0.6B 在 A、C 两个裸表达式条件各为 0/256，触发联合停止。D 为唯一达到双模型筛选数值门槛的配置。独立确认待执行，正式训练 0/6，状态为 `BLOCKED`。[实验报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md)

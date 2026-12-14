@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-14",
+  "timezone": "Asia/Shanghai",
+  "task": "TASK-033",
+  "scope": "Read-only checks in development environment test. Training task unsubmitted.",
+  "source": [
+    "../v0.6/code/model_pins.json",
+    "../v0.6/code/input_pins.json",
+    "../v0.5/data_manifest.json"
+  ],
+  "training_form": {
+    "image": "rlinfra",
+    "version": "V3",
+    "arch": "ARM",
+    "chip": "NPU",
+    "resource_group": "huanxin-all-resource",
+    "instances": 1,
+    "npu_per_instance": 4,
+    "platform_label": "昇腾910B",
+    "device_required_at_runtime": "910B2",
+    "cpu_cores": 80,
+    "memory_gb": 960,
+    "quota_at_inspection": {
+      "free": 0,
+      "total": 8,
+      "test_in_use": 4
+    },
+    "default_restart": false,
+    "default_retries_if_enabled": 3,
+    "retries_range": [
+      1,
+      100
+    ],
+    "job_submitted": false
+  },
+  "model_check": {
+    "job_id": "j-41860319f317b025c366047db149",
+    "exit_code": 0,
+    "utc": "2026-12-14T12:38:34Z",
+    "machine": "aarch64",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0",
+      "transformers": "5.5.4",
+      "verl": "0.9.1"
+    },
+    "paths": {
+      "/root/work/hajimi2026": {
+        "mount": "/root/work nfs",
+        "free_gib": 33.73,
+        "writable": true
+      },
+      "/root/work/filestorage": {
+        "mount": "/root/work/filestorage nfs",
+        "free_gib": 1132.8,
+        "writable": true
+      },
+      "/root/work/filestorage/ckpt": {
+        "mount": "/root/work/filestorage nfs",
+        "free_gib": 1132.8,
+        "writable": true
+      }
+    },
+    "model": "/root/work/filestorage/models/Qwen3-0.6B",
+    "hashes": {
+      "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+      "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+    }
+  },
+  "dataset_check": {
+    "job_id": "j-cd665f2d7617c1119b635326a45d",
+    "exit_code": 0,
+    "finished": "2026-12-14T12:42:49.209+00:00",
+    "root": "/root/work/filestorage/datasets/exp002-countdown-v0.6/data",
+    "hashes": {
+      "data_manifest.json": "54d900ae021eace76db1b5c39e7f0103fb6236958c137edf939f0f9d701ab090",
+      "weights.json": "5c16d9d026dde271187fb560aabe06d061ed55140e8c59fa4b86d418c291326c",
+      "Qwen3-0.6B.json": "f939067bb718fa119f25b46a73625151a27eba51cc049141da087354b0074981",
+      "smoke.jsonl": "75af791b955bc3af8ff7031e89c1a52f87c670076a6b9c6742f12b98157e0dee",
+      "validation.jsonl": "77aee7e79a2bd6dca04ce300a2f78ffca3a18a63a6b14386d9b46a6fe7f55fa9",
+      "train.jsonl": "0c4991a0f3ec3ca889eaa05588b947567726355ec9b932982111dcd8b5f5a718",
+      "test.jsonl": "396211fece0b5eee3da4fe807fcb7855668f4414aa87a1954f59efca3a0bb8b6",
+      "Qwen3-0.6B_smoke.jsonl": "d0c7edc6dca77d98c6c2246dd3b8aa44adbc494d22eac44e824c709a10d946bf",
+      "Qwen3-0.6B_validation.jsonl": "fec86414f248ade5310c4bca41d8dde3799fd103c20c2d462700de152308e47a",
+      "Qwen3-0.6B_train.jsonl": "d88d4debfddbe16d9a15013d978c1643567e625c5195553514751b983caeb53a",
+      "Qwen3-0.6B_test.jsonl": "8038f06a91c4acf800d73bb20df3796ac26d5b50a5fca09af38793f8c00786cb"
+    }
+  },
+  "source_reconstruction": {
+    "job_id": "j-75d644451bf2ac808aa8b4670ce1",
+    "exit_code": 0,
+    "finished": "2026-12-14T12:43:26.633+00:00",
+    "method": "Verify each semantic ID against sorted numbers and target. Remove interface=tags and hash compact UTF-8 JSON lines with LF and the ordered IDs.",
+    "splits": {
+      "author_smoke": {
+        "ids_sha256": "d19ae52a93d917b030bead3d4bbfb32fef887a6e15798764de8918a2b850aacd",
+        "count": 1,
+        "sha256": "89abaa2500fd3ad088b41af183afda9547348cb6ef3dd1842c573437627f2fd2"
+      },
+      "author_reward": {
+        "ids_sha256": "4bb875933198b04f68178af063417707ada85a2500b81022c50301a7d6b9bf63",
+        "count": 32,
+        "sha256": "346c18e2d33208f561baa9b6b561254e5addeb55b19cb9cedb5a99cc4f7b84c7"
+      },
+      "author_train": {
+        "ids_sha256": "16e6865db7e8a579c40688f354f01000ac74a28946f864098a6f57d28bc60fb6",
+        "count": 18897,
+        "sha256": "fe294963e30e7e324c3567443ae787b60447700ffbfba8099097ab36059b080b"
+      },
+      "author_test": {
+        "ids_sha256": "5990ff996e1dab7b682ad69ce69f01df524d95545914dc8add7b1422c853d1d4",
+        "count": 1000,
+        "sha256": "32cc59dcc0a66e0d77150c2ba6462276ce64c1f9445a3610b62bbed082c60e31"
+      }
+    }
+  },
+  "verification": {
+    "matching_model_files": 7,
+    "matching_manifests": 3,
+    "checked_manifest_members": 8,
+    "matching_reconstructed_splits": 4
+  },
+  "prior_path_check": {
+    "job_id": "j-a40d10a0f7d6c8b093023789dcd9",
+    "exit_code": 1,
+    "reason": "Dataset version root contains data/ and input_pins.json. Corrected manifest base to data/ and reran."
+  }
+}

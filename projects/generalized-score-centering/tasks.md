@@ -36,8 +36,11 @@
 | TASK-030 | EXP-002 连续 30 小时排程与 EXP-003 七天训练、诊断及精度预算 | Codex + GPT | IN_REVIEW | 2026-12-14 | [资源规划](experiments/EXP-003/compute_budget.md) · [复算工具](experiments/EXP-003/compute_budget.py) |
 | TASK-031 | 单机四卡共享采样、veRL 异步搬运、保序预取、并行评测与初始 logits 缓存 | Codex | IN_REVIEW | 工程验证窗口 | [四卡报告](experiments/EXP-002/v0.6/engineering/single_host_report_20261214.md) · [证据](experiments/EXP-002/v0.6/logs/single_host_20261214.tar.gz) · 主测 21/23，独立重放 24/24，历史 FP32 逐位对照失败 |
 | TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_REVIEW | 2026-12-14 | [协议草案](experiments/EXP-002/v1.0/spec_v1_0.md) · [交互图](experiments/EXP-002/v1.0/decision.html) · [核对记录](experiments/EXP-002/v1.0/review/record_review.md) |
+| TASK-033 | EXP-002 v1.1 末轮四卡 0.6B 预实验重设计、题组隔离与焕新训练任务交接 | GPT + Codex | IN_REVIEW | 2026-12-14 | [方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [训练任务](experiments/EXP-002/v1.1/training_job.md) |
 
 ## 当前状态
+
+- 2026-12-14 TASK-033 已提交末轮四卡方案审查。Qwen3-0.6B 三种子各 32 步，标准档 144 道独立留出题，盲态计时充足时 192 道。开跑时由 test 交给焕新训练任务，单实例 4×910B2、80 核、960 GB。输入、分区和合成代数检查通过，整题实测、单机入口、实现审查和执行冻结待完成。训练任务尚未提交。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [训练任务](experiments/EXP-002/v1.1/training_job.md) · [预算](experiments/EXP-002/v1.1/budget.csv)
 
 - 2026-12-14 TASK-032 已交研究者审查。EXP-002 v1.0 拟用四卡对 0.6B 做三种子 32 步 A/B 配对全参微调，主检验为同题多回答的方差排序。待批准新版协议与档位，未开跑。TASK-031 单独提供加速实测。[理论与反例](experiments/EXP-002/v1.0/theory.md) · [时钟交接](experiments/EXP-002/v1.0/budget.md) · [1.7B 和 14B 决策](experiments/EXP-002/v1.0/next_stage.md)
 
