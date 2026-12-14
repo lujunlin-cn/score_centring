@@ -75,3 +75,9 @@ Worker 上三个种子同时运行，采样共用逻辑卡 0，学习分别使�
 正式训练候选采用 fused sampling 的已有 2.60x–2.88x 采样收益、0.6B 和 1.7B 的 paired distribution 诊断重放、0.6B/1.7B 的 stream 交接作为可选低显存路径。满长 1024 Token 不采用 folded projection。原始 raw 与 centered 完整序列 VJP 不合并。1.7B tied embedding 的 `4.734e-7` 差异单独记录，继续沿用原 FP32 累积和冻结门槛。
 
 所有正式接入都需要新的代码提交、Linux NPU 集成复审和 Execution Freeze。当前优化结果支持继续准备正式实验，不代表已经完成正式六条件训练或 H1–H4 统计。
+
+### 1.7B tied embedding attribution follow-up
+
+The complete four-microbatch, eight-segment attribution probe found five native repeated-backward mismatches across 32 checked pair-segment cases. They occurred at pair/segment positions 0/3, 0/5, 2/2, 2/5 and 3/6. Every mismatch was confined to the tied embedding/head parameter path. The deterministic embedding mode had no mismatch in all checked cases, and every deterministic reconstruction was exact. Native and deterministic modes had the same autograd edge order.
+
+This is evidence that a deterministic embedding accumulation mode can remove the observed `4.734e-7` repeat difference. It has not yet been timed on a full learner step and is therefore not enabled in formal training. The frozen `0.015625` gradient threshold remains unchanged.
