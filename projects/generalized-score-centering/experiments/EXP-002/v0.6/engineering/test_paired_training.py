@@ -134,6 +134,41 @@ class PairedTraining(unittest.TestCase):
         self.assertEqual(self.draws, {'A': 8, 'B': 8})
         self.assertEqual(original, sha(self.case / 'checkpoint_manifest.json'))
 
+    def test_reannounce_prior_step_and_stop_on_different_or_broken_journal(self):
+        import time
+        logs = self.root / 'journals'
+        logs.mkdir()
+        update = logs / 'update_01.json'
+        batch = dict(seed=self.seed, step=1, mixed_groups=1)
+
+        def replay(session, b_norm=2.):
+            def worker(arm):
+                pair = paired.Pair(self.root / session, arm, timeout=1.)
+                with pair.guard():
+                    stats = dict(valid_tokens=8, norm=1. if arm == 'A' else b_norm,
+                                 delta_l2=.01, bf16_changes=1)
+                    learner = SimpleNamespace(result=stats)
+                    return paired.update(pair, logs, learner, {}, [1]*8, batch, time.monotonic())
+
+            with (patch.object(paired, 'gradient_ready'),
+                  patch.object(paired, 'take_step', side_effect=lambda learner, *_: learner.result),
+                  ThreadPoolExecutor(2) as pool):
+                return [pool.submit(worker, arm) for arm in ('A', 'B')]
+
+        first = replay('original')
+        pin = sha(update)
+        for result in first + replay('retry'):
+            self.assertEqual(result.result(), pin)
+        for result in replay('changed', b_norm=5.):
+            self.assertIsInstance(result.exception(), RuntimeError)
+            self.assertNotIsInstance(result.exception(), TimeoutError)
+        self.assertEqual(sha(update), pin)
+        update.write_bytes(b'{')
+        broken = replay('broken')
+        self.assertIsInstance(broken[0].exception(), ValueError)
+        self.assertIsInstance(broken[1].exception(), RuntimeError)
+        self.assertEqual(update.read_bytes(), b'{')
+
     def test_partial_notice_cannot_authorize_receipt(self):
         a, b = [paired.Pair(self.root / 'notice', arm, timeout=.12) for arm in ('A', 'B')]
         target = a.folder / 'group_000.json'

@@ -233,7 +233,9 @@ def update(pair, logs, learner, gradients, counts, batch, started):
         event.update(elapsed_s=time.monotonic()-started, finished=now(),
                      peak_bytes=[max(x, y) for x, y in zip(a['peak'], b['peak'], strict=True)])
     else:
-        committed = pair.wait(path, notified=True)
+        # After a crash between checkpoints the publisher verifies the prior
+        # journal and then announces it again in this new session.
+        committed = read(path) if pair.arm == pair.publisher else pair.wait(path, notified=True)
         for key in ('elapsed_s', 'finished', 'peak_bytes'):
             event[key] = committed[key]
     pin = pair.commit(path, event)
