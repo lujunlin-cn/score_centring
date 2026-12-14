@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- EXP-002 v0.6 为 `PARTIAL`，暂缓进入 EXP-003。D 的独立奖励门禁通过，0.6B 和 1.7B 分别答对 37/256、147/256，混合组 19/32、22/32。三臂满长反向通过。研究者因紧急任务中止了隔离 SGD 与恢复，六条件训练 0/6。预实验与调试安排在北京时间 2026 年 12 月 14 日 08:00 至 12 月 15 日 14:00，连续 30 小时、240 卡时。EXP-003 预算为 1,344 卡时，最多另加 200 卡时。[排程与预算](experiments/EXP-003/compute_budget.md) · [运行报告](experiments/EXP-002/v0.6/report.md) · [协议](experiments/EXP-002/v0.6/spec_v0_6.md)
+- EXP-002 v0.6 为 `PARTIAL`。北京时间 2026 年 12 月 14 日 13:57:12 双机通过联合恢复门禁，14:06 开始正式六条件预实验。14:18:04 首批快照已核验 0.6B 三个种子的各一次配对更新，累计 3/384 个排程步、0/6 条件。EXP-003 等待完整统计和独立审查。[优化实测](experiments/EXP-002/v0.6/engineering/optimization_report_20261214.md) 预实验与调试安排在北京时间 2026 年 12 月 14 日 08:00 至 12 月 15 日 14:00，连续 30 小时、240 卡时。EXP-003 预算为 1,344 卡时，最多另加 200 卡时。[排程与预算](experiments/EXP-003/compute_budget.md) · [运行报告](experiments/EXP-002/v0.6/report.md) · [协议](experiments/EXP-002/v0.6/spec_v0_6.md)
 - EXP-002 v0.5 在 8 张 910B2 上完成 2,048 条响应的筛选和 1,000 次题组 Bootstrap。Qwen3-0.6B 在 A、C 两个裸表达式条件各为 0/256，触发联合停止。D 为唯一达到双模型筛选数值门槛的配置。独立确认待执行，正式训练 0/6，状态为 `BLOCKED`。[实验报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md)
 - `idea.md`：V1.2，已修正数学定义、证明边界和反例数值。
 - `research_proposal.md`：V2.0，明确当前只建议 CPU 精确枚举。

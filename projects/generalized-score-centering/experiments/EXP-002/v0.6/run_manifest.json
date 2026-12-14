@@ -4,12 +4,12 @@
   "run": "RUN-001",
   "task": "TASK-029",
   "status": "PARTIAL",
-  "scope": "Independent D confirmation and real mixed-group gradients. Recovery in progress.",
+  "scope": "Dual-host recovery verified. First paired training update for each 0.6B seed.",
   "protocol": "protocol_freeze.md",
   "confirmation_responses": 512,
-  "formal_updates": 0,
+  "formal_updates": 3,
   "completed_seed_cases": 0,
-  "formal_execution_freeze": null,
+  "formal_execution_freeze": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
   "paper_stage": "DEFER EXP-003",
   "files": {
     "protocol_freeze.md": "4178048bcc57901c42c209ef041ad3ba51e047d0e317c055594cc5ff34f7dd0d",
@@ -25,7 +25,7 @@
     "gate_freeze_g03.json": "623cc39f4d9604c734567af82529c0eb758481d851561dbb1fab1cc3752809b2",
     "g03_audit.md": "ca1f57f0baf4290158409ba5a184a229d863c024a8b8f621ffacf99935a9629c",
     "result_audit.md": "bf39868488d1b34554e5429bcc39ce95de89458255b1ed6f0bc6df4396a4c598",
-    "report.md": "9abe96273442fbadf94030129ce857d48d9381c082e4f2628a4029e0c1cf11c5",
+    "report.md": "bd178de3bbbc2c9e4e0500a17d2b6f7c973a70b8bc4d0bd9729d5bdfb5816826",
     "code/model_pins.json": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
     "code/input_pins.json": "8a902b13030cea2ccb2b78526a77ffd8757c49a4dc4cd6402f29943b0da8a6ee",
     "data_manifest.json": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
@@ -46,7 +46,11 @@
     "plot_confirmation.py": "4c98f8ba5c61fa9b361950874dda22914743b1875f14058c14dde70cf5cb73f7",
     "figures/confirmation.png": "6ee056bc4b4f2b60d2516dd2e54e871651a88f92109eeb21b7e27260b4ae21df",
     "engineering/recovery_budget.py": "309cab8b894f2caf5a822432b98111af92efcea61ce1b4e41b8d3b8dfab05e8f",
-    "engineering/recovery_budget.csv": "8cd520d4c74d2b66fd9fc12e88794dbbfffefde0f468df1380373238c14d6d8c"
+    "engineering/recovery_budget.csv": "8cd520d4c74d2b66fd9fc12e88794dbbfffefde0f468df1380373238c14d6d8c",
+    "engineering/optimization_manifest_20261214.json": "fa785b205415c3e0856eab3fb85b1e506181c425f7662f0386c1bd65b7c87b47",
+    "gates_review_20261214.md": "d726f557ec9b20e596cf16e7080c6941e38b835929e9e8f46e8fa022048043fb",
+    "execution_freeze_20261214.json": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
+    "logs/formal_start_20261214.tar.gz": "adcff8a09568df0be9b220077c8ba8f06b6bc74c3e06852c0e9f9cd3e41aec64"
   },
   "isolated_jobs": {
     "short": "j-c1ca9bee4c541f31b9ea3a3b4ab3",
@@ -127,7 +131,7 @@
       "formal_gate_passed": false
     }
   },
-  "snapshot_time": "2026-12-13T22:45:22.637625+08:00",
+  "snapshot_time": "2026-12-14T14:18:04.350822+08:00",
   "preflight": "gate_freeze_g03.json",
   "gate_identity": "d942aeca7d068b6ff3c7cdc1898b98483dbf3442db7e932d3078f5785543c3ea",
   "code_commit": "61f7c822ef8edbfa48ff48d812fa010362d7535b",
@@ -368,11 +372,19 @@
       17307,
       26173
     ],
-    "verified_arm_updates": 0,
-    "verified_checkpoints": 0,
-    "status": "RUNNING"
+    "verified_arm_updates": 3,
+    "verified_checkpoints": 3,
+    "status": "GATES_PASSED",
+    "freeze": "4045bc152ffad61a582093a8deb1463d5225fef89429cba1ebf646c529896c32",
+    "root": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-recovery-01"
   },
-  "formal_release": null,
+  "formal_release": {
+    "code_commit": "0fef241fd1d02c38c73de65982903e27d1944be0",
+    "github_commit": "438295527e2316fbfb8f334a0de657d457f148a7a2e16ad2d9d08afda376c33a",
+    "release_sha256": "f024f531e570400b9e8fd19ee4a45be27d79a9676ff00128b8a9ee15105c12eb",
+    "archive_sha256": "85df964dcab99a90887be48951c2b3ee01c81257a3315b416d14f78045cacc32",
+    "files": 115
+  },
   "formal_case_target": 6,
   "formal_step_target": 384,
   "formal_training_responses_target": 24576,
@@ -391,11 +403,25 @@
     "scope": "Single-pair integration tests only. Formal execution is pending recovery and execution freeze."
   },
   "decision_basis": [
-    "recovery pending",
-    "0/6 trained",
+    "Recovery and execution checks passed",
+    "Six conditions in progress",
     "TIM, H2 and precision budget pending",
-    "full result audit pending"
+    "Full result audit pending"
   ],
   "checkpoints": "/root/work/filestorage/ckpt/exp002-v06/workspaces/exp002-v06-2x4-run001-g03",
-  "formal_root": "/root/work/filestorage/ckpt/exp002-v06/runs/RUN-001"
+  "formal_root": "/root/work/filestorage/ckpt/exp002-v06/runs/exp002-v06-run001-2x4-parallel-01",
+  "formal_job": {
+    "hx": "j-c1c0965de95e3202f5b4738d6e73",
+    "worker_pid": 26506,
+    "started_at": "2026-12-14T14:05:09.260521+08:00",
+    "snapshot": "logs/formal_start_20261214.tar.gz",
+    "updates_by_seed": [
+      1,
+      1,
+      1
+    ],
+    "arm_updates": 6,
+    "unique_responses_committed": 192
+  },
+  "preflight_record_scope": "The g03 fields, including nodes, original job IDs and earlier formal candidate, describe the archived interrupted run."
 }

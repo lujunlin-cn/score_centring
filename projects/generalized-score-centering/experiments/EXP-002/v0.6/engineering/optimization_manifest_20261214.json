@@ -1,45 +1,103 @@
 {
-  "date_bj": "2026-12-14",
-  "window_bj": [
-    "08:00",
-    "15:00"
-  ],
-  "hardware": {
-    "nodes": 2,
-    "npu_per_node": 4,
-    "npu": "Ascend 910B2",
-    "sampler_plan": "logical 0",
-    "learner_plan": "logical 1,2,3"
+  "experiment": "EXP-002/v0.6",
+  "task": "TASK-029",
+  "scope": "Engineering controls, gates, and first verified update per 0.6B seed",
+  "snapshot_time": "2026-12-14T14:18:04.350822+08:00",
+  "run": "exp002-v06-run001-2x4-parallel-01",
+  "status": "PARTIAL",
+  "formal_execution_freeze": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
+  "formal_release": {
+    "code_commit": "0fef241fd1d02c38c73de65982903e27d1944be0",
+    "github_commit": "438295527e2316fbfb8f334a0de657d457f148a7a2e16ad2d9d08afda376c33a",
+    "release_sha256": "f024f531e570400b9e8fd19ee4a45be27d79a9676ff00128b8a9ee15105c12eb",
+    "archive_sha256": "85df964dcab99a90887be48951c2b3ee01c81257a3315b416d14f78045cacc32",
+    "files": 115
   },
+  "recovery_freeze": "4045bc152ffad61a582093a8deb1463d5225fef89429cba1ebf646c529896c32",
+  "gates": "GATES_PASSED",
+  "formal_updates": 3,
+  "formal_arm_steps": 6,
+  "completed_seed_cases": 0,
+  "allocation_end": "2026-12-15T14:00:00+08:00",
+  "hardware": "2 x 4 Ascend 910B2",
+  "linux_regression_per_node": {
+    "tests": 197,
+    "passed": 193,
+    "skipped": 4
+  },
+  "windows_archived_handoff_passed": 4,
   "protocol_changed": false,
-  "formal_training_started": false,
-  "linux_regression": {
-    "tests": 179,
-    "passed": 175,
-    "skipped": 4,
-    "failed": 0
-  },
-  "local_tests": {
-    "paired_distributions": "9/9",
-    "parallel_diagnostics": "14/14",
-    "folded_projections": "4/4"
-  },
-  "evidence_archives": {
-    "acceleration_c.tar.gz": {
-      "sha256": "d177a05f90c32bc703a8f66e32ddad4cd460b91fe2cd276f2923520806c32fb8",
-      "members": 596
+  "utilization_source": "logs/acceleration_e.tar.gz",
+  "utilization": {
+    "allocation": {
+      "start": "2026-12-14T00:00:00+00:00",
+      "end": "2026-12-14T05:52:01.491666+00:00",
+      "ai_core_percent": {
+        "covered_card_seconds": 163767.03322410583,
+        "allocation_time_coverage": 0.9691966588652339,
+        "time_weighted_mean": 7.242350070918733,
+        "sampled_peak": 100
+      }
+    },
+    "supervisors": {
+      "start": "2026-12-14T05:35:11.479226+00:00",
+      "end": "2026-12-14T05:51:21.233077+00:00",
+      "ai_core_percent": {
+        "covered_card_seconds": 7758.030807495117,
+        "allocation_time_coverage": 1,
+        "time_weighted_mean": 19.235100347658843,
+        "sampled_peak": 92
+      }
+    },
+    "step_union": {
+      "start": "2026-12-14T05:36:04.100196+00:00",
+      "end": "2026-12-14T05:48:39.067876+00:00",
+      "ai_core_percent": {
+        "covered_card_seconds": 6039.741443634033,
+        "allocation_time_coverage": 1,
+        "time_weighted_mean": 21.089829919570214,
+        "sampled_peak": 84
+      }
+    },
+    "concurrent_training": {
+      "start": "2026-12-14T05:36:05.769075+00:00",
+      "end": "2026-12-14T05:46:14.688254+00:00",
+      "ai_core_percent": {
+        "covered_card_seconds": 4871.353433609009,
+        "allocation_time_coverage": 1,
+        "time_weighted_mean": 23.28125472653442,
+        "sampled_peak": 84
+      }
     }
   },
+  "digest_format": "SHA-256 of UTF-8 LF text or original binary files, relative to v0.6",
   "files": {
-    "optimization_report_20261214.md": "40029b30cfaee8d8661952ed9e3da72e7ae18873fc7baf6c00c2bc389c70edf8",
-    "optimization_metrics_20261214.csv": "c7511dbd5268f1bd7709c0552b88e384814ddf2326e5017b60d2d7da93eb43da",
-    "paired_distributions.py": "db42b6d8b18f84656227e0fdcbbaf31520b9daa02afa1cdf836d065ef9751fbb",
-    "parallel_diagnostics.py": "a56d37ebaf6c63ac5c47f5eb6e47b3dce146bed1d6b445eba5b06138765e2916",
-    "folded_projections.py": "13391dd03bcf96b65c585ec87375ddf4dfcb8e5e18137e88285917d0a9738847",
-    "probe_paired_distributions.py": "d06e2ffab2b2175fcee15f086eab8647632d97bf9d4a6f17984c3cefeda5b75d",
-    "probe_folded_projections.py": "829f93bc26de48566540b9849af5ff331c5b5cad678c0f023c8fd84f7d27ee1f",
-    "probe_tied_segments.py": "8c3cdff2818179bf6d87a2565b967c56ae8f4debbd56723f3f6afce586db7adc"
-  },
-  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
-  "platform": "Windows-10-10.0.26300-SP0"
+    "logs/acceleration_a.tar.gz": "f342e0973bb8fb1c31e617a4ded5930a078534affbd24e9944908d94f208d2ce",
+    "logs/acceleration_b.tar.gz": "6d37ed1915b22afd599432a09813e7a2ff5c122a7eacc903c08494ca09e5b319",
+    "logs/acceleration_c.tar.gz": "d177a05f90c32bc703a8f66e32ddad4cd460b91fe2cd276f2923520806c32fb8",
+    "logs/acceleration_d.tar.gz": "791ffc993c905b8a01d0f4d271085cb464ac354eaa19fa15e304bcaef98530c1",
+    "logs/acceleration_e.tar.gz": "a60b2877c0be8a81a4e16c034437b5ac38155a76ee89deb74e8310d7525164e7",
+    "logs/acceleration_f.tar.gz": "4cb8b6fd69ab23cb4c9aaedcdcf32746324cd769a0efcf5505d5d8a89154a70b",
+    "logs/acceleration_g.tar.gz": "60651fd1ea95ccd1c047da02d401beb72d61357438c2b80b970c004ee85d7545",
+    "logs/acceleration_positions.tar.gz": "b146b5fae114a07dca1b3f9fe960b38c67ede8091fb7200176e216c91e3969ec",
+    "logs/formal_start_20261214.tar.gz": "adcff8a09568df0be9b220077c8ba8f06b6bc74c3e06852c0e9f9cd3e41aec64",
+    "execution_freeze_20261214.json": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
+    "gates_review_20261214.md": "d726f557ec9b20e596cf16e7080c6941e38b835929e9e8f46e8fa022048043fb",
+    "parallel_review_05.md": "4c4da64d1524252dc4c38e6c977d4799a45627531fe2f714130684c0c23bb410",
+    "figures/engineering_dec14.png": "2772036e46c94b6ed7065ec31fd7b5874f8bb72d34a16caebe18ccf3a809c153",
+    "logs/cache_checks_20261214.log": "5dc720efa079dc290a70f7308763e8442804b4a8bb5bfe361917e6e9188c4dec",
+    "logs/engineering_checks_20261214.log": "849f944452ef629b75c2b4755467791e094e8aacf20f5fa371202b8b43c3e703",
+    "engineering/optimization_metrics_20261214.csv": "a57b54c8609b4f1c8bca22e99f9da2d8bd2e9372839a848a1760785af929501b",
+    "engineering/optimization_extra_20261214.csv": "e50e69a734a959a191315b2b1c41f4042d85e44aa7befe234f821d082a89c880",
+    "engineering/optimization_final_20261214.csv": "907c9977aa4677a45131f32201c38f932f9fafb9c7b3779c5bb080c2ff35086d",
+    "engineering/estimate_concurrent_dec14.csv": "64cff020dfc44ef9de56b8baf9035f61f90d83bbf4a734f59c875ace7b526b45",
+    "engineering/estimate_dec14.py": "0473c039d0538961d635b23542aeffc5e082183359678dac98f251155e368586",
+    "engineering/verify_paired_step.py": "5bb78fd899a61cee6bc4332de20b246b26b4fc88c97ec981294809b73329fd08",
+    "engineering/paired_step_verification.json": "83ab0a217cb0cba9080440f65f9e9852e73607208ca918b45d0a977313896a0c",
+    "engineering/plot_dec14.py": "f9eaf02a61f17f5249de6dbf1ed88f080f6ed9c12a145c5afcfd2a91b35ab813",
+    "engineering/reduce_dec14.py": "7a31c08463fa4e6bb393fe5f005b333f51a2e922a55b199968d2357b68ba84b0",
+    "engineering/reduce_dec14_extra.py": "d077e1943886a3db28106a8c5bb87854bf6205f8eb70b3f5f786a779024fbe6a",
+    "engineering/reduce_dec14_final.py": "0bcdee3601211ebccaab9c421efb0d38fe208f022cbfe1b9b762635962bcb403",
+    "engineering/optimization_report_20261214.md": "c82c0eaeb8a9fa852ed8842f8220834fd1a23c3bf6a764cff32a270740af702a"
+  }
 }
