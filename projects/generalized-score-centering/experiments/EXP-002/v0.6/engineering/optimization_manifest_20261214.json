@@ -1,8 +1,8 @@
 {
   "experiment": "EXP-002/v0.6",
   "task": "TASK-029",
-  "scope": "Engineering controls, gates, and first verified update per 0.6B seed",
-  "snapshot_time": "2026-12-14T14:18:04.350822+08:00",
+  "scope": "Dual-host engineering measurements and paired receipts through the operator stop. Single-host options await measurement.",
+  "snapshot_time": "2026-12-14T14:48:49.052154+08:00",
   "run": "exp002-v06-run001-2x4-parallel-01",
   "status": "PARTIAL",
   "formal_execution_freeze": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
@@ -15,8 +15,8 @@
   },
   "recovery_freeze": "4045bc152ffad61a582093a8deb1463d5225fef89429cba1ebf646c529896c32",
   "gates": "GATES_PASSED",
-  "formal_updates": 3,
-  "formal_arm_steps": 6,
+  "formal_updates": 11,
+  "formal_arm_steps": 22,
   "completed_seed_cases": 0,
   "allocation_end": "2026-12-15T14:00:00+08:00",
   "hardware": "2 x 4 Ascend 910B2",
@@ -98,6 +98,129 @@
     "engineering/reduce_dec14.py": "7a31c08463fa4e6bb393fe5f005b333f51a2e922a55b199968d2357b68ba84b0",
     "engineering/reduce_dec14_extra.py": "d077e1943886a3db28106a8c5bb87854bf6205f8eb70b3f5f786a779024fbe6a",
     "engineering/reduce_dec14_final.py": "0bcdee3601211ebccaab9c421efb0d38fe208f022cbfe1b9b762635962bcb403",
-    "engineering/optimization_report_20261214.md": "c82c0eaeb8a9fa852ed8842f8220834fd1a23c3bf6a764cff32a270740af702a"
-  }
+    "engineering/optimization_report_20261214.md": "98a459cecf6aaf428fba7a3d3f0669ab6b0c3c2e32351749a1dda8a8ceb61545",
+    "logs/formal_two_steps_20261214.tar.gz": "d23a1d19c5d9f11fd2e9f56e86e8dc64b69af260f7fabe9fae518e98abb2dc1c",
+    "logs/formal_three_steps_20261214.tar.gz": "2018f67132149532b2f33ce0d0ef84449c7b848fec911b37e4c076d684818dea",
+    "logs/formal_train_inputs_20261214.tar.gz": "68591755b6eb4e6a4e148d3407faa1616dc31835e513cf053967ed721b23997a",
+    "logs/formal_stopped_20261214.tar.gz": "54f018d58dfcf5fba882312ec5c395830dad2380f93ad7f7207b6261ac7e9334",
+    "formal_receipts_review_20261214.md": "165da4a8320b13fc8e531ec7c891bef93a2acc751632c85b94f87f7f6001dd63",
+    "engineering/verify_formal_progress.py": "9b6b504389da11c20ef60adaf662a6252a8da82b8686ae97be106a831f56e807",
+    "engineering/formal_timing.py": "e7c429e6d7291ccffdcd0ec275082662ee73b41d9aba54e14635bfb62e251adb",
+    "engineering/formal_progress_20261214.csv": "ed7953e14a73c8ad1096524737c3acb92ac7fc181712f4964d6768511881f83f"
+  },
+  "formal_stop": {
+    "reason": "Full pre-experiment deferred by the researcher after engineering checks.",
+    "requested_at": "2026-12-14T14:44:17+08:00",
+    "coordinators": [
+      {
+        "node": 0,
+        "status": "BLOCKED",
+        "stage": "cases_0",
+        "finished": "2026-12-14T06:44:38.634039+00:00",
+        "error": "SystemExit(143)"
+      },
+      {
+        "node": 1,
+        "status": "BLOCKED",
+        "stage": "cases_0",
+        "finished": "2026-12-14T06:44:51.074207+00:00",
+        "error": "RuntimeError('Peer blocked at cases_0: SystemExit(143)')"
+      }
+    ],
+    "cases": [
+      {
+        "seed": 2026121102,
+        "updates": 3,
+        "groups": 24,
+        "responses": 192,
+        "correct": 15,
+        "mixed_groups": 9,
+        "valid_tokens": 57128,
+        "last_finished": "2026-12-14T06:33:26.384323+00:00"
+      },
+      {
+        "seed": 2026121103,
+        "updates": 4,
+        "groups": 32,
+        "responses": 256,
+        "correct": 28,
+        "mixed_groups": 14,
+        "valid_tokens": 65699,
+        "last_finished": "2026-12-14T06:41:16.357156+00:00"
+      },
+      {
+        "seed": 2026121104,
+        "updates": 4,
+        "groups": 32,
+        "responses": 256,
+        "correct": 18,
+        "mixed_groups": 12,
+        "valid_tokens": 73915,
+        "last_finished": "2026-12-14T06:41:32.305038+00:00"
+      }
+    ],
+    "formal_checkpoints": [],
+    "other_groups_without_update": 19,
+    "decision": "Await a new execution window and single-host execution freeze."
+  },
+  "formal_totals": {
+    "valid_tokens": 196742,
+    "mixed_groups": 35,
+    "correct": 61,
+    "zero_reward_groups": 53,
+    "zero_reward_tokens": 122739,
+    "steps": 11,
+    "responses": 704,
+    "groups": 88,
+    "arm_updates": 22,
+    "max_row_error": 3.9646970129147974e-7,
+    "nonzero_updates": 22
+  },
+  "formal_utilization_source": "logs/formal_stopped_20261214.tar.gz",
+  "formal_utilization": {
+    "start": "2026-12-14T14:06:29.369+08:00",
+    "end": "2026-12-14T14:44:38.634+08:00",
+    "seconds": 2289.264,
+    "mean_pct": 19.998,
+    "coverage_pct": 100,
+    "nodes": [
+      {
+        "node": 0,
+        "samples": 74,
+        "sampler_physical_id": "1",
+        "mean_pct_by_physical_id": {
+          "1": 33.36,
+          "2": 14.59,
+          "5": 14.63,
+          "6": 17.34
+        },
+        "long_gaps": 0,
+        "errors": 0
+      },
+      {
+        "node": 1,
+        "samples": 74,
+        "sampler_physical_id": "0",
+        "mean_pct_by_physical_id": {
+          "0": 31.8,
+          "1": 16.75,
+          "4": 15.1,
+          "5": 16.42
+        },
+        "long_gaps": 0,
+        "errors": 0
+      }
+    ],
+    "sampler": {
+      "cards": 2,
+      "mean_pct": 32.581,
+      "coverage_pct": 100
+    },
+    "learner": {
+      "cards": 6,
+      "mean_pct": 15.804,
+      "coverage_pct": 100
+    }
+  },
+  "allocation_end_scope": "Historical deadline for the stopped 2x4 deployment."
 }

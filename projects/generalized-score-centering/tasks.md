@@ -32,10 +32,14 @@
 | TASK-026 | EXP-002 v0.4 后训练模型四阶段门禁、六个训练条件与诊断 | Codex | BLOCKED | 待定 | 两模型在唯一格式重试中均无法达到 7 个混合组，正式训练 0/6。[RUN-001](experiments/EXP-002/v0.4/runs/RUN-001/report.md) |
 | TASK-027 | EXP-002 v0.5 双题库与提示筛选、独立确认、六个种子条件及统计诊断 | Codex | BLOCKED | 待定 | 0.6B 在 A 和 C 各为 0/256，触发联合停止。 [协议](experiments/EXP-002/v0.5/spec_v0_5.md) · [运行报告](experiments/EXP-002/v0.5/report.md) · [独立审查](experiments/EXP-002/v0.5/result_audit.md) |
 | TASK-028 | 最后一轮预实验的必要性、门槛敏感性与 EXP-003 准入决策 | GPT + Codex | DONE | 2026-12-13 | [门槛复核与提案](experiments/EXP-002/pilot-review/decision.md) |
-| TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | IN_PROGRESS | 2026-12-15 14:00 北京时间 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v0.6/report.md) · [阶段审查](experiments/EXP-002/v0.6/result_audit.md) |
+| TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | BLOCKED | 研究者另定全量窗口 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v0.6/report.md) · [阶段审查](experiments/EXP-002/v0.6/result_audit.md) |
 | TASK-030 | EXP-002 连续 30 小时排程与 EXP-003 七天训练、诊断及精度预算 | Codex + GPT | IN_REVIEW | 2026-12-14 | [资源规划](experiments/EXP-003/compute_budget.md) · [复算工具](experiments/EXP-003/compute_budget.py) |
 
 ## 当前状态
+
+- 2026-12-14 TASK-029 暂停，状态为 BLOCKED，等待研究者安排全量窗口。EXP-002 v0.6 为 PARTIAL。14:44 两端协调器按要求退出，0.6B 三种子累计 11 步、22 次臂更新、704 条响应，完整条件 0/6。第 8 步正式检查点尚未产生。单机四卡建议只涉及工程验证，后续运行需重新冻结设备与命令。[工程结论](experiments/EXP-002/v0.6/engineering/optimization_report_20261214.md) · [停机报告](experiments/EXP-002/v0.6/report.md) · [停机包](experiments/EXP-002/v0.6/logs/formal_stopped_20261214.tar.gz) · [复算入口](experiments/EXP-002/v0.6/engineering/verify_formal_progress.py)
+
+### 历史进展
 
 - 2026-12-14 TASK-029 保持 IN_PROGRESS。EXP-002 v0.6 为 `PARTIAL`。北京时间 2026 年 12 月 14 日 13:57:12 双机通过联合恢复门禁，14:06 开始正式六条件预实验。14:18:04 首批快照已核验 0.6B 三个种子的各一次配对更新，累计 3/384 个排程步、0/6 条件。EXP-003 等待完整统计和独立审查。实现与数据摘要、设备利用率、异步收据故障修复及预算测算见[优化报告](experiments/EXP-002/v0.6/engineering/optimization_report_20261214.md)、[联合门禁复核](experiments/EXP-002/v0.6/gates_review_20261214.md)和[正式冻结](experiments/EXP-002/v0.6/execution_freeze_20261214.json)。
 

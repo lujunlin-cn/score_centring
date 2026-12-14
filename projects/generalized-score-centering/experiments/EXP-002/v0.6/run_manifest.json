@@ -4,10 +4,10 @@
   "run": "RUN-001",
   "task": "TASK-029",
   "status": "PARTIAL",
-  "scope": "Dual-host recovery verified. First paired training update for each 0.6B seed.",
+  "scope": "Recovery verified. Researcher deferred the full run. Operator stop before the first scheduled checkpoint. Single-host timing pending.",
   "protocol": "protocol_freeze.md",
   "confirmation_responses": 512,
-  "formal_updates": 3,
+  "formal_updates": 11,
   "completed_seed_cases": 0,
   "formal_execution_freeze": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
   "paper_stage": "DEFER EXP-003",
@@ -25,7 +25,7 @@
     "gate_freeze_g03.json": "623cc39f4d9604c734567af82529c0eb758481d851561dbb1fab1cc3752809b2",
     "g03_audit.md": "ca1f57f0baf4290158409ba5a184a229d863c024a8b8f621ffacf99935a9629c",
     "result_audit.md": "bf39868488d1b34554e5429bcc39ce95de89458255b1ed6f0bc6df4396a4c598",
-    "report.md": "bd178de3bbbc2c9e4e0500a17d2b6f7c973a70b8bc4d0bd9729d5bdfb5816826",
+    "report.md": "ca26d3ef4ae75620f93e0469b74ee7abd85ea1d85f9007c5b09ba4ae2ead6cac",
     "code/model_pins.json": "0164a845c442136c37f11f43f6bc71b73968d5f27c1a81aa28ea79564d333b77",
     "code/input_pins.json": "8a902b13030cea2ccb2b78526a77ffd8757c49a4dc4cd6402f29943b0da8a6ee",
     "data_manifest.json": "19a39d9b7d1a2c403a5adb0ace5bc8208ba6c57078f840d627c883f024516fc8",
@@ -47,10 +47,19 @@
     "figures/confirmation.png": "6ee056bc4b4f2b60d2516dd2e54e871651a88f92109eeb21b7e27260b4ae21df",
     "engineering/recovery_budget.py": "309cab8b894f2caf5a822432b98111af92efcea61ce1b4e41b8d3b8dfab05e8f",
     "engineering/recovery_budget.csv": "8cd520d4c74d2b66fd9fc12e88794dbbfffefde0f468df1380373238c14d6d8c",
-    "engineering/optimization_manifest_20261214.json": "fa785b205415c3e0856eab3fb85b1e506181c425f7662f0386c1bd65b7c87b47",
+    "engineering/optimization_manifest_20261214.json": "66715215db75392c951f5fefb421418bf84eebe3603ea7e4970513891200dac8",
     "gates_review_20261214.md": "d726f557ec9b20e596cf16e7080c6941e38b835929e9e8f46e8fa022048043fb",
     "execution_freeze_20261214.json": "dd2bc523f1d12c5fa2039f14618c02228b4871b87d842c9b43db7b379b9fd1c0",
-    "logs/formal_start_20261214.tar.gz": "adcff8a09568df0be9b220077c8ba8f06b6bc74c3e06852c0e9f9cd3e41aec64"
+    "logs/formal_start_20261214.tar.gz": "adcff8a09568df0be9b220077c8ba8f06b6bc74c3e06852c0e9f9cd3e41aec64",
+    "logs/formal_two_steps_20261214.tar.gz": "d23a1d19c5d9f11fd2e9f56e86e8dc64b69af260f7fabe9fae518e98abb2dc1c",
+    "logs/formal_three_steps_20261214.tar.gz": "2018f67132149532b2f33ce0d0ef84449c7b848fec911b37e4c076d684818dea",
+    "logs/formal_train_inputs_20261214.tar.gz": "68591755b6eb4e6a4e148d3407faa1616dc31835e513cf053967ed721b23997a",
+    "logs/formal_stopped_20261214.tar.gz": "54f018d58dfcf5fba882312ec5c395830dad2380f93ad7f7207b6261ac7e9334",
+    "formal_receipts_review_20261214.md": "165da4a8320b13fc8e531ec7c891bef93a2acc751632c85b94f87f7f6001dd63",
+    "engineering/verify_formal_progress.py": "9b6b504389da11c20ef60adaf662a6252a8da82b8686ae97be106a831f56e807",
+    "engineering/formal_timing.py": "e7c429e6d7291ccffdcd0ec275082662ee73b41d9aba54e14635bfb62e251adb",
+    "engineering/formal_progress_20261214.csv": "ed7953e14a73c8ad1096524737c3acb92ac7fc181712f4964d6768511881f83f",
+    "engineering/optimization_report_20261214.md": "98a459cecf6aaf428fba7a3d3f0669ab6b0c3c2e32351749a1dda8a8ceb61545"
   },
   "isolated_jobs": {
     "short": "j-c1ca9bee4c541f31b9ea3a3b4ab3",
@@ -131,7 +140,7 @@
       "formal_gate_passed": false
     }
   },
-  "snapshot_time": "2026-12-14T14:18:04.350822+08:00",
+  "snapshot_time": "2026-12-14T14:48:49.052154+08:00",
   "preflight": "gate_freeze_g03.json",
   "gate_identity": "d942aeca7d068b6ff3c7cdc1898b98483dbf3442db7e932d3078f5785543c3ea",
   "code_commit": "61f7c822ef8edbfa48ff48d812fa010362d7535b",
@@ -403,8 +412,8 @@
     "scope": "Single-pair integration tests only. Formal execution is pending recovery and execution freeze."
   },
   "decision_basis": [
-    "Recovery and execution checks passed",
-    "Six conditions in progress",
+    "Recovery and execution checks passed on the two-host deployment",
+    "0 of 6 seed cases complete. Formal training paused.",
     "TIM, H2 and precision budget pending",
     "Full result audit pending"
   ],
@@ -414,14 +423,89 @@
     "hx": "j-c1c0965de95e3202f5b4738d6e73",
     "worker_pid": 26506,
     "started_at": "2026-12-14T14:05:09.260521+08:00",
-    "snapshot": "logs/formal_start_20261214.tar.gz",
+    "snapshot": "logs/formal_stopped_20261214.tar.gz",
     "updates_by_seed": [
-      1,
-      1,
-      1
+      3,
+      4,
+      4
     ],
-    "arm_updates": 6,
-    "unique_responses_committed": 192
+    "arm_updates": 22,
+    "unique_responses_committed": 704,
+    "coordinator_state": "BLOCKED",
+    "snapshot_history": [
+      "logs/formal_start_20261214.tar.gz",
+      "logs/formal_two_steps_20261214.tar.gz",
+      "logs/formal_three_steps_20261214.tar.gz",
+      "logs/formal_stopped_20261214.tar.gz"
+    ]
   },
-  "preflight_record_scope": "The g03 fields, including nodes, original job IDs and earlier formal candidate, describe the archived interrupted run."
+  "preflight_record_scope": "The g03 fields, including nodes, original job IDs and earlier formal candidate, describe the archived interrupted run.",
+  "formal_stop": {
+    "reason": "Full pre-experiment deferred by the researcher after engineering checks.",
+    "requested_at": "2026-12-14T14:44:17+08:00",
+    "coordinators": [
+      {
+        "node": 0,
+        "status": "BLOCKED",
+        "stage": "cases_0",
+        "finished": "2026-12-14T06:44:38.634039+00:00",
+        "error": "SystemExit(143)"
+      },
+      {
+        "node": 1,
+        "status": "BLOCKED",
+        "stage": "cases_0",
+        "finished": "2026-12-14T06:44:51.074207+00:00",
+        "error": "RuntimeError('Peer blocked at cases_0: SystemExit(143)')"
+      }
+    ],
+    "cases": [
+      {
+        "seed": 2026121102,
+        "updates": 3,
+        "groups": 24,
+        "responses": 192,
+        "correct": 15,
+        "mixed_groups": 9,
+        "valid_tokens": 57128,
+        "last_finished": "2026-12-14T06:33:26.384323+00:00"
+      },
+      {
+        "seed": 2026121103,
+        "updates": 4,
+        "groups": 32,
+        "responses": 256,
+        "correct": 28,
+        "mixed_groups": 14,
+        "valid_tokens": 65699,
+        "last_finished": "2026-12-14T06:41:16.357156+00:00"
+      },
+      {
+        "seed": 2026121104,
+        "updates": 4,
+        "groups": 32,
+        "responses": 256,
+        "correct": 18,
+        "mixed_groups": 12,
+        "valid_tokens": 73915,
+        "last_finished": "2026-12-14T06:41:32.305038+00:00"
+      }
+    ],
+    "formal_checkpoints": [],
+    "other_groups_without_update": 19,
+    "decision": "Await a new execution window and single-host execution freeze."
+  },
+  "formal_totals": {
+    "valid_tokens": 196742,
+    "mixed_groups": 35,
+    "correct": 61,
+    "zero_reward_groups": 53,
+    "zero_reward_tokens": 122739,
+    "steps": 11,
+    "responses": 704,
+    "groups": 88,
+    "arm_updates": 22,
+    "max_row_error": 3.9646970129147974e-7,
+    "nonzero_updates": 22
+  }
 }
