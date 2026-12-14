@@ -31,7 +31,7 @@
     }
   },
   "files": {
-    "optimization_report_20261214.md": "4e6485fcc88cb12edef998e346b37ca29038d9e0162e4b831bba8e2341e91947",
+    "optimization_report_20261214.md": "40029b30cfaee8d8661952ed9e3da72e7ae18873fc7baf6c00c2bc389c70edf8",
     "optimization_metrics_20261214.csv": "c7511dbd5268f1bd7709c0552b88e384814ddf2326e5017b60d2d7da93eb43da",
     "paired_distributions.py": "db42b6d8b18f84656227e0fdcbbaf31520b9daa02afa1cdf836d065ef9751fbb",
     "parallel_diagnostics.py": "a56d37ebaf6c63ac5c47f5eb6e47b3dce146bed1d6b445eba5b06138765e2916",
