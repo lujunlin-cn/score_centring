@@ -1,0 +1,254 @@
+UPDATE Qwen3-1.7B 2026121102 1 8 8 {'A': {'valid_tokens': 128, 'norm': 0.0576171875, 'delta_l2': 0.0005761682987213135, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 2 8 8 {'A': {'valid_tokens': 128, 'norm': 0.061767578125, 'delta_l2': 0.000617682933807373, 'bf16_changes': 4}}
+UPDATE Qwen3-1.7B 2026121102 3 8 8 {'A': {'valid_tokens': 128, 'norm': 0.057373046875, 'delta_l2': 0.0005737245082855225, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 4 8 8 {'A': {'valid_tokens': 128, 'norm': 0.08935546875, 'delta_l2': 0.0008935630321502686, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 5 8 8 {'A': {'valid_tokens': 128, 'norm': 0.0888671875, 'delta_l2': 0.0008886754512786865, 'bf16_changes': 4}}
+UPDATE Qwen3-1.7B 2026121102 6 8 8 {'A': {'valid_tokens': 128, 'norm': 0.046875, 'delta_l2': 0.00046876072883605957, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 7 8 8 {'A': {'valid_tokens': 128, 'norm': 0.05615234375, 'delta_l2': 0.0005615353584289551, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 8 8 8 {'A': {'valid_tokens': 128, 'norm': 0.0498046875, 'delta_l2': 0.0004980564117431641, 'bf16_changes': 4}}
+UPDATE Qwen3-1.7B 2026121102 1 8 8 {'A': {'valid_tokens': 128, 'norm': 0.0576171875, 'delta_l2': 0.0005761682987213135, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 2 8 8 {'A': {'valid_tokens': 128, 'norm': 0.061767578125, 'delta_l2': 0.000617682933807373, 'bf16_changes': 4}}
+UPDATE Qwen3-1.7B 2026121102 3 8 8 {'A': {'valid_tokens': 128, 'norm': 0.057373046875, 'delta_l2': 0.0005737245082855225, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 4 8 8 {'A': {'valid_tokens': 128, 'norm': 0.08935546875, 'delta_l2': 0.0008935630321502686, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 5 8 8 {'A': {'valid_tokens': 128, 'norm': 0.0888671875, 'delta_l2': 0.0008886754512786865, 'bf16_changes': 4}}
+UPDATE Qwen3-1.7B 2026121102 6 8 8 {'A': {'valid_tokens': 128, 'norm': 0.046875, 'delta_l2': 0.00046876072883605957, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 7 8 8 {'A': {'valid_tokens': 128, 'norm': 0.05615234375, 'delta_l2': 0.0005615353584289551, 'bf16_changes': 0}}
+UPDATE Qwen3-1.7B 2026121102 8 8 8 {'A': {'valid_tokens': 128, 'norm': 0.0498046875, 'delta_l2': 0.0004980564117431641, 'bf16_changes': 4}}
+RESTORED Qwen3-1.7B 2026121102 8
+2026-12-14T05:49:29.716598+00:00 prepare RUNNING
+2026-12-14T05:49:29.718600+00:00 prepare RUNNING
+2026-12-14T05:49:29.818152+00:00 prepare RUNNING
+2026-12-14T05:49:29.845326+00:00 prepare RUNNING
+2026-12-14T05:49:29.884521+00:00 cases_0 RUNNING
+2026-12-14T05:49:29.961869+00:00 cases_0 RUNNING
+2026-12-14T05:49:29.984631+00:00 cases_0 BLOCKED
+2026-12-14T05:49:30.024280+00:00 cases_0 BLOCKED
+2026-12-14T05:49:30.153838+00:00 prepare RUNNING
+2026-12-14T05:49:30.153838+00:00 prepare RUNNING
+2026-12-14T05:49:30.153838+00:00 prepare RUNNING
+2026-12-14T05:49:30.185533+00:00 prepare RUNNING
+2026-12-14T05:49:30.206734+00:00 cases_0 RUNNING
+2026-12-14T05:49:30.282380+00:00 cases_0 RUNNING
+2026-12-14T05:49:30.366632+00:00 cases_0 RUNNING
+2026-12-14T05:49:30.423646+00:00 cases_0 RUNNING
+2026-12-14T05:49:30.425158+00:00 verify_0 RUNNING
+2026-12-14T05:49:30.445953+00:00 verify_0 RUNNING
+2026-12-14T05:49:30.486187+00:00 verify_0 RUNNING
+2026-12-14T05:49:30.489006+00:00 verify_0 RUNNING
+2026-12-14T05:49:30.489934+00:00 cases_1 RUNNING
+2026-12-14T05:49:30.548781+00:00 cases_1 RUNNING
+2026-12-14T05:49:30.632784+00:00 cases_1 RUNNING
+2026-12-14T05:49:30.687039+00:00 cases_1 RUNNING
+2026-12-14T05:49:30.689045+00:00 summary RUNNING
+2026-12-14T05:49:30.727705+00:00 summary RUNNING
+2026-12-14T05:49:30.754090+00:00 summary RUNNING
+2026-12-14T05:49:30.756249+00:00 summary RUNNING
+2026-12-14T05:49:30.785171+00:00 summary RUNNING
+2026-12-14T05:49:30.848568+00:00 summary RUNNING
+2026-12-14T05:49:30.852004+00:00 summary RUNNING
+2026-12-14T05:49:30.902919+00:00 summary RUNNING
+2026-12-14T05:49:30.906921+00:00 summary NODE_MEASURED
+2026-12-14T05:49:30.972844+00:00 summary NODE_MEASURED
+2026-12-14T05:49:30.992845+00:00 prepare RUNNING
+2026-12-14T05:49:30.993837+00:00 prepare RUNNING
+2026-12-14T05:49:30.995842+00:00 prepare RUNNING
+2026-12-14T05:49:30.996844+00:00 prepare RUNNING
+2026-12-14T05:49:31.012909+00:00 cases_0 RUNNING
+2026-12-14T05:49:31.030476+00:00 cases_0 RUNNING
+2026-12-14T05:49:31.106019+00:00 cases_0 RUNNING
+2026-12-14T05:49:31.156376+00:00 cases_0 RUNNING
+2026-12-14T05:49:31.158366+00:00 verify_0 RUNNING
+2026-12-14T05:49:31.182575+00:00 verify_0 RUNNING
+2026-12-14T05:49:31.224953+00:00 verify_0 RUNNING
+2026-12-14T05:49:31.227738+00:00 verify_0 RUNNING
+2026-12-14T05:49:31.228873+00:00 cases_1 RUNNING
+2026-12-14T05:49:31.286184+00:00 cases_1 RUNNING
+2026-12-14T05:49:31.367138+00:00 cases_1 RUNNING
+2026-12-14T05:49:31.427193+00:00 cases_1 RUNNING
+2026-12-14T05:49:31.429403+00:00 summary RUNNING
+2026-12-14T05:49:31.441569+00:00 summary RUNNING
+2026-12-14T05:49:31.488519+00:00 summary RUNNING
+2026-12-14T05:49:31.492058+00:00 summary RUNNING
+2026-12-14T05:49:31.496890+00:00 summary RUNNING
+2026-12-14T05:49:31.562821+00:00 summary RUNNING
+2026-12-14T05:49:31.563827+00:00 summary RUNNING
+2026-12-14T05:49:31.617844+00:00 summary RUNNING
+2026-12-14T05:49:31.619589+00:00 summary NODE_MEASURED
+2026-12-14T05:49:31.683862+00:00 summary NODE_MEASURED
+2026-12-14T05:49:31.851079+00:00 prepare RUNNING
+2026-12-14T05:49:31.854531+00:00 prepare RUNNING
+2026-12-14T05:49:31.855107+00:00 prepare RUNNING
+2026-12-14T05:49:31.880238+00:00 prepare RUNNING
+2026-12-14T05:49:31.900374+00:00 prepare BLOCKED
+2026-12-14T05:49:31.994977+00:00 prepare BLOCKED
+2026-12-14T05:49:32.023771+00:00 prepare RUNNING
+2026-12-14T05:49:32.024355+00:00 prepare RUNNING
+2026-12-14T05:49:32.027741+00:00 prepare RUNNING
+2026-12-14T05:49:32.050454+00:00 prepare RUNNING
+2026-12-14T05:49:32.077249+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.150253+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.229314+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.295433+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.296433+00:00 verify_0 RUNNING
+2026-12-14T05:49:32.298434+00:00 verify_0 BLOCKED
+2026-12-14T05:49:32.349325+00:00 cases_0 BLOCKED
+2026-12-14T05:49:32.384154+00:00 prepare RUNNING
+2026-12-14T05:49:32.384154+00:00 prepare RUNNING
+2026-12-14T05:49:32.387149+00:00 prepare RUNNING
+2026-12-14T05:49:32.408856+00:00 prepare RUNNING
+2026-12-14T05:49:32.430451+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.524670+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.526445+00:00 cases_0 BLOCKED
+2026-12-14T05:49:32.650487+00:00 cases_0 BLOCKED
+2026-12-14T05:49:32.680780+00:00 prepare RUNNING
+2026-12-14T05:49:32.698293+00:00 prepare RUNNING
+2026-12-14T05:49:32.797683+00:00 prepare RUNNING
+2026-12-14T05:49:32.821061+00:00 prepare RUNNING
+2026-12-14T05:49:32.842078+00:00 cases_0 RUNNING
+2026-12-14T05:49:32.924050+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.010278+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.064547+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.066423+00:00 verify_0 RUNNING
+2026-12-14T05:49:33.090626+00:00 verify_0 RUNNING
+2026-12-14T05:49:33.135553+00:00 verify_0 RUNNING
+2026-12-14T05:49:33.138350+00:00 verify_0 RUNNING
+2026-12-14T05:49:33.139461+00:00 cases_1 RUNNING
+2026-12-14T05:49:33.192935+00:00 cases_1 RUNNING
+2026-12-14T05:49:33.311909+00:00 cases_1 RUNNING
+2026-12-14T05:49:33.343744+00:00 cases_1 RUNNING
+2026-12-14T05:49:33.344742+00:00 summary RUNNING
+2026-12-14T05:49:33.371790+00:00 summary RUNNING
+2026-12-14T05:49:33.430223+00:00 summary RUNNING
+2026-12-14T05:49:33.433222+00:00 summary RUNNING
+2026-12-14T05:49:33.439223+00:00 summary RUNNING
+2026-12-14T05:49:33.492969+00:00 summary RUNNING
+2026-12-14T05:49:33.495963+00:00 summary RUNNING
+2026-12-14T05:49:33.555334+00:00 summary RUNNING
+2026-12-14T05:49:33.558336+00:00 summary NODE_MEASURED
+2026-12-14T05:49:33.618879+00:00 summary NODE_MEASURED
+2026-12-14T05:49:33.649943+00:00 prepare RUNNING
+2026-12-14T05:49:33.652721+00:00 prepare RUNNING
+2026-12-14T05:49:33.750291+00:00 prepare RUNNING
+2026-12-14T05:49:33.753444+00:00 prepare RUNNING
+2026-12-14T05:49:33.778808+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.779421+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.885913+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.940054+00:00 cases_0 RUNNING
+2026-12-14T05:49:33.942053+00:00 verify_0 RUNNING
+2026-12-14T05:49:33.966944+00:00 verify_0 RUNNING
+2026-12-14T05:49:34.010593+00:00 verify_0 RUNNING
+2026-12-14T05:49:34.012671+00:00 verify_0 RUNNING
+2026-12-14T05:49:34.013679+00:00 cases_1 RUNNING
+2026-12-14T05:49:34.070941+00:00 cases_1 RUNNING
+2026-12-14T05:49:34.153821+00:00 cases_1 BLOCKED
+2026-12-14T05:49:34.215642+00:00 cases_1 BLOCKED
+2026-12-14T05:49:34.671990+00:00 prepare RUNNING
+2026-12-14T05:49:34.672906+00:00 prepare RUNNING
+2026-12-14T05:49:34.673900+00:00 prepare RUNNING
+2026-12-14T05:49:34.695948+00:00 prepare RUNNING
+2026-12-14T05:49:34.718205+00:00 cases_0 RUNNING
+2026-12-14T05:49:34.791474+00:00 cases_0 RUNNING
+2026-12-14T05:49:34.882488+00:00 cases_0 RUNNING
+2026-12-14T05:49:34.933786+00:00 cases_0 RUNNING
+2026-12-14T05:49:34.935446+00:00 verify_0 RUNNING
+2026-12-14T05:49:34.954345+00:00 verify_0 RUNNING
+2026-12-14T05:49:35.000539+00:00 verify_0 RUNNING
+2026-12-14T05:49:35.003563+00:00 verify_0 RUNNING
+2026-12-14T05:49:35.006590+00:00 cases_1 RUNNING
+2026-12-14T05:49:35.058005+00:00 cases_1 RUNNING
+2026-12-14T05:49:35.080047+00:00 cases_1 BLOCKED
+2026-12-14T05:49:35.145682+00:00 cases_1 RUNNING
+2026-12-14T05:49:35.166581+00:00 cases_1 BLOCKED
+DIAGNOSTIC_STAGE replay 1 0.0
+DIAGNOSTIC_STAGE distributions 2 0.0
+DIAGNOSTIC_STAGE sequence_gradient 3 0.016
+DIAGNOSTIC_STAGE sequence_gradient 4 0.0
+DIAGNOSTIC_STAGE local_point 5 0.0
+DIAGNOSTIC_STAGE local_point 6 0.0
+DIAGNOSTIC_STAGE local_point 7 0.0
+DIAGNOSTIC_STAGE local_point 8 0.0
+DIAGNOSTIC_STAGE sequence_gradient 9 0.0
+DIAGNOSTIC_STAGE sequence_gradient 10 0.0
+DIAGNOSTIC_STAGE local_point 11 0.0
+DIAGNOSTIC_STAGE local_point 12 0.0
+DIAGNOSTIC_STAGE local_point 13 0.0
+DIAGNOSTIC_STAGE local_point 14 0.0
+DIAGNOSTIC_STAGE replay 1 0.0
+DIAGNOSTIC_STAGE distributions 2 0.0
+DIAGNOSTIC_STAGE sequence_gradient 3 0.0
+DIAGNOSTIC_STAGE sequence_gradient 4 0.015
+DIAGNOSTIC_STAGE local_point 5 0.0
+DIAGNOSTIC_STAGE local_point 6 0.0
+DIAGNOSTIC_STAGE local_point 7 0.0
+DIAGNOSTIC_STAGE local_point 8 0.0
+DIAGNOSTIC_STAGE sequence_gradient 9 0.0
+DIAGNOSTIC_STAGE sequence_gradient 10 0.0
+DIAGNOSTIC_STAGE local_point 11 0.0
+DIAGNOSTIC_STAGE local_point 12 0.0
+DIAGNOSTIC_STAGE local_point 13 0.0
+DIAGNOSTIC_STAGE local_point 14 0.0
+G02_VERIFIED test 6cd5825acad6b77ecdff2c923bd79f58425f93812e760243954638e9f4afde56 [11, 16]
+test_both_decoders_follow_original_causal_prefix_and_all_nine_columns (test_paired_distributions.PairedDistributionTests.test_both_decoders_follow_original_causal_prefix_and_all_nine_columns) ... ok
+test_cache_key_includes_both_lanes_and_prefix_and_rejects_corruption (test_paired_distributions.PairedDistributionTests.test_cache_key_includes_both_lanes_and_prefix_and_rejects_corruption) ... ok
+test_comparison_detects_one_ulp_or_signed_zero (test_paired_distributions.PairedDistributionTests.test_comparison_detects_one_ulp_or_signed_zero) ... ok
+test_default_single_worker_releases_blocks_and_exits_after_every_pair (test_paired_distributions.PairedDistributionTests.test_default_single_worker_releases_blocks_and_exits_after_every_pair) ... ok
+test_frozen_hits_match_both_independent_decoders_after_sgd (test_paired_distributions.PairedDistributionTests.test_frozen_hits_match_both_independent_decoders_after_sgd) ... ok
+test_no_cache_entry_after_error_or_budget_exhaustion (test_paired_distributions.PairedDistributionTests.test_no_cache_entry_after_error_or_budget_exhaustion) ... ok
+test_no_sites_only_uses_frozen_initial_replay (test_paired_distributions.PairedDistributionTests.test_no_sites_only_uses_frozen_initial_replay) ... ok
+test_nonfinite_q_changed_replay_and_wrong_site_fail (test_paired_distributions.PairedDistributionTests.test_nonfinite_q_changed_replay_and_wrong_site_fail) ... ok
+test_real_in_place_change_preserves_shift_and_parallel_host_order (test_paired_distributions.PairedDistributionTests.test_real_in_place_change_preserves_shift_and_parallel_host_order) ... ok
+test_reject_shared_weight_storage_or_decoder (test_paired_distributions.PairedDistributionTests.test_reject_shared_weight_storage_or_decoder) ... ok
+test_storage_is_exact_for_native_bf16_and_non_bf16_logits (test_paired_distributions.PairedDistributionTests.test_storage_is_exact_for_native_bf16_and_non_bf16_logits) ... ok
+test_update_during_pair_fails_and_next_replay_starts_from_prompt (test_paired_distributions.PairedDistributionTests.test_update_during_pair_fails_and_next_replay_starts_from_prompt) ... ok
+test_variable_lengths_no_site_switch_checkpoint_and_release (test_paired_distributions.PairedGraphLifecycle.test_variable_lengths_no_site_switch_checkpoint_and_release) ... ok
+test_both_purposes_explicitly_select_fusion_and_keep_all_probability_bytes (test_parallel_diagnostics.FusedDiagnosticTests.test_both_purposes_explicitly_select_fusion_and_keep_all_probability_bytes) ... ok
+test_invalid_masked_probability_row_rejected (test_parallel_diagnostics.FusedDiagnosticTests.test_invalid_masked_probability_row_rejected) ... ok
+test_paired_distribution_entry_matches_full_parameter_diagnostics (test_parallel_diagnostics.FusedDiagnosticTests.test_paired_distribution_entry_matches_full_parameter_diagnostics) ... ok
+test_reuse_then_refresh_after_real_checkpoint_copy_and_parameter_replacement (test_parallel_diagnostics.FusedDiagnosticTests.test_reuse_then_refresh_after_real_checkpoint_copy_and_parameter_replacement) ... ok
+test_weight_mutation_mid_condition_rejected_before_next_group (test_parallel_diagnostics.FusedDiagnosticTests.test_weight_mutation_mid_condition_rejected_before_next_group) ... ok
+test_b_can_finish_first_and_a_merges_canonical_order (test_parallel_diagnostics.ParallelDiagnosticTests.test_b_can_finish_first_and_a_merges_canonical_order) ... ok
+test_both_models_freeze_the_replay_and_the_host_worker (test_parallel_diagnostics.ParallelDiagnosticTests.test_both_models_freeze_the_replay_and_the_host_worker) ... ok
+test_changed_release_fails_aggregation (test_parallel_diagnostics.ParallelDiagnosticTests.test_changed_release_fails_aggregation) ... ok
+test_early_failure_and_missing_condition (test_parallel_diagnostics.ParallelDiagnosticTests.test_early_failure_and_missing_condition) ... ok
+test_one_group_ahead_and_serial_evaluation (test_parallel_diagnostics.ParallelDiagnosticTests.test_one_group_ahead_and_serial_evaluation) ... ok
+test_recovery_and_unrelated_thread_use_no_prefetch (test_parallel_diagnostics.ParallelDiagnosticTests.test_recovery_and_unrelated_thread_use_no_prefetch) ... ok
+test_restore_kernels_after_failure (test_parallel_diagnostics.ParallelDiagnosticTests.test_restore_kernels_after_failure) ... ok
+test_two_hosts_publish_each_trace_once_and_check_every_replay (test_parallel_diagnostics.ParallelDiagnosticTests.test_two_hosts_publish_each_trace_once_and_check_every_replay) ... ok
+test_wrong_behavior_detected_before_outcome (test_parallel_diagnostics.ParallelDiagnosticTests.test_wrong_behavior_detected_before_outcome) ... ok
+test_a64_loads_verified_final_checkpoint_and_shared0_uses_original (test_large_training.LargeTraining.test_a64_loads_verified_final_checkpoint_and_shared0_uses_original) ... ok
+test_different_behavior_blocks_outcome (test_large_training.LargeTraining.test_different_behavior_blocks_outcome) ... ok
+test_node_zero_measures_while_node_one_trains_and_alone_publishes (test_large_training.LargeTraining.test_node_zero_measures_while_node_one_trains_and_alone_publishes) ... ok
+test_one_group_lookahead_and_no_publication_after_failure (test_large_training.LargeTraining.test_one_group_lookahead_and_no_publication_after_failure) ... ok
+test_peer_failure_blocks_outcome (test_large_training.LargeTraining.test_peer_failure_blocks_outcome) ... ok
+test_rejects_changed_diagnostic_plan (test_large_training.LargeTraining.test_rejects_changed_diagnostic_plan) ... ok
+test_same_serial_journal_weights_and_restart (test_large_training.LargeTraining.test_same_serial_journal_weights_and_restart) ... ok
+test_transient_windows_rename_keeps_immutable_journal (test_large_training.LargeTraining.test_transient_windows_rename_keeps_immutable_journal) ... ok
+test_unverified_draw_stops_before_backward (test_large_training.LargeTraining.test_unverified_draw_stops_before_backward) ... ok
+test_b_failure_blocks_both_hosts_and_second_model (test_parallel_cases.ParallelCases.test_b_failure_blocks_both_hosts_and_second_model) ... ok
+test_concurrent_replay_with_fresh_round (test_parallel_cases.ParallelCases.test_concurrent_replay_with_fresh_round) ... ok
+test_duplicate_coordinator_and_new_run_rejected (test_parallel_cases.ParallelCases.test_duplicate_coordinator_and_new_run_rejected) ... skipped 'Requires Linux flock'
+test_existing_hard_stop_prevents_any_restart (test_parallel_cases.ParallelCases.test_existing_hard_stop_prevents_any_restart) ... ok
+test_failed_verification_blocks_second_model (test_parallel_cases.ParallelCases.test_failed_verification_blocks_second_model) ... ok
+test_failure_stops_both_and_keeps_original_logs (test_parallel_cases.ParallelCases.test_failure_stops_both_and_keeps_original_logs) ... ok
+test_frozen_jobs_cover_every_role_and_device (test_parallel_cases.ParallelCases.test_frozen_jobs_cover_every_role_and_device) ... ok
+test_missing_seed_receipt_rejects_aggregation (test_parallel_cases.ParallelCases.test_missing_seed_receipt_rejects_aggregation) ... ok
+test_paired_keys_require_paired_script_on_both_nodes (test_parallel_cases.ParallelCases.test_paired_keys_require_paired_script_on_both_nodes) ... ok
+test_parallel_entry_calls_original_prepare_and_records_failure (test_parallel_cases.ParallelCases.test_parallel_entry_calls_original_prepare_and_records_failure) ... ok
+test_real_sibling_shutdown (test_parallel_cases.ParallelCases.test_real_sibling_shutdown) ... ok
+test_shared0_failure_blocks_final_aggregation (test_parallel_cases.ParallelCases.test_shared0_failure_blocks_final_aggregation) ... ok
+test_stale_heartbeat_and_older_attempt_cannot_start_case (test_parallel_cases.ParallelCases.test_stale_heartbeat_and_older_attempt_cannot_start_case) ... ok
+test_wrong_device_parent_or_release (test_parallel_cases.ParallelCases.test_wrong_device_parent_or_release) ... ok
+test_current_training_source_and_injection_required (test_adapted_diagnostics.AdaptedDiagnostics.test_current_training_source_and_injection_required) ... ok
+test_fallback_selects_true_unequal_pair_by_length (test_adapted_diagnostics.AdaptedDiagnostics.test_fallback_selects_true_unequal_pair_by_length) ... ok
+test_fixed_post_update_policy_and_missing_ht_site (test_adapted_diagnostics.AdaptedDiagnostics.test_fixed_post_update_policy_and_missing_ht_site) ... ok
+test_full_four_sequence_eight_local_vjps_and_independent_replay (test_adapted_diagnostics.AdaptedDiagnostics.test_full_four_sequence_eight_local_vjps_and_independent_replay) ... ok
+test_full_g02_parity_checked_before_trimming_and_single_ulp_detected (test_adapted_diagnostics.AdaptedDiagnostics.test_full_g02_parity_checked_before_trimming_and_single_ulp_detected) ... ok
+test_only_completed_engineering_checkpoint_may_be_loaded (test_adapted_diagnostics.AdaptedDiagnostics.test_only_completed_engineering_checkpoint_may_be_loaded) ... ok
+test_only_exact_engineering_directory_for_this_node_is_accepted (test_adapted_diagnostics.AdaptedDiagnostics.test_only_exact_engineering_directory_for_this_node_is_accepted) ... ok
+test_reject_ordinal_instead_of_statistics_and_wrong_valid_tokens (test_adapted_diagnostics.AdaptedDiagnostics.test_reject_ordinal_instead_of_statistics_and_wrong_valid_tokens) ... ok
+test_unequal_inclusive_eos_and_true_truncation (test_adapted_diagnostics.AdaptedDiagnostics.test_unequal_inclusive_eos_and_true_truncation) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 14.112s
+
+OK (skipped=1)
