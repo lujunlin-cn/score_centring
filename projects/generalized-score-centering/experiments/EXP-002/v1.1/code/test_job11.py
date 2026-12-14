@@ -33,6 +33,21 @@ def simulated_report(data, result, folder):
 
 
 @unittest.skipIf(sys.platform != 'linux', 'job11 requires Linux flock and interval timers')
+class DeviceTests(unittest.TestCase):
+    def test_noncontiguous_healthy_cards(self):
+        ids = ['1', '2', '3', '5', '6', '7']
+        rows = [f'| {i} 910B2 | OK | 95.0 |\n| 0 | 0000:C2:00.0 | 0 0 / 0 |' for i in ids]
+        info = '\n'.join(rows)
+        self.assertEqual(job.physical_devices(info, 6), ids)
+        self.assertEqual(job.physical_devices('\n'.join(rows[:4]), 4), ids[:4])
+        for bad in (rows[:-1], rows + [rows[0]], [rows[0]] + rows[:-1],
+                    [rows[0].replace('OK', 'Alarm')] + rows[1:],
+                    [rows[0].replace('910B2', '910B3')] + rows[1:]):
+            with self.assertRaises(ValueError):
+                job.physical_devices('\n'.join(bad), 6)
+
+
+@unittest.skipIf(sys.platform != 'linux', 'job11 requires Linux flock and interval timers')
 class ControllerTests(unittest.TestCase):
     def setUp(self):
         folder = self.enterContext(tempfile.TemporaryDirectory())

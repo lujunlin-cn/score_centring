@@ -43,6 +43,16 @@ def verify_release(folder):
     return manifest
 
 
+def physical_devices(info, expected_count):
+    # npu-smi reports host IDs. ASCEND_RT_VISIBLE_DEVICES indexes the container.
+    rows = re.findall(r'^\s*\|\s*(\d+)\s+([^\s|]+)\s*\|\s*([^\s|]+)', info, re.MULTILINE)
+    devices = [int(device) for device, _, _ in rows]
+    if (len(rows) != expected_count or len(set(devices)) != expected_count
+            or any(model != '910B2' or health != 'OK' for _, model, health in rows)):
+        raise ValueError(f'Expected {expected_count} distinct healthy 910B2 cards, found {rows}')
+    return [str(device) for device in devices]
+
+
 def verify_inputs(folder):
     proof = read(folder/'input_check.json')
     for name, prefix in [('model_check','model'),('dataset_check','root')]:
@@ -54,10 +64,8 @@ def verify_inputs(folder):
     if versions != proof['model_check']['packages'] or platform.python_version() != proof['model_check']['python']:
         raise ValueError(f'Unexpected image {versions}, {platform.python_version()}')
     info = subprocess.check_output(['npu-smi','info'], text=True, timeout=25)
-    units = re.findall(r'\|\s*(\d+)\s+910B2\s*\|\s*OK', info)
-    expected_units = '012345' if dual() else '0123'
-    if sorted(units) != list(expected_units):
-        raise ValueError(f'Expected healthy 910B2 {expected_units}, found {units}')
+    units = physical_devices(info, 6 if dual() else 4)
+    print('PHYSICAL_910B2', units, 'LOGICAL_PAIRS', [pair_for(i) for i in range(3)], flush=True)
     mounts = {str(root): subprocess.check_output(['findmnt', '-T', str(root), '-n', '-o', 'TARGET,FSTYPE'],
                                                 text=True).strip() for root in (folder, STORE)}
     for target, path in [(folder, '/root/work'), (STORE, str(STORE))]:
@@ -107,6 +115,7 @@ def stop_processes(workers):
 
 
 def run_phase(phase, attempt, root, deadline, *, engineering=None):
+    print('PHASE_START', phase, attempt, time.time(), flush=True)
     workers = []
     sample_at = 0
     try:
