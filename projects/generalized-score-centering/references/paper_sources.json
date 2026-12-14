@@ -1,0 +1,56 @@
+[
+  {
+    "arxiv": "2511.23310v4",
+    "path": "papers/huang_2026_variance_aware.pdf",
+    "sha256": "dab70a40d110fff17a244bc635d65f55b992625969e922a42f70dcd0186a79cb",
+    "pages": 28
+  },
+  {
+    "arxiv": "2511.03710v2",
+    "path": "papers/zeng_2026_shrinking_variance.pdf",
+    "sha256": "b556175b7fe4716da5af6a0cba6160f93d17c49063605ad33cc6b1dec8363c6a",
+    "pages": 29
+  },
+  {
+    "arxiv": "2602.07078v2",
+    "path": "papers/li_2026_optimal_token_baseline.pdf",
+    "sha256": "bd012a787932b405658a7eca4d82b85eb300e992d3b25cf2a39eb91880f980fe",
+    "pages": 23
+  },
+  {
+    "arxiv": "2610.04766v1",
+    "path": "papers/zhao_2026_variance_optimal.pdf",
+    "sha256": "de7a4368befd7e92eeb1508b8fcd0dad794ccceb97d88cad05e8b30a383d2030",
+    "pages": 18
+  },
+  {
+    "arxiv": "2612.02058v2",
+    "path": "papers/li_2026_refresh_reweight.pdf",
+    "sha256": "6e1d1ac17c92437254ee4fd2f944af62491560536e988481f8d65cb1eb2def8b",
+    "pages": 17
+  },
+  {
+    "arxiv": "2609.36058v1",
+    "path": "papers/pan_2026_abc.pdf",
+    "sha256": "76a788bfdf5b0846283cc3551cda4c3a1b3e0bdb9b2eeaf6af331db712822fac",
+    "pages": 23
+  },
+  {
+    "arxiv": "2610.22263v1",
+    "path": "papers/han_2026_baselines_sc.pdf",
+    "sha256": "0cde38705a6ee094b7a33dc160c7ea2d82338b55ebee32c78efde41ad45ec4ef",
+    "pages": 17
+  },
+  {
+    "arxiv": "2610.40945v1",
+    "path": "papers/li_2026_discrepancy_lag.pdf",
+    "sha256": "1946710e3bef79f7a896c61d6a6f88d84f62931f3cb8df1f14298e0e1b328ecb",
+    "pages": 29
+  },
+  {
+    "arxiv": "2609.20807v1",
+    "path": "papers/marek_2026_score_centering.pdf",
+    "sha256": "73173515a8f1244e7c20b5ffc2a47270b1e0fe31c099b075d35460af58b64019",
+    "pages": 16
+  }
+]

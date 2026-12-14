@@ -35,9 +35,11 @@
 | TASK-029 | EXP-002 v0.6 独立确认、真实梯度、六条件与准入审查 | Codex + GPT | BLOCKED | 研究者另定全量窗口 | [协议](experiments/EXP-002/v0.6/spec_v0_6.md) · [冻结](experiments/EXP-002/v0.6/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v0.6/report.md) · [阶段审查](experiments/EXP-002/v0.6/result_audit.md) |
 | TASK-030 | EXP-002 连续 30 小时排程与 EXP-003 七天训练、诊断及精度预算 | Codex + GPT | IN_REVIEW | 2026-12-14 | [资源规划](experiments/EXP-003/compute_budget.md) · [复算工具](experiments/EXP-003/compute_budget.py) |
 | TASK-031 | 单机四卡共享采样、veRL 异步搬运、保序预取、并行评测与初始 logits 缓存 | Codex | IN_PROGRESS | 工程验证窗口 | [训练](experiments/EXP-002/v0.6/engineering/single_training.py) · [诊断](experiments/EXP-002/v0.6/engineering/single_diagnostics.py) |
-| TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_PROGRESS | 2026-12-14 | `experiments/EXP-002/v1.0/` |
+| TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_REVIEW | 2026-12-14 | [协议草案](experiments/EXP-002/v1.0/spec_v1_0.md) · [交互图](experiments/EXP-002/v1.0/decision.html) · [核对记录](experiments/EXP-002/v1.0/review/record_review.md) |
 
 ## 当前状态
+
+- 2026-12-14 TASK-032 已交研究者审查。EXP-002 v1.0 拟用四卡对 0.6B 做三种子 32 步 A/B 配对全参微调，主检验为同题多回答的方差排序。待批准新版协议与档位，未开跑。TASK-031 单独提供加速实测。[理论与反例](experiments/EXP-002/v1.0/theory.md) · [时钟交接](experiments/EXP-002/v1.0/budget.md) · [1.7B 和 14B 决策](experiments/EXP-002/v1.0/next_stage.md)
 
 - 2026-12-14 TASK-029 暂停，状态为 BLOCKED，等待研究者安排全量窗口。EXP-002 v0.6 为 PARTIAL。14:44 两端协调器按要求退出，0.6B 三种子累计 11 步、22 次臂更新、704 条响应，完整条件 0/6。第 8 步正式检查点尚未产生。单机四卡建议只涉及工程验证，后续运行需重新冻结设备与命令。[工程结论](experiments/EXP-002/v0.6/engineering/optimization_report_20261214.md) · [停机报告](experiments/EXP-002/v0.6/report.md) · [停机包](experiments/EXP-002/v0.6/logs/formal_stopped_20261214.tar.gz) · [复算入口](experiments/EXP-002/v0.6/engineering/verify_formal_progress.py)
 

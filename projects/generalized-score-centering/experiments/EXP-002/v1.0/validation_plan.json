@@ -1,0 +1,136 @@
+{
+  "problem_contract_version": "EXP-002 v1.0 draft 2026-12-14",
+  "candidate_set_version": "U F P T L / Gram and diagonal",
+  "model_id": "Qwen3-0.6B post-trained",
+  "validation_vs_verification": {
+    "validation_question": "完整能量留一的单项与整组排序是否反向，校准能否改进？",
+    "verification_handoff": "budget.md 工程验收、独立实现审查和运行后题组归约复算"
+  },
+  "claims": [
+    {
+      "claim_id": "H1",
+      "claim": "主条件的策略移动在概率和全参数空间均可辨",
+      "claim_strength": "给定采样器和权重的诊断",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H1-01",
+          "threat": "同形重放偏差、舍入误差或无更新",
+          "design": "A32 与初始同形，固定位置和实际 q，映射到同一 Jacobian",
+          "independence": "独立诊断题，重放 RNG 与训练隔离",
+          "baseline": "初始数值残差与同权重重放",
+          "metric": "策略项 RMS 相对两项误差",
+          "direction": "higher",
+          "unit": "概率 L2、梯度 L2",
+          "acceptance": "至少两个种子在两个空间均超过各自两项噪声",
+          "threshold_basis": "继承 v0.6 可辨性标准，仅为必要条件",
+          "artifact": "logs/ht/",
+          "failure_action": "停止 TIM 归因，另提强化失配设计",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H2",
+      "claim": "奖励与跨 token 能量的关联在留出有实用影响",
+      "claim_strength": "探索性方向和精度",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H2-01",
+          "threat": "位置抽样不稳，基线差不等于方差收益",
+          "design": "详细题四段 HT，重复位置子集只做敏感性",
+          "independence": "按题分开校准与留出",
+          "baseline": "奖励均值、零、局部和完整能量常数基线",
+          "metric": "sum(RC)/sum(F)，留出配对完整二阶矩差",
+          "direction": "qualitative",
+          "unit": "无量纲、梯度平方",
+          "acceptance": "报告符号和 0.05 参考量级，留出代价同向才考虑后续复测",
+          "threshold_basis": "旧 H2 规则，0.05 不能解释为方差相对变化",
+          "artifact": "logs/ht/",
+          "failure_action": "局部结果降为待测，不单独推广算法",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H3",
+      "claim": "完整能量留一降低单项二阶矩但可能提高整组方差",
+      "claim_strength": "唯一主比较，条件于三个种子",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H3-01",
+          "threat": "有限题数、相互依赖、选择 lag、全错题删除、均值改变",
+          "design": "每题 8 条中心分数重建全参 Gram，F 相对 U，同一 A32",
+          "independence": "全量留出，题号跨种子不交叉，题组配对重抽",
+          "baseline": "均匀留一，另有 K=2 精确恒等对照",
+          "metric": "d、g、r=g−d，联合 97.5% 边际区间",
+          "direction": "qualitative",
+          "unit": "相对参考整组二阶矩",
+          "acceptance": "d<0<g，g≥0.05，至少两个种子同向且删题和删种子不翻转。联合区间不过零才称较强信号",
+          "threshold_basis": "预实验实用阈值待研究者确认，不能按结果调线",
+          "artifact": "logs/gram/ + logs/bootstrap.json",
+          "failure_action": "不主张排序反转。充分精度下排除实用效应则停止扩容",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H4",
+      "claim": "完整矩阵校准能改善低成本留一权重",
+      "claim_strength": "次要方法筛选",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H4-01",
+          "threat": "同组自拟合、长度替代解释、单纯混合收益",
+          "design": "在校准题分别拟合全 Gram 和对角 λ，重抽时重拟合",
+          "independence": "同种子 A32 独立校准，留出前封存系数",
+          "baseline": "U、P、P 对角校准、固定 0.5 和长度 T",
+          "metric": "各对照减去 P 整组校准的二阶矩差",
+          "direction": "higher",
+          "unit": "相对参考整组二阶矩",
+          "acceptance": "对 U ≥0.05，另外四项均正，至少两种子改善，敏感性不翻转",
+          "threshold_basis": "拟议实用目标，分母统一为参考二阶矩",
+          "artifact": "logs/calibration.json + logs/bootstrap.json",
+          "failure_action": "保留机制复测，撤回可执行改进主张",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "claim_id": "H5",
+      "claim": "未裁剪的观察是否能解释训练更新",
+      "claim_strength": "描述性迁移检查",
+      "material": true,
+      "tests": [
+        {
+          "test_id": "H5-01",
+          "threat": "随机 token 分母、裁剪、固定行为奖励或跨题项遗漏",
+          "design": "八题批的精确向量合成与各点独立自采",
+          "independence": "留出组批次不重排，自采与校准和诊断隔离",
+          "baseline": "A、B 自采与 U 合成批更新",
+          "metric": "裁剪、方向、位移、每题正确率和有效率",
+          "direction": "qualitative",
+          "unit": "角度余弦、范数、比例",
+          "acceptance": "完整上报预注册指标与差异，若仅原始二阶矩获益则不作训练收益主张",
+          "threshold_basis": "无学习收益的确认性检验，本轮不训练校准候选",
+          "artifact": "logs/updates.csv + logs/self_eval.csv",
+          "failure_action": "降为离线结果，1.7B 复测后才可声称学习收益",
+          "status": "not_run"
+        }
+      ]
+    }
+  ],
+  "correction_promotion_tests": [
+    "H4",
+    "H5"
+  ],
+  "cross_stage_tests": [
+    "H1",
+    "H3",
+    "next_stage.md"
+  ],
+  "overall_status": "conditional"
+}

@@ -1,0 +1,27 @@
+{
+  "repo": "Qwen/Qwen3-14B",
+  "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "role": "planning only",
+  "config.json": {
+    "sha256": "e73c3664ca09b10a673fef0c22e8a6b456201d49bd4713c9691f775720e8857a",
+    "metadata": {
+      "torch_dtype": "bfloat16",
+      "tie_word_embeddings": false,
+      "vocab_size": 151936,
+      "num_hidden_layers": 40,
+      "hidden_size": 5120
+    }
+  },
+  "model.safetensors.index.json": {
+    "sha256": "62d7ad35757bae5e7baa452cb1483178b7daa50e869e923226b8da10871f7ebc",
+    "metadata": {
+      "total_size": 29536614400
+    }
+  },
+  "safetensors": {
+    "parameters": {
+      "BF16": 14768307200
+    },
+    "total": 14768307200
+  }
+}

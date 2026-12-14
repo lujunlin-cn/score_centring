@@ -1,0 +1,4 @@
+plan,window_h,fit_per_seed,test_per_seed,light,rich,repeated_ht,eval64,step_s,diagnostic_eval_h,total_h,card_hours,step_limit_s,fits
+W20,20,16,32,40,16,0,1.5,980,5.656,19.803,79.21,1000.11,True
+W25,25,24,48,56,32,4,3,980,9.967,24.546,98.18,1026.48,True
+W30,30,32,64,72,48,8,4,980,14.111,29.104,116.42,1071.59,True

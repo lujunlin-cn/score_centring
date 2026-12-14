@@ -1,0 +1,385 @@
+{
+  "run_id": "TASK-032-archive-review",
+  "status": "completed",
+  "workspace": "projects/generalized-score-centering",
+  "data": {
+    "inventory": {
+      "": 8,
+      ".csv": 24,
+      ".gz": 38,
+      ".html": 1,
+      ".json": 144,
+      ".jsonl": 3,
+      ".log": 102,
+      ".md": 72,
+      ".png": 5,
+      ".ps1": 1,
+      ".py": 326,
+      ".sh": 13,
+      ".sha256": 7,
+      ".status": 3,
+      ".svg": 1,
+      ".txt": 4,
+      ".zip": 1
+    },
+    "files": 753,
+    "project_tree": "01d79ee31d86088eccb1e3b7b3fb22ecc29f9372",
+    "markdown_docs": 72
+  },
+  "code_version": "777323dafa73c357d8beba265d994fbb70a7c638",
+  "environment": {
+    "python": "3.14.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "CPU",
+    "seeds": "replayed from frozen records, no training"
+  },
+  "commands": [
+    {
+      "cwd": "EXP-001/runs/RUN-001/code",
+      "argv": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v",
+        "-f"
+      ],
+      "exit": 0,
+      "wall_s": 0.287,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "test_p0 (test_experiments.ExperimentTests.test_p0) ... ok\r\ntest_p1 (test_experiments.ExperimentTests.test_p1) ... ok\r\ntest_p2 (test_experiments.ExperimentTests.test_p2) ... ok\r\ntest_p3 (test_experiments.ExperimentTests.test_p3) ... ok\r\ntest_p4a (test_experiments.ExperimentTests.test_p4a) ... ok\r\ntest_p4b (test_experiments.ExperimentTests.test_p4b) ... ok\r\ntest_p4c (test_experiments.ExperimentTests.test_p4c) ... ok\r\ntest_p5a (test_experiments.ExperimentTests.test_p5a) ... ok\r\ntest_p5b (test_experiments.ExperimentTests.test_p5b) ... ok\r\ntest_exact_enumeration (test_experiments.SmokeTests.test_exact_enumeration) ... ok\r\ntest_mismatch_preserved (test_experiments.SmokeTests.test_mismatch_preserved) ... ok\r\ntest_rational_solver (test_experiments.SmokeTests.test_rational_solver) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 12 tests in 0.082s\r\n\r\nOK"
+    },
+    {
+      "cwd": "EXP-002/v0.5",
+      "argv": [
+        "python",
+        "-B",
+        "code/recheck.py",
+        "screen"
+      ],
+      "exit": 0,
+      "wall_s": 5.869,
+      "stdout_sha256": "8398c07e0072bc0ed7dc7023bfe5c9ef178207221e2ecfa933becffddf2d9066",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "verify_snapshot.py"
+      ],
+      "exit": 0,
+      "wall_s": 0.371,
+      "stdout_sha256": "f0305254855e8d1ef24af4a23497cd73cd02dad014b02e974b94b7b35a472751",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "verify_confirmation.py",
+        "--snapshot",
+        "g03_confirmation_b.tar.gz",
+        "--pin",
+        "a4551615ff82980df97c40963b22ac79844353b899daee517b4f938d0071d1f0",
+        "--output",
+        "fresh"
+      ],
+      "exit": 0,
+      "wall_s": 0.365,
+      "stdout_sha256": "0d5e43bf584c94792c956ee2807952bfdaaa7296d6d32d6741182cd93ee7e59b",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "engineering/verify_formal_progress.py",
+        "logs/formal_start_20261214.tar.gz"
+      ],
+      "exit": 0,
+      "wall_s": 0.678,
+      "stdout_sha256": "991f756913114a380b7963aef6a1e1e198b22132127fc45a7e88ad40967e1b75",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "engineering/verify_formal_progress.py",
+        "logs/formal_two_steps_20261214.tar.gz"
+      ],
+      "exit": 0,
+      "wall_s": 0.708,
+      "stdout_sha256": "1d751370e9c3461766f3e14e75f97bffba7432cb9f409d67988f39fa45f792f3",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "engineering/verify_formal_progress.py",
+        "logs/formal_three_steps_20261214.tar.gz"
+      ],
+      "exit": 0,
+      "wall_s": 0.915,
+      "stdout_sha256": "778835189e0fccde64cb2d32785effdc43a26b56408053f6ac065ad29cba6d19",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "engineering/verify_formal_progress.py",
+        "logs/formal_stopped_20261214.tar.gz",
+        "--csv",
+        "fresh/steps.csv"
+      ],
+      "exit": 0,
+      "wall_s": 1.096,
+      "stdout_sha256": "bb9304fccfab8a82cc063fa2119dc3b2242a519d9324e7b206c6cc9c5f97b7fb",
+      "stderr": ""
+    },
+    {
+      "cwd": "EXP-002/v0.6",
+      "argv": [
+        "python",
+        "-B",
+        "engineering/estimate_dec14.py",
+        "--concurrent"
+      ],
+      "exit": 0,
+      "wall_s": 1.37,
+      "stdout_sha256": "bf77fd6362f97b1a75d11364fae91a922325d8867b3626618813c41c16f29fcd",
+      "stderr": ""
+    }
+  ],
+  "expected_artifacts": [
+    "source comparisons",
+    "prompt counts",
+    "per-step summaries"
+  ],
+  "exit_status": 0,
+  "log_path": "reproduction_manifest.json#/commands",
+  "matching_digests": {
+    "EXP-001/runs/RUN-001": 10,
+    "EXP-002/v0.4/runs/RUN-001": 4,
+    "EXP-002/v0.5": 19,
+    "EXP-002/v0.6": 48
+  },
+  "math": {
+    "count": 3816,
+    "by_case": {
+      "P0": 103,
+      "P1": 517,
+      "P2": 2619,
+      "P3": 134,
+      "P4a": 74,
+      "P4b": 74,
+      "P4c": 98,
+      "P5a": 97,
+      "P5b": 100
+    }
+  },
+  "attempt_outcomes": {
+    "runs/launch_verification/attempt_020c9cf/stopped/outcome.json": "PARTIAL",
+    "runs/launch_verification/attempt_4318c3a/outcome.json": "FAILED"
+  },
+  "v04": {
+    "Qwen3-0.6B/first": {
+      "groups": 32,
+      "correct": 0,
+      "mixed": 0,
+      "at_least_two_of_each": 0
+    },
+    "Qwen3-0.6B/format": {
+      "groups": 32,
+      "correct": 0,
+      "mixed": 0,
+      "at_least_two_of_each": 0
+    },
+    "Qwen3-1.7B/first": {
+      "groups": 32,
+      "correct": 7,
+      "mixed": 2,
+      "at_least_two_of_each": 1
+    },
+    "Qwen3-1.7B/format": {
+      "groups": 32,
+      "correct": 0,
+      "mixed": 0,
+      "at_least_two_of_each": 0
+    }
+  },
+  "v05": {
+    "Qwen3-0.6B/A": {
+      "groups": 32,
+      "correct": 0,
+      "mixed": 0,
+      "at_least_two_of_each": 0
+    },
+    "Qwen3-0.6B/B": {
+      "groups": 32,
+      "correct": 9,
+      "mixed": 5,
+      "at_least_two_of_each": 3
+    },
+    "Qwen3-0.6B/C": {
+      "groups": 32,
+      "correct": 0,
+      "mixed": 0,
+      "at_least_two_of_each": 0
+    },
+    "Qwen3-0.6B/D": {
+      "groups": 32,
+      "correct": 29,
+      "mixed": 15,
+      "at_least_two_of_each": 9
+    },
+    "Qwen3-1.7B/A": {
+      "groups": 32,
+      "correct": 2,
+      "mixed": 2,
+      "at_least_two_of_each": 0
+    },
+    "Qwen3-1.7B/B": {
+      "groups": 32,
+      "correct": 38,
+      "mixed": 9,
+      "at_least_two_of_each": 7
+    },
+    "Qwen3-1.7B/C": {
+      "groups": 32,
+      "correct": 34,
+      "mixed": 4,
+      "at_least_two_of_each": 4
+    },
+    "Qwen3-1.7B/D": {
+      "groups": 32,
+      "correct": 144,
+      "mixed": 20,
+      "at_least_two_of_each": 10
+    }
+  },
+  "distinct_split_sizes": {
+    "rg_train": 20000,
+    "rg_test": 1000,
+    "rg_screen": 32,
+    "rg_ablate": 32,
+    "rg_reward": 32,
+    "rg_smoke": 1,
+    "author_screen": 32,
+    "author_ablate": 32,
+    "author_reward": 32,
+    "author_smoke": 1,
+    "author_test": 1000,
+    "author_train": 18897
+  },
+  "v06_confirmation": {
+    "Qwen3-0.6B/D": {
+      "groups": 32,
+      "correct": 37,
+      "mixed": 19,
+      "at_least_two_of_each": 11
+    },
+    "Qwen3-1.7B/D": {
+      "groups": 32,
+      "correct": 147,
+      "mixed": 22,
+      "at_least_two_of_each": 14
+    }
+  },
+  "nested_step_counts": [
+    3,
+    6,
+    9,
+    11
+  ],
+  "committed": {
+    "valid_tokens": 196742,
+    "mixed_groups": 35,
+    "correct": 61,
+    "zero_reward_groups": 53,
+    "zero_reward_tokens": 122739,
+    "steps": 11,
+    "responses": 704,
+    "groups": 88,
+    "arm_updates": 22,
+    "max_row_error": 3.9646970129147974e-07,
+    "nonzero_updates": 22,
+    "distinct_ids": 88,
+    "histogram_correct_per_group": {
+      "1": 16,
+      "2": 14,
+      "0": 53,
+      "3": 3,
+      "4": 2
+    },
+    "outcomes": {
+      "math": 179,
+      "format": 317,
+      "correct": 61,
+      "numbers": 147
+    },
+    "truncated": 30,
+    "mean_seed_step_s": 511.70738387141716,
+    "clipped_steps": {
+      "A": 2,
+      "B": 2
+    }
+  },
+  "timing_anchors": [
+    {
+      "seed": 2026121102,
+      "estimated_step_s": 585.611215078302,
+      "A_learner_h": 6.376432061422364,
+      "B_learner_h": 7.831000396225538,
+      "initial_with_eval_h": 3.208411810135455,
+      "trained_with_eval_h": 3.3678922246049585,
+      "evaluation_per_label_h": 0.292553655915104
+    },
+    {
+      "seed": 2026121103,
+      "estimated_step_s": 588.0212808619684,
+      "A_learner_h": 5.772417990057015,
+      "B_learner_h": 8.071359345827915,
+      "initial_with_eval_h": 3.208411810135455,
+      "trained_with_eval_h": 3.3678922246049585,
+      "evaluation_per_label_h": 0.292553655915104
+    },
+    {
+      "seed": 2026121104,
+      "estimated_step_s": 533.1416032491117,
+      "A_learner_h": 5.724066755459151,
+      "B_learner_h": 7.448801608214238,
+      "initial_with_eval_h": 3.208411810135455,
+      "trained_with_eval_h": 3.3678922246049585,
+      "evaluation_per_label_h": 0.292553655915104
+    }
+  ],
+  "historical_preflight": {
+    "RUN-001": {
+      "local_bundle": "43a55f1fbab51e073b97ba3175a93068aa46ddfd0a6c911daa391c02432bb4ac",
+      "gates": {
+        "FAIL": 8
+      },
+      "max_abs": 0.04563188552856445
+    },
+    "RUN-002": {
+      "local_bundle": "e2b5546f64bba216bfcbc51b7de16237621118c389b15365a18760eee037d45b",
+      "gates": {
+        "PASS": 8
+      },
+      "max_abs": 1.3113021850585938e-06
+    }
+  }
+}
