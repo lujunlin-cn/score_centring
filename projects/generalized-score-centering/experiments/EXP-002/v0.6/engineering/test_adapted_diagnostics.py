@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'code'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import accelerated_learner
 import diagnostics
-import fast_diagnostics
+import paired_distributions
 import parallel_sampling
 import policy
 import probe_adapted_diagnostics as probe
@@ -109,7 +109,7 @@ class AdaptedDiagnostics(unittest.TestCase):
         original = diagnostics.replay, diagnostics.sequence_gradient
         with (
             patch.object(accelerated_learner, 'replay', replay),
-            patch.object(fast_diagnostics, 'distributions', distributions),
+            patch.object(paired_distributions, 'distributions', distributions),
         ):
             records, vectors, stats = probe.measure(self.model, self.initial, trace, source, selected,
                                                     shared=shared, synchronize=lambda: None)
