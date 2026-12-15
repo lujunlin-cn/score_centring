@@ -1,0 +1,53 @@
+"""Derive contiguous whole-tensor ranges from Qwen3 named parameters."""
+from bisect import bisect_left
+from itertools import accumulate
+
+from checkpoints import digest
+from policy_storage import PARAMETERS
+
+
+def split_named(model, ranks):
+    # named_parameters de-duplicates tied embeddings, matching the saved FP32 masters.
+    parameters = list(model.named_parameters())
+    if type(ranks) is not int or not 1 <= ranks <= len(parameters):
+        raise ValueError('Invalid whole-tensor partition count')
+    sizes = list(accumulate((p.numel() for _, p in parameters), initial=0))
+    start = 0
+    for i in range(1, ranks):
+        ideal = sizes[-1] * i / ranks
+        mid = bisect_left(sizes, ideal)
+        nearest = min((mid - 1, mid), key=lambda stop: abs(sizes[stop] - ideal))
+        stop = max(start + 1, min(nearest, len(parameters) - (ranks - i)))
+        yield dict(parameters[start:stop])
+        start = stop
+    yield dict(parameters[start:])
+
+
+def inspect_layout(model, ranks):
+    """No weights allocated. Shape fields come from each Qwen3 config.json."""
+    import torch
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    if model not in PARAMETERS:
+        raise ValueError('Unknown model')
+    small = model == '1.7B'
+    cfg = Qwen3Config(hidden_size=2048 if small else 5120, num_hidden_layers=28 if small else 40,
+                      intermediate_size=6144 if small else 17408, num_attention_heads=16 if small else 40,
+                      vocab_size=151936, num_key_value_heads=8, head_dim=128, tie_word_embeddings=small)
+    with torch.device('meta'):
+        network = Qwen3ForCausalLM(cfg)
+    cursor = 0
+    shards = []
+    layouts = []
+    for rank, part in enumerate(split_named(network, ranks)):
+        if not all(p.is_meta for p in part.values()):
+            raise ValueError('Unexpected materialized tensor')
+        count = sum(p.numel() for p in part.values())
+        layouts.append([(name, tuple(p.shape)) for name, p in part.items()])
+        shards.append(dict(rank=rank, start=cursor, stop=cursor+count, first=next(iter(part)),
+                           last=next(reversed(part)), tensors=len(part), fp32_bytes=4*count))
+        cursor += count
+    if cursor != PARAMETERS[model]:
+        raise ValueError('Unique parameter count mismatch')
+    return dict(model=model, parameters=cursor, tensors=sum(s['tensors'] for s in shards),
+                layout_sha256=digest(layouts), shards=shards)

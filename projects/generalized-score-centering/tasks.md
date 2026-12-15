@@ -39,8 +39,11 @@
 | TASK-033 | EXP-002 v1.1 末轮四卡 0.6B 预实验重设计、题组隔离与焕新训练任务交接 | GPT + Codex | IN_REVIEW | 2026-12-14 | [方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [训练任务](experiments/EXP-002/v1.1/training_job.md) |
 | TASK-034 | EXP-002 v1.1 单机入口、完整梯度内积、恢复、工程计时及独立实现审查 | Codex + GPT | IN_REVIEW | 正式启动前 | [协议冻结](experiments/EXP-002/v1.1/protocol_freeze.md) · [实施审查](experiments/EXP-002/v1.1/implementation_audit.md) · [交接](experiments/EXP-002/v1.1/engineering/report.md) |
 | TASK-035 | EXP-002 v1.1 单机六卡派发、机上资格、盲态选档与三种子运行 | Codex | IN_PROGRESS | 首次启动后 28 小时 | [扩展档修订](experiments/EXP-002/v1.1/runs/RUN-002/execution_amendment.md) · [首轮派发](experiments/EXP-002/v1.1/runs/RUN-001/dispatch.json) · [平台回执](experiments/EXP-002/v1.1/runs/RUN-001/logs/platform_receipts.json) |
+| TASK-036 | 1.7B / 14B 滚动断点、分片 Gram 与 Windows 归档脚本 | Codex | IN_REVIEW | 本地工程准备 | [脚本与验收](experiments/EXP-003/engineering/README.md) |
 
 ## 当前状态
+
+- 2026-12-15 TASK-036 完成 Windows 本地工程准备。1.7B 单分片、14B 六分片的小型 Qwen3 样例和两进程断点、Gram、归档恢复等 52 项测试通过。正式模型接线、910B2 与焕新传输仍待验收。[脚本及容量测算](experiments/EXP-003/engineering/README.md) · [测试日志](experiments/EXP-003/engineering/windows_tests.log)
 
 - 2026-12-15 08:38:30 TASK-035 扩展档进入正式训练。九项工程收据通过复核，三种子均已完成首组 A/B 双臂反向。六卡截止北京时间 12 月 16 日 12:36:31。窗口从首次派发控制器记录计起。[冻结](experiments/EXP-002/v1.1/runs/RUN-002/execution_freeze.json) · [焕新回执](experiments/EXP-002/v1.1/runs/RUN-002/logs/platform_receipt.json) · [首组记录](experiments/EXP-002/v1.1/runs/RUN-002/logs/first_groups.log)
 
