@@ -11,4 +11,8 @@ if [[ "${1:-}" == --check-test ]]; then
     export GSC_LAYOUT=four ASCEND_RT_VISIBLE_DEVICES=0,1,2,3
 fi
 cd /root/work/filestorage/datasets/exp002-countdown-v0.6
+if [[ "${1:-}" == --expanded ]]; then
+    shift
+    exec python3 -Bu "$base/code/expanded11.py" "$@"
+fi
 exec python3 -Bu "$base/code/six11.py" "$@"

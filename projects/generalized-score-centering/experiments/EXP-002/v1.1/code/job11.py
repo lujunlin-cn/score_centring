@@ -23,6 +23,7 @@ RELEASE = Path(__file__).resolve().parents[1]
 STORE = Path('/root/work/filestorage')
 CORPUS = STORE/'datasets/exp002-countdown-v0.6'
 FORMAL = STORE/'ckpt/exp002-v11/RUN-001'
+EXPANDED = FORMAL.with_name('RUN-002')
 
 
 def sha(path):
@@ -307,12 +308,17 @@ def main():
     args = parser.parse_args()
     if args.child:
         if args.child == 'train':
-            if dual():
+            expected_root = FORMAL
+            if dual() and args.root == EXPANDED:
+                from expanded11 import validate_expanded
+                config = validate_expanded(RELEASE, os.environ['GSC_FREEZE'])
+                expected_root = EXPANDED
+            elif dual():
                 from six11 import validate_decision
                 config = validate_decision(RELEASE, os.environ['GSC_FREEZE'])
             else:
                 config = freeze_config(RELEASE,os.environ['GSC_FREEZE'])
-            if args.root != FORMAL or read(args.root/'execution_freeze.json') != config:
+            if args.root != expected_root or read(args.root/'execution_freeze.json') != config:
                 raise ValueError('Worker freeze changed')
         child(args)
         return

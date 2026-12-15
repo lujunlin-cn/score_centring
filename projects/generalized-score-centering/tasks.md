@@ -38,9 +38,11 @@
 | TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_REVIEW | 2026-12-14 | [协议草案](experiments/EXP-002/v1.0/spec_v1_0.md) · [交互图](experiments/EXP-002/v1.0/decision.html) · [核对记录](experiments/EXP-002/v1.0/review/record_review.md) |
 | TASK-033 | EXP-002 v1.1 末轮四卡 0.6B 预实验重设计、题组隔离与焕新训练任务交接 | GPT + Codex | IN_REVIEW | 2026-12-14 | [方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [训练任务](experiments/EXP-002/v1.1/training_job.md) |
 | TASK-034 | EXP-002 v1.1 单机入口、完整梯度内积、恢复、工程计时及独立实现审查 | Codex + GPT | IN_REVIEW | 正式启动前 | [协议冻结](experiments/EXP-002/v1.1/protocol_freeze.md) · [实施审查](experiments/EXP-002/v1.1/implementation_audit.md) · [交接](experiments/EXP-002/v1.1/engineering/report.md) |
-| TASK-035 | EXP-002 v1.1 单机六卡派发、机上资格、盲态选档与三种子运行 | Codex | IN_PROGRESS | 2026-12-15 18:30 | [派发清单](experiments/EXP-002/v1.1/runs/RUN-001/dispatch.json) · [平台回执](experiments/EXP-002/v1.1/runs/RUN-001/logs/platform_receipts.json) |
+| TASK-035 | EXP-002 v1.1 单机六卡派发、机上资格、盲态选档与三种子运行 | Codex | IN_PROGRESS | 首次启动后 28 小时 | [扩展档修订](experiments/EXP-002/v1.1/runs/RUN-002/execution_amendment.md) · [首轮派发](experiments/EXP-002/v1.1/runs/RUN-001/dispatch.json) · [平台回执](experiments/EXP-002/v1.1/runs/RUN-001/logs/platform_receipts.json) |
 
 ## 当前状态
+
+- 2026-12-15 TASK-035 首轮六卡验收完成后于 01:55 经盲态选档触发预算停止。研究者批准延长并指定扩展档。RUN-002 在独立目录复用经复核的验收证据，开启平台高优先级与 20 次断点重试。
 
 - 2026-12-14 TASK-035 Human 批准下发。焕新首个任务遇到命令转义错误，第二个任务暴露主机物理编号不连续的问题。独立复审通过 `7317a42`，第三个任务 22:32:04 开始运行。六张 910B2 实测对应三对进程，数值门禁从 22:32:27 开始。预算窗口为 12 月 14 日 22:30 至 15 日 18:30。[增量审查](experiments/EXP-002/v1.1/runs/RUN-001/implementation_audit.md)
 
