@@ -1,0 +1,75 @@
+{
+  "run": "RUN-002",
+  "project": "d7687d000a3e4355bdcda1ed5362b85d",
+  "task": "gsc-exp002-v11-06b-run002",
+  "id": "dt-fd7c4a54a75c4c2abacce44fc9f2ac61",
+  "pod": "dt-fd7c4a54a75c4c2abacce44fc9f2ac61-master-83ee49d2bf24-0",
+  "node": "kcs-aihx-haerbin-s-84k2c",
+  "timezone": "Asia/Shanghai",
+  "submitted": "2026-12-15 08:35:59",
+  "running": "2026-12-15 08:36:08",
+  "priority": "high",
+  "resume": true,
+  "retry_limit": 20,
+  "retries_at_start": 0,
+  "instances": 1,
+  "host_cores": 120,
+  "memory_gb": 1440,
+  "physical_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      6,
+      7
+    ]
+  ],
+  "worker_pids": [
+    265,
+    266,
+    267
+  ],
+  "image": "rlinfra V3",
+  "dispatch_sha256": "799dd05d8df1e3ab93577dc972ca96bd76f29cfa51ed0ee68d7ca6578fb73aaa",
+  "command_sha256": "144b7481f254bb76907506ea179e1b7dd75a1d3d4b67c40d370eaf4490a05a79",
+  "qualification_sha256": "b8d1ac2b3807067694001023247dfb26b40dc755120c1117e49724c48258a608",
+  "start": "2026-12-15T08:36:31+08:00",
+  "end": "2026-12-16T12:36:31+08:00",
+  "phase_start": "2026-12-15T08:38:30+08:00",
+  "attempt": "/root/work/filestorage/ckpt/exp002-v11/RUN-002/attempts/1ac0f8fc423044478d7a13b2e537f178",
+  "estimated_remaining_at_start_s": 92912.66182706476,
+  "first_group_observation": "2026-12-15 08:44:49",
+  "first_groups": {
+    "2026121401": {
+      "valid_tokens": 1001,
+      "backward_seconds": {
+        "A": 98.66146372631192,
+        "B": 96.8678019605577
+      }
+    },
+    "2026121402": {
+      "valid_tokens": 2543,
+      "backward_seconds": {
+        "A": 154.28509767353535,
+        "B": 153.0708590745926
+      }
+    },
+    "2026121403": {
+      "valid_tokens": 3130,
+      "backward_seconds": {
+        "A": 149.7896892055869,
+        "B": 152.0690688304603
+      }
+    }
+  },
+  "completed_groups_at_observation": {
+    "2026121401": 2,
+    "2026121402": 3,
+    "2026121403": 1
+  }
+}

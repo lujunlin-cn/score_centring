@@ -1,0 +1,854 @@
+
+[ERROR] 2026-12-14-17:55:27 (PID:1, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+
+/bin/bash: line 1: /usr/sbin/sshd: No such file or directory
+
+Traceback (most recent call last):
+
+File "/root/work/hajimi2026/releases/gsc11-six-7317a42220/code/six11.py", line 180, in <module>
+
+main()
+
+File "/root/work/hajimi2026/releases/gsc11-six-7317a42220/code/six11.py", line 174, in main
+
+config = preflight(dispatch)
+
+^^^^^^^^^^^^^^^^^^^
+
+File "/root/work/hajimi2026/releases/gsc11-six-7317a42220/code/six11.py", line 136, in preflight
+
+raise ValueError('Neither frozen tier fits remaining time')
+
+ValueError: Neither frozen tier fits remaining time
+
+RELEASE /root/work/hajimi2026/releases/gsc11-six-7317a42220
+
+NPU ID Chip ID Chip Logic ID Chip Name
+
+1 0 0 Ascend 910B2
+
+1 1 - Mcu
+
+2 0 1 Ascend 910B2
+
+2 1 - Mcu
+
+3 0 2 Ascend 910B2
+
+3 1 - Mcu
+
+5 0 3 Ascend 910B2
+
+5 1 - Mcu
+
+6 0 4 Ascend 910B2
+
+6 1 - Mcu
+
+7 0 5 Ascend 910B2
+
+7 1 - Mcu
+
+PHYSICAL_910B2 ['1', '2', '3', '5', '6', '7'] LOGICAL_PAIRS ['0,1', '2,3', '4,5']
+
+{"mounts": {"/root/work/hajimi2026/releases/gsc11-six-7317a42220": "/root/work nfs", "/root/work/filestorage": "/root/work/filestorage nfs"}, "python": "3.12.13", "packages": {"torch": "2.10.0+cpu", "torch-npu": "2.10.0", "transformers": "5.5.4", "verl": "0.9.1"}, "machine": "aarch64", "host": "dt-a4fca7be2824444f80cf7ed88cd3ac9c-master-3efc566697b4-0", "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35", "devices": ["1", "2", "3", "5", "6", "7"], "free_bytes": 1187694772224}
+
+PHYSICAL_910B2 ['1', '2', '3', '5', '6', '7'] LOGICAL_PAIRS ['0,1', '2,3', '4,5']
+
+PHASE_START gate /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/attempts/numerical/7f74ab15bdc64e5cb379e2ede0efed0d/work 1797258747.5166743
+
+PROGRESS gate [0, 0, 0] 71852
+
+PROGRESS gate [0, 0, 0] 71821
+
+PROGRESS gate [0, 0, 0] 71790
+
+PROGRESS gate [0, 0, 0] 71759
+
+PROGRESS gate [0, 0, 0] 71728
+
+PROGRESS gate [0, 0, 0] 71697
+
+PROGRESS gate [0, 0, 0] 71666
+
+PROGRESS gate [0, 0, 0] 71635
+
+PROGRESS gate [0, 0, 0] 71604
+
+PROGRESS gate [0, 0, 0] 71573
+
+PROGRESS gate [0, 0, 0] 71542
+
+PROGRESS gate [0, 0, 0] 71511
+
+PROGRESS gate [0, 0, 0] 71480
+
+PROGRESS gate [0, 0, 0] 71449
+
+PROGRESS gate [0, 0, 0] 71418
+
+PROGRESS gate [0, 0, 0] 71387
+
+PROGRESS gate [0, 0, 0] 71356
+
+PROGRESS gate [0, 0, 0] 71325
+
+PROGRESS gate [0, 0, 0] 71294
+
+PROGRESS gate [0, 0, 0] 71263
+
+PROGRESS gate [0, 0, 0] 71232
+
+PROGRESS gate [0, 0, 0] 71202
+
+PROGRESS gate [0, 0, 0] 71171
+
+PROGRESS gate [0, 0, 0] 71140
+
+PROGRESS gate [0, 0, 0] 71109
+
+PHASE_START short /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/attempts/numerical/7f74ab15bdc64e5cb379e2ede0efed0d/work 1797259493.3052263
+
+PROGRESS short [0, 0, 0] 71106
+
+PROGRESS short [0, 0, 0] 71075
+
+PROGRESS short [0, 0, 0] 71044
+
+PROGRESS short [0, 0, 0] 71013
+
+PROGRESS short [0, 0, 0] 70982
+
+PROGRESS short [0, 0, 0] 70951
+
+PROGRESS short [0, 0, 0] 70920
+
+PROGRESS short [0, 0, 0] 70889
+
+PROGRESS short [0, 0, 0] 70858
+
+PROGRESS short [0, 0, 0] 70827
+
+PROGRESS short [0, 0, 0] 70796
+
+PROGRESS short [0, 0, 0] 70765
+
+PROGRESS short [0, 0, 0] 70734
+
+PROGRESS short [0, 0, 0] 70703
+
+PROGRESS short [0, 0, 0] 70672
+
+PROGRESS short [0, 0, 0] 70641
+
+PROGRESS short [0, 0, 0] 70610
+
+PROGRESS short [0, 0, 0] 70579
+
+PROGRESS short [0, 0, 0] 70548
+
+PROGRESS short [0, 0, 0] 70517
+
+PHASE_START continuous /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797260107.006005
+
+PROGRESS continuous [0, 0, 0] 70492
+
+PROGRESS continuous [0, 0, 0] 70461
+
+PROGRESS continuous [0, 0, 0] 70430
+
+PROGRESS continuous [0, 0, 0] 70399
+
+PROGRESS continuous [0, 0, 0] 70368
+
+PROGRESS continuous [0, 0, 0] 70337
+
+PROGRESS continuous [0, 0, 0] 70306
+
+PROGRESS continuous [0, 0, 0] 70275
+
+PROGRESS continuous [0, 0, 0] 70244
+
+PROGRESS continuous [0, 0, 0] 70214
+
+PROGRESS continuous [0, 0, 0] 70183
+
+PROGRESS continuous [0, 0, 0] 70152
+
+PROGRESS continuous [0, 0, 0] 70121
+
+PROGRESS continuous [0, 0, 0] 70090
+
+PROGRESS continuous [0, 0, 0] 70059
+
+PROGRESS continuous [0, 0, 0] 70028
+
+PROGRESS continuous [0, 0, 0] 69997
+
+PROGRESS continuous [0, 0, 0] 69966
+
+PROGRESS continuous [0, 0, 0] 69935
+
+PROGRESS continuous [0, 0, 0] 69904
+
+PROGRESS continuous [0, 0, 0] 69873
+
+PROGRESS continuous [0, 0, 0] 69842
+
+PROGRESS continuous [0, 0, 0] 69811
+
+PROGRESS continuous [0, 0, 0] 69780
+
+PROGRESS continuous [0, 0, 0] 69749
+
+PROGRESS continuous [0, 0, 0] 69718
+
+PROGRESS continuous [0, 0, 0] 69687
+
+PROGRESS continuous [0, 0, 0] 69657
+
+PROGRESS continuous [0, 0, 0] 69626
+
+PROGRESS continuous [0, 0, 0] 69594
+
+PROGRESS continuous [0, 0, 0] 69563
+
+PROGRESS continuous [0, 0, 0] 69533
+
+PROGRESS continuous [0, 0, 0] 69502
+
+PROGRESS continuous [0, 0, 0] 69471
+
+PROGRESS continuous [0, 0, 0] 69440
+
+PROGRESS continuous [0, 0, 0] 69409
+
+PROGRESS continuous [0, 0, 0] 69378
+
+PROGRESS continuous [0, 0, 0] 69347
+
+PROGRESS continuous [0, 0, 0] 69316
+
+PROGRESS continuous [0, 0, 0] 69285
+
+PROGRESS continuous [0, 0, 0] 69254
+
+PROGRESS continuous [0, 0, 0] 69223
+
+PROGRESS continuous [0, 0, 0] 69192
+
+PROGRESS continuous [0, 0, 0] 69161
+
+PROGRESS continuous [0, 0, 0] 69130
+
+PROGRESS continuous [0, 0, 0] 69099
+
+PROGRESS continuous [0, 0, 0] 69068
+
+PROGRESS continuous [0, 0, 0] 69037
+
+PROGRESS continuous [0, 0, 0] 69006
+
+PROGRESS continuous [0, 0, 0] 68975
+
+PROGRESS continuous [0, 0, 0] 68944
+
+PROGRESS continuous [0, 0, 0] 68914
+
+PROGRESS continuous [0, 0, 0] 68883
+
+PROGRESS continuous [0, 0, 0] 68852
+
+PROGRESS continuous [0, 0, 0] 68821
+
+PROGRESS continuous [0, 0, 0] 68790
+
+PROGRESS continuous [0, 0, 0] 68759
+
+PROGRESS continuous [0, 0, 0] 68728
+
+PROGRESS continuous [0, 0, 0] 68697
+
+PROGRESS continuous [0, 0, 0] 68666
+
+PROGRESS continuous [0, 0, 0] 68635
+
+PROGRESS continuous [0, 0, 0] 68604
+
+PROGRESS continuous [0, 0, 0] 68573
+
+PROGRESS continuous [0, 0, 0] 68542
+
+PROGRESS continuous [0, 0, 0] 68511
+
+PROGRESS continuous [0, 0, 0] 68480
+
+PROGRESS continuous [0, 0, 0] 68449
+
+PROGRESS continuous [0, 0, 0] 68418
+
+PROGRESS continuous [0, 0, 0] 68387
+
+PROGRESS continuous [0, 0, 0] 68356
+
+PROGRESS continuous [0, 0, 0] 68326
+
+PROGRESS continuous [0, 0, 0] 68295
+
+PROGRESS continuous [0, 0, 0] 68264
+
+PROGRESS continuous [0, 0, 0] 68233
+
+PROGRESS continuous [0, 0, 0] 68202
+
+PROGRESS continuous [0, 0, 0] 68171
+
+PROGRESS continuous [0, 0, 0] 68140
+
+PROGRESS continuous [0, 0, 0] 68109
+
+PHASE_START first /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797262562.7841327
+
+PROGRESS first [0, 0, 0] 68036
+
+PROGRESS first [0, 0, 0] 68005
+
+PROGRESS first [0, 0, 0] 67974
+
+PROGRESS first [0, 0, 0] 67943
+
+PROGRESS first [0, 0, 0] 67913
+
+PROGRESS first [0, 0, 0] 67882
+
+PROGRESS first [0, 0, 0] 67851
+
+PROGRESS first [0, 0, 0] 67820
+
+PROGRESS first [0, 0, 0] 67789
+
+PROGRESS first [0, 0, 0] 67758
+
+PROGRESS first [0, 0, 0] 67727
+
+PROGRESS first [0, 0, 0] 67696
+
+PROGRESS first [0, 0, 0] 67665
+
+PROGRESS first [0, 0, 0] 67634
+
+PROGRESS first [0, 0, 0] 67603
+
+PROGRESS first [0, 0, 0] 67572
+
+PROGRESS first [0, 0, 0] 67541
+
+PROGRESS first [0, 0, 0] 67510
+
+PROGRESS first [0, 0, 0] 67479
+
+PROGRESS first [0, 0, 0] 67448
+
+PROGRESS first [0, 0, 0] 67417
+
+PROGRESS first [0, 0, 0] 67386
+
+PROGRESS first [0, 0, 0] 67355
+
+PROGRESS first [0, 0, 0] 67324
+
+PROGRESS first [0, 0, 0] 67293
+
+PROGRESS first [0, 0, 0] 67263
+
+PROGRESS first [0, 0, 0] 67232
+
+PROGRESS first [0, 0, 0] 67201
+
+PROGRESS first [0, 0, 0] 67170
+
+PROGRESS first [0, 0, 0] 67139
+
+PROGRESS first [0, 0, 0] 67108
+
+PROGRESS first [0, 0, 0] 67077
+
+PROGRESS first [0, 0, 0] 67046
+
+PROGRESS first [0, 0, 0] 67015
+
+PROGRESS first [0, 0, 0] 66984
+
+PROGRESS first [0, 0, 0] 66953
+
+PROGRESS first [0, 0, 0] 66922
+
+PHASE_START restarted /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797263713.58026
+
+PROGRESS restarted [0, 0, 0] 66885
+
+PROGRESS restarted [0, 0, 0] 66854
+
+PROGRESS restarted [0, 0, 0] 66824
+
+PROGRESS restarted [0, 0, 0] 66793
+
+PROGRESS restarted [0, 0, 0] 66762
+
+PROGRESS restarted [0, 0, 0] 66731
+
+PROGRESS restarted [0, 0, 0] 66700
+
+PROGRESS restarted [0, 0, 0] 66669
+
+PROGRESS restarted [0, 0, 0] 66638
+
+PROGRESS restarted [0, 0, 0] 66607
+
+PROGRESS restarted [0, 0, 0] 66576
+
+PROGRESS restarted [0, 0, 0] 66545
+
+PROGRESS restarted [0, 0, 0] 66514
+
+PROGRESS restarted [0, 0, 0] 66483
+
+PROGRESS restarted [0, 0, 0] 66452
+
+PROGRESS restarted [0, 0, 0] 66421
+
+PROGRESS restarted [0, 0, 0] 66390
+
+PROGRESS restarted [0, 0, 0] 66359
+
+PROGRESS restarted [0, 0, 0] 66328
+
+PROGRESS restarted [0, 0, 0] 66297
+
+PROGRESS restarted [0, 0, 0] 66266
+
+PROGRESS restarted [0, 0, 0] 66235
+
+PROGRESS restarted [0, 0, 0] 66204
+
+PROGRESS restarted [0, 0, 0] 66173
+
+PROGRESS restarted [0, 0, 0] 66142
+
+PROGRESS restarted [0, 0, 0] 66111
+
+PROGRESS restarted [0, 0, 0] 66080
+
+PROGRESS restarted [0, 0, 0] 66049
+
+PROGRESS restarted [0, 0, 0] 66018
+
+PROGRESS restarted [0, 0, 0] 65987
+
+PROGRESS restarted [0, 0, 0] 65957
+
+PROGRESS restarted [0, 0, 0] 65926
+
+PROGRESS restarted [0, 0, 0] 65895
+
+PROGRESS restarted [0, 0, 0] 65864
+
+PROGRESS restarted [0, 0, 0] 65833
+
+PROGRESS restarted [0, 0, 0] 65802
+
+PROGRESS restarted [0, 0, 0] 65771
+
+PROGRESS restarted [0, 0, 0] 65740
+
+PROGRESS restarted [0, 0, 0] 65709
+
+PROGRESS restarted [0, 0, 0] 65678
+
+PROGRESS restarted [0, 0, 0] 65647
+
+PROGRESS restarted [0, 0, 0] 65616
+
+PHASE_START gram /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797265191.9767473
+
+PROGRESS gram [0, 0, 0] 65407
+
+PROGRESS gram [0, 0, 0] 65376
+
+PROGRESS gram [0, 0, 0] 65345
+
+PROGRESS gram [0, 0, 0] 65314
+
+PROGRESS gram [0, 0, 0] 65283
+
+PROGRESS gram [0, 0, 0] 65252
+
+PROGRESS gram [0, 0, 0] 65221
+
+PROGRESS gram [0, 0, 0] 65190
+
+PROGRESS gram [0, 0, 0] 65159
+
+PROGRESS gram [0, 0, 0] 65128
+
+PROGRESS gram [0, 0, 0] 65097
+
+PROGRESS gram [0, 0, 0] 65066
+
+PROGRESS gram [0, 0, 0] 65035
+
+PROGRESS gram [0, 0, 0] 65004
+
+PROGRESS gram [0, 0, 0] 64973
+
+PROGRESS gram [0, 0, 0] 64942
+
+PROGRESS gram [0, 0, 0] 64911
+
+PROGRESS gram [0, 0, 0] 64880
+
+PROGRESS gram [0, 0, 0] 64850
+
+PROGRESS gram [0, 0, 0] 64819
+
+PROGRESS gram [0, 0, 0] 64788
+
+PROGRESS gram [0, 0, 0] 64757
+
+PROGRESS gram [0, 0, 0] 64726
+
+PROGRESS gram [0, 0, 0] 64695
+
+PROGRESS gram [0, 0, 0] 64664
+
+PROGRESS gram [0, 0, 0] 64633
+
+PROGRESS gram [0, 0, 0] 64602
+
+PROGRESS gram [0, 0, 0] 64571
+
+PROGRESS gram [0, 0, 0] 64540
+
+PROGRESS gram [0, 0, 0] 64509
+
+PROGRESS gram [0, 0, 0] 64478
+
+PROGRESS gram [0, 0, 0] 64447
+
+PROGRESS gram [0, 0, 0] 64416
+
+PROGRESS gram [0, 0, 0] 64385
+
+PROGRESS gram [0, 0, 0] 64354
+
+PROGRESS gram [0, 0, 0] 64323
+
+PROGRESS gram [0, 0, 0] 64292
+
+PROGRESS gram [0, 0, 0] 64261
+
+PROGRESS gram [0, 0, 0] 64230
+
+PROGRESS gram [0, 0, 0] 64199
+
+PROGRESS gram [0, 0, 0] 64168
+
+PROGRESS gram [0, 0, 0] 64138
+
+PROGRESS gram [0, 0, 0] 64107
+
+PROGRESS gram [0, 0, 0] 64076
+
+PROGRESS gram [0, 0, 0] 64045
+
+PROGRESS gram [0, 0, 0] 64014
+
+PROGRESS gram [0, 0, 0] 63983
+
+PROGRESS gram [0, 0, 0] 63952
+
+PROGRESS gram [0, 0, 0] 63921
+
+PROGRESS gram [0, 0, 0] 63890
+
+PROGRESS gram [0, 0, 0] 63859
+
+PROGRESS gram [0, 0, 0] 63828
+
+PROGRESS gram [0, 0, 0] 63797
+
+PROGRESS gram [0, 0, 0] 63766
+
+PROGRESS gram [0, 0, 0] 63735
+
+PROGRESS gram [0, 0, 0] 63704
+
+PROGRESS gram [0, 0, 0] 63673
+
+PROGRESS gram [0, 0, 0] 63642
+
+PROGRESS gram [0, 0, 0] 63611
+
+PROGRESS gram [0, 0, 0] 63580
+
+PROGRESS gram [0, 0, 0] 63549
+
+PROGRESS gram [0, 0, 0] 63519
+
+PROGRESS gram [0, 0, 0] 63488
+
+PROGRESS gram [0, 0, 0] 63457
+
+PROGRESS gram [0, 0, 0] 63426
+
+PROGRESS gram [0, 0, 0] 63395
+
+PROGRESS gram [0, 0, 0] 63364
+
+PROGRESS gram [0, 0, 0] 63333
+
+PROGRESS gram [0, 0, 0] 63302
+
+PROGRESS gram [0, 0, 0] 63271
+
+PROGRESS gram [0, 0, 0] 63240
+
+PROGRESS gram [0, 0, 0] 63209
+
+PROGRESS gram [0, 0, 0] 63178
+
+PROGRESS gram [0, 0, 0] 63147
+
+PROGRESS gram [0, 0, 0] 63116
+
+PROGRESS gram [0, 0, 0] 63085
+
+PROGRESS gram [0, 0, 0] 63054
+
+PROGRESS gram [0, 0, 0] 63023
+
+PROGRESS gram [0, 0, 0] 62992
+
+PROGRESS gram [0, 0, 0] 62961
+
+PROGRESS gram [0, 0, 0] 62930
+
+PROGRESS gram [0, 0, 0] 62899
+
+PROGRESS gram [0, 0, 0] 62868
+
+PROGRESS gram [0, 0, 0] 62837
+
+PROGRESS gram [0, 0, 0] 62806
+
+PROGRESS gram [0, 0, 0] 62776
+
+PROGRESS gram [0, 0, 0] 62745
+
+PROGRESS gram [0, 0, 0] 62714
+
+PROGRESS gram [0, 0, 0] 62683
+
+PROGRESS gram [0, 0, 0] 62652
+
+PROGRESS gram [0, 0, 0] 62621
+
+PROGRESS gram [0, 0, 0] 62590
+
+PROGRESS gram [0, 0, 0] 62559
+
+PROGRESS gram [0, 0, 0] 62528
+
+PROGRESS gram [0, 0, 0] 62497
+
+PROGRESS gram [0, 0, 0] 62466
+
+PROGRESS gram [0, 0, 0] 62435
+
+PROGRESS gram [0, 0, 0] 62404
+
+PROGRESS gram [0, 0, 0] 62373
+
+PROGRESS gram [0, 0, 0] 62342
+
+PROGRESS gram [0, 0, 0] 62311
+
+PROGRESS gram [0, 0, 0] 62280
+
+PROGRESS gram [0, 0, 0] 62249
+
+PROGRESS gram [0, 0, 0] 62218
+
+PROGRESS gram [0, 0, 0] 62187
+
+PROGRESS gram [0, 0, 0] 62156
+
+PROGRESS gram [0, 0, 0] 62125
+
+PROGRESS gram [0, 0, 0] 62094
+
+PROGRESS gram [0, 0, 0] 62063
+
+PROGRESS gram [0, 0, 0] 62032
+
+PROGRESS gram [0, 0, 0] 62001
+
+PROGRESS gram [0, 0, 0] 61970
+
+PROGRESS gram [0, 0, 0] 61939
+
+PROGRESS gram [0, 0, 0] 61908
+
+PROGRESS gram [0, 0, 0] 61877
+
+PROGRESS gram [0, 0, 0] 61846
+
+PROGRESS gram [0, 0, 0] 61816
+
+PROGRESS gram [0, 0, 0] 61785
+
+PROGRESS gram [0, 0, 0] 61754
+
+PROGRESS gram [0, 0, 0] 61723
+
+PROGRESS gram [0, 0, 0] 61692
+
+PROGRESS gram [0, 0, 0] 61661
+
+PROGRESS gram [0, 0, 0] 61630
+
+PROGRESS gram [0, 0, 0] 61599
+
+PROGRESS gram [0, 0, 0] 61568
+
+PROGRESS gram [0, 0, 0] 61537
+
+PROGRESS gram [0, 0, 0] 61506
+
+PROGRESS gram [0, 0, 0] 61475
+
+PROGRESS gram [0, 0, 0] 61444
+
+PROGRESS gram [0, 0, 0] 61413
+
+PROGRESS gram [0, 0, 0] 61382
+
+PROGRESS gram [0, 0, 0] 61351
+
+PROGRESS gram [0, 0, 0] 61320
+
+PROGRESS gram [0, 0, 0] 61289
+
+PROGRESS gram [0, 0, 0] 61258
+
+PROGRESS gram [0, 0, 0] 61227
+
+PHASE_START eval_initial /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797269393.0933764
+
+PROGRESS eval_initial [0, 0, 0] 61206
+
+PROGRESS eval_initial [0, 0, 0] 61175
+
+PROGRESS eval_initial [0, 0, 0] 61144
+
+PROGRESS eval_initial [0, 0, 0] 61113
+
+PROGRESS eval_initial [0, 0, 0] 61082
+
+PROGRESS eval_initial [0, 0, 0] 61051
+
+PROGRESS eval_initial [0, 0, 0] 61020
+
+PROGRESS eval_initial [0, 0, 0] 60989
+
+PROGRESS eval_initial [0, 0, 0] 60958
+
+PROGRESS eval_initial [0, 0, 0] 60928
+
+PROGRESS eval_initial [0, 0, 0] 60897
+
+PROGRESS eval_initial [0, 0, 0] 60866
+
+PROGRESS eval_initial [0, 0, 0] 60835
+
+PROGRESS eval_initial [0, 0, 0] 60804
+
+PROGRESS eval_initial [0, 0, 0] 60773
+
+PROGRESS eval_initial [0, 0, 0] 60742
+
+PROGRESS eval_initial [0, 0, 0] 60711
+
+PROGRESS eval_initial [0, 0, 0] 60680
+
+PROGRESS eval_initial [0, 0, 0] 60649
+
+PROGRESS eval_initial [0, 0, 0] 60618
+
+PHASE_START eval_a2 /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797269995.6449404
+
+PROGRESS eval_a2 [0, 0, 0] 60603
+
+PROGRESS eval_a2 [0, 0, 0] 60572
+
+PROGRESS eval_a2 [0, 0, 0] 60541
+
+PROGRESS eval_a2 [0, 0, 0] 60511
+
+PROGRESS eval_a2 [0, 0, 0] 60480
+
+PROGRESS eval_a2 [0, 0, 0] 60449
+
+PROGRESS eval_a2 [0, 0, 0] 60418
+
+PROGRESS eval_a2 [0, 0, 0] 60387
+
+PROGRESS eval_a2 [0, 0, 0] 60356
+
+PROGRESS eval_a2 [0, 0, 0] 60325
+
+PROGRESS eval_a2 [0, 0, 0] 60294
+
+PROGRESS eval_a2 [0, 0, 0] 60263
+
+PROGRESS eval_a2 [0, 0, 0] 60232
+
+PROGRESS eval_a2 [0, 0, 0] 60201
+
+PROGRESS eval_a2 [0, 0, 0] 60170
+
+PROGRESS eval_a2 [0, 0, 0] 60139
+
+PHASE_START eval_b2 /root/work/filestorage/ckpt/exp002-v11/qualification-six-001/invocations/cbcbb077e02f4ed1ab17860b8ed5b0a7 1797270467.8661327
+
+PROGRESS eval_b2 [0, 0, 0] 60131
+
+PROGRESS eval_b2 [0, 0, 0] 60100
+
+PROGRESS eval_b2 [0, 0, 0] 60069
+
+PROGRESS eval_b2 [0, 0, 0] 60038
+
+PROGRESS eval_b2 [0, 0, 0] 60007
+
+PROGRESS eval_b2 [0, 0, 0] 59976
+
+PROGRESS eval_b2 [0, 0, 0] 59945
+
+PROGRESS eval_b2 [0, 0, 0] 59914
+
+PROGRESS eval_b2 [0, 0, 0] 59884
+
+PROGRESS eval_b2 [0, 0, 0] 59853
+
+PROGRESS eval_b2 [0, 0, 0] 59822
+
+PROGRESS eval_b2 [0, 0, 0] 59791
+
+PROGRESS eval_b2 [0, 0, 0] 59760
+
+PROGRESS eval_b2 [0, 0, 0] 59729
+
+PROGRESS eval_b2 [0, 0, 0] 59698
+
+BLIND_TIMING {"tier": "BLOCKED", "measured_at": 1797270927.5928736, "fixed_s": 17727.592873573303, "projections": {"large": {"total_s": 105240.25470063806, "limit_s": 66600, "slack_s": -38640.25470063806, "card_hours": 175.40042450106344}, "standard": {"total_s": 99065.05466479807, "limit_s": 72000, "slack_s": -27065.054664798066, "card_hours": 165.1084244413301}}}

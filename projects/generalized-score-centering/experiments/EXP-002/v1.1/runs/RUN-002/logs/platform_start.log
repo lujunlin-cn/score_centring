@@ -1,0 +1,30 @@
+/bin/bash: line 1: /usr/sbin/sshd: No such file or directory
+RELEASE /root/work/hajimi2026/releases/gsc11-six-6486504be6
+NPU ID Chip ID Chip Logic ID Chip Name
+0 0 0 Ascend 910B2
+0 1 - Mcu
+1 0 1 Ascend 910B2
+1 1 - Mcu
+4 0 2 Ascend 910B2
+4 1 - Mcu
+5 0 3 Ascend 910B2
+5 1 - Mcu
+6 0 4 Ascend 910B2
+6 1 - Mcu
+7 0 5 Ascend 910B2
+7 1 - Mcu
+EXPANDED {"amendment_sha256": "8e846b695a2cdef4b33e7d5b7867428ecc49fc3d8f4793c9b75e643ab17dda1a", "audit_sha256": "7a4504ed331b7d692938a19594501c1b6cdd6966179ce10f29433b486069868c", "commit": "6486504be6e6849e3373296c0fe18f341bbba5e0", "dataset": "author Countdown D", "image": "rlinfra V3", "inputs_sha256": "0fb4839277db2bf4b63886a0d394e4970339a6687195bbe03b12bfae7dbd39d8", "layout": "six", "model": "Qwen3-0.6B", "optimizer": {"clip": 1, "lr": 0.01, "momentum": 0, "name": "SGD", "weight_decay": 0}, "pairs": ["0,1", "2,3", "4,5"], "parent_sha256": "934f18190de6852be54f4de4398b5a006faace768e3a0fe530ce506b6bd7c925", "path": "/root/work/hajimi2026/releases/gsc11-six-6486504be6", "priority": "high", "protocol": "EXP-002/v1.1", "protocol_freeze_sha256": "b1435a1a5350a61be2ce779af2fc1327ab80acfd0e62341846efe1e60e1a040f", "qualification": "/root/work/filestorage/ckpt/exp002-v11/qualification-six-001", "release_sha256": "76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e", "resource_hours": 168, "resume": true, "retry_limit": 20, "review": "PASS", "run": "/root/work/filestorage/ckpt/exp002-v11/RUN-002", "runtime_seconds": 100800, "seeds": [2026121401, 2026121402, 2026121403], "tier": "large", "training": {"deterministic": true, "groups": 8, "k": 8, "max_response": 1024, "microbatch": 2, "segments": 8, "steps": 32}, "window_start": 1797294991.2217803, "end": 1797395791.2217803, "qualification_sha256": "b8d1ac2b3807067694001023247dfb26b40dc755120c1117e49724c48258a608", "timings": {"detailed": 685.4473645999035, "evaluation": 944.6560942, "group": 233.90909226666668, "repeat": 29.579432075144723, "step": 1339.318728}, "error_bounds": {"d": 6.07898269063363e-15, "g": 4.319775487111616e-15}}
+PHYSICAL_910B2 ['0', '1', '4', '5', '6', '7'] LOGICAL_PAIRS ['0,1', '2,3', '4,5']
+VERIFIED numerical cbea612602ed56f43e0102088bc7f4645e28121d5a58ea513811fcbaa8262ad6
+VERIFIED continuous 9c14131cc60f8a45224739c4e7867023bf1f14c29c9821332fa5f08093943c00
+VERIFIED first 32d2f69a93c9907fec20837b0627a026aadb15b29801dbd8a3a8eb6ba667ea1d
+VERIFIED restarted c0339833a689c67a0729eef647817642f8375ad283b61eb96ee79e0b85d4e260
+VERIFIED compare 698888ad9e9c1b9e5a4065bb824df65a184239e56f193cef0e3445ec67f0d8cb
+VERIFIED gram 2654f648a5717c740062d5015f69e4e10cd589b2ebc756ddd11c77b2c7822602
+VERIFIED eval_initial c53f13edcffb7f379a7a8cff8350bf6c9d55ab4e1ee6adfa2edc9f139d8440bd
+VERIFIED eval_a2 c5df6ef26f7e5ef2a8a7b708a87a284d915613dd89b73a328ac565ce9ca36af0
+VERIFIED eval_b2 928b4aa95e3fb492a58cbcd7049a4d7410e9ee93185ceafeb83064f25fbafa23
+PHYSICAL_910B2 ['0', '1', '4', '5', '6', '7'] LOGICAL_PAIRS ['0,1', '2,3', '4,5']
+PHASE_START train /root/work/filestorage/ckpt/exp002-v11/RUN-002/attempts/1ac0f8fc423044478d7a13b2e537f178 1797295110.6754146
+PROGRESS train [0, 0, 0] 100680
+PROGRESS train [0, 0, 0] 100649
