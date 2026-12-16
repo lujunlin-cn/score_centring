@@ -46,9 +46,13 @@
 | TASK-040 | 对照提案 V2 复核 0.6B 机制及后续规模实验必要性 | Codex + Human | IN_REVIEW | 研究者决定 | [研究决策备忘](experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md) · [探索性分解](experiments/EXP-002/v1.1/runs/RUN-002/verification/mechanism_check.json) |
 | TASK-041 | EXP-002 v1.1 RUN-002 独立结果审查、配对重抽复算和训练记录核验 | GPT | DONE | 2026-12-16 | [独立结果审查](experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [复核入口](experiments/EXP-002/v1.1/runs/RUN-002/verification/replay_audit.py) |
 | TASK-042 | 对照提案 V2 及有限组留一理论，查重并评估 ICML 贡献边界 | GPT + Codex | IN_REVIEW | 研究者决定 | [理论查重](literature_notes/novelty_audit.md) · [条件与锐界](experiments/EXP-002/v1.1/review/identification.md) · [数学审查](experiments/EXP-002/v1.1/review/math_review.md) |
-| TASK-043 | 复核原始候选、完善理论并用 0.6B 现有证据比较研究路线 | GPT + Codex | IN_REVIEW | 2026-12-16 15:00 北京时间 | [研究者决策材料](experiments/EXP-002/v1.1/review/decision_brief.md) · [会议版](experiments/EXP-002/v1.1/review/decision_brief.pdf) |
+| TASK-043 | 复核原始候选、完善理论并用 0.6B 现有证据比较研究路线 | GPT + Codex | DONE | 2026-12-16 | [研究者决策材料](experiments/EXP-002/v1.1/review/decision_brief.md) · [会议版](experiments/EXP-002/v1.1/review/decision_brief.pdf) |
+| TASK-044 | 路线一的 ICML 理论贡献、反例和独立快照验证协议设计 | GPT + Codex | IN_REVIEW | 研究者复审 | [ICML 评估](experiments/EXP-002/v1.2/icml_assessment.md) · [访问机制草案](experiments/EXP-002/v1.2/protocol_draft.md) · [数学审查](experiments/EXP-002/v1.2/access_review.md) · [非均匀推导](experiments/EXP-002/v1.2/nonuniform.md) |
 
 ## 当前状态
+
+- 2026-12-16 14:51 北京时间，研究者选择路线一，要求先判断 ICML 贡献是否充分。本次授权范围为理论分析、已有数据核对和下一版协议设计。真机补测、从头重训及扩大模型规模各待研究者批准。
+- 2026-12-16 15:00 北京时间，研究决策包完成。路线一为 ICML Theory 候选但当前 NOT_READY。0.6B 同方案从头重跑优先级低，1.7B 和 14B 暂缓。新增定理、查重、反方审查和访问机制草案已归档，真机补测仍需单独批准。
 
 - 2026-12-16 TASK-043 提交研究者。比较四条路线，核对已归档的原始构想和七项探索猜想。A32 同点普通与中心分数组二阶矩比 6.35，106 道混合题有 4 道样本排序翻转。新增统计与理论属于事后分析。研究者决定是否进入独立快照补测。加入[尺度对照](experiments/EXP-002/v1.1/review/scale_sensitivity.md)，十份回执及 192 个逐题记录通过[一键复核](experiments/EXP-002/v1.1/review/verify_packet.py)。
 - 2026-12-16 TASK-041 的独立统计与来源审查通过。复判 10,752 条回答、重建 1,572 行汇总与 5,000 次配对重抽。两个独立脚本从仓库内 2,973 个源记录复算，输出与各自回执一致。H3/H4 未过筛选。图销毁告警及 BF16 端到端误差仍待核实。[复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
