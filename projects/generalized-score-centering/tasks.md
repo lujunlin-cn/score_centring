@@ -41,15 +41,18 @@
 | TASK-035 | EXP-002 v1.1 单机六卡派发、机上资格、盲态选档与三种子运行 | Codex | IN_REVIEW | 首次启动后 28 小时 | [扩展档修订](experiments/EXP-002/v1.1/runs/RUN-002/execution_amendment.md) · [首轮派发](experiments/EXP-002/v1.1/runs/RUN-001/dispatch.json) · [平台回执](experiments/EXP-002/v1.1/runs/RUN-001/logs/platform_receipts.json) · [三种子原始报告](experiments/EXP-002/v1.1/runs/RUN-002/report.md) |
 | TASK-036 | 1.7B / 14B 滚动断点、分片 Gram 与 Windows 归档脚本 | Codex | IN_REVIEW | 本地工程准备 | [脚本与验收](experiments/EXP-003/engineering/README.md) |
 | TASK-037 | 双卡 910B2 工程加速实测、1.7B 单机六卡和 14B 双机各四卡规划 | Codex | IN_PROGRESS | 工程验证 | [双卡记录](experiments/EXP-003/engineering/ascend-pair/report.md) · [规模规划](experiments/EXP-003/engineering/scale_plan.md) |
-| TASK-038 | 核验 0.6B 成果、全量回传 Windows 并校验归档 | Codex | IN_PROGRESS | 2026-12-16 | [源端清单与复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md) · `D:\Score_centring\` |
+| TASK-038 | 核验 0.6B 成果、全量回传 Windows 并校验归档 | Codex | DONE | 2026-12-16 | [源端清单与复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md) · [全量回执](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/final_verified.json) · `D:\Score_centring\` |
 | TASK-039 | 1.7B 单机六卡真机验收，与 TASK-038 并行 | Codex | IN_REVIEW | 2026-12-16 | [真机报告](experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md) · [后续一步验证](experiments/EXP-003/engineering/ascend-pair/runs/20261216/check_restart17.json) |
 | TASK-040 | 对照提案 V2 复核 0.6B 机制及后续规模实验必要性 | Codex + Human | IN_REVIEW | 研究者决定 | [研究决策备忘](experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md) · [探索性分解](experiments/EXP-002/v1.1/runs/RUN-002/verification/mechanism_check.json) |
 | TASK-041 | EXP-002 v1.1 RUN-002 独立结果审查、配对重抽复算和训练记录核验 | GPT | DONE | 2026-12-16 | [独立结果审查](experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [复核入口](experiments/EXP-002/v1.1/runs/RUN-002/verification/replay_audit.py) |
 | TASK-042 | 对照提案 V2 及有限组留一理论，查重并评估 ICML 贡献边界 | GPT + Codex | IN_REVIEW | 研究者决定 | [理论查重](literature_notes/novelty_audit.md) · [条件与锐界](experiments/EXP-002/v1.1/review/identification.md) · [数学审查](experiments/EXP-002/v1.1/review/math_review.md) |
 | TASK-043 | 复核原始候选、完善理论并用 0.6B 现有证据比较研究路线 | GPT + Codex | DONE | 2026-12-16 | [研究者决策材料](experiments/EXP-002/v1.1/review/decision_brief.md) · [会议版](experiments/EXP-002/v1.1/review/decision_brief.pdf) |
 | TASK-044 | 路线一的 ICML 理论贡献、反例和独立快照验证协议设计 | GPT + Codex | IN_REVIEW | 研究者复审 | [ICML 评估](experiments/EXP-002/v1.2/icml_assessment.md) · [访问机制草案](experiments/EXP-002/v1.2/protocol_draft.md) · [数学审查](experiments/EXP-002/v1.2/access_review.md) · [非均匀推导](experiments/EXP-002/v1.2/nonuniform.md) |
+| TASK-045 | 盘点焕新持久盘工程中间文件并提交逐文件清理清单 | Codex + Human | IN_REVIEW | 2026-12-16 | [审批说明](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) |
 
 ## 当前状态
+
+- 2026-12-16 TASK-038 归档验收通过。3,551 个文件及五个映射在 D 盘复查一致。3,317 份轻量证据重新实读匹配 SHA-256。其余 234 份检查点核对既有 SHA-256 回执和文件标识，其中 192 份正式状态另经 [CPU 验证](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/weight_verification.json)。[上次清理回执](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/release_receipt.json)记录的文件已从后续盘点中扣除。
 
 - 2026-12-16 14:51 北京时间，研究者选择路线一，要求先判断 ICML 贡献是否充分。本次授权范围为理论分析、已有数据核对和下一版协议设计。真机补测、从头重训及扩大模型规模各待研究者批准。
 - 2026-12-16 15:00 北京时间，研究决策包完成。路线一为 ICML Theory 候选但当前 NOT_READY。0.6B 同方案从头重跑优先级低，1.7B 和 14B 暂缓。新增定理、查重、反方审查和访问机制草案已归档，真机补测仍需单独批准。
