@@ -1,6 +1,6 @@
 # Generalized Score Centering
 
-2026 年 12 月 17 日，EXP-002 v1.2 在三份 0.6B A32 快照上比较七类信息接口。已归档 74 题、592 条回答、155,169 个有效位置和 814 行风险记录。校准 24 题已齐，确认集前 50 题为阶段性描述。研究目标是量化恢复全参数更新的代价，训练收益仍待验证。[阶段简报](projects/generalized-score-centering/experiments/EXP-002/v1.2/runs/RUN-001/report.pdf) · [实验报告](projects/generalized-score-centering/experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [冻结协议](projects/generalized-score-centering/experiments/EXP-002/v1.2/protocol_freeze.md) · [一键复核](projects/generalized-score-centering/experiments/EXP-002/v1.2/verification/replay_run.py)
+2026 年 12 月 17 日，EXP-002 v1.2 在三份 0.6B A32 快照上比较七类信息接口。已归档 102 题、816 条回答、217,404 个有效位置和 1,122 行风险记录。校准 24 题已齐，确认集前 78 题为阶段性描述。研究目标是量化恢复全参数更新的代价，训练收益仍待验证。[阶段简报](projects/generalized-score-centering/experiments/EXP-002/v1.2/runs/RUN-001/report.pdf) · [实验报告](projects/generalized-score-centering/experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [冻结协议](projects/generalized-score-centering/experiments/EXP-002/v1.2/protocol_freeze.md) · [一键复核](projects/generalized-score-centering/experiments/EXP-002/v1.2/verification/replay_run.py)
 
 2026 年 12 月 16 日，EXP-002 v1.1 的 0.6B 扩展档已完成三个种子各 32 步的双臂训练。独立重建 393 项指标与 5,000 次配对重抽，冻结筛选判定通过复核。H3 反转和 H4 改善均为 0/3，机制强度未决。审查者可用一条命令从仓库重建统计。[独立审查](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [原始报告](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/report.md) · [复算入口](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
 

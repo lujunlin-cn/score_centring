@@ -179,12 +179,112 @@
         19,
         27
       ]
+    },
+    {
+      "archive": "groups_009.tar.gz",
+      "at": "2026-12-16T20:07:48.347943+00:00",
+      "counts": [
+        26,
+        23,
+        31
+      ],
+      "file": "RUN-001-edb764f31dd34c79bac70aa5f890c0fe.tar.gz",
+      "files": 155,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "e540d7052b69999f425df18c4b4c4812414ef0ee6846f9208b1f58471d5a2474",
+      "size": 11548897,
+      "starts": [
+        26,
+        19,
+        29
+      ]
+    },
+    {
+      "archive": "groups_010.tar.gz",
+      "at": "2026-12-16T20:23:14.195175+00:00",
+      "counts": [
+        28,
+        25,
+        31
+      ],
+      "file": "RUN-001-c36174a6baae422283c2fe3513257461.tar.gz",
+      "files": 107,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "24fff6d8f91dc29adaff648b1fa561f9db79060f44dc7fe31e02faa539a4fa01",
+      "size": 6021681,
+      "starts": [
+        26,
+        23,
+        31
+      ]
+    },
+    {
+      "archive": "groups_011.tar.gz",
+      "at": "2026-12-16T20:48:25.299242+00:00",
+      "counts": [
+        32,
+        26,
+        33
+      ],
+      "file": "RUN-001-99b72ff57b8341d7a612975b6b4583dc.tar.gz",
+      "files": 179,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "474c09376a4823660c67172de687a8ed567a9a33b5b8ffd0b1299cb259e8bf14",
+      "size": 9640112,
+      "starts": [
+        28,
+        25,
+        31
+      ]
+    },
+    {
+      "archive": "groups_012.tar.gz",
+      "at": "2026-12-16T21:18:11.684679+00:00",
+      "counts": [
+        33,
+        26,
+        38
+      ],
+      "file": "RUN-001-708b92d6fce945e4ba1dba80976d58bb.tar.gz",
+      "files": 155,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "989ec1852e78ba6209331e62fbe78a97f741046ceb6dfd82abcdb7825950d2aa",
+      "size": 9050035,
+      "starts": [
+        32,
+        26,
+        33
+      ]
+    },
+    {
+      "archive": "groups_013.tar.gz",
+      "at": "2026-12-16T21:33:10.144753+00:00",
+      "counts": [
+        35,
+        27,
+        40
+      ],
+      "file": "RUN-001-86af164c28cf42eaa7ac888c7b15e188.tar.gz",
+      "files": 132,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "44a52f82b2643e59596d6ad2a4d6947ae8f3f3117c3f5c66850db1a934f6ebf1",
+      "size": 7811751,
+      "starts": [
+        33,
+        26,
+        38
+      ]
     }
   ],
   "counts": [
-    26,
-    19,
-    29
+    35,
+    27,
+    40
   ],
   "release_sha256": "bc7e31fe728d0b9b2b251a0f121e1a3c1dcb6894183ce8a237d605b98a62906e"
 }
