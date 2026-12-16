@@ -1,0 +1,215 @@
+{
+  "task": "TASK-038",
+  "run": "EXP-002/v1.1/RUN-002",
+  "scope": "Local CPU recomputation from the journal and the source SHA-256 inventory. Weight bytes on the destination require separate verification.",
+  "freeze": "b7395a8e97f25c5ca035afda4b90d3224e11629142c2f70792f5b0228227fab5",
+  "manifest": "cd01bb1e1c015e19801d36c08401bd1a48bba18230f1903028fbe10d1fee7bdf",
+  "inventory": "73fceb04e9d20c7759847962381cbe6f8d4792adb3506c0b86dc5bafbb347508",
+  "verified_result_files": {
+    "figures/calibration.svg": "b88733876efb0932213865ffacb2709d89c8200f88a66187f1749c88b46464d5",
+    "figures/cost.svg": "f9dff71abb6a5c7f51e1a6453fedd8242fb38bb5f2964ddcd9a1876a869fe485",
+    "figures/primary.svg": "5c2e7d689c600a4ee60a7e88497db7992389ff65c9d40134b61171e9c3ac2fcc",
+    "figures/strata.svg": "271f7a423c6885b6898f0eb2d213daa01a11e9dccd66a4dc3690a0cb447ee5fe",
+    "logs/bootstrap.json": "fe558d9fa456e098be7a27329e939dcbb8f7eb23ee156a6b766464c981665009",
+    "logs/calibration.json": "758ff7a67735a9be4f15f5f0078083b9907c99b828871c4d92d848c22885b297",
+    "logs/influence.json": "efeb2060630ac89da99ae8822122059f8b42a40e93363dfc59ab1ed51f8c5eaa",
+    "logs/self_eval.csv": "755a5a5a8435d3bcc28ac806e0b282921bbb96adcb107ce56558003fb0ae8174",
+    "logs/statistics.json": "531959c0dd90c9bbec9a4ec9824492e63790856b67dbe94b69165edaf6e05907",
+    "logs/updates.csv": "59dc04447a6a3eae2291fa139dbae23f7eca5d3441e2b3c728de6292be559d55",
+    "metrics.csv": "70b51a211b8af7cdb783f6ea692b791c1d01e8e04e8e3399d628d39ed6b336ee",
+    "report.md": "cd6e12d6cc244aaf98135275fb568303697613d4fe2fff2d1e6d5e1231961bb9"
+  },
+  "finished": "2026-12-16T04:56:49.167799+08:00",
+  "method": "Compute leave-one-out coefficients by explicit peer exclusion, sum diagonal and all 64 matrix terms with math.fsum. Pool raw moments across seeds before scaling by M_U. Fit P shrinkage only on calibration groups. Count self-evaluation rewards directly.",
+  "seeds": {
+    "2026121401": {
+      "source_weight_references": 64,
+      "final_index": "ba49df433559efb361032e361f6db7e3bf2deef6731831975c72b4b6569a96f7",
+      "eval_correct_out_of_256": {
+        "initial": 28,
+        "A32": 129,
+        "B32": 94
+      },
+      "nonzero": {
+        "A": 32,
+        "B": 32
+      },
+      "mixed": {
+        "cal": 13,
+        "hold": 39
+      },
+      "effects": {
+        "d": 0.0023135158143131294,
+        "g": -0.005545409881804971,
+        "r": -0.0078589256961181,
+        "lambda_P_H": 0.0,
+        "gain_U": -0.0
+      },
+      "max_absolute_difference": 1.708702623837155e-16,
+      "log": {
+        "sha256": "22825e82baba4878cf4dee5d486b517a5c13e737f6b58a531f95d8985e20f0d7",
+        "python_tracebacks": 0,
+        "destroy_107004": {
+          "through_initial_replay": 0,
+          "cache_to_initial_eval": 58,
+          "initial_to_A32_eval": 0,
+          "A32_to_B32_eval": 0,
+          "after_B32_eval": 29
+        }
+      }
+    },
+    "2026121402": {
+      "source_weight_references": 64,
+      "final_index": "ed129f9d6f599770f89961f014ab77d68a13f785fbac98a64b3283444d95c0e8",
+      "eval_correct_out_of_256": {
+        "initial": 29,
+        "A32": 16,
+        "B32": 77
+      },
+      "nonzero": {
+        "A": 32,
+        "B": 32
+      },
+      "mixed": {
+        "cal": 16,
+        "hold": 28
+      },
+      "effects": {
+        "d": 0.06471628257938428,
+        "g": 0.07467492382759879,
+        "r": 0.009958641248214509,
+        "lambda_P_H": 0.0,
+        "gain_U": -0.0
+      },
+      "max_absolute_difference": 1.682681771697503e-16,
+      "log": {
+        "sha256": "f981dab49058b61fb43ec66856d67ef84661cebf30cf44abb1ae66c9f988feb7",
+        "python_tracebacks": 0,
+        "destroy_107004": {
+          "through_initial_replay": 0,
+          "cache_to_initial_eval": 58,
+          "initial_to_A32_eval": 0,
+          "A32_to_B32_eval": 0,
+          "after_B32_eval": 29
+        }
+      }
+    },
+    "2026121403": {
+      "source_weight_references": 64,
+      "final_index": "782336d76d2d8650cfe5c5579c56b972b67f0958cc8eb683ec60726fb5eb4da8",
+      "eval_correct_out_of_256": {
+        "initial": 18,
+        "A32": 99,
+        "B32": 77
+      },
+      "nonzero": {
+        "A": 32,
+        "B": 32
+      },
+      "mixed": {
+        "cal": 19,
+        "hold": 39
+      },
+      "effects": {
+        "d": 0.04728153706180501,
+        "g": 0.05163566617301932,
+        "r": 0.004354129111214307,
+        "lambda_P_H": 0.0,
+        "gain_U": -0.0
+      },
+      "max_absolute_difference": 3.3133218391157016e-16,
+      "log": {
+        "sha256": "c117585b29ecec23aae31cbb1356ae0f791f724b45a058ce1a13316ca564efc3",
+        "python_tracebacks": 0,
+        "destroy_107004": {
+          "through_initial_replay": 0,
+          "cache_to_initial_eval": 58,
+          "initial_to_A32_eval": 0,
+          "A32_to_B32_eval": 0,
+          "after_B32_eval": 29
+        }
+      }
+    }
+  },
+  "worker_exit_observation": "Sealed publication follows three zero worker poll values in job11.run_phase. Only the controller flow establishes process status. The per-worker logs also contain graph-destruction warnings.",
+  "verifier_sha256": "55017832e55609516e10b0ac3d35a7cde38937d4c708fe8e30a2e6d87d3cea52",
+  "cross_check_sha256": "4f497cb0f862d45ec254c1dd9c859ba3336d02b167a2af2e5ca6bc177614421d",
+  "recomputed": {
+    "d": 0.03273183889847743,
+    "g": 0.03338231065441174,
+    "r": 0.0006504717559343079
+  },
+  "maximum_absolute_difference": 3.3133218391157016e-16,
+  "csv_metrics_and_frozen_decision_checked": 393,
+  "bootstrap_replay": {
+    "draws": 5000,
+    "verdict_matches": true,
+    "index_hashes_match": true,
+    "groups": {
+      "pooled": {
+        "metrics": 393,
+        "valid_masks_match": true,
+        "largest_difference_metric": "matched_raw_full",
+        "largest_absolute_difference": 7.152557373046875e-07,
+        "contrasts_max_abs": {
+          "d": 2.2898349882893854e-16,
+          "g": 2.3592239273284576e-16,
+          "r": 2.654126918244515e-16,
+          "gain_U": 6.917209860457518e-17,
+          "gain_P": 2.498001805406602e-16,
+          "gain_P_D": 6.895525817007808e-17,
+          "gain_P_half": 9.107298248878237e-17,
+          "gain_T": 1.942890293094024e-16
+        }
+      },
+      "2026121401": {
+        "metrics": 393,
+        "valid_masks_match": true,
+        "largest_difference_metric": "matched_raw_full",
+        "largest_absolute_difference": 7.152557373046875e-07,
+        "contrasts_max_abs": {
+          "d": 4.215378046623641e-16,
+          "g": 4.163336342344337e-16,
+          "r": 5.620504062164855e-16,
+          "gain_U": 1.6046192152785466e-16,
+          "gain_P": 4.163336342344337e-16,
+          "gain_P_D": 1.6046192152785466e-16,
+          "gain_P_half": 1.8735013540549517e-16,
+          "gain_T": 4.510281037539698e-16
+        }
+      },
+      "2026121402": {
+        "metrics": 393,
+        "valid_masks_match": true,
+        "largest_difference_metric": "raw_full",
+        "largest_absolute_difference": 4.76837158203125e-07,
+        "contrasts_max_abs": {
+          "d": 4.440892098500626e-16,
+          "g": 4.440892098500626e-16,
+          "r": 6.227657278756737e-16,
+          "gain_U": 2.207435623180487e-16,
+          "gain_P": 5.551115123125783e-16,
+          "gain_P_D": 2.2985086056692694e-16,
+          "gain_P_half": 2.2898349882893854e-16,
+          "gain_T": 5.689893001203927e-16
+        }
+      },
+      "2026121403": {
+        "metrics": 393,
+        "valid_masks_match": true,
+        "largest_difference_metric": "denominator_F",
+        "largest_absolute_difference": 1.1920928955078125e-07,
+        "contrasts_max_abs": {
+          "d": 4.649058915617843e-16,
+          "g": 4.510281037539698e-16,
+          "r": 6.210310043996969e-16,
+          "gain_U": 2.203098814490545e-16,
+          "gain_P": 4.718447854656915e-16,
+          "gain_P_D": 2.2638141361497333e-16,
+          "gain_P_half": 2.3592239273284576e-16,
+          "gain_T": 4.718447854656915e-16
+        }
+      }
+    }
+  }
+}

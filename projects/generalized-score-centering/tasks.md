@@ -38,10 +38,18 @@
 | TASK-032 | EXP-002 v1.0 单机四卡 0.6B 预实验设计、理论复核与 1.7B / 14B 决策规则 | GPT + Codex | IN_REVIEW | 2026-12-14 | [协议草案](experiments/EXP-002/v1.0/spec_v1_0.md) · [交互图](experiments/EXP-002/v1.0/decision.html) · [核对记录](experiments/EXP-002/v1.0/review/record_review.md) |
 | TASK-033 | EXP-002 v1.1 末轮四卡 0.6B 预实验重设计、题组隔离与焕新训练任务交接 | GPT + Codex | IN_REVIEW | 2026-12-14 | [方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [训练任务](experiments/EXP-002/v1.1/training_job.md) |
 | TASK-034 | EXP-002 v1.1 单机入口、完整梯度内积、恢复、工程计时及独立实现审查 | Codex + GPT | IN_REVIEW | 正式启动前 | [协议冻结](experiments/EXP-002/v1.1/protocol_freeze.md) · [实施审查](experiments/EXP-002/v1.1/implementation_audit.md) · [交接](experiments/EXP-002/v1.1/engineering/report.md) |
-| TASK-035 | EXP-002 v1.1 单机六卡派发、机上资格、盲态选档与三种子运行 | Codex | IN_PROGRESS | 首次启动后 28 小时 | [扩展档修订](experiments/EXP-002/v1.1/runs/RUN-002/execution_amendment.md) · [首轮派发](experiments/EXP-002/v1.1/runs/RUN-001/dispatch.json) · [平台回执](experiments/EXP-002/v1.1/runs/RUN-001/logs/platform_receipts.json) |
+| TASK-035 | EXP-002 v1.1 单机六卡派发、机上资格、盲态选档与三种子运行 | Codex | IN_REVIEW | 首次启动后 28 小时 | [扩展档修订](experiments/EXP-002/v1.1/runs/RUN-002/execution_amendment.md) · [首轮派发](experiments/EXP-002/v1.1/runs/RUN-001/dispatch.json) · [平台回执](experiments/EXP-002/v1.1/runs/RUN-001/logs/platform_receipts.json) · [三种子原始报告](experiments/EXP-002/v1.1/runs/RUN-002/report.md) |
 | TASK-036 | 1.7B / 14B 滚动断点、分片 Gram 与 Windows 归档脚本 | Codex | IN_REVIEW | 本地工程准备 | [脚本与验收](experiments/EXP-003/engineering/README.md) |
+| TASK-037 | 双卡 910B2 工程加速实测、1.7B 单机六卡和 14B 双机各四卡规划 | Codex | IN_PROGRESS | 工程验证 | [双卡记录](experiments/EXP-003/engineering/ascend-pair/report.md) · [规模规划](experiments/EXP-003/engineering/scale_plan.md) |
+| TASK-038 | 核验 0.6B 成果、全量回传 Windows 并校验归档 | Codex | IN_PROGRESS | 2026-12-16 | `D:\Score_centring\` 下的完整归档、文件清单和 SHA-256 校验记录 |
+| TASK-039 | 1.7B 单机六卡真机验收，与 TASK-038 并行 | Codex | IN_REVIEW | 2026-12-16 | [真机报告](experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md) · [后续一步验证](experiments/EXP-003/engineering/ascend-pair/runs/20261216/check_restart17.json) |
+| TASK-040 | 对照提案 V2 复核 0.6B 机制及后续规模实验必要性 | Codex + Human | IN_REVIEW | 研究者决定 | [研究决策备忘](experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md) · [探索性分解](experiments/EXP-002/v1.1/runs/RUN-002/verification/mechanism_check.json) |
 
 ## 当前状态
+
+- 2026-12-16 TASK-038 和 TASK-039 并行执行。清理 8 个模型别名后，确认 8 个目标与独立 Qwen3.5-9B 均在。全量回传和 SHA-256 核对中。1.7B 三组双卡均完成双臂单步更新、重放和普通模式 Gram。另用工程题核对重启后的第二步共 71,463 个有效 token，三对梯度和状态摘要均与连续运行一致。[六卡报告](experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md) · [任务准备](experiments/EXP-003/engineering/ascend-pair/task17_template.json)
+
+- 2026-12-16 04:56:49 TASK-035 运行 COMPLETE。192 份权重源端摘要、393 项指标和 5,000 次题组重抽复核通过。H3、H4 未满足筛选条件。TASK-040 建议暂停扩模和同方案重跑。GPT 独立结果审查及研究者决策待办。[远端核验](experiments/EXP-002/v1.1/runs/RUN-002/verification/remote_verification.json) · [Windows 复算](experiments/EXP-002/v1.1/runs/RUN-002/verification/effects_check.json)
 
 - 2026-12-15 TASK-036 完成 Windows 本地工程准备。1.7B 单分片、14B 六分片的小型 Qwen3 样例和两进程断点、Gram、归档恢复等 52 项测试通过。正式模型接线、910B2 与焕新传输仍待验收。[脚本及容量测算](experiments/EXP-003/engineering/README.md) · [测试日志](experiments/EXP-003/engineering/windows_tests.log)
 

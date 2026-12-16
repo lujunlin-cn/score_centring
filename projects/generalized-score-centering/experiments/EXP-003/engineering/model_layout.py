@@ -6,12 +6,25 @@ from checkpoints import digest
 from policy_storage import PARAMETERS
 
 
+QWEN14_STAGES = ((0, 9), (9, 20), (20, 31), (31, 40))
+
+
 def split_named(model, ranks):
     # named_parameters de-duplicates tied embeddings, matching the saved FP32 masters.
     parameters = list(model.named_parameters())
     if type(ranks) is not int or not 1 <= ranks <= len(parameters):
         raise ValueError('Invalid whole-tensor partition count')
     sizes = list(accumulate((p.numel() for _, p in parameters), initial=0))
+    if ranks == 4 and sizes[-1] == PARAMETERS['14B']:
+        # Two hosts, one arm per host. Keep the embedding and head at opposite ends.
+        before = {key: i for i, (key, _) in enumerate(parameters)}
+        edges = [0]
+        for layer, _ in QWEN14_STAGES[1:]:
+            edges.append(before[f'model.layers.{layer}.self_attn.q_proj.weight'])
+        edges.append(len(parameters))
+        for start, stop in zip(edges, edges[1:]):
+            yield dict(parameters[start:stop])
+        return
     start = 0
     for i in range(1, ranks):
         ideal = sizes[-1] * i / ranks

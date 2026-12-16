@@ -1,0 +1,39 @@
+{
+  "kind": "engineering_readiness",
+  "task": "TASK-039",
+  "model": "Qwen3-1.7B",
+  "weights": "/root/work/filestorage/models/Qwen3-1.7B",
+  "hardware": {
+    "hosts": 1,
+    "npu": "910B2",
+    "logical_pairs": ["0,1", "2,3", "4,5"]
+  },
+  "engineering": {
+    "release_sha256": "76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e",
+    "source": "author_smoke",
+    "seeds": [2026121401, 2026121402, 2026121403],
+    "steps_per_seed": 1,
+    "update_label": "six17a",
+    "gram_label": "gram17a",
+    "restart_label": "restart17a",
+    "steps_after_restore_tested_here": 1
+  },
+  "researcher_decisions": {
+    "research_question_and_primary_contrast": null,
+    "arms_and_sampler_policy": null,
+    "data_split_and_sample_size": null,
+    "seeds_and_updates": null,
+    "evaluation_and_statistics": null,
+    "success_and_stop_criteria": null,
+    "resource_budget": null
+  },
+  "formal_training": {
+    "approved_protocol": null,
+    "controller": null,
+    "restart_equivalence_receipt": null,
+    "implementation_audit": null,
+    "execution_freeze": null,
+    "platform_command": null,
+    "dispatch_approval": null
+  }
+}

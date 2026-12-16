@@ -1,0 +1,47 @@
+{
+  "verified_pairs": [
+    {
+      "seed": 2026121401,
+      "pair": "0,1",
+      "step_2_sha256": "892422d4ab965d625cf452eac343bd8aa9bcf88660c50e2bd81546ca7a581a25",
+      "collapse_rate": 0.0,
+      "correct": 53,
+      "empty_streak": 0,
+      "mixed_groups": 7,
+      "positive_rate": 0.828125,
+      "q_sha256": "327e9ab96b0d0ce7e152d77e13e5171e2957dc86f7f1a87ec4e8a91d3e5dec4e",
+      "valid_tokens": 23469
+    },
+    {
+      "seed": 2026121402,
+      "pair": "2,3",
+      "step_2_sha256": "91f64ee670a07fb22ae82e68d301b1215b0d3d74981497da82d54ea057f54844",
+      "collapse_rate": 0.0,
+      "correct": 53,
+      "empty_streak": 0,
+      "mixed_groups": 8,
+      "positive_rate": 0.828125,
+      "q_sha256": "c2e74739ec0a84d4b4b86feead8207417ebbd1d28e516d7f3204190cfe1991ad",
+      "valid_tokens": 24459
+    },
+    {
+      "seed": 2026121403,
+      "pair": "4,5",
+      "step_2_sha256": "ee522267d491da41d62a0015f0e53dca31ea8f703f23488cdf327a09cf1b063e",
+      "collapse_rate": 0.0,
+      "correct": 44,
+      "empty_streak": 0,
+      "mixed_groups": 8,
+      "positive_rate": 0.6875,
+      "q_sha256": "32e350ce29f1257fc1945e318a01b987b81faa49f9729bb838e81ad1787ae5d7",
+      "valid_tokens": 23535
+    }
+  ],
+  "source": "six17a",
+  "run": "restart17a",
+  "timing": {
+    "continuous": 1308.8876780378632,
+    "restarted": 692.8937276038341
+  },
+  "scope": "Local trace and state receipts. The remote workers loaded the sealed first-step tensors."
+}

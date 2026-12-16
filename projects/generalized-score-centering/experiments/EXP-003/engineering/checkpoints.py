@@ -1,5 +1,6 @@
 """Atomic paired checkpoints for new EXP-003 runs. Only the coordinator mutates history."""
 from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -110,7 +111,10 @@ def binding(policy, step, previous, trace_sha256):
 
 
 class Checkpoints:
-    def __init__(self, root, policy: Policy):
+    def __init__(self, root, policy: Policy, *, hash_workers=1):
+        if type(hash_workers) is not int or not 1 <= hash_workers <= 8:
+            raise ValueError('Expected 1 to 8 checkpoint hash workers')
+        self.hash_workers = hash_workers
         self.root = Path(root).resolve()
         self.policy = policy
         self.case = self.root / policy.model / policy.run_id / 'seeds' / str(policy.seed)
@@ -171,10 +175,28 @@ class Checkpoints:
             publish(self.case / f'head_{len(rows):06d}.json', previous)
         return rows
 
+    def _hashes(self, folder, names):
+        def describe(name):
+            path = folder / name
+            return dict(path=name, bytes=regular(path), sha256=file_hash(path))
+
+        if self.hash_workers == 1:
+            return [describe(name) for name in names]
+        # map retains the manifest order. Only the coordinator publishes the seal.
+        with ThreadPoolExecutor(self.hash_workers) as readers:
+            return list(readers.map(describe, names))
+
     def _check_weights(self, row):
         folder = self.folder(row['step'])
-        for entry in row['files'][1:]:
-            verify(folder / entry['path'], entry)
+        entries = row['files'][1:]
+        if self.hash_workers == 1:
+            for entry in entries:
+                verify(folder / entry['path'], entry)
+        else:
+            actual = self._hashes(folder, self.shards)
+            for item, entry in zip(actual, entries, strict=True):
+                if item != entry:
+                    raise ValueError(f"Corrupt file: {folder / item['path']}")
         return folder
 
     def _collect(self, rows):
@@ -282,10 +304,7 @@ class Checkpoints:
                 expected = inspect_layout(self.policy.model, self.policy.ranks)
                 if layout != expected['layout_sha256']:
                     raise ValueError('Partition differs from the unique Qwen3 named parameters')
-            files = []
-            for name in ['trace.json', *self.shards]:
-                path = pending / name
-                files.append(dict(path=name, bytes=regular(path), sha256=file_hash(path)))
+            files = self._hashes(pending, ['trace.json', *self.shards])
             if sum(item['bytes'] for item in files) > self.policy.write_budget:
                 raise ValueError('Exceeded checkpoint budget')
             if shutil.disk_usage(self.root).free < self.policy.reserve_bytes:

@@ -42,6 +42,22 @@ class CheckpointTest(unittest.TestCase):
         for step in range(1, 6):
             self.commit(step)
 
+    def test_parallel_hashes_match_serial_and_reject_corruption(self):
+        serial = self.store
+        self.store = Checkpoints(serial.root, self.policy, hash_workers=4)
+        self.finish()
+        recovered = self.store.recover()
+        self.assertEqual(serial.recover(), recovered)
+        manifest = read(recovered / 'manifest.json')
+        self.assertEqual(manifest['files'], serial._hashes(recovered, ['trace.json', *serial.shards]))
+        with (recovered / 'B_001.pt').open('r+b') as file:
+            file.write(b'bad')
+        with self.assertRaisesRegex(ValueError, 'Corrupt file'):
+            self.store.recover()
+        for count in (0, True, 9):
+            with self.assertRaisesRegex(ValueError, 'hash workers'):
+                Checkpoints(serial.root, self.policy, hash_workers=count)
+
     def test_interrupt_and_retry(self):
         self.assertIsNone(self.store.recover())
         self.commit(1)

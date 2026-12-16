@@ -1,0 +1,1 @@
+{"deterministic":true,"devices":["Ascend910B2","Ascend910B2"],"host":"dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0","npu":"2.10.0","process_thp_disabled":1,"release":"76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e","script":"949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794","seed":2026121403,"torch":"2.10.0+cpu","visible":"4,5"}

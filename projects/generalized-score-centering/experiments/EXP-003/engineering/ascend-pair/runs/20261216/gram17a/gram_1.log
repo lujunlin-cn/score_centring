@@ -1,0 +1,49 @@
+ENV {'host': 'dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0', 'torch': '2.10.0+cpu', 'npu': '2.10.0', 'visible': '2,3', 'seed': 2026121402, 'devices': ['Ascend910B2', 'Ascend910B2'], 'release': '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e', 'deterministic': True, 'process_thp_disabled': 1, 'script': '949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794'}
+ENV {'host': 'dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0', 'torch': '2.10.0+cpu', 'npu': '2.10.0', 'visible': '2,3', 'seed': 2026121402, 'devices': ['Ascend910B2', 'Ascend910B2'], 'release': '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e', 'deterministic': True, 'process_thp_disabled': 1, 'script': '949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794'}
+/usr/local/python3.12.13/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.5.4. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/usr/local/python3.12.13/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.5.4. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4171.42it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4018.65it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3795.82it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3798.64it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4450.76it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3653.12it/s]
+READY 1 6 27.568165155127645
+READY 0 6 27.609059522859752
+TIME 1 distribution 6.577820806298405
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+TIME 0 distribution 10.671108631882817
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+TIME 1 gradient 12.987986403983086
+TIME 0 gradient 12.558673332910985
+TIME 1 gradient 11.897250974085182
+TIME 0 gradient 11.931448328774422
+TIME 0 distribution 10.0985710141249
+TIME 1 distribution 6.242477894760668
+TIME 0 gradient 11.356758986134082
+TIME 1 gradient 11.730316841043532
+TIME 0 gradient 9.604812157806009
+TIME 1 gradient 9.70180928427726
+TIME 0 distribution 10.636097037699074
+TIME 1 distribution 8.323878966737539
+TIME 0 gradient 12.354099853895605
+TIME 1 gradient 10.843197045847774
+TIME 0 gradient 8.413554857950658
+TIME 1 gradient 7.68237340496853
+TIME 0 distribution 29.671557201072574
+TIME 1 distribution 16.341081398073584
+TIME 0 gradient 14.747800765093416
+TIME 1 gradient 10.239721983671188
+TIME 0 gradient 7.301153165753931
+TIME 1 gradient 5.4080480807460845
+TIME 0 matrix 94.06742620514706
+TIME 1 matrix 126.55131685640663
+TIME 0 direct 64.98754254588857
+DONE 0 384.62040776293725 94.06802382180467 31f9c8a8c8f40c547a9b889ddb0696676bc6226747e0606a3c6b297ce7fe318b
+TIME 1 direct 131.78749523404986
+DONE 1 492.10108394920826 126.55220818705857 31f9c8a8c8f40c547a9b889ddb0696676bc6226747e0606a3c6b297ce7fe318b
+VERIFIED {'reference': 0, 'candidate': 1, 'digest': '31f9c8a8c8f40c547a9b889ddb0696676bc6226747e0606a3c6b297ce7fe318b', 'ratio': 0.781588214917721}

@@ -1,0 +1,22 @@
+ENV {'host': 'dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0', 'torch': '2.10.0+cpu', 'npu': '2.10.0', 'visible': '4,5', 'seed': 2026121403, 'devices': ['Ascend910B2', 'Ascend910B2'], 'release': '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e', 'deterministic': True, 'process_thp_disabled': 1, 'script': '949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794'}
+/usr/local/python3.12.13/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.5.4. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+ENV {'host': 'dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0', 'torch': '2.10.0+cpu', 'npu': '2.10.0', 'visible': '4,5', 'seed': 2026121403, 'devices': ['Ascend910B2', 'Ascend910B2'], 'release': '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e', 'deterministic': True, 'process_thp_disabled': 1, 'script': '949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794'}
+ENV {'host': 'dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0', 'torch': '2.10.0+cpu', 'npu': '2.10.0', 'visible': '4,5', 'seed': 2026121403, 'devices': ['Ascend910B2', 'Ascend910B2'], 'release': '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e', 'deterministic': True, 'process_thp_disabled': 1, 'script': '949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794'}
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3662.97it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3741.11it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3178.87it/s]
+READY process 125.79238993907347
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+GROUP process 0 4231 45.6 45.62 73.02
+GROUP process 1 3579 45.76 0.0 63.93
+GROUP process 2 2979 50.28 0.0 62.4
+GROUP process 3 3490 47.41 0.0 53.81
+GROUP process 4 4549 50.97 0.0 64.44
+GROUP process 5 2130 22.04 0.0 54.78
+GROUP process 6 4984 52.12 0.0 58.26
+GROUP process 7 3313 42.85 0.0 54.72
+COMMITTED process 639.5420880047604 {'correct': 44, 'mixed_groups': 8, 'empty_streak': 0, 'valid_tokens': 29255, 'positive_rate': 0.6875, 'collapse_rate': 0.0, 'q_sha256': 'bda540b15f0894220b506550ef6eb9a1c41172b2539182c0ce46affe37b76779'}

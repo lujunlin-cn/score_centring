@@ -13,6 +13,17 @@ from checkpoints import file_hash, read
 
 
 class InputChecks(unittest.TestCase):
+    def test_four_pipeline_stages(self):
+        from model_layout import inspect_layout
+        layout = inspect_layout('14B', 4)
+        shards = layout['shards']
+        self.assertEqual([part['tensors'] for part in shards], [100, 121, 121, 101])
+        self.assertEqual([part['fp32_bytes'] // 4 for part in shards],
+                         [3750719744, 3633431296, 3633431296, 3750724864])
+        self.assertEqual([part['first'] for part in shards[1:]],
+                         [f'model.layers.{i}.self_attn.q_proj.weight' for i in (9, 20, 31)])
+        self.assertEqual(shards[-1]['last'], 'lm_head.weight')
+
     def test_meta_layout(self):
         from model_layout import inspect_layout
         for model, ranks, tensors in [('1.7B', 1, 310), ('14B', 6, 443), ('14B', 8, 443)]:

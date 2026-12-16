@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" width="900" height="510" font-family="Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="22" y="33" text-anchor="start" fill="#1b3445" font-size="21">A32 paired effects</text>
+<text x="22" y="57" text-anchor="start" fill="#466776" font-size="14">F minus U, scaled by M(U). Marginal intervals 97.5% for d and g, 95% for r.</text>
+<path stroke="#dce5e8" d="M240.0 74 V472"/>
+<text x="240.0" y="496" text-anchor="middle" fill="#1b3445" font-size="12">-0.087713</text>
+<path stroke="#dce5e8" d="M365.0 74 V472"/>
+<text x="365.0" y="496" text-anchor="middle" fill="#1b3445" font-size="12">-0.029916</text>
+<path stroke="#dce5e8" d="M490.0 74 V472"/>
+<text x="490.0" y="496" text-anchor="middle" fill="#1b3445" font-size="12">0.027882</text>
+<path stroke="#dce5e8" d="M615.0 74 V472"/>
+<text x="615.0" y="496" text-anchor="middle" fill="#1b3445" font-size="12">0.085679</text>
+<path stroke="#dce5e8" d="M740.0 74 V472"/>
+<text x="740.0" y="496" text-anchor="middle" fill="#1b3445" font-size="12">0.14348</text>
+<path stroke="#354d60" d="M429.6994737634649 74 V472"/>
+<text x="22" y="95" text-anchor="start" fill="#1b3445" font-size="14">d   2026121401</text>
+<text x="860" y="95" text-anchor="end" fill="#1b3445" font-size="14">0.0023135</text>
+<path stroke="#117565" stroke-width="3" d="M311.24099047073054 90 H538.4026192947656"/>
+<circle cx="434.70298742014756" cy="90" r="5" fill="#117565"/>
+<text x="22" y="127" text-anchor="start" fill="#1b3445" font-size="14">d   2026121402</text>
+<text x="860" y="127" text-anchor="end" fill="#1b3445" font-size="14">0.064716</text>
+<path stroke="#117565" stroke-width="3" d="M441.04445876078074 122 H679.5886668777313"/>
+<circle cx="569.6634202782699" cy="122" r="5" fill="#117565"/>
+<text x="22" y="159" text-anchor="start" fill="#1b3445" font-size="14">d   2026121403</text>
+<text x="860" y="159" text-anchor="end" fill="#1b3445" font-size="14">0.047282</text>
+<path stroke="#117565" stroke-width="3" d="M451.8702014432283 154 H609.7266526622002"/>
+<circle cx="531.9567459783609" cy="154" r="5" fill="#117565"/>
+<text x="22" y="191" text-anchor="start" fill="#1b3445" font-size="14">d   Pooled</text>
+<text x="860" y="191" text-anchor="end" fill="#1b3445" font-size="14">0.032732</text>
+<path stroke="#117565" stroke-width="3" d="M429.94105985347994 186 H563.6473200225091"/>
+<circle cx="500.4896546317507" cy="186" r="5" fill="#117565"/>
+<text x="22" y="223" text-anchor="start" fill="#1b3445" font-size="14">g   2026121401</text>
+<text x="860" y="223" text-anchor="end" fill="#1b3445" font-size="14">-0.0055454</text>
+<path stroke="#b54824" stroke-width="3" d="M270.70175438596493 218 H538.2371109502556"/>
+<circle cx="417.7062408217006" cy="218" r="5" fill="#b54824"/>
+<text x="22" y="255" text-anchor="start" fill="#1b3445" font-size="14">g   2026121402</text>
+<text x="860" y="255" text-anchor="end" fill="#1b3445" font-size="14">0.074675</text>
+<path stroke="#117565" stroke-width="3" d="M455.3808500613196 250 H709.2982456140351"/>
+<circle cx="591.2012879596441" cy="250" r="5" fill="#117565"/>
+<text x="22" y="287" text-anchor="start" fill="#1b3445" font-size="14">g   2026121403</text>
+<text x="860" y="287" text-anchor="end" fill="#1b3445" font-size="14">0.051636</text>
+<path stroke="#117565" stroke-width="3" d="M460.5238217425426 282 H621.4402314703749"/>
+<circle cx="541.3735584056361" cy="282" r="5" fill="#117565"/>
+<text x="22" y="319" text-anchor="start" fill="#1b3445" font-size="14">g   Pooled</text>
+<text x="860" y="319" text-anchor="end" fill="#1b3445" font-size="14">0.033382</text>
+<path stroke="#117565" stroke-width="3" d="M422.6890039235075 314 H572.4750454799149"/>
+<circle cx="501.89645042453" cy="314" r="5" fill="#117565"/>
+<text x="22" y="351" text-anchor="start" fill="#1b3445" font-size="14">r   2026121401</text>
+<text x="860" y="351" text-anchor="end" fill="#1b3445" font-size="14">-0.0078589</text>
+<path stroke="#b54824" stroke-width="3" d="M370.57738340074775 346 H456.30863365692153"/>
+<circle cx="412.70272716501785" cy="346" r="5" fill="#b54824"/>
+<text x="22" y="383" text-anchor="start" fill="#1b3445" font-size="14">r   2026121402</text>
+<text x="860" y="383" text-anchor="end" fill="#1b3445" font-size="14">0.0099586</text>
+<path stroke="#117565" stroke-width="3" d="M427.5034882060827 378 H478.75933315761995"/>
+<circle cx="451.2373414448391" cy="378" r="5" fill="#117565"/>
+<text x="22" y="415" text-anchor="start" fill="#1b3445" font-size="14">r   2026121403</text>
+<text x="860" y="415" text-anchor="end" fill="#1b3445" font-size="14">0.0043541</text>
+<path stroke="#117565" stroke-width="3" d="M408.6582620988562 410 H469.1968203947708"/>
+<circle cx="439.1162861907401" cy="410" r="5" fill="#117565"/>
+<text x="22" y="447" text-anchor="start" fill="#1b3445" font-size="14">r   Pooled</text>
+<text x="860" y="447" text-anchor="end" fill="#1b3445" font-size="14">0.00065047</text>
+<path stroke="#117565" stroke-width="3" d="M408.9519223740359 442 H453.03386565754505"/>
+<circle cx="431.1062695562441" cy="442" r="5" fill="#117565"/>
+</svg>

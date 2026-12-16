@@ -4,7 +4,9 @@
 
 ## 当前状态
 
-- EXP-002 v1.1 单机六卡 Qwen3-0.6B 末轮预实验已完成代码审查和部署。三种子各 32 步的正式派发待研究者指令，任务容器先做资格测试与盲态计时。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [六卡修订](experiments/EXP-002/v1.1/six_card_amendment.md) · [审查](experiments/EXP-002/v1.1/implementation_audit.md) · [真机验收](experiments/EXP-002/v1.1/engineering/report.md)
+- EXP-002 v1.1 的 Qwen3-0.6B 扩展档 RUN-002 已于 2026-12-16 完成三种子各 32 步训练和 192 道留出题诊断。H3 反转 0/3，H4 相对均匀留一改善 0/3。独立结果审查与研究者决策待办。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [运行报告](experiments/EXP-002/v1.1/runs/RUN-002/report.md) · [复核和规模决策](experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md)
+
+- 1.7B 单机六卡工程题已验证全参数双臂更新、断点重放和普通模式 Gram。正式实验待研究者批准。[验收报告](experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md)
 
 - EXP-002 v1.0 是本轮重排前的研究设计。拟用 Qwen3-0.6B 测量同题各条回答之间的梯度协方差，初步选择 1.7B 与 14B 的验证方向。尚未冻结和运行。[交互图与估时](experiments/EXP-002/v1.0/decision.html) · [预实验协议](experiments/EXP-002/v1.0/spec_v1_0.md) · [历史核对](experiments/EXP-002/v1.0/review/record_review.md) · [文献边界](literature_notes/pilot_evidence.md)
 

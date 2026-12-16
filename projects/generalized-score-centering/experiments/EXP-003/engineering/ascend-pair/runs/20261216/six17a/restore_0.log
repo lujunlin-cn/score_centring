@@ -1,0 +1,15 @@
+ENV {'host': 'dl-498b8f9679563a3282887d38768de58a-r0-b69192a5e3a0-0', 'torch': '2.10.0+cpu', 'npu': '2.10.0', 'visible': '0,1', 'seed': 2026121401, 'devices': ['Ascend910B2', 'Ascend910B2'], 'release': '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e', 'deterministic': True, 'process_thp_disabled': 1, 'script': '949d3fd58a020caf4d31d0fc8cc55f1ec5dfbe2a234390f57b05cb85fd28a794'}
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3734.35it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3643.98it/s]
+/usr/local/python3.12.13/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.5.4. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3791.92it/s]
+REPLAY 0 3db3de28e53e4d05d7e10bc62089135f0932705d311b3675ae2f1815438d1a0c
+REPLAY 1 785277cc76a959247e9cd54e058ed47e7e8a46e8f9b10a6f1e2c85273025e680
+REPLAY 2 bfce4a787839566218adb29bbb24bde9e585ee38b9b08fbcfae0d7c3d1dcea49
+REPLAY 3 4d4a9920cd02b5b502face7767d45e942e98fcbde94cd1f51a8f9481719638e7
+REPLAY 4 e9f299e641541ef27c61dc07cee0ad23357fc8402104c659c3b3eecdf4d40240
+REPLAY 5 827873424704e119bb0d56c395aa21c729d118f037fd044aa8f09d5e3b039f68
+REPLAY 6 efceb79a6e6daaf852e87cf5e6ca6acf92404ea187fe7cee81f0220978673b77
+REPLAY 7 de9bb05c75e6884de82abc2776d7a9b73fea472138e0d0d3439ce49ad51fa219
+RESTORED {'run': 'six17a-s0', 'load_s': 82.96561898197979, 'replay_s': 276.14578596223146, 'arms': 2, 'groups': 8, 'seal': '0916c1a9977edd631934ca2acb1cd6a9b43bd306f6072bfe638dd0416b741bcb'}

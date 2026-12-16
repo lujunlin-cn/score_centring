@@ -1,0 +1,43 @@
+{
+  "task": "TASK-039",
+  "pinned_model": "/root/work/filestorage/models/Qwen3-1.7B",
+  "pinned_files": 9,
+  "engineering_summaries": "verified",
+  "stages": {
+    "six17": {
+      "label": "six17a",
+      "compiled": 9,
+      "summary": "b57c56f2ba53aca844b6aed283db0349aff015bed243c2b407c740cae7ec0b93",
+      "manifest": "dbd0ca263c8c9b8b93922217a1dad2af7ce92cf3f94dc4adfa5392a64bc5d71d"
+    },
+    "gram_six17": {
+      "label": "gram17a",
+      "compiled": 13,
+      "summary": "5fbb365a68d78c3f9decf3eaaede39ac3ce2823852cc7a3790fb056cd946acd2",
+      "manifest": "98acd2f3d75334f13a4e64437a71763ce1cea76b43948fed788f443343db6dcb",
+      "detailed": false
+    }
+  },
+  "pending": {
+    "researcher_decisions": [
+      "research_question_and_primary_contrast",
+      "arms_and_sampler_policy",
+      "data_split_and_sample_size",
+      "seeds_and_updates",
+      "evaluation_and_statistics",
+      "success_and_stop_criteria",
+      "resource_budget"
+    ],
+    "formal_training": [
+      "approved_protocol",
+      "controller",
+      "restart_equivalence_receipt",
+      "implementation_audit",
+      "execution_freeze",
+      "platform_command",
+      "dispatch_approval"
+    ]
+  },
+  "formal_record": "pending",
+  "scope": "Local engineering summaries and source bindings where manifests are present"
+}

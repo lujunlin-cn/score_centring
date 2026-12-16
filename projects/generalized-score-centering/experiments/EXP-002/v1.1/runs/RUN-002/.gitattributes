@@ -1,0 +1,7 @@
+# Preserve the byte digests recorded by the remote publisher.
+*.json -text
+*.csv -text whitespace=cr-at-eol
+*.svg -text
+report.md -text
+logs/train_*.log -text
+verification/*.py text eol=lf

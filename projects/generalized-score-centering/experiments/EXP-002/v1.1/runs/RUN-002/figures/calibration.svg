@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 286" width="900" height="286" font-family="Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="22" y="33" text-anchor="start" fill="#1b3445" font-size="21">Calibrated proxy on held-out prompts</text>
+<text x="22" y="57" text-anchor="start" fill="#466776" font-size="14">Control minus P(H), scaled by M(U). Paired 95% intervals.</text>
+<path stroke="#dce5e8" d="M240.0 74 V248"/>
+<text x="240.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">-0.021496</text>
+<path stroke="#dce5e8" d="M365.0 74 V248"/>
+<text x="365.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">0.019227</text>
+<path stroke="#dce5e8" d="M490.0 74 V248"/>
+<text x="490.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">0.059949</text>
+<path stroke="#dce5e8" d="M615.0 74 V248"/>
+<text x="615.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">0.10067</text>
+<path stroke="#dce5e8" d="M740.0 74 V248"/>
+<text x="740.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">0.14139</text>
+<path stroke="#354d60" d="M305.98270718508275 74 V248"/>
+<text x="22" y="95" text-anchor="start" fill="#1b3445" font-size="14">gain_U</text>
+<text x="860" y="95" text-anchor="end" fill="#1b3445" font-size="14">0</text>
+<path stroke="#117565" stroke-width="3" d="M270.70175438596493 90 H313.72565915507226"/>
+<circle cx="305.98270718508275" cy="90" r="5" fill="#117565"/>
+<text x="22" y="127" text-anchor="start" fill="#1b3445" font-size="14">gain_P</text>
+<text x="860" y="127" text-anchor="end" fill="#1b3445" font-size="14">0.0858</text>
+<path stroke="#117565" stroke-width="3" d="M413.54843915843014 122 H709.2982456140351"/>
+<circle cx="569.3524151138317" cy="122" r="5" fill="#117565"/>
+<text x="22" y="159" text-anchor="start" fill="#1b3445" font-size="14">gain_P_D</text>
+<text x="860" y="159" text-anchor="end" fill="#1b3445" font-size="14">0</text>
+<path stroke="#117565" stroke-width="3" d="M290.9575989556012 154 H315.74029208436855"/>
+<circle cx="305.98270718508275" cy="154" r="5" fill="#117565"/>
+<text x="22" y="191" text-anchor="start" fill="#1b3445" font-size="14">gain_P_half</text>
+<text x="860" y="191" text-anchor="end" fill="#1b3445" font-size="14">0.016695</text>
+<path stroke="#117565" stroke-width="3" d="M277.1634170713971 186 H421.9252056097846"/>
+<circle cx="357.2294191179643" cy="186" r="5" fill="#117565"/>
+<text x="22" y="223" text-anchor="start" fill="#1b3445" font-size="14">gain_T</text>
+<text x="860" y="223" text-anchor="end" fill="#1b3445" font-size="14">0.081664</text>
+<path stroke="#117565" stroke-width="3" d="M426.85246868183526 218 H675.0180954872621"/>
+<circle cx="556.655215843329" cy="218" r="5" fill="#117565"/>
+</svg>

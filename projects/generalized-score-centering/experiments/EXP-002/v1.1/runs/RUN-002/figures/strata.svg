@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 286" width="900" height="286" font-family="Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="22" y="33" text-anchor="start" fill="#1b3445" font-size="21">Cross-response contribution</text>
+<text x="22" y="57" text-anchor="start" fill="#466776" font-size="14">F minus U in M - D, raw units. Each point includes its stratum frequency.</text>
+<path stroke="#dce5e8" d="M240.0 74 V248"/>
+<text x="240.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">-4326.6</text>
+<path stroke="#dce5e8" d="M365.0 74 V248"/>
+<text x="365.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">-1966</text>
+<path stroke="#dce5e8" d="M490.0 74 V248"/>
+<text x="490.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">394.68</text>
+<path stroke="#dce5e8" d="M615.0 74 V248"/>
+<text x="615.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">2755.3</text>
+<path stroke="#dce5e8" d="M740.0 74 V248"/>
+<text x="740.0" y="272" text-anchor="middle" fill="#1b3445" font-size="12">5116</text>
+<path stroke="#354d60" d="M469.1009077379024 74 V248"/>
+<text x="22" y="95" text-anchor="start" fill="#1b3445" font-size="14">0 correct, n=86</text>
+<text x="860" y="95" text-anchor="end" fill="#1b3445" font-size="14">0</text>
+<circle cx="469.1009077379024" cy="90" r="5" fill="#117565"/>
+<text x="22" y="127" text-anchor="start" fill="#1b3445" font-size="14">1 correct, n=50</text>
+<text x="860" y="127" text-anchor="end" fill="#1b3445" font-size="14">4536.2</text>
+<circle cx="709.2982456140351" cy="122" r="5" fill="#117565"/>
+<text x="22" y="159" text-anchor="start" fill="#1b3445" font-size="14">2-6 correct, n=56</text>
+<text x="860" y="159" text-anchor="end" fill="#1b3445" font-size="14">-3746.8</text>
+<circle cx="270.7017543859649" cy="154" r="5" fill="#b54824"/>
+<text x="22" y="191" text-anchor="start" fill="#1b3445" font-size="14">7 correct, n=0</text>
+<text x="860" y="191" text-anchor="end" fill="#1b3445" font-size="14">0</text>
+<circle cx="469.1009077379024" cy="186" r="5" fill="#117565"/>
+<text x="22" y="223" text-anchor="start" fill="#1b3445" font-size="14">8 correct, n=0</text>
+<text x="860" y="223" text-anchor="end" fill="#1b3445" font-size="14">0</text>
+<circle cx="469.1009077379024" cy="218" r="5" fill="#117565"/>
+</svg>
