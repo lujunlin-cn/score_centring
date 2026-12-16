@@ -19,6 +19,7 @@ FILES = {
     "support_witness": "support_witness",
     "center_budget": "center_budget",
     "direction_check": "direction_check",
+    "scale_check": "scale_check",
 }
 
 
