@@ -17,6 +17,7 @@ FILES = {
     'series': PROBE + ['paired_step.py'],
     'six17': PROBE + ['paired_step.py', 'host_pages.py'],
     'restart_six17': PROBE + ['paired_step.py', 'host_pages.py', 'six17.py', 'resume17.py'],
+    'rolling_six17': PROBE + ['paired_step.py', 'host_pages.py', 'six17.py', 'resume17.py'],
     'gram_six17': PROBE + ['six17.py', 'host_pages.py', 'gram_probe.py', 'gram_timing.py',
                            'frozen_blocks.py', 'host_gram.py'],
     'series17': PROBE + ['paired_step.py', 'resume17.py', 'check_series.py'],
@@ -62,9 +63,14 @@ def bundle(entry, label, *, small_pages=False):
     raw = json.dumps(files, sort_keys=True).encode()
     payload = base64.b64encode(zlib.compress(raw, 9)).decode()
     checksum = hashlib.sha256(raw).hexdigest()
+    deployment = f"release = Path('/root/work/hajimi2026/gsc-opt2-20261215/releases/{label}')"
+    if entry == 'rolling_six17':
+        # A platform retry can reuse the exact submission script, including its label.
+        deployment = ("import uuid\nrelease = Path('/root/work/hajimi2026/gsc-opt2-20261215/"
+                      f"rolling-releases/{label}') / uuid.uuid4().hex")
     return f"""from pathlib import Path
 import base64, hashlib, json, os, sys, zlib
-release = Path('/root/work/hajimi2026/gsc-opt2-20261215/releases/{label}')
+{deployment}
 raw = zlib.decompress(base64.b64decode({payload!r}))
 if hashlib.sha256(raw).hexdigest() != '{checksum}':
     raise ValueError('Changed source archive')

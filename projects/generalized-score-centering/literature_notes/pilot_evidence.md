@@ -14,6 +14,13 @@
 
 均匀留一是可检验的退化情形。令 $S$ 是均值已知为零的分数，$\mu=E[RS]$，$m=E\|S\|^2$。在固定题目下，均匀留一相对使用真实平均奖励的常数基线，多出 $[m\operatorname{Var}(R)+\|\mu\|^2]/[K(K-1)]$ 的方差。第一项来自基线估计误差，第二项来自相互依赖。合并后正好恢复 Han 与 Hu 公式 20。若不恢复这一特例，应退回数学审查。
 
+## RUN-002 后的补充核对
+
+2026-12-16，TASK-040。以下两项为结果出来后的近邻核查，供 GPT 与 Claude 独立审查创新边界。
+
+- Wu 与 Gagnon-Bartsch 在随机实验中将交叉协方差写成两项预测差的乘积，对共同保留的观测条件化，再对随机化取期望。删二构造已有先例。本项目还要说明向量分数、给定题目后的同分布假设和采样分布下的零均值如何使两个条件矩相同，才能得到平方范数。见附录 C 第 26–27 页式 59–62。[The LOOP Estimator，arXiv 1708.01229v1](../references/papers/wu_2017_loop.pdf)
+- 标准 PRESS 用全样本残差除以 $1-h_i$ 得到删一残差。令加权截距回归的设计列为 $\sqrt{F_i}$，响应为 $\sqrt{F_i}R_i$，则帽子矩阵的对角元恰为 $F_i/\sum_j F_j$。故留一残差的杠杆缩放可由已有公式直接导出。本项目的拟合项和缩放差来自对这一特例做代数展开。公式定位为 `OLSInfluence.resid_press`。[statsmodels 源码](https://www.statsmodels.org/stable/_modules/statsmodels/stats/outliers_influence.html#OLSInfluence.resid_press)
+
 ## 其余近邻的原文锚点
 
 | 原文和版本 | 位置 | 对本项目的限制 |

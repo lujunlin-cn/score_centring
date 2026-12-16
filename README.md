@@ -1,5 +1,9 @@
 # Generalized Score Centering
 
+2026 年 12 月 16 日，EXP-002 v1.1 的 Qwen3-0.6B 扩展档 RUN-002 已完成三个种子各 32 步的双臂训练。H3 反转和 H4 改善均为 0/3，当前结论为科学未决。1.7B 单机六卡工程题通过双臂更新、全参数 Gram 对照和恢复后第二步复核。正式扩模待独立审查与研究者决策。[0.6B 原始报告](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/report.md) · [研究决策备忘](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md) · [1.7B 工程报告](projects/generalized-score-centering/experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md)
+
+## 历史版本
+
 EXP-002 v0.6 为 `PARTIAL`。2026 年 12 月 14 日，双机联合恢复门禁通过。研究者暂停全量预实验，两个协调器均已退出。0.6B 三种子分别完成 3、4、4 步，共 11/384 个排程步、22 次臂更新、704 条唯一训练响应，完整条件 0/6。首个正式检查点在第 8 步。单机四卡待排期，EXP-003 等待完整统计与独立审查。原预算为预实验和调试 240 卡时、EXP-003 1,344 卡时，最多另加 200 卡时。[协议](projects/generalized-score-centering/experiments/EXP-002/v0.6/spec_v0_6.md) · [工程结论与四卡建议](projects/generalized-score-centering/experiments/EXP-002/v0.6/engineering/optimization_report_20261214.md) · [停机报告](projects/generalized-score-centering/experiments/EXP-002/v0.6/report.md) · [运行清单](projects/generalized-score-centering/experiments/EXP-002/v0.6/run_manifest.json) · [原资源预算](projects/generalized-score-centering/experiments/EXP-003/compute_budget.md)
 
 EXP-002 v0.5 在 8 张 910B2 上完成 2,048 条响应的筛选和 1,000 次题组 Bootstrap。Qwen3-0.6B 在 A、C 两个裸表达式条件各为 0/256，触发联合停止。D 为唯一达到双模型筛选数值门槛的配置。独立确认待执行，正式训练 0/6，状态为 `BLOCKED`。[实验报告](projects/generalized-score-centering/experiments/EXP-002/v0.5/report.md) · [独立审查](projects/generalized-score-centering/experiments/EXP-002/v0.5/result_audit.md)

@@ -52,5 +52,11 @@
     "path": "papers/marek_2026_score_centering.pdf",
     "sha256": "73173515a8f1244e7c20b5ffc2a47270b1e0fe31c099b075d35460af58b64019",
     "pages": 16
+  },
+  {
+    "arxiv": "1708.01229v1",
+    "path": "papers/wu_2017_loop.pdf",
+    "sha256": "01c199e28aecffb8e101b46e248988ec46143ba1cf9175963087ce9b54bcd71a",
+    "pages": 32
   }
 ]
