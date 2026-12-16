@@ -1,0 +1,1661 @@
+{
+  "protocol": "EXP-002/v1.2",
+  "protocol_commit": "d6de15584924a181fb001d13275bf0e1dd4ac1de",
+  "protocol_freeze_sha256": "bac0ccfa2d61af2bb9167e3ea083fea450330d8415ffc64079ae0d41291fcfff",
+  "dataset_sha256": "1b791b01354a46555606d80691b75d6fc96fa0b3d009c9b4623268d73db740c0",
+  "archive_index_sha256": "73fceb04e9d20c7759847962381cbe6f8d4792adb3506c0b86dc5bafbb347508",
+  "sources": {
+    "test": {
+      "count": 1000,
+      "sha256": "32cc59dcc0a66e0d77150c2ba6462276ce64c1f9445a3610b62bbed082c60e31"
+    },
+    "smoke": {
+      "count": 1,
+      "sha256": "89abaa2500fd3ad088b41af183afda9547348cb6ef3dd1842c573437627f2fd2"
+    }
+  },
+  "questions": {
+    "smoke": {
+      "0": {
+        "source_index": 8853,
+        "numbers": [
+          65,
+          19,
+          60,
+          77
+        ],
+        "target": 221,
+        "semantic_id": "c298e763907d74b338ff2052e76187485454529a6274454c3971f7d9f3283296",
+        "proof": "(77 + 65) + (60 + 19)",
+        "reference": "(77 + 65) + (60 + 19)"
+      }
+    },
+    "test": {
+      "416": {
+        "source_index": 2826,
+        "numbers": [
+          34,
+          11,
+          19,
+          34
+        ],
+        "target": 209,
+        "semantic_id": "9ff0d49dcb8832e9b927cdd4e3d4ee90d9c4ff7564a6b27c54c6b7388f701226",
+        "proof": "(34 + (11 * 19)) - 34",
+        "reference": "(34 + (11 * 19)) - 34"
+      },
+      "417": {
+        "source_index": 8486,
+        "numbers": [
+          17,
+          5,
+          99,
+          31
+        ],
+        "target": 543,
+        "semantic_id": "0577b2d13fc9e3ff3ae0cc70035e1005473b8b5ca23d045b1bd1ba89955bcb45",
+        "proof": "(17 + 31) + (5 * 99)",
+        "reference": "(17 + 31) + (5 * 99)"
+      },
+      "418": {
+        "source_index": 11712,
+        "numbers": [
+          11,
+          76,
+          49,
+          11
+        ],
+        "target": 125,
+        "semantic_id": "fbb5d35211ee868b4122ee92d04b90a6921e2165e591208d71ca5a8ee45bd538",
+        "proof": "((49 / 11) * 11) + 76",
+        "reference": "((49 / 11) * 11) + 76"
+      },
+      "419": {
+        "source_index": 357,
+        "numbers": [
+          32,
+          93,
+          61,
+          99
+        ],
+        "target": 131,
+        "semantic_id": "aba6f391fac0bec766c4731018fbc850ec22f2eb702e104becfdcbb9df079412",
+        "proof": "((99 - 93) * 32) - 61",
+        "reference": "((99 - 93) * 32) - 61"
+      },
+      "420": {
+        "source_index": 15048,
+        "numbers": [
+          83,
+          83,
+          78,
+          61
+        ],
+        "target": 17,
+        "semantic_id": "466028792b3006bde49cc5e30ff828e0797221e5901e25a1864ba3d18a33ead5",
+        "proof": "(78 - 61) + (83 - 83)",
+        "reference": "(78 - 61) + (83 - 83)"
+      },
+      "421": {
+        "source_index": 16964,
+        "numbers": [
+          44,
+          23,
+          53,
+          60
+        ],
+        "target": 22,
+        "semantic_id": "1324d818e629c57b357a5464a1911196000a3e787bcf1a9ea8df47ad6f2efd1e",
+        "proof": "((53 - 23) * 44) / 60",
+        "reference": "((53 - 23) * 44) / 60"
+      },
+      "422": {
+        "source_index": 1696,
+        "numbers": [
+          50,
+          95,
+          95,
+          19
+        ],
+        "target": 259,
+        "semantic_id": "c8eedd69956bd4689d663eba9745cab6f170727597e8a00df0db81191e717064",
+        "proof": "50 + (95 + (95 + 19))",
+        "reference": "50 + (95 + (95 + 19))"
+      },
+      "423": {
+        "source_index": 19693,
+        "numbers": [
+          33,
+          8,
+          38,
+          78
+        ],
+        "target": 695,
+        "semantic_id": "d362371c92a0cad07fd5300c78c418f41a2f4346d19cb7634c3a01d62a00b890",
+        "proof": "38 + (33 + (8 * 78))",
+        "reference": "38 + (33 + (8 * 78))"
+      },
+      "424": {
+        "source_index": 4490,
+        "numbers": [
+          73,
+          64,
+          12,
+          11
+        ],
+        "target": 14,
+        "semantic_id": "816ad6aa7e58ebaf9052b7153554bc7f9b8fc8ab881a6237f750627a5e54ecbd",
+        "proof": "((12 + 11) + 64) - 73",
+        "reference": "((12 + 11) + 64) - 73"
+      },
+      "425": {
+        "source_index": 3799,
+        "numbers": [
+          34,
+          19,
+          87,
+          91
+        ],
+        "target": 163,
+        "semantic_id": "716e0198d49294d6779520b7ddd9b0428bb40dc042c9322745e65c894b42a12b",
+        "proof": "19 - ((34 - 87) - 91)",
+        "reference": "19 - ((34 - 87) - 91)"
+      },
+      "426": {
+        "source_index": 19374,
+        "numbers": [
+          51,
+          35,
+          16,
+          28
+        ],
+        "target": 879,
+        "semantic_id": "e16d423506336300c8cb46a3200205689641f53c569761b8f328c696bce33f87",
+        "proof": "(16 * 51) + (28 + 35)",
+        "reference": "(16 * 51) + (28 + 35)"
+      },
+      "427": {
+        "source_index": 13400,
+        "numbers": [
+          15,
+          95,
+          51,
+          67
+        ],
+        "target": 64,
+        "semantic_id": "637cf3de5f217d467c98c2a96480c95ec18db71bce39523443815553bcef455d",
+        "proof": "(95 - (67 + 15)) + 51",
+        "reference": "(95 - (67 + 15)) + 51"
+      },
+      "428": {
+        "source_index": 5615,
+        "numbers": [
+          61,
+          30,
+          69,
+          25
+        ],
+        "target": 63,
+        "semantic_id": "60c91d2c85c2a2179f298046958b2ab6f37a4d48a5f2c0d705ff91faf5189ff8",
+        "proof": "69 + ((25 + 30) - 61)",
+        "reference": "69 + ((25 + 30) - 61)"
+      },
+      "429": {
+        "source_index": 11236,
+        "numbers": [
+          12,
+          36,
+          35,
+          96
+        ],
+        "target": 155,
+        "semantic_id": "7dc584354e4e40513b24ae35ce12ae301525e5e2f2972a758447f5e5d698363f",
+        "proof": "(36 - (12 - 35)) + 96",
+        "reference": "(36 - (12 - 35)) + 96"
+      },
+      "430": {
+        "source_index": 18309,
+        "numbers": [
+          40,
+          60,
+          92,
+          93
+        ],
+        "target": 285,
+        "semantic_id": "97bc7b3157653a817d6fe2ddda1cebb683e17e11ebb6bcc65fabeab206528a1c",
+        "proof": "92 + (93 + (60 + 40))",
+        "reference": "92 + (93 + (60 + 40))"
+      },
+      "431": {
+        "source_index": 5353,
+        "numbers": [
+          34,
+          100,
+          78,
+          95
+        ],
+        "target": 307,
+        "semantic_id": "690138af2eff708694918413a702ae227115bcf7395f35fd62ff18bfdf2fe3b4",
+        "proof": "((100 + 95) + 34) + 78",
+        "reference": "((100 + 95) + 34) + 78"
+      },
+      "432": {
+        "source_index": 10811,
+        "numbers": [
+          60,
+          84,
+          5,
+          40
+        ],
+        "target": 189,
+        "semantic_id": "7bfcd970882e3d8972f1d2b9c499d3882cd7c10b89ae9543a3e32ec2f5f4bd9d",
+        "proof": "84 + ((40 + 5) + 60)",
+        "reference": "84 + ((40 + 5) + 60)"
+      },
+      "433": {
+        "source_index": 4889,
+        "numbers": [
+          57,
+          76,
+          48,
+          1
+        ],
+        "target": 68,
+        "semantic_id": "b7d16058ed5587b388d4fe19764399fd43235ea6e7fef91556d0a86842a21e4c",
+        "proof": "48 - (57 - (76 + 1))",
+        "reference": "48 - (57 - (76 + 1))"
+      },
+      "434": {
+        "source_index": 1073,
+        "numbers": [
+          86,
+          32,
+          44,
+          69
+        ],
+        "target": 143,
+        "semantic_id": "54926f368b3bb073d33e408117e7d7a8cc2e9147a3cb12c9cfb00a01f615fb4f",
+        "proof": "(69 + (86 + 32)) - 44",
+        "reference": "(69 + (86 + 32)) - 44"
+      },
+      "435": {
+        "source_index": 5098,
+        "numbers": [
+          68,
+          19,
+          74,
+          82
+        ],
+        "target": 95,
+        "semantic_id": "382e22d17dac46ef63a1385bc5ed0e82372cd96041c2e5c0bc79db0c28ead5d1",
+        "proof": "(82 - (74 - 68)) + 19",
+        "reference": "(82 - (74 - 68)) + 19"
+      },
+      "436": {
+        "source_index": 8240,
+        "numbers": [
+          56,
+          7,
+          1,
+          95
+        ],
+        "target": 102,
+        "semantic_id": "e87b58b17ad888b9256aa8b9360b8c88b7b2ee02526f4c87a870d9f1b0c24fdf",
+        "proof": "(56 / 7) - (1 - 95)",
+        "reference": "(56 / 7) - (1 - 95)"
+      },
+      "437": {
+        "source_index": 4663,
+        "numbers": [
+          59,
+          18,
+          54,
+          63
+        ],
+        "target": 194,
+        "semantic_id": "67417395bc3ccb1b8d33c142f5518499ee3e3eecb62505250bf56c2244e02b4c",
+        "proof": "63 + ((54 + 59) + 18)",
+        "reference": "63 + ((54 + 59) + 18)"
+      },
+      "438": {
+        "source_index": 11223,
+        "numbers": [
+          12,
+          84,
+          32,
+          87
+        ],
+        "target": 953,
+        "semantic_id": "15eb1df64924748b0bbf06fe19f2bf4e838e8046c1842293bf7b82237334d321",
+        "proof": "32 + ((12 * 84) - 87)",
+        "reference": "32 + ((12 * 84) - 87)"
+      },
+      "439": {
+        "source_index": 18287,
+        "numbers": [
+          84,
+          68,
+          69,
+          42
+        ],
+        "target": 127,
+        "semantic_id": "6ee8c6caa6ef265892febcdb43c7eecb030b899c8830f136d7a8c4618a34bcb5",
+        "proof": "((42 + 84) - 68) + 69",
+        "reference": "((42 + 84) - 68) + 69"
+      },
+      "448": {
+        "source_index": 12243,
+        "numbers": [
+          90,
+          44,
+          61,
+          67
+        ],
+        "target": 6,
+        "semantic_id": "3d239cd3a890bbdc365dab84b49422f2027ee45aa5917fec1e41c4bd2966fe22",
+        "proof": "((44 - 67) + 90) - 61",
+        "reference": "((44 - 67) + 90) - 61"
+      },
+      "449": {
+        "source_index": 16970,
+        "numbers": [
+          37,
+          78,
+          94,
+          17
+        ],
+        "target": 38,
+        "semantic_id": "a6e09afb02f2dfd9be6a0850feb5375e49e1a13db5b96072ad8168befa05a7aa",
+        "proof": "37 + (78 - (94 - 17))",
+        "reference": "37 + (78 - (94 - 17))"
+      },
+      "450": {
+        "source_index": 11579,
+        "numbers": [
+          24,
+          67,
+          65,
+          99
+        ],
+        "target": 87,
+        "semantic_id": "6822669f9e90fc51d7d89b57e20208dca4d93c9b884ab27cc04253a2539d15ba",
+        "proof": "(24 / (65 - 67)) + 99",
+        "reference": "(24 / (65 - 67)) + 99"
+      },
+      "451": {
+        "source_index": 3678,
+        "numbers": [
+          68,
+          45,
+          95,
+          69
+        ],
+        "target": 277,
+        "semantic_id": "d34940855791b21ffc6d58923c49a1c6281d49cf7c35d19eea7e33ff39792bd7",
+        "proof": "(45 + (95 + 69)) + 68",
+        "reference": "(45 + (95 + 69)) + 68"
+      },
+      "452": {
+        "source_index": 6341,
+        "numbers": [
+          75,
+          8,
+          26,
+          34
+        ],
+        "target": 373,
+        "semantic_id": "ba5cd86a7fb4afb2cd5b05ed744db3813723c38651a1213073c79bc48c54812e",
+        "proof": "(75 + 26) + (34 * 8)",
+        "reference": "(75 + 26) + (34 * 8)"
+      },
+      "453": {
+        "source_index": 6286,
+        "numbers": [
+          85,
+          21,
+          65,
+          21
+        ],
+        "target": 108,
+        "semantic_id": "88b3bf3ec10184cd3c64aaee9a2a250bfa32d9f0d25bf4f9a83717a6d3bf4f30",
+        "proof": "(65 - 21) + (85 - 21)",
+        "reference": "(65 - 21) + (85 - 21)"
+      },
+      "454": {
+        "source_index": 18097,
+        "numbers": [
+          39,
+          99,
+          40,
+          8
+        ],
+        "target": 92,
+        "semantic_id": "088ec5c5b2653e7e8e0e77b54b9ab4e4766d23a865cfc18e33f4518055762b78",
+        "proof": "40 - (8 - (99 - 39))",
+        "reference": "40 - (8 - (99 - 39))"
+      },
+      "455": {
+        "source_index": 11571,
+        "numbers": [
+          54,
+          68,
+          99,
+          76
+        ],
+        "target": 37,
+        "semantic_id": "7a7e34245b22c3cd23859c8e65f2414262b0d5e6fc344bc9f58815db85f49b57",
+        "proof": "68 + ((99 - 76) - 54)",
+        "reference": "68 + ((99 - 76) - 54)"
+      },
+      "456": {
+        "source_index": 19884,
+        "numbers": [
+          91,
+          95,
+          35,
+          76
+        ],
+        "target": 45,
+        "semantic_id": "73bc853df3c870637a0bfd72b78a397f443d5708d4aa653bf8be94ab16656cfa",
+        "proof": "((95 - 35) + 76) - 91",
+        "reference": "((95 - 35) + 76) - 91"
+      },
+      "457": {
+        "source_index": 17274,
+        "numbers": [
+          69,
+          90,
+          38,
+          41
+        ],
+        "target": 18,
+        "semantic_id": "025cf2a56fdd03c6d70719b8477aded07091c9f703ed9a8a75f783770fe97a6f",
+        "proof": "((38 - 41) + 90) - 69",
+        "reference": "((38 - 41) + 90) - 69"
+      },
+      "458": {
+        "source_index": 8029,
+        "numbers": [
+          56,
+          62,
+          31,
+          1
+        ],
+        "target": 87,
+        "semantic_id": "305b1fba68710ce035a25ecc4d2f334e2774928868061e17e5e688f437daa576",
+        "proof": "(1 * 56) + (62 - 31)",
+        "reference": "(1 * 56) + (62 - 31)"
+      },
+      "459": {
+        "source_index": 14260,
+        "numbers": [
+          28,
+          77,
+          14,
+          53
+        ],
+        "target": 56,
+        "semantic_id": "3f9288b36622f840a17ae860274365db25b905a6c07c11b663f10a760c75d28a",
+        "proof": "((28 + 53) - 77) * 14",
+        "reference": "((28 + 53) - 77) * 14"
+      },
+      "460": {
+        "source_index": 17088,
+        "numbers": [
+          50,
+          38,
+          67,
+          51
+        ],
+        "target": 206,
+        "semantic_id": "891664a36c638fc64ded6132e207ab920bb7ca902cfe0c0494d64b4cc7fd173d",
+        "proof": "(50 + 67) + (38 + 51)",
+        "reference": "(50 + 67) + (38 + 51)"
+      },
+      "461": {
+        "source_index": 12135,
+        "numbers": [
+          42,
+          75,
+          90,
+          60
+        ],
+        "target": 63,
+        "semantic_id": "2f75b6d703fcd095dd3cd3b6441718eacf2144cf111e6028b1cb5308017e2a17",
+        "proof": "((90 - 60) + 75) - 42",
+        "reference": "((90 - 60) + 75) - 42"
+      },
+      "462": {
+        "source_index": 1975,
+        "numbers": [
+          88,
+          3,
+          69,
+          59
+        ],
+        "target": 412,
+        "semantic_id": "57a81c495c839334884bd07e5336445d50e5a312f53f27d0ea656923b7e42b26",
+        "proof": "((69 + 88) * 3) - 59",
+        "reference": "((69 + 88) * 3) - 59"
+      },
+      "463": {
+        "source_index": 17341,
+        "numbers": [
+          47,
+          7,
+          9,
+          12
+        ],
+        "target": 658,
+        "semantic_id": "2714e7704e66d7659bf3df4e3d9bf7acb0f69738a4a340adc6ed5de6e2345df3",
+        "proof": "47 * (12 + (9 - 7))",
+        "reference": "47 * (12 + (9 - 7))"
+      },
+      "464": {
+        "source_index": 2872,
+        "numbers": [
+          87,
+          80,
+          28,
+          95
+        ],
+        "target": 380,
+        "semantic_id": "a5835f57be43fbe06bb5c9e209f4fa5960cb2855588c0717762af17ec3962976",
+        "proof": "95 / ((87 - 80) / 28)",
+        "reference": "95 / ((87 - 80) / 28)"
+      },
+      "465": {
+        "source_index": 1262,
+        "numbers": [
+          33,
+          45,
+          37,
+          33
+        ],
+        "target": 81,
+        "semantic_id": "75ea4cc9c78c5b7d4663f922908ff687703fca3bbc104e464137bd24ff630782",
+        "proof": "(37 - (33 / 33)) + 45",
+        "reference": "(37 - (33 / 33)) + 45"
+      },
+      "466": {
+        "source_index": 13721,
+        "numbers": [
+          34,
+          32,
+          95,
+          5
+        ],
+        "target": 166,
+        "semantic_id": "06df041b232604625df9a7b70ece0148c48e21bef9a9a8f9175fcf1f7cc5de99",
+        "proof": "32 + (5 + (95 + 34))",
+        "reference": "32 + (5 + (95 + 34))"
+      },
+      "467": {
+        "source_index": 4243,
+        "numbers": [
+          32,
+          16,
+          60,
+          25
+        ],
+        "target": 69,
+        "semantic_id": "ffb6692970bf25f22a1ebcc9cd50c074b7dea62143e6cfb96109ad8765c6957f",
+        "proof": "60 - (32 - (16 + 25))",
+        "reference": "60 - (32 - (16 + 25))"
+      },
+      "468": {
+        "source_index": 14286,
+        "numbers": [
+          55,
+          95,
+          84,
+          88
+        ],
+        "target": 212,
+        "semantic_id": "45dcce4f25edd28613fbee9ee86020464042e6e191d8fe30b9bbde915160f3c5",
+        "proof": "(95 + 84) - (55 - 88)",
+        "reference": "(95 + 84) - (55 - 88)"
+      },
+      "469": {
+        "source_index": 9052,
+        "numbers": [
+          52,
+          38,
+          44,
+          13
+        ],
+        "target": 682,
+        "semantic_id": "3fe96089c03df7af99444697f8153a0110a0034cb7317f8c6754143a3ad08771",
+        "proof": "44 - (38 - (52 * 13))",
+        "reference": "44 - (38 - (52 * 13))"
+      },
+      "470": {
+        "source_index": 3793,
+        "numbers": [
+          83,
+          45,
+          95,
+          12
+        ],
+        "target": 211,
+        "semantic_id": "9f536b456a450ef92a47ef06da3e651c6a24cb2e0fa837bbd599ff9d22c30c4c",
+        "proof": "(45 + 83) - (12 - 95)",
+        "reference": "(45 + 83) - (12 - 95)"
+      },
+      "471": {
+        "source_index": 10803,
+        "numbers": [
+          7,
+          73,
+          72,
+          84
+        ],
+        "target": 493,
+        "semantic_id": "0d4405753b02ad4012c5905836e6ac33c1bcc71aa885af7a50443f4b36a6b6da",
+        "proof": "(73 - 84) + (7 * 72)",
+        "reference": "(73 - 84) + (7 * 72)"
+      },
+      "472": {
+        "source_index": 2677,
+        "numbers": [
+          29,
+          3,
+          62,
+          26
+        ],
+        "target": 177,
+        "semantic_id": "a4a9d7c1f6d5fa73ef59de7d671537d23889b0b0a64ccabb74d5cd5e67b649bd",
+        "proof": "(29 - 26) * (62 - 3)",
+        "reference": "(29 - 26) * (62 - 3)"
+      },
+      "473": {
+        "source_index": 5878,
+        "numbers": [
+          86,
+          40,
+          67,
+          80
+        ],
+        "target": 193,
+        "semantic_id": "34ed02444f1e690c022693127f97682b710b8017279456f2638337181a968240",
+        "proof": "(80 + 67) - (40 - 86)",
+        "reference": "(80 + 67) - (40 - 86)"
+      },
+      "474": {
+        "source_index": 16415,
+        "numbers": [
+          60,
+          22,
+          18,
+          34
+        ],
+        "target": 51,
+        "semantic_id": "697cbe1238435a0d93b3b796319db2a214deef4369d8eada7b23f909897eec3e",
+        "proof": "(60 * 34) / (22 + 18)",
+        "reference": "(60 * 34) / (22 + 18)"
+      },
+      "475": {
+        "source_index": 13222,
+        "numbers": [
+          50,
+          33,
+          84,
+          93
+        ],
+        "target": 260,
+        "semantic_id": "30bbdb83b365be0d6d238904e0f55633248cfb8de45f8f4add41c32b904a7b81",
+        "proof": "33 + (50 + (93 + 84))",
+        "reference": "33 + (50 + (93 + 84))"
+      },
+      "476": {
+        "source_index": 7104,
+        "numbers": [
+          2,
+          20,
+          51,
+          69
+        ],
+        "target": 56,
+        "semantic_id": "aa07d517da1afc3f6a5e8a0e46fe81c3b57ed27d8eb9a2f68ffd29e300eb7b97",
+        "proof": "20 - (2 * (51 - 69))",
+        "reference": "20 - (2 * (51 - 69))"
+      },
+      "477": {
+        "source_index": 8137,
+        "numbers": [
+          45,
+          32,
+          21,
+          66
+        ],
+        "target": 74,
+        "semantic_id": "4049a4e708c40681aa4fe1ce1f965e54246f31c0ba36c9c683a634529c0a38fd",
+        "proof": "32 + ((21 - 45) + 66)",
+        "reference": "32 + ((21 - 45) + 66)"
+      },
+      "478": {
+        "source_index": 577,
+        "numbers": [
+          16,
+          20,
+          18,
+          12
+        ],
+        "target": 30,
+        "semantic_id": "80eac837289e1418bf839492ab11153b22a7d6c1855e087f169162337aed7f55",
+        "proof": "(20 + 16) - (18 - 12)",
+        "reference": "(20 + 16) - (18 - 12)"
+      },
+      "479": {
+        "source_index": 663,
+        "numbers": [
+          78,
+          75,
+          13,
+          95
+        ],
+        "target": 235,
+        "semantic_id": "d7c3aa6cd8f83dae3a306c3118ee0f41eba21b3230a9917d5c49f0d5d6470b99",
+        "proof": "((78 - 13) + 95) + 75",
+        "reference": "((78 - 13) + 95) + 75"
+      },
+      "480": {
+        "source_index": 9242,
+        "numbers": [
+          61,
+          69,
+          35,
+          67
+        ],
+        "target": 162,
+        "semantic_id": "b212189d7d725f79479b1b104c24f2a8bbcbbd4698d8dd5b937faa8260f7f5d0",
+        "proof": "(67 + 61) + (69 - 35)",
+        "reference": "(67 + 61) + (69 - 35)"
+      },
+      "481": {
+        "source_index": 6527,
+        "numbers": [
+          43,
+          77,
+          54,
+          25
+        ],
+        "target": 199,
+        "semantic_id": "6f94ef13a446efc50d4438f7ec93c6e09287f2d2650e33f33c5ef1541793a7db",
+        "proof": "(54 + 77) + (43 + 25)",
+        "reference": "(54 + 77) + (43 + 25)"
+      },
+      "482": {
+        "source_index": 11013,
+        "numbers": [
+          15,
+          79,
+          47,
+          67
+        ],
+        "target": 178,
+        "semantic_id": "95f1ff297ed5e75b2d18b480095c3b94ed3e9af084b0c2345e881d4397c28e97",
+        "proof": "(47 + 79) + (67 - 15)",
+        "reference": "(47 + 79) + (67 - 15)"
+      },
+      "483": {
+        "source_index": 2935,
+        "numbers": [
+          4,
+          94,
+          23,
+          44
+        ],
+        "target": 77,
+        "semantic_id": "920438be1aa83f5d0ed5c38d00a651ddeb900fabd652d30b3138f48a9260ae2c",
+        "proof": "23 - (44 - (4 + 94))",
+        "reference": "23 - (44 - (4 + 94))"
+      },
+      "484": {
+        "source_index": 17282,
+        "numbers": [
+          4,
+          90,
+          37,
+          13
+        ],
+        "target": 741,
+        "semantic_id": "56b8bac8fb8f680ff610e3a090c05aa0c25a9ea53332627233f837b4c54b8225",
+        "proof": "((90 - 37) + 4) * 13",
+        "reference": "((90 - 37) + 4) * 13"
+      },
+      "485": {
+        "source_index": 14946,
+        "numbers": [
+          75,
+          98,
+          7,
+          11
+        ],
+        "target": 622,
+        "semantic_id": "0202287bb9f85e1545ff433f684d44c1c12db9189a8014d0ac1a5e7d3f6dc983",
+        "proof": "(98 * 7) + (11 - 75)",
+        "reference": "(98 * 7) + (11 - 75)"
+      },
+      "486": {
+        "source_index": 18816,
+        "numbers": [
+          72,
+          71,
+          64,
+          85
+        ],
+        "target": 751,
+        "semantic_id": "4c1e5d7ee124d29d6204fcd699cfd60016717a93f652dcbeb330ea360ec9ecde",
+        "proof": "71 - ((64 - 72) * 85)",
+        "reference": "71 - ((64 - 72) * 85)"
+      },
+      "487": {
+        "source_index": 16,
+        "numbers": [
+          73,
+          17,
+          73,
+          91
+        ],
+        "target": 73,
+        "semantic_id": "95404b45da9926a880374ef4446ca2c915cfad8888a41cd97de5043470f36f4e",
+        "proof": "73 * (91 - (73 + 17))",
+        "reference": "73 * (91 - (73 + 17))"
+      },
+      "488": {
+        "source_index": 54,
+        "numbers": [
+          84,
+          99,
+          90,
+          64
+        ],
+        "target": 11,
+        "semantic_id": "241cac14bafde257e5422d57be83b69a5903b6251c100a99755cddef6d58676b",
+        "proof": "90 + ((84 - 64) - 99)",
+        "reference": "90 + ((84 - 64) - 99)"
+      },
+      "489": {
+        "source_index": 16780,
+        "numbers": [
+          87,
+          34,
+          80,
+          16
+        ],
+        "target": 43,
+        "semantic_id": "bf9c58ad4bcac7121170e9232eaedd986b538abe42dacab988a675217987dc08",
+        "proof": "(16 + 80) + (34 - 87)",
+        "reference": "(16 + 80) + (34 - 87)"
+      },
+      "490": {
+        "source_index": 12605,
+        "numbers": [
+          15,
+          20,
+          53,
+          53
+        ],
+        "target": 35,
+        "semantic_id": "71e5024ab4df07b214002ce599d77246c38948158a1e2d5e1b008b14ae6a8049",
+        "proof": "(20 + 15) * (53 / 53)",
+        "reference": "(20 + 15) * (53 / 53)"
+      },
+      "491": {
+        "source_index": 192,
+        "numbers": [
+          75,
+          21,
+          53,
+          55
+        ],
+        "target": 162,
+        "semantic_id": "69cc6e10b2a7b3c5665da61554a6a9111199385a24d5a9af76aa75007936cfaf",
+        "proof": "(75 - (21 - 55)) + 53",
+        "reference": "(75 - (21 - 55)) + 53"
+      },
+      "492": {
+        "source_index": 3571,
+        "numbers": [
+          68,
+          39,
+          24,
+          62
+        ],
+        "target": 9,
+        "semantic_id": "9e4be4ba885a19df635c45161975aecee288bba6aca097dd0e56b5f68b69916b",
+        "proof": "((62 + 39) - 24) - 68",
+        "reference": "((62 + 39) - 24) - 68"
+      },
+      "493": {
+        "source_index": 6337,
+        "numbers": [
+          68,
+          86,
+          11,
+          74
+        ],
+        "target": 68,
+        "semantic_id": "13c432d34f0d9a9369576a8a5c104f96c7aa9a6beeecd254bdd2d4d57d8833f2",
+        "proof": "((86 - 74) - 11) * 68",
+        "reference": "((86 - 74) - 11) * 68"
+      },
+      "494": {
+        "source_index": 10394,
+        "numbers": [
+          3,
+          52,
+          17,
+          86
+        ],
+        "target": 20,
+        "semantic_id": "257cc0e21e51b972d8e241064a0dcd0519b8e52a5d4667227816cfc88cfb8c5b",
+        "proof": "86 - (52 - (3 - 17))",
+        "reference": "86 - (52 - (3 - 17))"
+      },
+      "495": {
+        "source_index": 13471,
+        "numbers": [
+          49,
+          90,
+          16,
+          40
+        ],
+        "target": 15,
+        "semantic_id": "17e795e72e70c07e23e6aba45765cf5d3cf09c0b1a0400c49b67bbbe06af8363",
+        "proof": "16 - (90 - (49 + 40))",
+        "reference": "16 - (90 - (49 + 40))"
+      },
+      "496": {
+        "source_index": 9716,
+        "numbers": [
+          90,
+          56,
+          43,
+          86
+        ],
+        "target": 9,
+        "semantic_id": "bcabd2c4e08c74a2f8408e56e49b6876b660a2da60c944d6d7bfc0c5f9b6efb2",
+        "proof": "((56 + 86) - 90) - 43",
+        "reference": "((56 + 86) - 90) - 43"
+      },
+      "497": {
+        "source_index": 18674,
+        "numbers": [
+          42,
+          60,
+          24,
+          66
+        ],
+        "target": 144,
+        "semantic_id": "733088af04a42748266db9141378f5672a8eefab22bd0c0d71c2f8d11b55edb6",
+        "proof": "66 + ((60 + 42) - 24)",
+        "reference": "66 + ((60 + 42) - 24)"
+      },
+      "498": {
+        "source_index": 14596,
+        "numbers": [
+          95,
+          19,
+          16,
+          5
+        ],
+        "target": 93,
+        "semantic_id": "a773984ac559d8798d25e4d05daff1f2d25c1120b636a8cf2bbdbcbbad49ebeb",
+        "proof": "(19 - (16 + 5)) + 95",
+        "reference": "(19 - (16 + 5)) + 95"
+      },
+      "499": {
+        "source_index": 1034,
+        "numbers": [
+          39,
+          59,
+          34,
+          66
+        ],
+        "target": 198,
+        "semantic_id": "50a2764820250f1f1f79a2c42cd6e1c9417b0473d21294116f3d55399d8eedd0",
+        "proof": "(39 + 34) + (66 + 59)",
+        "reference": "(39 + 34) + (66 + 59)"
+      },
+      "500": {
+        "source_index": 4280,
+        "numbers": [
+          9,
+          46,
+          24,
+          89
+        ],
+        "target": 871,
+        "semantic_id": "726d3dcab2fe407c8d848cd4f71a953c2b8105a11f76f48262c63ad2e0dbc5ec",
+        "proof": "(46 + 24) + (89 * 9)",
+        "reference": "(46 + 24) + (89 * 9)"
+      },
+      "501": {
+        "source_index": 2227,
+        "numbers": [
+          11,
+          50,
+          65,
+          34
+        ],
+        "target": 138,
+        "semantic_id": "99155e345f9a4f1ba5eb45baad724d994d4afc9720d79b5551bc1723cb063f23",
+        "proof": "(34 + 50) - (11 - 65)",
+        "reference": "(34 + 50) - (11 - 65)"
+      },
+      "502": {
+        "source_index": 309,
+        "numbers": [
+          69,
+          22,
+          93,
+          3
+        ],
+        "target": 1,
+        "semantic_id": "b2dc998c842e224a90fbd00ae93588a43d963da35d5175729256c275eeac95e4",
+        "proof": "3 - ((93 - 22) - 69)",
+        "reference": "3 - ((93 - 22) - 69)"
+      },
+      "503": {
+        "source_index": 5757,
+        "numbers": [
+          13,
+          7,
+          25,
+          60
+        ],
+        "target": 79,
+        "semantic_id": "594eb73db64bd95422b07b4ff7010cedfce1b5a41cb812d5fc5b8e9ce7c5c2b6",
+        "proof": "7 + ((25 + 60) - 13)",
+        "reference": "7 + ((25 + 60) - 13)"
+      },
+      "504": {
+        "source_index": 18624,
+        "numbers": [
+          28,
+          11,
+          92,
+          62
+        ],
+        "target": 171,
+        "semantic_id": "15fbed38b686075afcb709e8d0c239fa9a331ce4f1b6b949f0123626d31c45dd",
+        "proof": "(92 - (11 - 28)) + 62",
+        "reference": "(92 - (11 - 28)) + 62"
+      },
+      "505": {
+        "source_index": 12032,
+        "numbers": [
+          86,
+          80,
+          7,
+          1
+        ],
+        "target": 173,
+        "semantic_id": "989f4b0fe357b55e398ab7ceb9ae749a4648dd14bf2226c7f0365c269ec04375",
+        "proof": "(7 + 86) + (1 * 80)",
+        "reference": "(7 + 86) + (1 * 80)"
+      },
+      "506": {
+        "source_index": 3735,
+        "numbers": [
+          58,
+          25,
+          74,
+          89
+        ],
+        "target": 98,
+        "semantic_id": "035ef04dbd6e72d393191beaa4d05fe8df1a2eea4630134bb0026e9e4236b845",
+        "proof": "25 + (89 - (74 - 58))",
+        "reference": "25 + (89 - (74 - 58))"
+      },
+      "507": {
+        "source_index": 9210,
+        "numbers": [
+          62,
+          91,
+          44,
+          58
+        ],
+        "target": 959,
+        "semantic_id": "ec0fea247f0886b80615069ae594a43451e56ba440b30c9d4334f71ab0f6af60",
+        "proof": "91 - (62 * (44 - 58))",
+        "reference": "91 - (62 * (44 - 58))"
+      },
+      "508": {
+        "source_index": 15193,
+        "numbers": [
+          4,
+          70,
+          13,
+          22
+        ],
+        "target": 156,
+        "semantic_id": "985c2e488260155e795b4ae4a30764688bbe26e1a8f869799a00bd3780cdba94",
+        "proof": "13 / (4 / (70 - 22))",
+        "reference": "13 / (4 / (70 - 22))"
+      },
+      "509": {
+        "source_index": 18194,
+        "numbers": [
+          44,
+          99,
+          45,
+          62
+        ],
+        "target": 52,
+        "semantic_id": "24d3206afc9c61f6ddbf4d12eee09faaa15f296f2b27e8afc75108bfd14fddf8",
+        "proof": "62 - ((99 - 45) - 44)",
+        "reference": "62 - ((99 - 45) - 44)"
+      },
+      "510": {
+        "source_index": 8963,
+        "numbers": [
+          31,
+          100,
+          64,
+          54
+        ],
+        "target": 249,
+        "semantic_id": "004ee435ce40ffee44bec31913bb4100be3e0a2f0d31a1bb3a374dec303be10d",
+        "proof": "(31 + (100 + 54)) + 64",
+        "reference": "(31 + (100 + 54)) + 64"
+      },
+      "511": {
+        "source_index": 7043,
+        "numbers": [
+          80,
+          2,
+          18,
+          26
+        ],
+        "target": 126,
+        "semantic_id": "9b060e04761caf4813f72444419c6dbda4584b28ef290cdcc6b51e7e2d484dc2",
+        "proof": "18 + (26 + (80 + 2))",
+        "reference": "18 + (26 + (80 + 2))"
+      },
+      "512": {
+        "source_index": 13713,
+        "numbers": [
+          62,
+          9,
+          36,
+          29
+        ],
+        "target": 136,
+        "semantic_id": "f17403b2c4f55b9fe6bfaf41c10eb0bef09540a00c58c66673b4b6f448dbf6f7",
+        "proof": "(62 + 36) + (29 + 9)",
+        "reference": "(62 + 36) + (29 + 9)"
+      },
+      "513": {
+        "source_index": 3239,
+        "numbers": [
+          77,
+          4,
+          9,
+          3
+        ],
+        "target": 110,
+        "semantic_id": "da394b1b77680aa06332b994803cdcfc3d4ef63cb3c039b5e266e8593753a448",
+        "proof": "((9 * 4) - 3) + 77",
+        "reference": "((9 * 4) - 3) + 77"
+      },
+      "514": {
+        "source_index": 4277,
+        "numbers": [
+          60,
+          99,
+          93,
+          13
+        ],
+        "target": 239,
+        "semantic_id": "165bc1067f5622f7b0b04820c4c23efebfec062c3086fa5bffad2514855b672e",
+        "proof": "(99 - 13) + (60 + 93)",
+        "reference": "(99 - 13) + (60 + 93)"
+      },
+      "515": {
+        "source_index": 7652,
+        "numbers": [
+          91,
+          1,
+          63,
+          7
+        ],
+        "target": 161,
+        "semantic_id": "2d90f17558b368dfe59669afe57e51bd369606adeb848a85eb1106807a704275",
+        "proof": "(91 + 63) + (1 * 7)",
+        "reference": "(91 + 63) + (1 * 7)"
+      },
+      "516": {
+        "source_index": 13270,
+        "numbers": [
+          23,
+          56,
+          14,
+          87
+        ],
+        "target": 457,
+        "semantic_id": "cf9a70bc7e511c58f74fde811459c33085a29e6aeaf8964083f6a0839415eb35",
+        "proof": "(14 * (87 - 56)) + 23",
+        "reference": "(14 * (87 - 56)) + 23"
+      },
+      "517": {
+        "source_index": 18632,
+        "numbers": [
+          3,
+          95,
+          66,
+          34
+        ],
+        "target": 191,
+        "semantic_id": "173bc41c66ff21bbc0bacb71d60f032332b30c01694fe745b5497b2a5f84d507",
+        "proof": "((66 - 34) * 3) + 95",
+        "reference": "((66 - 34) * 3) + 95"
+      },
+      "518": {
+        "source_index": 9797,
+        "numbers": [
+          29,
+          78,
+          2,
+          53
+        ],
+        "target": 100,
+        "semantic_id": "56536604ba4d3415d9ab8b28674421324084491d89ba87da4db8ba9cfc0b5079",
+        "proof": "(78 - 29) - (2 - 53)",
+        "reference": "(78 - 29) - (2 - 53)"
+      },
+      "519": {
+        "source_index": 14752,
+        "numbers": [
+          64,
+          10,
+          9,
+          96
+        ],
+        "target": 470,
+        "semantic_id": "0a37e6d1a5324c610075a1b4a95e7cb896aa2fc26681292b532e3574d4daae5e",
+        "proof": "(9 * 64) - (96 + 10)",
+        "reference": "(9 * 64) - (96 + 10)"
+      },
+      "520": {
+        "source_index": 15947,
+        "numbers": [
+          30,
+          100,
+          5,
+          9
+        ],
+        "target": 150,
+        "semantic_id": "96a3c3486a538528e2c281af4c1d33797dadd9fca355764e042dd73fc7d5ab0b",
+        "proof": "9 / ((30 / 100) / 5)",
+        "reference": "9 / ((30 / 100) / 5)"
+      },
+      "521": {
+        "source_index": 6918,
+        "numbers": [
+          91,
+          45,
+          69,
+          93
+        ],
+        "target": 160,
+        "semantic_id": "0d2deac4a1abfcfd80a17239c364905493ed71265209b044d53845916f9c66d1",
+        "proof": "(45 + 91) + (93 - 69)",
+        "reference": "(45 + 91) + (93 - 69)"
+      },
+      "522": {
+        "source_index": 17915,
+        "numbers": [
+          42,
+          30,
+          4,
+          91
+        ],
+        "target": 260,
+        "semantic_id": "8a2d0366e6bb0b9b77dcb2c942dc58d2252f1a6c13cc98eeccc51904e537f0d0",
+        "proof": "(91 * (30 / 42)) * 4",
+        "reference": "(91 * (30 / 42)) * 4"
+      },
+      "523": {
+        "source_index": 507,
+        "numbers": [
+          70,
+          21,
+          89,
+          52
+        ],
+        "target": 54,
+        "semantic_id": "5e4c658d0e012a5ec93fe76ce934f266d40faf827ea5a27218c43f484208b8a3",
+        "proof": "(21 + 52) + (70 - 89)",
+        "reference": "(21 + 52) + (70 - 89)"
+      },
+      "524": {
+        "source_index": 3755,
+        "numbers": [
+          17,
+          90,
+          91,
+          23
+        ],
+        "target": 221,
+        "semantic_id": "d8b0b5a8a09084002c9aafeba6ee48159fa474bbc26bf6abe6ec6dcff83f59b6",
+        "proof": "(17 + (90 + 91)) + 23",
+        "reference": "(17 + (90 + 91)) + 23"
+      },
+      "525": {
+        "source_index": 4945,
+        "numbers": [
+          38,
+          16,
+          61,
+          13
+        ],
+        "target": 96,
+        "semantic_id": "f9b517e1a219b90415d77210934e2a5117ba0cd404dda5072235b28d1cad3959",
+        "proof": "(13 + 38) - (16 - 61)",
+        "reference": "(13 + 38) - (16 - 61)"
+      },
+      "526": {
+        "source_index": 9576,
+        "numbers": [
+          40,
+          75,
+          67,
+          47
+        ],
+        "target": 149,
+        "semantic_id": "af83145c0822e5006e63c7cc6e9a82e99b31b5fa9ad0ac0bb98f82a6dd84970c",
+        "proof": "67 + ((75 + 47) - 40)",
+        "reference": "67 + ((75 + 47) - 40)"
+      },
+      "527": {
+        "source_index": 10155,
+        "numbers": [
+          57,
+          15,
+          88,
+          27
+        ],
+        "target": 260,
+        "semantic_id": "e1684eae0b052c8c4604261cd252b5f5cfe6ef3adb874910bb305103e14c7511",
+        "proof": "(27 * 15) - (88 + 57)",
+        "reference": "(27 * 15) - (88 + 57)"
+      },
+      "528": {
+        "source_index": 2411,
+        "numbers": [
+          1,
+          45,
+          2,
+          33
+        ],
+        "target": 76,
+        "semantic_id": "cf89e6f78e3bfcb1ffc28b409f39d414c43a2acdfd56c3272b55443a07385207",
+        "proof": "(33 + 45) - (2 * 1)",
+        "reference": "(33 + 45) - (2 * 1)"
+      },
+      "529": {
+        "source_index": 13899,
+        "numbers": [
+          72,
+          13,
+          44,
+          88
+        ],
+        "target": 468,
+        "semantic_id": "447e2965a5034ae440a63c8204d8fa09d7997905da697b4564ac6a7e4b52ef35",
+        "proof": "72 / ((88 / 44) / 13)",
+        "reference": "72 / ((88 / 44) / 13)"
+      },
+      "530": {
+        "source_index": 16885,
+        "numbers": [
+          82,
+          20,
+          54,
+          18
+        ],
+        "target": 270,
+        "semantic_id": "bcc92e7a052b69735d950abe21257cfd36f911835c5d9a829e20a4db61ec31c5",
+        "proof": "(54 / 20) * (18 + 82)",
+        "reference": "(54 / 20) * (18 + 82)"
+      },
+      "531": {
+        "source_index": 16302,
+        "numbers": [
+          24,
+          27,
+          34,
+          46
+        ],
+        "target": 131,
+        "semantic_id": "8445191c5114b1fec2f745fd112ebfd755d025b3d7238f9935e829836bc98af6",
+        "proof": "24 + (27 + (46 + 34))",
+        "reference": "24 + (27 + (46 + 34))"
+      },
+      "532": {
+        "source_index": 8643,
+        "numbers": [
+          7,
+          96,
+          54,
+          3
+        ],
+        "target": 285,
+        "semantic_id": "a08b59120d85662c6c170a9ef4b1db20e76fa4cc160a8613b8fd53c660ad5a82",
+        "proof": "(3 + (54 * 7)) - 96",
+        "reference": "(3 + (54 * 7)) - 96"
+      },
+      "533": {
+        "source_index": 13854,
+        "numbers": [
+          3,
+          53,
+          93,
+          63
+        ],
+        "target": 86,
+        "semantic_id": "ae863b43d09939af93a3348c13e2075cf183392719120a49929332cbba9748e4",
+        "proof": "(93 - 63) + (3 + 53)",
+        "reference": "(93 - 63) + (3 + 53)"
+      },
+      "534": {
+        "source_index": 15762,
+        "numbers": [
+          66,
+          17,
+          36,
+          50
+        ],
+        "target": 18,
+        "semantic_id": "67f3711c826a9c3d563a80db428bdfab0c0efe0be54a83759f5b14157a75099d",
+        "proof": "36 / (66 / (50 - 17))",
+        "reference": "36 / (66 / (50 - 17))"
+      },
+      "535": {
+        "source_index": 97,
+        "numbers": [
+          79,
+          86,
+          79,
+          14
+        ],
+        "target": 230,
+        "semantic_id": "fd123beee9b4ddc242e549e399e948faa2a8105ceccb545dde75b6ea97a90a06",
+        "proof": "(79 + (79 + 86)) - 14",
+        "reference": "(79 + (79 + 86)) - 14"
+      },
+      "536": {
+        "source_index": 1009,
+        "numbers": [
+          100,
+          22,
+          24,
+          47
+        ],
+        "target": 675,
+        "semantic_id": "1aefaa39b57ee439fbdccde0cdfa417d2518413f2caa6ae15b126e32a0594785",
+        "proof": "(22 * 24) + (100 + 47)",
+        "reference": "(22 * 24) + (100 + 47)"
+      },
+      "537": {
+        "source_index": 5161,
+        "numbers": [
+          98,
+          53,
+          68,
+          74
+        ],
+        "target": 145,
+        "semantic_id": "cfd99f9d1a8f00c90be29f2f9c14f367cf25a13c73e09377a41dff82728b9a6a",
+        "proof": "((68 + 98) - 74) + 53",
+        "reference": "((68 + 98) - 74) + 53"
+      },
+      "538": {
+        "source_index": 11515,
+        "numbers": [
+          12,
+          12,
+          25,
+          4
+        ],
+        "target": 100,
+        "semantic_id": "361cab55eb1978790aa3dc516227f52077532109cf72d3d78e3b080062e3c019",
+        "proof": "(25 * 12) / (12 / 4)",
+        "reference": "(25 * 12) / (12 / 4)"
+      },
+      "539": {
+        "source_index": 15915,
+        "numbers": [
+          82,
+          42,
+          57,
+          15
+        ],
+        "target": 52,
+        "semantic_id": "e3190602d672992a95faabdd90a9310bf175fc4a50a862cf3feb7ab141bca7cc",
+        "proof": "(42 - 57) + (82 - 15)",
+        "reference": "(42 - 57) + (82 - 15)"
+      },
+      "540": {
+        "source_index": 5240,
+        "numbers": [
+          37,
+          76,
+          6,
+          32
+        ],
+        "target": 208,
+        "semantic_id": "5c77762600a3a2ec362d6ddff4d13b5908fb7d4617ab93a4cf58c5ada84267d5",
+        "proof": "32 * ((76 - 37) / 6)",
+        "reference": "32 * ((76 - 37) / 6)"
+      },
+      "541": {
+        "source_index": 14960,
+        "numbers": [
+          23,
+          74,
+          22,
+          46
+        ],
+        "target": 118,
+        "semantic_id": "809c8fc824b08795ecc9ea2356c15f6443cb035486eb736fbdd6e6a2460b69cf",
+        "proof": "((46 / 23) * 22) + 74",
+        "reference": "((46 / 23) * 22) + 74"
+      },
+      "542": {
+        "source_index": 9765,
+        "numbers": [
+          84,
+          1,
+          35,
+          30
+        ],
+        "target": 148,
+        "semantic_id": "2b43d2210aa62d849e043f97479b059d7aedf5e304987021cf24ea9e43e930b1",
+        "proof": "30 - (1 - (84 + 35))",
+        "reference": "30 - (1 - (84 + 35))"
+      },
+      "543": {
+        "source_index": 13839,
+        "numbers": [
+          87,
+          41,
+          15,
+          68
+        ],
+        "target": 326,
+        "semantic_id": "2bbe37ea3a33a427b9ba89e37ca885d8341c0186a4041063d9ab6eef4ff4336e",
+        "proof": "41 + ((87 - 68) * 15)",
+        "reference": "41 + ((87 - 68) * 15)"
+      }
+    }
+  },
+  "snapshots": {
+    "2026121401": {
+      "bytes": 2384299091,
+      "sha256": "25e05904f25a6f501ec2aee130143087e22036c93fc5382f5ce646bfda0c8f33",
+      "state": {
+        "bf16_sha256": "32eb3a57f77bcdce6da4fc46b9ab6084dcb6e16e87ad3caf701faf607b95d8b4",
+        "master_sha256": "ec21f454acf6f0af4e9cf6f02d570819c51664b1096da0abeff9612c9ef9ff90",
+        "optimizer_sha256": "dac39182b931611decfdf5c58fa1f1c67a90451c8ea71244b5847c98a50797c9"
+      },
+      "path": "RUN-002/seeds/2026121401/checkpoints/attempt_32_6336e860e529419dab051c9efbc38b10/A.pt",
+      "metadata": {
+        "identity": "b7395a8e97f25c5ca035afda4b90d3224e11629142c2f70792f5b0228227fab5",
+        "seed": 2026121401,
+        "arm": "A",
+        "step": 32,
+        "previous": "b004b36c5110d1de8159f4052cdca3f22726aba66cd269a881b910558ed585dd",
+        "update_sha256": "d5812d9ddabfb0573afe356179357eab2a10d67d14d2ebfdac856509e013e77a"
+      },
+      "step_digest": "ba49df433559efb361032e361f6db7e3bf2deef6731831975c72b4b6569a96f7",
+      "tensors": 310,
+      "parameters": 596049920
+    },
+    "2026121402": {
+      "bytes": 2384299091,
+      "sha256": "4fca881837da66c69ac2aeb4e1e899d4a7e44a33749edf4ac9fdd9e4817c9888",
+      "state": {
+        "bf16_sha256": "c78be85957e88c74653bde00fc599e9eabdbc815d299dad31ebdae47a339ca20",
+        "master_sha256": "bb23251ac212d654ed65ee959218778b1813c21e6da7ac6da84c3489f96b52fd",
+        "optimizer_sha256": "dac39182b931611decfdf5c58fa1f1c67a90451c8ea71244b5847c98a50797c9"
+      },
+      "path": "RUN-002/seeds/2026121402/checkpoints/attempt_32_894c444245144567a972b616f98c9c65/A.pt",
+      "metadata": {
+        "identity": "b7395a8e97f25c5ca035afda4b90d3224e11629142c2f70792f5b0228227fab5",
+        "seed": 2026121402,
+        "arm": "A",
+        "step": 32,
+        "previous": "c03216a3674ca3ff88590abf8681adcd031ee30cf0ec1934b5cb1d92e288540a",
+        "update_sha256": "d0727dc108aecf7194fe6adfcda830b90f7c2a1430d7e382248492c17032301c"
+      },
+      "step_digest": "ed129f9d6f599770f89961f014ab77d68a13f785fbac98a64b3283444d95c0e8",
+      "tensors": 310,
+      "parameters": 596049920
+    },
+    "2026121403": {
+      "bytes": 2384299091,
+      "sha256": "e796152e5b54f480db2a656fe8fdfa9ac6b9cb49576e88bcf07f9f1044fefdfb",
+      "state": {
+        "bf16_sha256": "f450733ea01c471d3e96daaee532c59fb511e692fc41ed841764e0f2263a6340",
+        "master_sha256": "91a0a6f60f2d79f277c42dd021d08d0f9c6e45f86f9f5fcf55f6b2c8399503d7",
+        "optimizer_sha256": "dac39182b931611decfdf5c58fa1f1c67a90451c8ea71244b5847c98a50797c9"
+      },
+      "path": "RUN-002/seeds/2026121403/checkpoints/attempt_32_f50445dc87bb4aa09fe7644b3161b13a/A.pt",
+      "metadata": {
+        "identity": "b7395a8e97f25c5ca035afda4b90d3224e11629142c2f70792f5b0228227fab5",
+        "seed": 2026121403,
+        "arm": "A",
+        "step": 32,
+        "previous": "7d01d51d91080043751d398b9e7dd53152415078aa76ef09fe25d4dba7363142",
+        "update_sha256": "632f1b27f441e0a10537666cfc241abb475c88ec3936f3168c0dc1f3a336f514"
+      },
+      "step_digest": "782336d76d2d8650cfe5c5579c56b972b67f0958cc8eb683ec60726fb5eb4da8",
+      "tensors": 310,
+      "parameters": 596049920
+    }
+  }
+}
