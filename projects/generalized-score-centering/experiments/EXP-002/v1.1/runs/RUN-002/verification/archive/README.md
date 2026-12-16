@@ -53,3 +53,5 @@ py -3.11 -B "$verification/mechanism_check.py" $archiveRun
 ## Final archive receipt
 
 The Windows archive was fully verified at 2026-12-16 16:33 Asia/Shanghai. final_verified.json reports 3,551 of 3,551 files, 558,414,802,672 bytes, five link mappings, and zero missing, size, or unexpected-file errors. The approved remote release completed at 2026-12-16 16:44:32 UTC. It processed 234 checkpoints and 226 deltas, totaling 690,644,293,780 logical bytes, while retaining 3,317 evidence files. The platform receipt reported free_change=0, so available-space change was not observable through the API.
+
+The CPU checkpoint audit completed at 2026-12-16 16:32 Asia/Shanghai. It checked 192 paired checkpoints, 310 tensors, 596,049,920 parameters, and matched the pinned Qwen3-0.6B model hash. The minimum BF16 changed-element count was 606,738 and the maximum was 2,427,642. The maximum reported-versus-recomputed FP64 displacement relative gap was 0.0004972268.
