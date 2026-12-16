@@ -1,0 +1,608 @@
+{
+  "scope": "Post hoc envelopes, unit-bounded score tables, per-visit auxiliary randomness",
+  "source_manifest": "73fceb04e9d20c7759847962381cbe6f8d4792adb3506c0b86dc5bafbb347508",
+  "run_file_kinds": {
+    ".csv": 3,
+    ".json": 2234,
+    ".jsonl": 4,
+    ".lock": 2,
+    ".log": 3,
+    ".md": 1,
+    ".pt": 192,
+    ".svg": 4
+  },
+  "diagnostic_groups": 288,
+  "calibration_gamma": 0.7378079135542791,
+  "sum_rounding_gamma": 1.686817352492685e-11,
+  "grouped_resamples": 5000,
+  "summaries": {
+    "cal": {
+      "2026121401": {
+        "groups": 32,
+        "mixed": 13,
+        "tokens": 73518,
+        "active_tokens": 30711,
+        "weight_sum_rational": "47289/392",
+        "weight_sum": 120.63520408163265,
+        "weight_per_group": 3.7698501275510203,
+        "tv_unweighted_by_token": 0.18824867156675112,
+        "tv_weighted": 0.1557317614683783,
+        "tv2_min": 0.026162196122813265,
+        "tv2_max": 0.15525863062896852,
+        "max_abs_row_sum_error": 4.518919600737803e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 6.02270202046393e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 6.453332924092206e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.33762571905956984,
+            "max_possible_rhs_per_weight": 0.4667221535657251,
+            "coarse_rhs_per_weight": 0.46719528440513486,
+            "max_possible_rhs_per_group": 1.7594725701506357,
+            "raw_weight_packet_rhs_per_weight": 0.4670575303321065,
+            "raw_weight_packet_rhs_per_group": 1.7607368902961562,
+            "raw_weight_packet_bias_sq_per_weight": 6.453332924092206e-11,
+            "exact_continuous_cost_threshold": 2.1426023863664256,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.4667221535657251,
+              "2": 0.9334443071314502,
+              "3": 1.4001664606971753,
+              "4": 1.8668886142629004
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.934115060664213
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.31278660881619963,
+            "max_possible_rhs_per_weight": 0.38306161068598427,
+            "coarse_rhs_per_weight": 0.38331916443447756,
+            "max_possible_rhs_per_group": 1.444084861904457,
+            "raw_weight_packet_rhs_per_weight": 0.3832857752182025,
+            "raw_weight_packet_rhs_per_group": 1.4449299285948325,
+            "raw_weight_packet_bias_sq_per_weight": 3.512939648889371e-11,
+            "exact_continuous_cost_threshold": 2.6105461160913683,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.38306161068598427,
+              "2": 0.7661232213719685,
+              "3": 1.1491848320579527,
+              "4": 1.532246442743937
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.766571550436405
+          }
+        }
+      },
+      "2026121402": {
+        "groups": 32,
+        "mixed": 16,
+        "tokens": 67271,
+        "active_tokens": 28876,
+        "weight_sum_rational": "306337/3136",
+        "weight_sum": 97.68399234693878,
+        "weight_per_group": 3.052624760841837,
+        "tv_unweighted_by_token": 0.20726337857455235,
+        "tv_weighted": 0.1732399353776615,
+        "tv2_min": 0.03404820854946029,
+        "tv2_max": 0.17261813929496847,
+        "max_abs_row_sum_error": 4.201578758245006e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 5.963957188126655e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 4.026038273351264e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.3805280793047833,
+            "max_possible_rhs_per_weight": 0.5190980100502914,
+            "coarse_rhs_per_weight": 0.5197198061329845,
+            "max_possible_rhs_per_group": 1.5846114387832444,
+            "raw_weight_packet_rhs_per_weight": 0.5194499718931397,
+            "raw_weight_packet_rhs_per_group": 1.5856858462195944,
+            "raw_weight_packet_bias_sq_per_weight": 4.026038273351264e-11,
+            "exact_continuous_cost_threshold": 1.9264184809784142,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.5190980100502914,
+              "2": 1.0381960201005829,
+              "3": 1.5572940301508744,
+              "4": 2.0763920402011657
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 1.0388999437862794
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.342914781144537,
+            "max_possible_rhs_per_weight": 0.4183467803278469,
+            "coarse_rhs_per_weight": 0.4186852615650788,
+            "max_possible_rhs_per_group": 1.277055740247246,
+            "raw_weight_packet_rhs_per_weight": 0.41857989483817776,
+            "raw_weight_packet_rhs_per_group": 1.2777673513735937,
+            "raw_weight_packet_bias_sq_per_weight": 2.1916162771644535e-11,
+            "exact_continuous_cost_threshold": 2.3903614107328077,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.4183467803278469,
+              "2": 0.8366935606556938,
+              "3": 1.2550403409835407,
+              "4": 1.6733871213113876
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.8371597896763555
+          }
+        }
+      },
+      "2026121403": {
+        "groups": 32,
+        "mixed": 19,
+        "tokens": 68238,
+        "active_tokens": 37231,
+        "weight_sum_rational": "432723/3136",
+        "weight_sum": 137.9856505102041,
+        "weight_per_group": 4.312051578443878,
+        "tv_unweighted_by_token": 0.14550691502448462,
+        "tv_weighted": 0.1307966260390166,
+        "tv2_min": 0.019213380905420237,
+        "tv2_max": 0.13020459042397078,
+        "max_abs_row_sum_error": 3.847155674030489e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 6.110521707249726e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 5.4109570432027437e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.28080663298345343,
+            "max_possible_rhs_per_weight": 0.39179784250200395,
+            "coarse_rhs_per_weight": 0.3923898781170498,
+            "max_possible_rhs_per_group": 1.689452505191672,
+            "raw_weight_packet_rhs_per_weight": 0.39210736055470735,
+            "raw_weight_packet_rhs_per_group": 1.6907871629993887,
+            "raw_weight_packet_bias_sq_per_weight": 5.4109570432027437e-11,
+            "exact_continuous_cost_threshold": 2.552336668354383,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.39179784250200395,
+              "2": 0.7835956850040079,
+              "3": 1.175393527506012,
+              "4": 1.5671913700080158
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.7842147211094147
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.2722092676791529,
+            "max_possible_rhs_per_weight": 0.33262849990879206,
+            "coarse_rhs_per_weight": 0.3329507807224604,
+            "max_possible_rhs_per_group": 1.434311248067126,
+            "raw_weight_packet_rhs_per_weight": 0.33283890725690857,
+            "raw_weight_packet_rhs_per_group": 1.435218535404688,
+            "raw_weight_packet_bias_sq_per_weight": 2.945511375143881e-11,
+            "exact_continuous_cost_threshold": 3.0063569425776913,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.33262849990879206,
+              "2": 0.6652569998175841,
+              "3": 0.9978854997263762,
+              "4": 1.3305139996351683
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.6656778145138171
+          }
+        }
+      },
+      "pooled": {
+        "groups": 96,
+        "mixed": 48,
+        "tokens": 209027,
+        "active_tokens": 96818,
+        "weight_sum_rational": "279343/784",
+        "weight_sum": 356.3048469387755,
+        "weight_per_group": 3.7115088222789114,
+        "tv_unweighted_by_token": 0.18041488154053734,
+        "tv_weighted": 0.15087518269465602,
+        "tv2_min": 0.02563315585817965,
+        "tv2_max": 0.1503152459429277,
+        "max_abs_row_sum_error": 4.518919600737803e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 6.040606427072747e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 5.384190167937444e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.3273835212474917,
+            "max_possible_rhs_per_weight": 0.45206561133223977,
+            "coarse_rhs_per_weight": 0.4526255480839681,
+            "max_possible_rhs_per_group": 1.6778455047085175,
+            "raw_weight_packet_rhs_per_weight": 0.45239617144039207,
+            "raw_weight_packet_rhs_per_group": 1.679072381466218,
+            "raw_weight_packet_bias_sq_per_weight": 5.384190167937444e-11,
+            "exact_continuous_cost_threshold": 2.2120682815332815,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.45206561133223977,
+              "2": 0.9041312226644795,
+              "3": 1.3561968339967194,
+              "4": 1.808262445328959
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.9047923428807841
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.30533217567996535,
+            "max_possible_rhs_per_weight": 0.37320418273695777,
+            "coarse_rhs_per_weight": 0.37350899019678574,
+            "max_possible_rhs_per_group": 1.3851506167396097,
+            "raw_weight_packet_rhs_per_weight": 0.373425773337775,
+            "raw_weight_packet_rhs_per_group": 1.385973052209477,
+            "raw_weight_packet_bias_sq_per_weight": 2.9309405450778685e-11,
+            "exact_continuous_cost_threshold": 2.6794983718197534,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.37320418273695777,
+              "2": 0.7464083654739155,
+              "3": 1.1196125482108732,
+              "4": 1.492816730947831
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.74685154667555
+          }
+        }
+      }
+    },
+    "hold": {
+      "2026121401": {
+        "groups": 64,
+        "mixed": 39,
+        "tokens": 123516,
+        "active_tokens": 71751,
+        "weight_sum_rational": "725419/3136",
+        "weight_sum": 231.31983418367346,
+        "weight_per_group": 3.614372409119898,
+        "tv_unweighted_by_token": 0.1907399549799863,
+        "tv_weighted": 0.16797647019762815,
+        "tv2_min": 0.03135171521971696,
+        "tv2_max": 0.16727040088878517,
+        "max_abs_row_sum_error": 4.3896800283604875e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 5.96326252877578e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 5.118924691659101e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.3673046556149732,
+            "max_possible_rhs_per_weight": 0.5032233412840414,
+            "coarse_rhs_per_weight": 0.5039294105928844,
+            "max_possible_rhs_per_group": 1.8188365603621655,
+            "raw_weight_packet_rhs_per_weight": 0.5035698603677681,
+            "raw_weight_packet_rhs_per_group": 1.8200890093776205,
+            "raw_weight_packet_bias_sq_per_weight": 5.118924691659101e-11,
+            "exact_continuous_cost_threshold": 1.9871892218837994,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.5032233412840414,
+              "2": 1.006446682568083,
+              "3": 1.5096700238521243,
+              "4": 2.012893365136166
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 1.0071397207355361
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.33368006411556095,
+            "max_possible_rhs_per_weight": 0.40766883015756206,
+            "coarse_rhs_per_weight": 0.40805318641177585,
+            "max_possible_rhs_per_group": 1.4734669717796782,
+            "raw_weight_packet_rhs_per_weight": 0.407898937431051,
+            "raw_weight_packet_rhs_per_group": 1.4742986651601142,
+            "raw_weight_packet_bias_sq_per_weight": 2.7865404931882788e-11,
+            "exact_continuous_cost_threshold": 2.4529714464888195,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.40766883015756206,
+              "2": 0.8153376603151241,
+              "3": 1.2230064904726863,
+              "4": 1.6306753206302482
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.815797874862102
+          }
+        }
+      },
+      "2026121402": {
+        "groups": 64,
+        "mixed": 28,
+        "tokens": 143578,
+        "active_tokens": 59305,
+        "weight_sum_rational": "10835/56",
+        "weight_sum": 193.48214285714286,
+        "weight_per_group": 3.023158482142857,
+        "tv_unweighted_by_token": 0.2111348663729703,
+        "tv_weighted": 0.18102302664483205,
+        "tv2_min": 0.03499574955485425,
+        "tv2_max": 0.18041776313312874,
+        "max_abs_row_sum_error": 4.86646066999441e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 6.140381070447817e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 5.1831003766824126e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.39704180284451834,
+            "max_possible_rhs_per_weight": 0.5424638164227928,
+            "coarse_rhs_per_weight": 0.5430690799344962,
+            "max_possible_rhs_per_group": 1.6399540878741519,
+            "raw_weight_packet_rhs_per_weight": 0.5428288948396714,
+            "raw_weight_packet_rhs_per_group": 1.6410577777867859,
+            "raw_weight_packet_bias_sq_per_weight": 5.1831003766824126e-11,
+            "exact_continuous_cost_threshold": 1.8434409258747801,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.5424638164227928,
+              "2": 1.0849276328455857,
+              "3": 1.6273914492683785,
+              "4": 2.1698552656911714
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 1.085657789679343
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.35491543771406664,
+            "max_possible_rhs_per_weight": 0.43407744025282635,
+            "coarse_rhs_per_weight": 0.434406921811162,
+            "max_possible_rhs_per_group": 1.3122848954071913,
+            "raw_weight_packet_rhs_per_weight": 0.43431838356644525,
+            "raw_weight_packet_rhs_per_group": 1.313013305229474,
+            "raw_weight_packet_bias_sq_per_weight": 2.8214752022858634e-11,
+            "exact_continuous_cost_threshold": 2.303736401084458,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.43407744025282635,
+              "2": 0.8681548805056527,
+              "3": 1.302232320758479,
+              "4": 1.7363097610113054
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.8686367671328905
+          }
+        }
+      },
+      "2026121403": {
+        "groups": 64,
+        "mixed": 39,
+        "tokens": 142135,
+        "active_tokens": 79461,
+        "weight_sum_rational": "955821/3136",
+        "weight_sum": 304.78985969387753,
+        "weight_per_group": 4.762341557716836,
+        "tv_unweighted_by_token": 0.15008013890241403,
+        "tv_weighted": 0.13325897512103485,
+        "tv2_min": 0.019516581177716177,
+        "tv2_max": 0.1326738251015627,
+        "max_abs_row_sum_error": 5.090242791716548e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 6.149909858058727e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 6.244698640760556e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.28603453141978585,
+            "max_possible_rhs_per_weight": 0.39919177534363237,
+            "coarse_rhs_per_weight": 0.39977692536310455,
+            "max_possible_rhs_per_group": 1.901087581217744,
+            "raw_weight_packet_rhs_per_weight": 0.3995052052784667,
+            "raw_weight_packet_rhs_per_group": 1.9025802416218378,
+            "raw_weight_packet_bias_sq_per_weight": 6.244698640760556e-11,
+            "exact_continuous_cost_threshold": 2.505061631440627,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.39919177534363237,
+              "2": 0.7983835506872647,
+              "3": 1.197575326030897,
+              "4": 1.5967671013745295
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.7990104105569334
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.27600779921351876,
+            "max_possible_rhs_per_weight": 0.3376061350525217,
+            "coarse_rhs_per_weight": 0.3379246676198216,
+            "max_possible_rhs_per_group": 1.6077957271007868,
+            "raw_weight_packet_rhs_per_weight": 0.33781879283875077,
+            "raw_weight_packet_rhs_per_group": 1.6088084761137176,
+            "raw_weight_packet_bias_sq_per_weight": 3.399367382487747e-11,
+            "exact_continuous_cost_threshold": 2.962031480394837,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.3376061350525217,
+              "2": 0.6752122701050434,
+              "3": 1.012818405157565,
+              "4": 1.3504245402100867
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.6756375856775015
+          }
+        }
+      },
+      "pooled": {
+        "groups": 192,
+        "mixed": 106,
+        "tokens": 409229,
+        "active_tokens": 210517,
+        "weight_sum_rational": "35750/49",
+        "weight_sum": 729.5918367346939,
+        "weight_per_group": 3.7999574829931975,
+        "tv_unweighted_by_token": 0.18377338523491965,
+        "tv_weighted": 0.15693294647747996,
+        "tv2_min": 0.027373911294030193,
+        "tv2_max": 0.15630412459938794,
+        "max_abs_row_sum_error": 5.090242791716548e-07,
+        "perturbation_variance_per_weight_at_gamma_one": 6.088205659574505e-08,
+        "perturbation_bias_sq_per_weight_at_gamma_one": 5.606240085211918e-11,
+        "envelope": {
+          "unit": {
+            "gamma": 1.0,
+            "min_possible_rhs_per_weight": 0.3412398042489901,
+            "max_possible_rhs_per_weight": 0.47017001755434784,
+            "coarse_rhs_per_weight": 0.4707988394324399,
+            "max_possible_rhs_per_group": 1.786626076484687,
+            "raw_weight_packet_rhs_per_weight": 0.47050845649186024,
+            "raw_weight_packet_rhs_per_group": 1.7879121300578236,
+            "raw_weight_packet_bias_sq_per_weight": 5.606240085211918e-11,
+            "exact_continuous_cost_threshold": 2.1268901943208407,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.47017001755434784,
+              "2": 0.9403400351086957,
+              "3": 1.4105100526630436,
+              "4": 1.8806800702173914
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.9410169129837205
+          },
+          "calibrated": {
+            "gamma": 0.7378079135542791,
+            "min_possible_rhs_per_weight": 0.3152187063243435,
+            "max_possible_rhs_per_weight": 0.38540322393527526,
+            "coarse_rhs_per_weight": 0.3857455297381251,
+            "max_possible_rhs_per_group": 1.464515864762552,
+            "raw_weight_packet_rhs_per_weight": 0.38562929207721147,
+            "raw_weight_packet_rhs_per_group": 1.465374914090169,
+            "raw_weight_packet_bias_sq_per_weight": 3.0518157529125606e-11,
+            "exact_continuous_cost_threshold": 2.5946850931582772,
+            "comparison_ratios_to_mc_upper": {
+              "1": 0.38540322393527526,
+              "2": 0.7708064478705505,
+              "3": 1.1562096718058257,
+              "4": 1.541612895741101
+            },
+            "raw_weight_8b_to_two_mc_upper_ratio": 0.7712585841544229
+          }
+        }
+      }
+    }
+  },
+  "costs": {
+    "cal": {
+      "eager": {
+        "valid_positions": 209027,
+        "clocks_per_side": 31758726272,
+        "one_id_u32": 836108,
+        "id_raw_fp32": 1672216,
+        "id_normalized_fp64": 2508324,
+        "id_raw_fp32_sum_fp64": 3344432,
+        "full_raw_fp32": 127034905088
+      },
+      "deferred_mixed": {
+        "valid_positions": 96818,
+        "clocks_per_side": 14710139648,
+        "one_id_u32": 387272,
+        "id_raw_fp32": 774544,
+        "id_normalized_fp64": 1161816,
+        "id_raw_fp32_sum_fp64": 1549088,
+        "full_raw_fp32": 58840558592
+      }
+    },
+    "hold": {
+      "eager": {
+        "valid_positions": 409229,
+        "clocks_per_side": 62176617344,
+        "one_id_u32": 1636916,
+        "id_raw_fp32": 3273832,
+        "id_normalized_fp64": 4910748,
+        "id_raw_fp32_sum_fp64": 6547664,
+        "full_raw_fp32": 248706469376
+      },
+      "deferred_mixed": {
+        "valid_positions": 210517,
+        "clocks_per_side": 31985110912,
+        "one_id_u32": 842068,
+        "id_raw_fp32": 1684136,
+        "id_normalized_fp64": 2526204,
+        "id_raw_fp32_sum_fp64": 3368272,
+        "full_raw_fp32": 127940443648
+      }
+    }
+  },
+  "bootstrap": {
+    "refitted_gamma": {
+      "value": 0.7378079135542792,
+      "valid": 5000,
+      "ci95": [
+        0.7262930412856902,
+        0.7488448400589518
+      ]
+    },
+    "cal": {
+      "tv": {
+        "value": 0.15087518269465605,
+        "valid": 5000,
+        "ci95": [
+          0.14361203131811415,
+          0.158551851955831
+        ]
+      },
+      "lower": {
+        "value": 0.025633155858179647,
+        "valid": 5000,
+        "ci95": [
+          0.023039058700941736,
+          0.028563635634694242
+        ]
+      },
+      "upper": {
+        "value": 0.15031524594292767,
+        "valid": 5000,
+        "ci95": [
+          0.14306996954557424,
+          0.15796617090026957
+        ]
+      },
+      "unit_rhs": {
+        "value": 0.45206561133223977,
+        "valid": 5000,
+        "ci95": [
+          0.43028997607156283,
+          0.4750624920571525
+        ]
+      },
+      "fixed_rhs": {
+        "value": 0.37320418273695777,
+        "valid": 5000,
+        "ci95": [
+          0.3585405209451479,
+          0.38869154908642944
+        ]
+      },
+      "refit_rhs": {
+        "value": 0.37320418273695777,
+        "valid": 5000,
+        "ci95": [
+          0.35839224739043285,
+          0.388547892596924
+        ]
+      }
+    },
+    "hold": {
+      "tv": {
+        "value": 0.15693294647747996,
+        "valid": 5000,
+        "ci95": [
+          0.15175886584719842,
+          0.16237574596774623
+        ]
+      },
+      "lower": {
+        "value": 0.027373911294030193,
+        "valid": 5000,
+        "ci95": [
+          0.02555030419416286,
+          0.02932576210310967
+        ]
+      },
+      "upper": {
+        "value": 0.15630412459938792,
+        "valid": 5000,
+        "ci95": [
+          0.1511316586508972,
+          0.1617238683853006
+        ]
+      },
+      "unit_rhs": {
+        "value": 0.47017001755434784,
+        "valid": 5000,
+        "ci95": [
+          0.454662546526313,
+          0.48647629126254405
+        ]
+      },
+      "fixed_rhs": {
+        "value": 0.3854032239352752,
+        "valid": 5000,
+        "ci95": [
+          0.3749545417085374,
+          0.396390591654913
+        ]
+      },
+      "refit_rhs": {
+        "value": 0.38540322393527526,
+        "valid": 5000,
+        "ci95": [
+          0.3749844264119415,
+          0.39645702774015046
+        ]
+      }
+    }
+  }
+}

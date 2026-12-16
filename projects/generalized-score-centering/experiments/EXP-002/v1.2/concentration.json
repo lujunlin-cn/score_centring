@@ -1,0 +1,853 @@
+{
+  "manifest": "73fceb04e9d20c7759847962381cbe6f8d4792adb3506c0b86dc5bafbb347508",
+  "scope": "emitted actions, positive weight visits only",
+  "thresholds": [
+    0.01,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9
+  ],
+  "allowance_log_ratio": 1e-8,
+  "allowance_proxy_per_position": 1e-8,
+  "splits": {
+    "cal": {
+      "2026121401": {
+        "active": {
+          "p": {
+            "mass": 30711,
+            "mean_sum_prob_squared_lower": 0.2795087,
+            "fraction_max_strictly_above_lower": [
+              0.7201654,
+              0.6728533,
+              0.6371332,
+              0.5310475,
+              0.1964442,
+              0,
+              0
+            ],
+            "guaranteed_counts": [
+              22117,
+              20664,
+              19567,
+              16309,
+              6033,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 30711,
+            "mean_sum_prob_squared_lower": 0.3441736,
+            "fraction_max_strictly_above_lower": [
+              0.8173292,
+              0.8015694,
+              0.7787112,
+              0.6827195,
+              0.3093028,
+              0,
+              0
+            ],
+            "guaranteed_counts": [
+              25101,
+              24617,
+              23915,
+              20967,
+              9499,
+              0,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 1578.035714286,
+            "mean_sum_prob_squared_lower": 0.2956962,
+            "fraction_max_strictly_above_lower": [
+              0.7368563,
+              0.6909358,
+              0.6564558,
+              0.5538531,
+              0.2286975,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 1578.035714286,
+            "mean_sum_prob_squared_lower": 0.3524632,
+            "fraction_max_strictly_above_lower": [
+              0.8232205,
+              0.8080004,
+              0.7857643,
+              0.6927577,
+              0.3324997,
+              0,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 120.635204082,
+            "mean_sum_prob_squared_lower": 0.308504,
+            "fraction_max_strictly_above_lower": [
+              0.7502696,
+              0.7058353,
+              0.6723894,
+              0.57276,
+              0.2527649,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 120.635204082,
+            "mean_sum_prob_squared_lower": 0.3589462,
+            "fraction_max_strictly_above_lower": [
+              0.8279885,
+              0.8131938,
+              0.7915424,
+              0.701006,
+              0.3504435,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "2026121402": {
+        "active": {
+          "p": {
+            "mass": 28876,
+            "mean_sum_prob_squared_lower": 0.2577448,
+            "fraction_max_strictly_above_lower": [
+              0.6965992,
+              0.6447915,
+              0.6062474,
+              0.495775,
+              0.1724269,
+              0,
+              0
+            ],
+            "guaranteed_counts": [
+              20115,
+              18619,
+              17506,
+              14316,
+              4979,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 28876,
+            "mean_sum_prob_squared_lower": 0.3430885,
+            "fraction_max_strictly_above_lower": [
+              0.8173569,
+              0.8014267,
+              0.7787089,
+              0.6823659,
+              0.3107078,
+              0,
+              0
+            ],
+            "guaranteed_counts": [
+              23602,
+              23142,
+              22486,
+              19704,
+              8972,
+              0,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 1314.732142857,
+            "mean_sum_prob_squared_lower": 0.284893,
+            "fraction_max_strictly_above_lower": [
+              0.7241561,
+              0.6759117,
+              0.6398234,
+              0.5370186,
+              0.2225331,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 1314.732142857,
+            "mean_sum_prob_squared_lower": 0.3615419,
+            "fraction_max_strictly_above_lower": [
+              0.8304787,
+              0.8157691,
+              0.7946213,
+              0.7054533,
+              0.3579354,
+              0,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 97.683992347,
+            "mean_sum_prob_squared_lower": 0.3066972,
+            "fraction_max_strictly_above_lower": [
+              0.7463283,
+              0.7006532,
+              0.6664327,
+              0.5693533,
+              0.2644407,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 97.683992347,
+            "mean_sum_prob_squared_lower": 0.3754008,
+            "fraction_max_strictly_above_lower": [
+              0.840003,
+              0.8262697,
+              0.8062623,
+              0.722469,
+              0.3934914,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "2026121403": {
+        "active": {
+          "p": {
+            "mass": 37231,
+            "mean_sum_prob_squared_lower": 0.3082675,
+            "fraction_max_strictly_above_lower": [
+              0.7627783,
+              0.7189976,
+              0.6837312,
+              0.5776369,
+              0.244984,
+              0.0077354,
+              0
+            ],
+            "guaranteed_counts": [
+              28399,
+              26769,
+              25456,
+              21506,
+              9121,
+              288,
+              0
+            ]
+          },
+          "q": {
+            "mass": 37231,
+            "mean_sum_prob_squared_lower": 0.3598569,
+            "fraction_max_strictly_above_lower": [
+              0.8282345,
+              0.813623,
+              0.7922161,
+              0.7013241,
+              0.3449813,
+              0.0092127,
+              0
+            ],
+            "guaranteed_counts": [
+              30836,
+              30292,
+              29495,
+              26111,
+              12844,
+              343,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 1829.553571429,
+            "mean_sum_prob_squared_lower": 0.307188,
+            "fraction_max_strictly_above_lower": [
+              0.7659753,
+              0.7213117,
+              0.6856766,
+              0.5779317,
+              0.2399785,
+              0.0056512,
+              0
+            ]
+          },
+          "q": {
+            "mass": 1829.553571429,
+            "mean_sum_prob_squared_lower": 0.3542584,
+            "fraction_max_strictly_above_lower": [
+              0.8247718,
+              0.8099458,
+              0.7880435,
+              0.6952613,
+              0.3345663,
+              0.0066956,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 137.98565051,
+            "mean_sum_prob_squared_lower": 0.3075151,
+            "fraction_max_strictly_above_lower": [
+              0.7691987,
+              0.7240474,
+              0.6884381,
+              0.5802048,
+              0.2396937,
+              0.0027107,
+              0
+            ]
+          },
+          "q": {
+            "mass": 137.98565051,
+            "mean_sum_prob_squared_lower": 0.3504832,
+            "fraction_max_strictly_above_lower": [
+              0.8227156,
+              0.8077661,
+              0.7855209,
+              0.6916364,
+              0.3292129,
+              0.0031706,
+              0
+            ]
+          }
+        }
+      },
+      "pooled": {
+        "active": {
+          "p": {
+            "mass": 96818,
+            "mean_sum_prob_squared_lower": 0.2840767,
+            "fraction_max_strictly_above_lower": [
+              0.7295234,
+              0.6822285,
+              0.6458406,
+              0.5384432,
+              0.2079468,
+              0.0029746,
+              0
+            ],
+            "guaranteed_counts": [
+              70631,
+              66052,
+              62529,
+              52131,
+              20133,
+              288,
+              0
+            ]
+          },
+          "q": {
+            "mass": 96818,
+            "mean_sum_prob_squared_lower": 0.349881,
+            "fraction_max_strictly_above_lower": [
+              0.8215311,
+              0.806162,
+              0.7839038,
+              0.6897684,
+              0.3234419,
+              0.0035427,
+              0
+            ],
+            "guaranteed_counts": [
+              79539,
+              78051,
+              75896,
+              66782,
+              31315,
+              343,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 4722.321428571,
+            "mean_sum_prob_squared_lower": 0.2971407,
+            "fraction_max_strictly_above_lower": [
+              0.744602,
+              0.6985214,
+              0.6631461,
+              0.5584949,
+              0.2313518,
+              0.0021894,
+              0
+            ]
+          },
+          "q": {
+            "mass": 4722.321428571,
+            "mean_sum_prob_squared_lower": 0.3556863,
+            "fraction_max_strictly_above_lower": [
+              0.8258423,
+              0.8109169,
+              0.7891132,
+              0.6972622,
+              0.3403819,
+              0.002594,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 356.304846939,
+            "mean_sum_prob_squared_lower": 0.3076257,
+            "fraction_max_strictly_above_lower": [
+              0.7565197,
+              0.7114676,
+              0.6769715,
+              0.5747092,
+              0.2509039,
+              0.0010497,
+              0
+            ]
+          },
+          "q": {
+            "mass": 356.304846939,
+            "mean_sum_prob_squared_lower": 0.3601799,
+            "fraction_max_strictly_above_lower": [
+              0.8292403,
+              0.8146767,
+              0.7932461,
+              0.7032617,
+              0.3540235,
+              0.0012278,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "hold": {
+      "2026121401": {
+        "active": {
+          "p": {
+            "mass": 71751,
+            "mean_sum_prob_squared_lower": 0.2632557,
+            "fraction_max_strictly_above_lower": [
+              0.6998508,
+              0.650193,
+              0.6139287,
+              0.5052751,
+              0.1734888,
+              0.0001114,
+              0
+            ],
+            "guaranteed_counts": [
+              50215,
+              46652,
+              44050,
+              36254,
+              12448,
+              8,
+              0
+            ]
+          },
+          "q": {
+            "mass": 71751,
+            "mean_sum_prob_squared_lower": 0.3385327,
+            "fraction_max_strictly_above_lower": [
+              0.8129642,
+              0.7967415,
+              0.7734944,
+              0.6750428,
+              0.2955359,
+              0.0013379,
+              0
+            ],
+            "guaranteed_counts": [
+              58331,
+              57167,
+              55499,
+              48435,
+              21205,
+              96,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 3287.196428571,
+            "mean_sum_prob_squared_lower": 0.2754455,
+            "fraction_max_strictly_above_lower": [
+              0.7138193,
+              0.6660419,
+              0.6305307,
+              0.5243775,
+              0.1943905,
+              0.0000434,
+              0
+            ]
+          },
+          "q": {
+            "mass": 3287.196428571,
+            "mean_sum_prob_squared_lower": 0.3432637,
+            "fraction_max_strictly_above_lower": [
+              0.8167457,
+              0.8008072,
+              0.7780512,
+              0.6814969,
+              0.3093984,
+              0.0005215,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 231.319834184,
+            "mean_sum_prob_squared_lower": 0.2886967,
+            "fraction_max_strictly_above_lower": [
+              0.727199,
+              0.6815412,
+              0.646986,
+              0.5437836,
+              0.2193601,
+              0.000011,
+              0
+            ]
+          },
+          "q": {
+            "mass": 231.319834184,
+            "mean_sum_prob_squared_lower": 0.3492525,
+            "fraction_max_strictly_above_lower": [
+              0.8209862,
+              0.8053759,
+              0.7831942,
+              0.6887743,
+              0.3258764,
+              0.0001323,
+              0
+            ]
+          }
+        }
+      },
+      "2026121402": {
+        "active": {
+          "p": {
+            "mass": 59305,
+            "mean_sum_prob_squared_lower": 0.2359244,
+            "fraction_max_strictly_above_lower": [
+              0.6825225,
+              0.6266756,
+              0.5848747,
+              0.464008,
+              0.1252339,
+              0,
+              0
+            ],
+            "guaranteed_counts": [
+              40477,
+              37165,
+              34686,
+              27518,
+              7427,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 59305,
+            "mean_sum_prob_squared_lower": 0.3219938,
+            "fraction_max_strictly_above_lower": [
+              0.8008936,
+              0.7835258,
+              0.758823,
+              0.654363,
+              0.2529972,
+              0.0006576,
+              0
+            ],
+            "guaranteed_counts": [
+              47497,
+              46467,
+              45002,
+              38807,
+              15004,
+              39,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 2656.25,
+            "mean_sum_prob_squared_lower": 0.2483983,
+            "fraction_max_strictly_above_lower": [
+              0.6991663,
+              0.6444571,
+              0.603926,
+              0.4866285,
+              0.1427159,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 2656.25,
+            "mean_sum_prob_squared_lower": 0.3270611,
+            "fraction_max_strictly_above_lower": [
+              0.8058957,
+              0.7889008,
+              0.7648403,
+              0.6627361,
+              0.2687529,
+              0.0002621,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 193.482142857,
+            "mean_sum_prob_squared_lower": 0.2599202,
+            "fraction_max_strictly_above_lower": [
+              0.7139676,
+              0.6604472,
+              0.621178,
+              0.5072516,
+              0.1592244,
+              0,
+              0
+            ]
+          },
+          "q": {
+            "mass": 193.482142857,
+            "mean_sum_prob_squared_lower": 0.3321703,
+            "fraction_max_strictly_above_lower": [
+              0.8106384,
+              0.7940355,
+              0.7705418,
+              0.670733,
+              0.2840216,
+              0.0000642,
+              0
+            ]
+          }
+        }
+      },
+      "2026121403": {
+        "active": {
+          "p": {
+            "mass": 79461,
+            "mean_sum_prob_squared_lower": 0.2766731,
+            "fraction_max_strictly_above_lower": [
+              0.7433583,
+              0.6948314,
+              0.6549376,
+              0.5362379,
+              0.1735065,
+              0.0002894,
+              0
+            ],
+            "guaranteed_counts": [
+              59068,
+              55212,
+              52042,
+              42610,
+              13787,
+              23,
+              0
+            ]
+          },
+          "q": {
+            "mass": 79461,
+            "mean_sum_prob_squared_lower": 0.331894,
+            "fraction_max_strictly_above_lower": [
+              0.8099319,
+              0.7933451,
+              0.7696228,
+              0.6688564,
+              0.2746378,
+              0.0002265,
+              0
+            ],
+            "guaranteed_counts": [
+              64358,
+              63040,
+              61155,
+              53148,
+              21823,
+              18,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 4071.732142857,
+            "mean_sum_prob_squared_lower": 0.2890493,
+            "fraction_max_strictly_above_lower": [
+              0.7558646,
+              0.709026,
+              0.6704017,
+              0.5549849,
+              0.1964239,
+              0.0003903,
+              0
+            ]
+          },
+          "q": {
+            "mass": 4071.732142857,
+            "mean_sum_prob_squared_lower": 0.3384616,
+            "fraction_max_strictly_above_lower": [
+              0.8146146,
+              0.7985062,
+              0.7752492,
+              0.6771468,
+              0.2920264,
+              0.0002894,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 304.789859694,
+            "mean_sum_prob_squared_lower": 0.2958676,
+            "fraction_max_strictly_above_lower": [
+              0.7632621,
+              0.7175046,
+              0.6796073,
+              0.5656623,
+              0.2078694,
+              0.0004007,
+              0
+            ]
+          },
+          "q": {
+            "mass": 304.789859694,
+            "mean_sum_prob_squared_lower": 0.3411386,
+            "fraction_max_strictly_above_lower": [
+              0.8165273,
+              0.8006551,
+              0.777543,
+              0.680595,
+              0.298741,
+              0.0002636,
+              0
+            ]
+          }
+        }
+      },
+      "pooled": {
+        "active": {
+          "p": {
+            "mass": 210517,
+            "mean_sum_prob_squared_lower": 0.2606206,
+            "fraction_max_strictly_above_lower": [
+              0.7113914,
+              0.6604169,
+              0.6212229,
+              0.5053368,
+              0.1599015,
+              0.0001472,
+              0
+            ],
+            "guaranteed_counts": [
+              149760,
+              139029,
+              130778,
+              106382,
+              33662,
+              31,
+              0
+            ]
+          },
+          "q": {
+            "mass": 210517,
+            "mean_sum_prob_squared_lower": 0.3313677,
+            "fraction_max_strictly_above_lower": [
+              0.8084192,
+              0.7917365,
+              0.7678999,
+              0.666882,
+              0.2756641,
+              0.0007267,
+              0
+            ],
+            "guaranteed_counts": [
+              170186,
+              166674,
+              161656,
+              140390,
+              58032,
+              153,
+              0
+            ]
+          }
+        },
+        "abs": {
+          "p": {
+            "mass": 10015.178571429,
+            "mean_sum_prob_squared_lower": 0.2738027,
+            "fraction_max_strictly_above_lower": [
+              0.7270268,
+              0.6777926,
+              0.6396844,
+              0.5268093,
+              0.1815119,
+              0.0001729,
+              0
+            ]
+          },
+          "q": {
+            "mass": 10015.178571429,
+            "mean_sum_prob_squared_lower": 0.3370141,
+            "fraction_max_strictly_above_lower": [
+              0.8130016,
+              0.7967139,
+              0.7734082,
+              0.6747526,
+              0.2915556,
+              0.0003583,
+              0
+            ]
+          }
+        },
+        "squared": {
+          "p": {
+            "mass": 729.591836735,
+            "mean_sum_prob_squared_lower": 0.2840611,
+            "fraction_max_strictly_above_lower": [
+              0.7387556,
+              0.6909711,
+              0.6537696,
+              0.5432355,
+              0.1986123,
+              0.0001708,
+              0
+            ]
+          },
+          "q": {
+            "mass": 729.591836735,
+            "mean_sum_prob_squared_lower": 0.3413328,
+            "fraction_max_strictly_above_lower": [
+              0.8163793,
+              0.8003964,
+              0.7774781,
+              0.6805729,
+              0.3034409,
+              0.0001691,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

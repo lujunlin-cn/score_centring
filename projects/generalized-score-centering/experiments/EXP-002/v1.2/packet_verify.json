@@ -1,0 +1,51 @@
+{
+  "24": {
+    "valid_checks": 759900,
+    "rejected": 64256,
+    "k": 108,
+    "unit_table_bound": 0.40570942157,
+    "equal_moment_tables": [
+      {
+        "target": -0.00157,
+        "mc_variance": 0.0005001996,
+        "packet_mse": 0.020549238639,
+        "relative_to_mc": 41.082077312715
+      },
+      {
+        "target": -0.00157,
+        "mc_variance": 0.0005001996,
+        "packet_mse": 0.000088362491,
+        "relative_to_mc": 0.176654460716
+      }
+    ],
+    "bytes_on_hold": 1227687
+  },
+  "32": {
+    "valid_checks": 816216,
+    "rejected": 40448,
+    "k": 28266,
+    "unit_table_bound": 0.385443610626,
+    "equal_moment_tables": [
+      {
+        "target": -0.00157,
+        "mc_variance": 0.0005001996,
+        "packet_mse": 0.021356776687,
+        "relative_to_mc": 42.696508926659
+      },
+      {
+        "target": -0.00157,
+        "mc_variance": 0.0005001996,
+        "packet_mse": 0.000079525491,
+        "relative_to_mc": 0.158987514137
+      }
+    ],
+    "bytes_on_hold": 1636916
+  },
+  "source_sha256": "21d5a1d396358fb16cbeec407266702910d7aa1f37022170a99897cffb6564a8",
+  "finite_grid": {
+    "vjp_checks": 4032,
+    "signed": 244,
+    "outside": 788,
+    "max_naive_logit_error": 6.52986845
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "archive_rows": 312,
+  "bootstrap": 5000,
+  "initial": {
+    "relative_residual": 0.000165013,
+    "robust_lower": 0.000133632,
+    "certified": 0
+  },
+  "matched": {
+    "relative_residual": 0.643427679,
+    "robust_lower": 0.559034131,
+    "certified": 22
+  },
+  "cal": {
+    "relative_residual": 0.627178583,
+    "robust_lower": 0.627178475,
+    "certified": 24,
+    "weighted_tv": 0.150875183
+  },
+  "hold": {
+    "relative_residual": 0.653947389,
+    "robust_lower": 0.599386538,
+    "certified": 22,
+    "delete_one_group": [
+      0.643976304,
+      0.661612593
+    ],
+    "delete_one_seed": [
+      0.64658948,
+      0.635015975,
+      0.675174359
+    ],
+    "weighted_tv": 0.156932946
+  },
+  "four_responses": {
+    "uniform": 0.979269745,
+    "stratified": 0.519437403,
+    "relative_drop": 0.469566576,
+    "mixed": 106,
+    "stratified_wins": 98,
+    "stratified_losses": 8
+  },
+  "preclip_stratified_wins": 24
+}

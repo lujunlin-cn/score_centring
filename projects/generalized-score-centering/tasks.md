@@ -49,13 +49,17 @@
 | TASK-043 | 复核原始候选、完善理论并用 0.6B 现有证据比较研究路线 | GPT + Codex | DONE | 2026-12-16 | [研究者决策材料](experiments/EXP-002/v1.1/review/decision_brief.md) · [会议版](experiments/EXP-002/v1.1/review/decision_brief.pdf) |
 | TASK-044 | 路线一的 ICML 理论贡献、反例和独立快照验证协议设计 | GPT + Codex | IN_REVIEW | 研究者复审 | [ICML 评估](experiments/EXP-002/v1.2/icml_assessment.md) · [访问机制草案](experiments/EXP-002/v1.2/protocol_draft.md) · [数学审查](experiments/EXP-002/v1.2/access_review.md) · [非均匀推导](experiments/EXP-002/v1.2/nonuniform.md) |
 | TASK-045 | 盘点焕新持久盘并按研究者批准的 A 至 E 组清理工程中间文件 | Codex + Human | DONE | 2026-12-16 | [审批与核验](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) · [执行回执](experiments/EXP-003/engineering/storage/release_20261216.json) |
+| TASK-046 | 路线一的可恢复性证明、最接近文献、0.6B 归档证据和规模决策 | Codex + Human | IN_REVIEW | 2026-12-16 23:00 北京时间 | [理论与训练决策包](experiments/EXP-002/v1.2/decision_brief.md) · [独立审阅](experiments/EXP-002/v1.2/adversarial_review.md) |
 
 ## 当前状态
+
+- 2026-12-16 18:40 北京时间，研究者要求多代理推进路线一，今晚提交 0.6B 新设计与 1.7B 独立验证的选择依据。沿用研究者对真机运行的单独批准要求。
 
 - 2026-12-16 TASK-038 归档验收通过。3,551 个文件及五个映射在 D 盘复查一致。3,317 份轻量证据重新实读匹配 SHA-256。其余 234 份检查点核对既有 SHA-256 回执和文件标识，其中 192 份正式状态另经 [CPU 验证](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/weight_verification.json)。[上次清理回执](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/release_receipt.json)记录的文件已从后续盘点中扣除。
 
 - 2026-12-16 14:51 北京时间，研究者选择路线一，要求先判断 ICML 贡献是否充分。本次授权范围为理论分析、已有数据核对和下一版协议设计。真机补测、从头重训及扩大模型规模各待研究者批准。
 - 2026-12-16 15:00 北京时间，研究决策包完成。路线一为 ICML Theory 候选但当前 NOT_READY。0.6B 同方案从头重跑优先级低，1.7B 和 14B 暂缓。新增定理、查重、反方审查和访问机制草案已归档，真机补测仍需单独批准。
+- 2026-12-16 20:47 北京时间，路线一理论、有限词表证书、动态码本边界、0.6B 归档证据和内部 3/6 Weak reject 审阅完成。建议先做 0.6B 固定快照恢复诊断，再决定 1.7B。1.7B 训练和 0.6B 新训练仍未启动。
 
 - 2026-12-16 TASK-043 提交研究者。比较四条路线，核对已归档的原始构想和七项探索猜想。A32 同点普通与中心分数组二阶矩比 6.35，106 道混合题有 4 道样本排序翻转。新增统计与理论属于事后分析。研究者决定是否进入独立快照补测。加入[尺度对照](experiments/EXP-002/v1.1/review/scale_sensitivity.md)，十份回执及 192 个逐题记录通过[一键复核](experiments/EXP-002/v1.1/review/verify_packet.py)。
 - 2026-12-16 TASK-041 的独立统计与来源审查通过。复判 10,752 条回答、重建 1,572 行汇总与 5,000 次配对重抽。两个独立脚本从仓库内 2,973 个源记录复算，输出与各自回执一致。H3/H4 未过筛选。图销毁告警及 BF16 端到端误差仍待核实。[复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)

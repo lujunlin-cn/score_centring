@@ -1,0 +1,38 @@
+{
+  "adaptive": {
+    "exact_joint_chi2": "73/160",
+    "likelihood_factor_bound": "53/100",
+    "packet_assignments": 1300,
+    "transcripts_per_world": [
+      320,
+      300
+    ]
+  },
+  "arithmetic": "fractions.Fraction",
+  "density": {
+    "density_and_rounding_cases": 816
+  },
+  "fixed_table": {
+    "projected_pair_risk": "1841/2880000",
+    "projected_pair_worlds": 8
+  },
+  "head": {
+    "feasible_tail_limits": 293,
+    "head_tail_cases": 2916
+  },
+  "mixture": {
+    "estimators": 476,
+    "ordered_reply_sequences": 12708,
+    "rare_score_variance_ratio": "19602/101"
+  },
+  "pilot": {
+    "pilot_outcomes": 360
+  },
+  "posterior": {
+    "posterior_unit_shifts": 576
+  },
+  "projection": {
+    "projection_directions": 567
+  },
+  "script_sha256_lf": "bda7da815532f93e05d05aa2e6978f6095cc61b4c208ef7315be003c2ed06700"
+}
