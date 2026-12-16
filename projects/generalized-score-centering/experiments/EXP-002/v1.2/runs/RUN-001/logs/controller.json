@@ -1,0 +1,12 @@
+{
+  "job_id": "j-a75a13dfbee12a197a26eed51324",
+  "state": "FAILED",
+  "exit_code": 1,
+  "submitted_at": "2026-12-16T15:16:08.746+00:00",
+  "started_at": "2026-12-16T15:16:08.994+00:00",
+  "finished_at": "2026-12-16T23:41:44.587+00:00",
+  "script_sha256": "1d19d706c9829ef65c5d6bd58ece43994df7dfefa45443568a0930742848da7e",
+  "stdout_bytes": 25627,
+  "stderr_bytes": 523,
+  "signal": null
+}

@@ -164,8 +164,14 @@ def render(run):
                     f"统计判定一致。{decision_text(numerical)}")]
     else:
         blocks += [(f"仍缺 {96-c['groups']} 道确认题。已提交前缀只作描述。"
-                    "按冻结协议，完整确认集到齐后计算重抽区间与删一敏感性。"
-                    "混合题耗时较长，时间截尾的前缀可能低估其占比。")]
+                    "冻结协议要求完整确认集才能计算重抽区间与删一敏感性。"
+                    "混合题耗时较长，时间截尾可能影响组别占比。")]
+        sealed = [g for g, r in zip(end["seed_gains"], summary["coverage"][3:]) if r["complete"]]
+        if controller and audit["sealed_seeds"] == 2 and len(sealed) == 2 and max(sealed) < 0:
+            blocks += [(f"**正向验收已无法满足。** 已完整封存的两个种子降幅为 {pct(sealed[0], 2, True)} 和 "
+                        f"{pct(sealed[1], 2, True)}。按已存 Gram，另一种子即使转正，仍只有一个种子为正。"
+                        "删去该种子后，另两种子合并降幅也为负。正式反向区间判据仍未决。"
+                        "[独立结果审查](result_audit.md)")]
     blocks += ["[决策简报 PDF](report.pdf) · [冻结协议](../../protocol_freeze.md) · "
                "[实现审查](../../implementation_audit.md) · [执行冻结](execution_freeze.json) · "
                "[证据包索引](evidence/index.json)",

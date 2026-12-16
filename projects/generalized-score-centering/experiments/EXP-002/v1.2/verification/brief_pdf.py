@@ -162,8 +162,11 @@ def build(run, regular, bold):
                   f"删一题范围 {interval(primary['leave_one_group_range'])}。"
                   f"按统计门槛判为 {summary['primary']['statistical_decision']}。")
     else:
-        status = (f"尚缺 {96-c['groups']} 道确认题。确认前缀受逐题耗时影响，点估计会随新题改变。"
-                  "确认集齐备后按种子分层，对题组做 5,000 次配对重抽。")
+        status = (f"尚缺 {96-c['groups']} 道确认题。混合题耗时较长，统计可能受时间截尾影响。"
+                  "正式 5,000 次题组重抽要求完整确认集。")
+        sealed = [g for g, r in zip(primary["seed_gains"], summary["coverage"][3:]) if r["complete"]]
+        if brief.cut["terminal_bundle"] and audit["sealed_seeds"] == 2 and len(sealed) == 2 and max(sealed) < 0:
+            status += "两份已完成种子均为负，按已存 Gram 已无法满足至少两个正向种子的条件。"
     brief.paragraph(status+f"含数值审查的主判定为 {summary['primary']['decision']}。")
     brief.paragraph("实验固定行为模型、主回答、奖励与三份 A32 学习器，测量裁剪前完整参数更新相对 L0 的恢复误差。"
                     "本轮参数更新为零，训练收益与同墙钟提速均待直接验证。", color=SUB, pt=9.5)

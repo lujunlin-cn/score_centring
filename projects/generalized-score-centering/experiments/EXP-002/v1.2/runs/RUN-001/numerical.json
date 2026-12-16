@@ -8,7 +8,7 @@
   "files_sha256": {
     "bootstrap.csv": "698e8690a46db88b92326490ded19025084cbb2611ccecb243cbc2d58403208f",
     "sensitivity.csv": "ae36cb4a33188ef169c6b0f47b287fc37e6584e400ad031d1ea8a8c8e903fb6c",
-    "summary.json": "aadc3ad4c15db8b7f2ad8e5e719b9c77fafc2e15bb61da81b3c7ac0148a366ac"
+    "summary.json": "52f3fa244340f9d2aa1c1f2d5847d61dc356d6b1d45fccd9801c786cdfb79597"
   },
   "gate": {
     "G": {
@@ -25,7 +25,7 @@
     "row_sha256": "6e1ecaf7a4fe4acfdfdd30345e560f90d9c049edcc2139e5c8a007e1a345c0da",
     "synthetic": true
   },
-  "groups": 114,
+  "groups": 117,
   "numerical_decision": "UNRESOLVED",
   "observed": {
     "cal": {
@@ -94,28 +94,28 @@
     "confirm": {
       "arithmetic": {
         "compared": 4,
-        "max_absolute_error": 3.0557208520688723e-16,
+        "max_absolute_error": 5.262573164986099e-16,
         "undefined": 0
       },
       "groups": [
         32,
-        26,
+        29,
         32
       ],
       "mixed": [
         17,
-        14,
+        15,
         13
       ],
       "overall": {
-        "gain": -0.22872934328105163,
+        "gain": -0.22592626105104427,
         "to_five_percent": {
-          "relative_energy": 0.12793206468743837,
-          "relative_vector": 0.06422992312430124
+          "relative_energy": 0.12680864512281897,
+          "relative_vector": 0.06366128501359758
         },
         "to_zero": {
-          "relative_energy": 0.1026276896163286,
-          "relative_vector": 0.05144967610481637
+          "relative_energy": 0.10149763943409597,
+          "relative_vector": 0.050880197984796746
         }
       },
       "seeds": [
@@ -131,14 +131,14 @@
           }
         },
         {
-          "gain": -0.3214623033093762,
+          "gain": -0.32018569286348825,
           "to_five_percent": {
-            "relative_energy": 0.1635344345218405,
-            "relative_vector": 0.08232133755279646
+            "relative_energy": 0.16306405860419118,
+            "relative_vector": 0.08208133880830772
           },
           "to_zero": {
-            "relative_energy": 0.13847405699894993,
-            "relative_vector": 0.069572155436959
+            "relative_energy": 0.13800002898402788,
+            "relative_vector": 0.06933168950033435
           }
         },
         {
@@ -155,7 +155,7 @@
       ]
     }
   },
-  "rows_sha256": "4f4361fff423b682874f0e4855f0a237c173cd5c812db93036ed909141762126",
+  "rows_sha256": "6cd38e36eade56b7c330b1480236d14f9e9ad4ee1d04bfdc27c0a28d6477ed27",
   "sealed_seeds": 2,
   "status": "PARTIAL"
 }

@@ -142,86 +142,86 @@
     "confirm": {
       "C24_vs_MC24": {
         "ci95": null,
-        "gain": -0.11796090776311208,
+        "gain": -0.11785625749461626,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           -0.09222050106279012,
-          -0.2046832530645899,
+          -0.21040375899145358,
           0.007619051858320236
         ],
-        "seed_sd": 0.10621368053040203,
+        "seed_sd": 0.10913994443905223,
         "valid_resamples": 0
       },
       "C32_vs_MC32": {
         "ci95": null,
-        "gain": -0.5395209025650269,
+        "gain": -0.5362641966426751,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           -0.5408916809123387,
-          -0.5786234119451317,
+          -0.5731228086373372,
           -0.4490631403976644
         ],
-        "seed_sd": 0.06663586164526286,
+        "seed_sd": 0.0643714840220653,
         "valid_resamples": 0
       },
       "G_vs_MC": {
         "ci95": null,
-        "gain": -0.22872934328105132,
+        "gain": -0.22592626105104374,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           -0.15714108841759122,
-          -0.3214623033093762,
+          -0.3201856928634881,
           -0.17784122106170996
         ],
-        "seed_sd": 0.08949578427779638,
+        "seed_sd": 0.08876371929916926,
         "valid_resamples": 0
       },
       "J_vs_MC": {
         "ci95": null,
-        "gain": 0.06607879128085348,
+        "gain": 0.06830732661825956,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           0.08947774730153579,
-          8.164111793551587e-05,
+          0.0015801669682509178,
           0.1562708320284305
         ],
-        "seed_sd": 0.07836670564871999,
+        "seed_sd": 0.07758490258263424,
         "valid_resamples": 0
       },
       "MC24_vs_MC": {
         "ci95": null,
-        "gain": 0.16468757377412702,
+        "gain": 0.16656145675302958,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           0.16593755851895386,
-          0.16936687757489477,
+          0.17439212729406706,
           0.1525934780396494
         ],
-        "seed_sd": 0.008861636840849094,
+        "seed_sd": 0.010990339138901318,
         "valid_resamples": 0
       },
       "MC32_vs_MC": {
         "ci95": null,
-        "gain": 0.39305762501735164,
+        "gain": 0.39319543825763514,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           0.40836161591945686,
-          0.3664455124312066,
+          0.3651283747828362,
           0.41792770566303583
         ],
-        "seed_sd": 0.027382737946193145,
+        "seed_sd": 0.028131810445224323,
         "valid_resamples": 0
       },
       "P_vs_MC": {
@@ -240,30 +240,30 @@
       },
       "Ptail_vs_MC": {
         "ci95": null,
-        "gain": 0.512099383662382,
+        "gain": 0.5171322863264032,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           0.5891390596586183,
-          0.35786675976994053,
+          0.3609265598156758,
           0.6790720413948403
         ],
-        "seed_sd": 0.1657043807726566,
+        "seed_sd": 0.164004793495887,
         "valid_resamples": 0
       },
       "TOP32_vs_MC": {
         "ci95": null,
-        "gain": 0.9998345356606088,
+        "gain": 0.9998376627003426,
         "invalid_group_deletions": 0,
         "leave_one_group_range": null,
         "leave_one_seed": [],
         "seed_gains": [
           0.9998115157533736,
-          0.9998167018976459,
+          0.9998234832747945,
           0.9999163958065044
         ],
-        "seed_sd": 5.911231837303532e-05,
+        "seed_sd": 5.741048925996997e-05,
         "valid_resamples": 0
       }
     }
@@ -384,38 +384,35 @@
     },
     {
       "complete": false,
-      "correct": 30,
-      "elapsed_s": 20749.010746336076,
-      "gram_s": 978.0730658359826,
+      "correct": 32,
+      "elapsed_s": 21845.7685328871,
+      "gram_s": 1047.668294455856,
       "missing": [
-        26,
-        27,
-        28,
         29,
         30,
         31
       ],
-      "mixed": 14,
-      "observed": 26,
+      "mixed": 15,
+      "observed": 29,
       "payload_totals": {
-        "C24": 161652,
-        "C32": 215536,
-        "G": 215536,
-        "J": 646608,
-        "L0": 32747677696,
-        "MC": 215536,
-        "MC24": 161641,
-        "MC32": 215516,
-        "P": 646608,
-        "Ptail": 646608,
-        "TOP32": 20691456
+        "C24": 184470,
+        "C32": 245960,
+        "G": 245960,
+        "J": 737880,
+        "L0": 37370178560,
+        "MC": 245960,
+        "MC24": 184459,
+        "MC32": 245937,
+        "P": 737880,
+        "Ptail": 737880,
+        "TOP32": 23612160
       },
       "phase": "confirm",
       "planned": 32,
-      "responses": 208,
-      "sample_s": 555.6127515807748,
+      "responses": 232,
+      "sample_s": 624.7278014668263,
       "seed": 2026121402,
-      "valid_tokens": 53884
+      "valid_tokens": 61490
     },
     {
       "complete": true,
@@ -447,20 +444,20 @@
     }
   ],
   "equal_wall_clock": "UNRESOLVED",
-  "full_row_equivalent_bytes": 147521347584,
-  "groups": 114,
+  "full_row_equivalent_bytes": 152143848448,
+  "groups": 117,
   "payload_totals": {
-    "C24": 728208,
-    "C32": 970944,
-    "G": 970944,
-    "J": 2912832,
-    "L0": 147521347584,
-    "MC": 970944,
-    "MC24": 728165,
-    "MC32": 970863,
-    "P": 2912832,
-    "Ptail": 2912832,
-    "TOP32": 93210624
+    "C24": 751026,
+    "C32": 1001368,
+    "G": 1001368,
+    "J": 3004104,
+    "L0": 152143848448,
+    "MC": 1001368,
+    "MC24": 750983,
+    "MC32": 1001284,
+    "P": 3004104,
+    "Ptail": 3004104,
+    "TOP32": 96131328
   },
   "planned_groups": 120,
   "primary": {
@@ -479,5 +476,5 @@
     2026121403
   ],
   "status": "PARTIAL",
-  "total_valid_tokens": 242736
+  "total_valid_tokens": 250342
 }

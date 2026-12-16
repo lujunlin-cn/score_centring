@@ -50,9 +50,11 @@
 | TASK-044 | 路线一的 ICML 理论贡献、反例和独立快照验证协议设计 | GPT + Codex | IN_REVIEW | 研究者复审 | [ICML 评估](experiments/EXP-002/v1.2/icml_assessment.md) · [访问机制草案](experiments/EXP-002/v1.2/protocol_draft.md) · [数学审查](experiments/EXP-002/v1.2/access_review.md) · [非均匀推导](experiments/EXP-002/v1.2/nonuniform.md) |
 | TASK-045 | 盘点焕新持久盘并按研究者批准的 A 至 E 组清理工程中间文件 | Codex + Human | DONE | 2026-12-16 | [审批与核验](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) · [执行回执](experiments/EXP-003/engineering/storage/release_20261216.json) |
 | TASK-046 | 路线一的可恢复性证明、最接近文献、0.6B 归档证据和规模决策 | Codex + Human | DONE | 2026-12-16 23:00 北京时间 | [理论与训练决策包](experiments/EXP-002/v1.2/decision_brief.md) · [独立审阅](experiments/EXP-002/v1.2/adversarial_review.md) · Human 选择固定快照验证 |
-| TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_PROGRESS | 2026-12-17 07:30 北京时间汇报 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [复核入口](experiments/EXP-002/v1.2/verification/replay_run.py) |
+| TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_REVIEW | 研究者复审 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [终态审查](experiments/EXP-002/v1.2/runs/RUN-001/result_audit.md) · [复核入口](experiments/EXP-002/v1.2/verification/replay_run.py) |
 
 ## 当前状态
+
+- 2026-12-17 07:41 北京时间，TASK-047 达到原时限，正式结果 PARTIAL。确认 93/96 题，作者题号 509–511 缺少完整收据，509 的中断轨迹已保存。两份完整种子的 G 增益均负，正向必要条件无法满足。完整区间与全体数值误差界未决。[下一窗口建议](experiments/EXP-002/v1.2/next_window.md)
 
 - 2026-12-17 05:33 北京时间，TASK-047 已回传并独立核对 102 题、816 条回答和 1,122 条风险。第三个种子的 40 份收据已封存。确认集完成 78/96，G 对 MC 的误差降幅为 −23.09%，三种子方向一致。主终点仍待完整确认。[阶段审查](experiments/EXP-002/v1.2/verification/audit_102.md)
 

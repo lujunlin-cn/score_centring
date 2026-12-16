@@ -47,7 +47,7 @@ def risks(summary, dest):
     selected = ["G_vs_MC", "J_vs_MC", "C24_vs_MC24", "C32_vs_MC32"]
     cal = sum(s["observed"] for s in summary["coverage"] if s["phase"] == "cal")
     confirm = summary["groups"] - cal
-    note = "横线为确认集 95% 配对重抽区间" if complete else "确认集尚在收集，图中仅显示点估计"
+    note = "横线为确认集 95% 配对重抽区间" if complete else "确认集覆盖不全，图中仅显示点估计"
     fig, ax = chart("固定日志下，全参数更新的均方误差降幅",
                     f"正值表示候选误差较低。{note}。", left=.22, right=.87, height=4.8)
     extremes = [0]

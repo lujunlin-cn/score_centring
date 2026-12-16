@@ -1,5 +1,141 @@
 {
-  "attempts": [],
+  "attempts": [
+    {
+      "argv": [
+        "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py",
+        "run",
+        "bb070322973bcffa77a0c35cd42a1f667134133286d5e09495a71544fd54e8cc",
+        "--engineering",
+        "smoke-r1",
+        "--review",
+        "84def6d407b672cf2b56dfaba1c45f365b50a3bcdb86e52241d928f47512f172"
+      ],
+      "devices": {
+        "controller_samples": 472,
+        "per_device": {
+          "1": {
+            "health": {
+              "OK": 472
+            },
+            "mean_ai_core_pct": 15.311440677966102,
+            "parsed": 472,
+            "peak_hbm_mb": 25966,
+            "positive_core_samples": 269
+          },
+          "2": {
+            "health": {
+              "OK": 472
+            },
+            "mean_ai_core_pct": 17.04237288135593,
+            "parsed": 472,
+            "peak_hbm_mb": 23192,
+            "positive_core_samples": 274
+          },
+          "3": {
+            "health": {
+              "OK": 472
+            },
+            "mean_ai_core_pct": 18.934322033898304,
+            "parsed": 472,
+            "peak_hbm_mb": 29073,
+            "positive_core_samples": 340
+          },
+          "4": {
+            "health": {
+              "OK": 472
+            },
+            "mean_ai_core_pct": 17.10169491525424,
+            "parsed": 472,
+            "peak_hbm_mb": 22463,
+            "positive_core_samples": 318
+          },
+          "5": {
+            "health": {
+              "OK": 472
+            },
+            "mean_ai_core_pct": 15.097457627118644,
+            "parsed": 472,
+            "peak_hbm_mb": 28601,
+            "positive_core_samples": 245
+          },
+          "7": {
+            "health": {
+              "OK": 472
+            },
+            "mean_ai_core_pct": 11.275423728813559,
+            "parsed": 472,
+            "peak_hbm_mb": 23147,
+            "positive_core_samples": 198
+          }
+        },
+        "scope": "Unweighted snapshots from attempt start through the stated cut, including startup and barriers",
+        "smi_errors": 0
+      },
+      "id": "56d9117aa59b4d8ca91630c836cf89f7",
+      "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "slots": [
+        {
+          "command": [
+            "/usr/local/python3.12.13/bin/python3",
+            "-Bu",
+            "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py",
+            "run",
+            "bb070322973bcffa77a0c35cd42a1f667134133286d5e09495a71544fd54e8cc",
+            "--engineering",
+            "smoke-r1",
+            "--review",
+            "84def6d407b672cf2b56dfaba1c45f365b50a3bcdb86e52241d928f47512f172",
+            "--slot",
+            "0"
+          ],
+          "pair": "0,1",
+          "seed": 2026121401,
+          "snapshot_sha256": "25e05904f25a6f501ec2aee130143087e22036c93fc5382f5ce646bfda0c8f33",
+          "time": 1797435712.8279774
+        },
+        {
+          "command": [
+            "/usr/local/python3.12.13/bin/python3",
+            "-Bu",
+            "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py",
+            "run",
+            "bb070322973bcffa77a0c35cd42a1f667134133286d5e09495a71544fd54e8cc",
+            "--engineering",
+            "smoke-r1",
+            "--review",
+            "84def6d407b672cf2b56dfaba1c45f365b50a3bcdb86e52241d928f47512f172",
+            "--slot",
+            "1"
+          ],
+          "pair": "2,3",
+          "seed": 2026121402,
+          "snapshot_sha256": "4fca881837da66c69ac2aeb4e1e899d4a7e44a33749edf4ac9fdd9e4817c9888",
+          "time": 1797435918.4768734
+        },
+        {
+          "command": [
+            "/usr/local/python3.12.13/bin/python3",
+            "-Bu",
+            "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py",
+            "run",
+            "bb070322973bcffa77a0c35cd42a1f667134133286d5e09495a71544fd54e8cc",
+            "--engineering",
+            "smoke-r1",
+            "--review",
+            "84def6d407b672cf2b56dfaba1c45f365b50a3bcdb86e52241d928f47512f172",
+            "--slot",
+            "2"
+          ],
+          "pair": "4,5",
+          "seed": 2026121403,
+          "snapshot_sha256": "e796152e5b54f480db2a656fe8fdfa9ac6b9cb49576e88bcf07f9f1044fefdfb",
+          "time": 1797437290.841406
+        }
+      ],
+      "start": 1797435709.7551143,
+      "success": null
+    }
+  ],
   "bootstrap": {
     "draws": 0,
     "generator": "PCG64",
@@ -9,7 +145,7 @@
   "calibration_sha256": "8a5aa47774aeee63d0bf58959c45901c486a06d2781dc391c8e62d6065118327",
   "closed_rows": [
     40,
-    34,
+    37,
     40
   ],
   "code_package_sha256": "bc7e31fe728d0b9b2b251a0f121e1a3c1dcb6894183ce8a237d605b98a62906e",
@@ -23,9 +159,22 @@
     "--review",
     "84def6d407b672cf2b56dfaba1c45f365b50a3bcdb86e52241d928f47512f172"
   ],
+  "controller": {
+    "exit_code": 1,
+    "finished_at": "2026-12-16T23:41:44.587+00:00",
+    "job_id": "j-a75a13dfbee12a197a26eed51324",
+    "script_sha256": "1d19d706c9829ef65c5d6bd58ece43994df7dfefa45443568a0930742848da7e",
+    "signal": null,
+    "started_at": "2026-12-16T15:16:08.994+00:00",
+    "state": "FAILED",
+    "stderr_bytes": 523,
+    "stdout_bytes": 25627,
+    "submitted_at": "2026-12-16T15:16:08.746+00:00",
+    "termination": "time_limit"
+  },
   "controller_start_utc": "2026-12-16T15:16:08.994+00:00",
   "costs": "One replica per position. L0 is a dense FP32 row equivalent. Other bytes are encoded.",
-  "cut_utc": "2026-12-16T23:17:09.115806+00:00",
+  "cut_utc": "2026-12-16T23:44:15.687458+00:00",
   "device_snapshots": [
     {
       "archive": "telemetry_2144_utc.tar.gz",
@@ -327,7 +476,7 @@
     "FP32 accumulation",
     "tiled full-parameter FP64 Gram"
   ],
-  "ordered_rows_sha256": "4f4361fff423b682874f0e4855f0a237c173cd5c812db93036ed909141762126",
+  "ordered_rows_sha256": "6cd38e36eade56b7c330b1480236d14f9e9ad4ee1d04bfdc27c0a28d6477ed27",
   "platform": "single host, six Ascend 910B2, three independent learner pairs",
   "primary": {
     "decision": "UNRESOLVED",
@@ -340,7 +489,7 @@
     "statistical_decision": "UNRESOLVED"
   },
   "protocol_commit": "d6de15584924a181fb001d13275bf0e1dd4ac1de",
-  "responses": 912,
+  "responses": 936,
   "review_commit": "e4c944c1ed711db4f89abe7d2e71d741cb490a7b",
   "run": "EXP-002/v1.2/RUN-001",
   "scope": [
@@ -350,25 +499,28 @@
   ],
   "sha256": {
     "bootstrap.csv": "698e8690a46db88b92326490ded19025084cbb2611ccecb243cbc2d58403208f",
-    "costs.csv": "a4b7df1b5a7059c53b454acad9074207ff46d0e172743683dd462de9759911a1",
-    "diagnostics.json": "cf966ccbd095faa646cfbc73546732f185488c275a3f27d09a625bdf840df57f",
-    "evidence/index.json": "b07d47e1cc0a44a3c56dcaf557282d934fc46cb317b7d9754dfb58bfa6352f94",
+    "costs.csv": "14dce5bdc2f866cea8a9fb71c2823af9b865526a483aee1d406a395d2baed400",
+    "diagnostics.json": "f6c357512f375d92e21999ca7bf0a2e87a99c348177b37b1b50a4108616ce714",
+    "evidence/index.json": "196ad6c2e1f7627332168aa75645508ae36a0b870c6eac6e674153eccecf7ac5",
     "execution_freeze.json": "7724702746aecb36675d8116d74a74054fb682f27ea63c251da402d58fbfe018",
-    "groups.csv": "a29ffea754af8337232cf8527ef6cbc91998daff2a0e67752c70d538b78b08a7",
+    "groups.csv": "40975df4d9b4c0d9daaf1eb0509eab25136bf734e6055c025a005de87bb76ab2",
+    "logs/controller.json": "549c55420c894570db744c35c18ec9eded0b4058cf720cea181c95c4deca6026",
     "logs/controller_progress_0246.log": "67f7db0cbae2606772079e7b10472ba7b60f8328508e9eac0210f6d0505f47d9",
+    "logs/error.log": "88c3940b6f121e9fec372b8f6be2d8956669d8ad2835033aeba1d537de6e134d",
+    "logs/execution.log": "7edc8a68f81354bebab768a82cb2cd2dcc904305891570fe28c22705c094624e",
     "logs/local_tests.log": "ed6aa9c15912b8b2355f140df60624534535cb303c8dc9cfb575d4ead311dca3",
     "logs/telemetry_2144_utc.tar.gz": "81cd9824a018380c1d74c799cc289e0d1ac7967efd99c173feb5424169ff54ba",
     "logs/telemetry_2229_utc.tar.gz": "2c106527cd55996d1cbc236280448a72aabde00efb7b1a52bf15540f2a269e90",
     "logs/verification_tests.log": "7920d31d2c1cddfe9b697af352c79271333ba88718c7fb0fcbed651362f5d940",
-    "metrics.csv": "f8ae2e13e9775403464c82b58af849f9d060eceff8d70b40200bf78b8d13a733",
-    "numerical.json": "a516efbae2f388be556a39b072c8ec07e2418877c98572ed57fa9325583125c4",
-    "receipt_audit.json": "f566d7c42fcd199a143c66d6f5e762c008be9df633dc8db8f8cde638d35b950b",
+    "metrics.csv": "a96f5d2c840974169d0b807a4952e680447e9694a483a76fc0a690e3a2e8200d",
+    "numerical.json": "b55fdb736324ef4ca1626a34998bfae08d1c1188e4d8c675d6dce5ab18c78c48",
+    "receipt_audit.json": "ec08814fe75317808ec04fd9e914134a7409c0ef3e842373623dc81da14d679a",
     "sensitivity.csv": "ae36cb4a33188ef169c6b0f47b287fc37e6584e400ad031d1ea8a8c8e903fb6c",
-    "summary.json": "aadc3ad4c15db8b7f2ad8e5e719b9c77fafc2e15bb61da81b3c7ac0148a366ac"
+    "summary.json": "52f3fa244340f9d2aa1c1f2d5847d61dc356d6b1d45fccd9801c786cdfb79597"
   },
   "status": "PARTIAL",
-  "terminal_bundle": false,
+  "terminal_bundle": true,
   "times": "Group times include two parallel lanes. Per-direction and CPU block times overlap.",
   "tokenizer_verified": true,
-  "tokens": 242736
+  "tokens": 250342
 }

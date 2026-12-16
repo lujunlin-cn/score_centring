@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py", line 216, in <module>
+    main()
+  File "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py", line 212, in main
+    launch(args, root, lock, manifest)
+  File "/root/work/hajimi2026/exp002-v12-1216/r1/code/job12.py", line 139, in launch
+    check_time()
+  File "/root/work/hajimi2026/exp002-v12-1216/r1/code/runtime11.py", line 52, in check_time
+    raise TimeoutError('Wall clock limit')
+TimeoutError: Wall clock limit
