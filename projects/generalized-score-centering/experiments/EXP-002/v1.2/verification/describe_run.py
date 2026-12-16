@@ -10,10 +10,12 @@ import math
 from pathlib import Path
 import re
 from statistics import fmean, median
+import tarfile
+from tempfile import TemporaryDirectory
 
 import check_receipts
 import numerical_sensitivity
-from replay_run import FILES, RUN, file_sha, require, worker12
+from replay_run import FILES, RUN, entries, file_sha, require, worker12
 
 
 def row_detail(root, row):
@@ -140,12 +142,33 @@ def device_activity(attempt, freeze):
             observations[device].append((ai, used, health))
     return dict(
         controller_samples=len(records), smi_errors=failed,
-        scope="Unweighted snapshots from the full attempt, including startup and barriers",
+        scope="Unweighted snapshots from attempt start through the stated cut, including startup and barriers",
         per_device={device: dict(parsed=len(items), positive_core_samples=sum(i[0]>0 for i in items),
                                  mean_ai_core_pct=fmean(i[0] for i in items) if items else None,
                                  peak_hbm_mb=max((i[1] for i in items), default=None),
                                  health=dict(Counter(i[2] for i in items)))
                     for device, items in observations.items()})
+
+
+def read_telemetry(path, freeze):
+    """Read a time-bounded controller snapshot. Never merge it with terminal worker logs."""
+    with tarfile.open(path) as archive, TemporaryDirectory() as temp:
+        members = entries(archive)
+        header = json.load(archive.extractfile(members.pop("snapshot.json")))
+        require(members.keys() == header["sha256"].keys(), "Telemetry inventory mismatch")
+        for name, member in members.items():
+            raw = archive.extractfile(member).read()
+            require(check_receipts.sha(raw) == header["sha256"][name], "Changed controller snapshot")
+            if name == "devices.jsonl":
+                (Path(temp)/name).write_bytes(raw)
+        hardware = json.load(archive.extractfile(members["hardware.json"]))
+        cmd = json.load(archive.extractfile(members["command.json"]))
+        require(hardware["devices"] == freeze["devices"] and
+                cmd["argv"][2] == freeze["release_sha256"] and
+                cmd["argv"][-1] == freeze["review_sha256"], "Snapshot execution differs")
+        return dict(archive=path.name, at=header["at"], id=header["controller"],
+                    progress=header["progress"], start=cmd["utc_start"], os=hardware["os"],
+                    workers=header["workers"], devices=device_activity(Path(temp), freeze))
 
 
 def build(work, run):
@@ -207,6 +230,26 @@ def build(work, run):
         costs="One replica per position. L0 is a dense FP32 row equivalent. Other bytes are encoded.",
         primary=summary["primary"], bootstrap=summary["bootstrap"], equal_wall_clock=summary["equal_wall_clock"],
         scope=audit["scope"], tokenizer_verified=audit["tokenizer_verified"])
+    manifest["device_snapshots"] = sorted(
+        (read_telemetry(path, freeze) for path in (run/"logs").glob("telemetry_*.tar.gz")),
+        key=lambda item: item["at"])
+    if last["final"]:
+        controller = check_receipts.read(run/"logs/controller.json")
+        require(controller["job_id"] == manifest["hx_jobs"]["controller"] and controller["finished_at"],
+                "Incomplete controller receipt")
+        for source, name in (("stdout", "execution.log"), ("stderr", "error.log")):
+            require((run/"logs"/name).stat().st_size == controller[source+"_bytes"],
+                    f"Partial {source} archive")
+        failed = controller["exit_code"] != 0
+        if not failed:
+            require(summary["status"] == "COMPLETE" and numerical["sealed_seeds"] == 3,
+                    "Successful job without all seed receipts")
+        err = (run/"logs/error.log").read_text(encoding="utf-8", errors="replace")
+        if failed:
+            controller["termination"] = "time_limit" if "TimeoutError: Wall clock limit" in err else "inspect_log"
+        else:
+            controller["termination"] = "completed"
+        manifest["controller"] = controller
     for name, data in (("receipt_audit.json", audit), ("numerical.json", numerical), ("diagnostics.json", desc)):
         (run / name).write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
                                 + "\n", encoding="utf-8", newline="\n")

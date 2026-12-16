@@ -8,8 +8,8 @@
   },
   "calibration_sha256": "8a5aa47774aeee63d0bf58959c45901c486a06d2781dc391c8e62d6065118327",
   "closed_rows": [
-    35,
-    27,
+    40,
+    34,
     40
   ],
   "code_package_sha256": "bc7e31fe728d0b9b2b251a0f121e1a3c1dcb6894183ce8a237d605b98a62906e",
@@ -25,7 +25,165 @@
   ],
   "controller_start_utc": "2026-12-16T15:16:08.994+00:00",
   "costs": "One replica per position. L0 is a dense FP32 row equivalent. Other bytes are encoded.",
-  "cut_utc": "2026-12-16T21:33:10.144753+00:00",
+  "cut_utc": "2026-12-16T23:17:09.115806+00:00",
+  "device_snapshots": [
+    {
+      "archive": "telemetry_2144_utc.tar.gz",
+      "at": "2026-12-16T21:44:50.620174+00:00",
+      "devices": {
+        "controller_samples": 357,
+        "per_device": {
+          "1": {
+            "health": {
+              "OK": 357
+            },
+            "mean_ai_core_pct": 16.974789915966387,
+            "parsed": 357,
+            "peak_hbm_mb": 25769,
+            "positive_core_samples": 207
+          },
+          "2": {
+            "health": {
+              "OK": 357
+            },
+            "mean_ai_core_pct": 17.394957983193276,
+            "parsed": 357,
+            "peak_hbm_mb": 23046,
+            "positive_core_samples": 202
+          },
+          "3": {
+            "health": {
+              "OK": 357
+            },
+            "mean_ai_core_pct": 19.243697478991596,
+            "parsed": 357,
+            "peak_hbm_mb": 29027,
+            "positive_core_samples": 256
+          },
+          "4": {
+            "health": {
+              "OK": 357
+            },
+            "mean_ai_core_pct": 18.252100840336134,
+            "parsed": 357,
+            "peak_hbm_mb": 22429,
+            "positive_core_samples": 244
+          },
+          "5": {
+            "health": {
+              "OK": 357
+            },
+            "mean_ai_core_pct": 19.96078431372549,
+            "parsed": 357,
+            "peak_hbm_mb": 28601,
+            "positive_core_samples": 245
+          },
+          "7": {
+            "health": {
+              "OK": 357
+            },
+            "mean_ai_core_pct": 14.907563025210084,
+            "parsed": 357,
+            "peak_hbm_mb": 23147,
+            "positive_core_samples": 198
+          }
+        },
+        "scope": "Unweighted snapshots from attempt start through the stated cut, including startup and barriers",
+        "smi_errors": 0
+      },
+      "id": "56d9117aa59b4d8ca91630c836cf89f7",
+      "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "progress": [
+        35,
+        27,
+        40
+      ],
+      "start": 1797435709.7551143,
+      "workers": {
+        "0": null,
+        "1": null,
+        "2": 0
+      }
+    },
+    {
+      "archive": "telemetry_2229_utc.tar.gz",
+      "at": "2026-12-16T22:29:26.205018+00:00",
+      "devices": {
+        "controller_samples": 401,
+        "per_device": {
+          "1": {
+            "health": {
+              "OK": 401
+            },
+            "mean_ai_core_pct": 16.4214463840399,
+            "parsed": 401,
+            "peak_hbm_mb": 25965,
+            "positive_core_samples": 236
+          },
+          "2": {
+            "health": {
+              "OK": 401
+            },
+            "mean_ai_core_pct": 18.049875311720697,
+            "parsed": 401,
+            "peak_hbm_mb": 23190,
+            "positive_core_samples": 243
+          },
+          "3": {
+            "health": {
+              "OK": 401
+            },
+            "mean_ai_core_pct": 19.83291770573566,
+            "parsed": 401,
+            "peak_hbm_mb": 29073,
+            "positive_core_samples": 292
+          },
+          "4": {
+            "health": {
+              "OK": 401
+            },
+            "mean_ai_core_pct": 17.56857855361596,
+            "parsed": 401,
+            "peak_hbm_mb": 22431,
+            "positive_core_samples": 262
+          },
+          "5": {
+            "health": {
+              "OK": 401
+            },
+            "mean_ai_core_pct": 17.77057356608479,
+            "parsed": 401,
+            "peak_hbm_mb": 28601,
+            "positive_core_samples": 245
+          },
+          "7": {
+            "health": {
+              "OK": 401
+            },
+            "mean_ai_core_pct": 13.271820448877806,
+            "parsed": 401,
+            "peak_hbm_mb": 23147,
+            "positive_core_samples": 198
+          }
+        },
+        "scope": "Unweighted snapshots from attempt start through the stated cut, including startup and barriers",
+        "smi_errors": 0
+      },
+      "id": "56d9117aa59b4d8ca91630c836cf89f7",
+      "os": "Linux-4.19.90-2107.6.0.0251.71.oe1.bclinux.aarch64-aarch64-with-glibc2.35",
+      "progress": [
+        38,
+        31,
+        40
+      ],
+      "start": 1797435709.7551143,
+      "workers": {
+        "0": null,
+        "1": null,
+        "2": 0
+      }
+    }
+  ],
   "environment": {
     "aux_stream": "EXP-002/v1.2/independent_aux",
     "commit": "5452b2e47ec991d89fd3345431a3718840ab943f",
@@ -169,7 +327,7 @@
     "FP32 accumulation",
     "tiled full-parameter FP64 Gram"
   ],
-  "ordered_rows_sha256": "533c74b3d11d94da21d4a5c4b0eea0c70d2e993705930051eb1e58c2cbdaa70a",
+  "ordered_rows_sha256": "4f4361fff423b682874f0e4855f0a237c173cd5c812db93036ed909141762126",
   "platform": "single host, six Ascend 910B2, three independent learner pairs",
   "primary": {
     "decision": "UNRESOLVED",
@@ -182,7 +340,7 @@
     "statistical_decision": "UNRESOLVED"
   },
   "protocol_commit": "d6de15584924a181fb001d13275bf0e1dd4ac1de",
-  "responses": 816,
+  "responses": 912,
   "review_commit": "e4c944c1ed711db4f89abe7d2e71d741cb490a7b",
   "run": "EXP-002/v1.2/RUN-001",
   "scope": [
@@ -192,23 +350,25 @@
   ],
   "sha256": {
     "bootstrap.csv": "698e8690a46db88b92326490ded19025084cbb2611ccecb243cbc2d58403208f",
-    "costs.csv": "eb04af8adb12d6288ef00af6c5a6ef1d0d2ef81091877effe27367db5fa9f641",
-    "diagnostics.json": "09dda900f29fff7a314fd79e89489dd70d233b1ec2728c8fa04048edc26418c6",
-    "evidence/index.json": "678c5e55c5109450f57ea76d4e0af23d13cad69f15b4ff9bf5294f6e769205a3",
+    "costs.csv": "a4b7df1b5a7059c53b454acad9074207ff46d0e172743683dd462de9759911a1",
+    "diagnostics.json": "cf966ccbd095faa646cfbc73546732f185488c275a3f27d09a625bdf840df57f",
+    "evidence/index.json": "b07d47e1cc0a44a3c56dcaf557282d934fc46cb317b7d9754dfb58bfa6352f94",
     "execution_freeze.json": "7724702746aecb36675d8116d74a74054fb682f27ea63c251da402d58fbfe018",
-    "groups.csv": "6a1258e7d1d49f508c601e1d671b2984601a259461ab85cbded98ed367546186",
+    "groups.csv": "a29ffea754af8337232cf8527ef6cbc91998daff2a0e67752c70d538b78b08a7",
     "logs/controller_progress_0246.log": "67f7db0cbae2606772079e7b10472ba7b60f8328508e9eac0210f6d0505f47d9",
     "logs/local_tests.log": "ed6aa9c15912b8b2355f140df60624534535cb303c8dc9cfb575d4ead311dca3",
+    "logs/telemetry_2144_utc.tar.gz": "81cd9824a018380c1d74c799cc289e0d1ac7967efd99c173feb5424169ff54ba",
+    "logs/telemetry_2229_utc.tar.gz": "2c106527cd55996d1cbc236280448a72aabde00efb7b1a52bf15540f2a269e90",
     "logs/verification_tests.log": "7920d31d2c1cddfe9b697af352c79271333ba88718c7fb0fcbed651362f5d940",
-    "metrics.csv": "29f0ea465ac02388118fd5bc8b85f0344b16926076b63600cc90781bc9187cc7",
-    "numerical.json": "e6c260e548dfbd32a37668a2006ab5797a8310abb546f2938a38e60cb316006f",
-    "receipt_audit.json": "9af2a87bf4e2d52ad18ce31a516a29403444ff521a1d268b47545372922856f8",
+    "metrics.csv": "f8ae2e13e9775403464c82b58af849f9d060eceff8d70b40200bf78b8d13a733",
+    "numerical.json": "a516efbae2f388be556a39b072c8ec07e2418877c98572ed57fa9325583125c4",
+    "receipt_audit.json": "f566d7c42fcd199a143c66d6f5e762c008be9df633dc8db8f8cde638d35b950b",
     "sensitivity.csv": "ae36cb4a33188ef169c6b0f47b287fc37e6584e400ad031d1ea8a8c8e903fb6c",
-    "summary.json": "b919352fba4c49040a77a8d47287a9c8a8e43550b79d31e5ef7d019e079f595b"
+    "summary.json": "aadc3ad4c15db8b7f2ad8e5e719b9c77fafc2e15bb61da81b3c7ac0148a366ac"
   },
   "status": "PARTIAL",
   "terminal_bundle": false,
   "times": "Group times include two parallel lanes. Per-direction and CPU block times overlap.",
   "tokenizer_verified": true,
-  "tokens": 217404
+  "tokens": 242736
 }

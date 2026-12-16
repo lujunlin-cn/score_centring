@@ -59,11 +59,14 @@ def reason_text(status):
 def operating_note(manifest):
     records = manifest["attempts"]
     if not records:
-        return "当前证据批次截止于已提交题目，控制器全程设备日志随终批归档。"
+        records = manifest.get("device_snapshots", [])
+        if not records:
+            return "当前证据批次截止于已提交题目，控制器全程设备日志随终批归档。"
     record = records[-1]
     raw = record["devices"]
     success = record.get("success")
-    note = ""
+    note = (f"设备采样截点为北京时间 {stamp(record['at'])}。"
+            if "at" in record else "")
     if success:
         seconds = success["time"]-record["start"]
         note = (f"正式控制器从启动到写入成功凭据共 {seconds/3600:.3f} 小时。"
@@ -145,6 +148,13 @@ def render(run):
               f"**{phase_title}**　{precis}",
               (f"统计判定 **{status['statistical_decision']}**，含数值审查的主判定 **{status['decision']}**。"
                f"三份 A32 快照只读，参数更新次数为 0。结论限于这份采样日志上的裁剪前全参数恢复误差。")]
+    controller = manifest.get("controller")
+    if controller:
+        stop = {"time_limit": "到达冻结时限，控制器以超时状态退出", "completed": "全部种子完成并正常退出",
+                "inspect_log": "控制器中止，原因见错误日志"}[controller["termination"]]
+        blocks.append(f"控制器于北京时间 {stamp(controller['finished_at'])} 结束。{stop}。"
+                      f"已核验 {audit['sealed_seeds']}/3 个种子结束封条。"
+                      "[控制器状态](logs/controller.json) · [原始输出](logs/execution.log) · [错误日志](logs/error.log)")
     if complete:
         blocks += [(f"主终点的 95% 配对区间为 {interval(end['ci95'])}，"
                     f"有效重抽 {end['valid_resamples']:,}/5,000 次。"
