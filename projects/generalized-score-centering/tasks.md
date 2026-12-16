@@ -50,9 +50,11 @@
 | TASK-044 | 路线一的 ICML 理论贡献、反例和独立快照验证协议设计 | GPT + Codex | IN_REVIEW | 研究者复审 | [ICML 评估](experiments/EXP-002/v1.2/icml_assessment.md) · [访问机制草案](experiments/EXP-002/v1.2/protocol_draft.md) · [数学审查](experiments/EXP-002/v1.2/access_review.md) · [非均匀推导](experiments/EXP-002/v1.2/nonuniform.md) |
 | TASK-045 | 盘点焕新持久盘并按研究者批准的 A 至 E 组清理工程中间文件 | Codex + Human | DONE | 2026-12-16 | [审批与核验](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) · [执行回执](experiments/EXP-003/engineering/storage/release_20261216.json) |
 | TASK-046 | 路线一的可恢复性证明、最接近文献、0.6B 归档证据和规模决策 | Codex + Human | DONE | 2026-12-16 23:00 北京时间 | [理论与训练决策包](experiments/EXP-002/v1.2/decision_brief.md) · [独立审阅](experiments/EXP-002/v1.2/adversarial_review.md) · Human 选择固定快照验证 |
-| TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_PROGRESS | 2026-12-17 07:41 北京时间 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/) |
+| TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_PROGRESS | 2026-12-17 07:30 北京时间汇报 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [复核入口](experiments/EXP-002/v1.2/verification/replay_run.py) |
 
 ## 当前状态
+
+- 2026-12-17 02:32 北京时间，TASK-047 首批归档 50 题。独立程序复核 400 个回答、550 行风险和全部已存载荷，收据一致。校准 24 题的单位系数 G 相对 MC 增加 17.64% 均方误差。确认集尚未齐备。六卡按冻结配置执行，原窗口截至 07:41:27。[数值边界](experiments/EXP-002/v1.2/verification/numerical_review.md) · [校准机制审查](experiments/EXP-002/v1.2/verification/geometry_review.md)
 
 - 2026-12-16 18:40 北京时间，研究者要求多代理推进路线一，今晚提交 0.6B 新设计与 1.7B 独立验证的选择依据。沿用研究者对真机运行的单独批准要求。
 

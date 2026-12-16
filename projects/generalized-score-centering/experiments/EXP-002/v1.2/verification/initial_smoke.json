@@ -1,0 +1,51 @@
+{
+  "calibration_seal": false,
+  "checks": {
+    "blocks": 150,
+    "clocks_outside_window": 12,
+    "codes": 9384,
+    "extra_draws": 5212,
+    "extra_in_head": 5204,
+    "primary_draws": 4692,
+    "primary_in_head": 4686
+  },
+  "engineering": {
+    "contrast_mc_relative": 0.0005712093171482465,
+    "replay_checks": 1,
+    "synthetic_coefficients": true
+  },
+  "execution": "b80583eb00bc609280555896c792197c81b421350fb02ea3c61f11fb0d6eb0ec",
+  "groups": 1,
+  "maxima": {
+    "mass_error": 1.466374878621666e-15,
+    "p_error": 2.827327920673639e-07,
+    "q_error": 2.8963574072449205e-07,
+    "sampler_row_error": 2.8963574072449205e-07
+  },
+  "payload_bytes": {
+    "C24": 7038,
+    "C32": 9384,
+    "G": 9384,
+    "J": 28152,
+    "L0": 1425767424,
+    "MC": 9384,
+    "MC24": 7038,
+    "MC32": 9383,
+    "P": 28152,
+    "Ptail": 28152,
+    "TOP32": 900864
+  },
+  "responses": 8,
+  "rows_sha256": "50a8feea83d6e3aa8aac8da2318bb65296cada6623b9a7c79d3331cc95953cb6",
+  "scope": [
+    "archived_gram_and_wire_only",
+    "race_check_on_visible_top32",
+    "learner_winner_and_full_jacobian_unavailable"
+  ],
+  "sealed_seeds": 1,
+  "smoke": true,
+  "statistical_decision": "ENGINEERING_ONLY",
+  "status": "COMPLETE",
+  "tokenizer_verified": true,
+  "tokens": 2346
+}

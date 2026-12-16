@@ -1,0 +1,9 @@
+# The execution freeze and archive validator use byte hashes across operating systems.
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.tar.gz binary
+*.pdf binary
+runs/**/logs/*.log -text whitespace=cr-at-eol

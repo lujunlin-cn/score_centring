@@ -1,5 +1,7 @@
 # Generalized Score Centering
 
+2026 年 12 月 17 日，EXP-002 v1.2 在三份 0.6B A32 快照上比较七类信息接口。首批 50 题已回传，逐项复算 400 条回答、98,732 个有效位置及 550 行风险记录。校准 24 题已齐，确认集前 26 题为阶段性描述。研究目标是量化恢复全参数更新的代价，训练收益仍待验证。[阶段简报](projects/generalized-score-centering/experiments/EXP-002/v1.2/runs/RUN-001/report.pdf) · [实验报告](projects/generalized-score-centering/experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [冻结协议](projects/generalized-score-centering/experiments/EXP-002/v1.2/protocol_freeze.md) · [一键复核](projects/generalized-score-centering/experiments/EXP-002/v1.2/verification/replay_run.py)
+
 2026 年 12 月 16 日，EXP-002 v1.1 的 0.6B 扩展档已完成三个种子各 32 步的双臂训练。独立重建 393 项指标与 5,000 次配对重抽，冻结筛选判定通过复核。H3 反转和 H4 改善均为 0/3，机制强度未决。审查者可用一条命令从仓库重建统计。[独立审查](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [原始报告](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/report.md) · [复算入口](projects/generalized-score-centering/experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
 
 研究者保留 ICML 目标。理论查重后，候选贡献是判定已知奖励和中心分数能量时，整组风险在什么条件下可以确定。1.7B 单机六卡已通过双臂工程更新、完整 Gram 对照和恢复后第二步核验。研究主线、独立验证与扩模待研究者决定。[查重与决策](projects/generalized-score-centering/literature_notes/novelty_audit.md) · [精确反例与界](projects/generalized-score-centering/experiments/EXP-002/v1.1/review/identification.md) · [1.7B 工程报告](projects/generalized-score-centering/experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md)

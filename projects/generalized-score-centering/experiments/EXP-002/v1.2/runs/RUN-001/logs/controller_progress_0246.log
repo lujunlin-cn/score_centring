@@ -1,0 +1,190 @@
+CHECK_SMOKE /root/work/filestorage/ckpt/exp002-v12/smoke-r1/attempts/b030a64d2d744f4fb6b19bafca7b2841 1797434169.0631251
+SMOKE_SUCCESS {'time': 1797435705.2789729, 'workers': {'0': 0}}
+PHYSICAL_910B2 ['1', '2', '3', '4', '5', '7'] LOGICAL_PAIRS ['0,1', '2,3', '4,5']
+ATTEMPT /root/work/filestorage/ckpt/exp002-v12/RUN-001/attempts/56d9117aa59b4d8ca91630c836cf89f7 1d195a6f1007f64e07e1eb46db77c5f348ef9497876642d9312b4d6d4e6a75d1
+START 0 0,1 9208
+PROGRESS [0, 0, 0] {0: None} 28773
+PROGRESS [0, 0, 0] {0: None} 28712
+PROGRESS [1, 0, 0] {0: None} 28651
+PROGRESS [2, 0, 0] {0: None} 28590
+START 1 2,3 9443
+PROGRESS [2, 0, 0] {0: None, 1: None} 28529
+PROGRESS [2, 0, 0] {0: None, 1: None} 28468
+PROGRESS [2, 0, 0] {0: None, 1: None} 28407
+PROGRESS [2, 0, 0] {0: None, 1: None} 28346
+PROGRESS [2, 0, 0] {0: None, 1: None} 28285
+PROGRESS [2, 0, 0] {0: None, 1: None} 28224
+PROGRESS [2, 0, 0] {0: None, 1: None} 28163
+PROGRESS [2, 0, 0] {0: None, 1: None} 28102
+PROGRESS [2, 0, 0] {0: None, 1: None} 28041
+PROGRESS [2, 0, 0] {0: None, 1: None} 27980
+PROGRESS [2, 0, 0] {0: None, 1: None} 27919
+PROGRESS [3, 0, 0] {0: None, 1: None} 27858
+PROGRESS [4, 0, 0] {0: None, 1: None} 27797
+PROGRESS [4, 0, 0] {0: None, 1: None} 27736
+PROGRESS [4, 1, 0] {0: None, 1: None} 27675
+PROGRESS [4, 1, 0] {0: None, 1: None} 27614
+PROGRESS [4, 1, 0] {0: None, 1: None} 27553
+PROGRESS [4, 1, 0] {0: None, 1: None} 27492
+PROGRESS [4, 1, 0] {0: None, 1: None} 27431
+PROGRESS [4, 1, 0] {0: None, 1: None} 27370
+PROGRESS [4, 1, 0] {0: None, 1: None} 27309
+PROGRESS [4, 1, 0] {0: None, 1: None} 27248
+START 2 4,5 10156
+PROGRESS [4, 1, 0] {0: None, 1: None, 2: None} 27186
+PROGRESS [4, 1, 0] {0: None, 1: None, 2: None} 27125
+PROGRESS [4, 1, 1] {0: None, 1: None, 2: None} 27064
+PROGRESS [4, 1, 1] {0: None, 1: None, 2: None} 27003
+PROGRESS [5, 1, 1] {0: None, 1: None, 2: None} 26942
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26881
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26820
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26759
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26698
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26637
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26576
+PROGRESS [6, 1, 1] {0: None, 1: None, 2: None} 26515
+PROGRESS [6, 2, 1] {0: None, 1: None, 2: None} 26454
+PROGRESS [6, 4, 1] {0: None, 1: None, 2: None} 26393
+PROGRESS [6, 4, 2] {0: None, 1: None, 2: None} 26332
+PROGRESS [6, 4, 2] {0: None, 1: None, 2: None} 26271
+PROGRESS [6, 4, 2] {0: None, 1: None, 2: None} 26210
+PROGRESS [6, 4, 2] {0: None, 1: None, 2: None} 26149
+PROGRESS [6, 4, 2] {0: None, 1: None, 2: None} 26088
+PROGRESS [7, 4, 2] {0: None, 1: None, 2: None} 26027
+PROGRESS [8, 4, 2] {0: None, 1: None, 2: None} 25966
+PROGRESS [8, 4, 2] {0: None, 1: None, 2: None} 25905
+PROGRESS [8, 4, 2] {0: None, 1: None, 2: None} 25844
+PROGRESS [8, 4, 2] {0: None, 1: None, 2: None} 25783
+PROGRESS [8, 4, 2] {0: None, 1: None, 2: None} 25722
+PROGRESS [8, 4, 2] {0: None, 1: None, 2: None} 25661
+PROGRESS [8, 4, 3] {0: None, 1: None, 2: None} 25600
+PROGRESS [8, 4, 3] {0: None, 1: None, 2: None} 25539
+PROGRESS [8, 4, 3] {0: None, 1: None, 2: None} 25478
+PROGRESS [8, 4, 3] {0: None, 1: None, 2: None} 25417
+PROGRESS [8, 4, 3] {0: None, 1: None, 2: None} 25356
+PROGRESS [8, 4, 3] {0: None, 1: None, 2: None} 25295
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 25234
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 25173
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 25112
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 25051
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 24990
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 24929
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 24868
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 24807
+PROGRESS [8, 5, 3] {0: None, 1: None, 2: None} 24746
+PROGRESS [8, 5, 5] {0: None, 1: None, 2: None} 24685
+PROGRESS [8, 5, 5] {0: None, 1: None, 2: None} 24624
+PROGRESS [8, 5, 5] {0: None, 1: None, 2: None} 24563
+PROGRESS [8, 5, 5] {0: None, 1: None, 2: None} 24502
+PROGRESS [8, 5, 5] {0: None, 1: None, 2: None} 24441
+PROGRESS [8, 5, 5] {0: None, 1: None, 2: None} 24380
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 24319
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 24258
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 24197
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 24136
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 24075
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 24014
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 23953
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 23892
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 23831
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 23770
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 23709
+PROGRESS [8, 6, 5] {0: None, 1: None, 2: None} 23648
+PROGRESS [8, 6, 6] {0: None, 1: None, 2: None} 23587
+PROGRESS [8, 6, 7] {0: None, 1: None, 2: None} 23526
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23465
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23404
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23343
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23282
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23221
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23160
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23099
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 23038
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22977
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22916
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22855
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22794
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22733
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22672
+PROGRESS [8, 7, 7] {0: None, 1: None, 2: None} 22611
+PROGRESS [8, 7, 8] {0: None, 1: None, 2: None} 22550
+PROGRESS [8, 8, 8] {0: None, 1: None, 2: None} 22489
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22428
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22367
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22306
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22245
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22184
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22123
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22062
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 22001
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 21940
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 21879
+PROGRESS [9, 8, 8] {0: None, 1: None, 2: None} 21818
+PROGRESS [9, 9, 8] {0: None, 1: None, 2: None} 21757
+PROGRESS [9, 9, 8] {0: None, 1: None, 2: None} 21696
+PROGRESS [9, 9, 8] {0: None, 1: None, 2: None} 21635
+PROGRESS [9, 9, 8] {0: None, 1: None, 2: None} 21575
+PROGRESS [9, 9, 9] {0: None, 1: None, 2: None} 21514
+PROGRESS [9, 9, 10] {0: None, 1: None, 2: None} 21453
+PROGRESS [9, 9, 10] {0: None, 1: None, 2: None} 21392
+PROGRESS [9, 9, 10] {0: None, 1: None, 2: None} 21331
+PROGRESS [9, 9, 10] {0: None, 1: None, 2: None} 21270
+PROGRESS [9, 9, 10] {0: None, 1: None, 2: None} 21209
+PROGRESS [9, 9, 10] {0: None, 1: None, 2: None} 21148
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 21087
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 21026
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 20965
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 20904
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 20843
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 20782
+PROGRESS [11, 9, 10] {0: None, 1: None, 2: None} 20721
+PROGRESS [11, 10, 12] {0: None, 1: None, 2: None} 20660
+PROGRESS [11, 10, 12] {0: None, 1: None, 2: None} 20599
+PROGRESS [11, 10, 13] {0: None, 1: None, 2: None} 20538
+PROGRESS [11, 10, 14] {0: None, 1: None, 2: None} 20477
+PROGRESS [11, 10, 14] {0: None, 1: None, 2: None} 20416
+PROGRESS [11, 10, 14] {0: None, 1: None, 2: None} 20355
+PROGRESS [11, 10, 14] {0: None, 1: None, 2: None} 20294
+PROGRESS [11, 10, 14] {0: None, 1: None, 2: None} 20233
+PROGRESS [11, 10, 14] {0: None, 1: None, 2: None} 20172
+PROGRESS [12, 10, 14] {0: None, 1: None, 2: None} 20111
+PROGRESS [12, 10, 14] {0: None, 1: None, 2: None} 20050
+PROGRESS [13, 10, 14] {0: None, 1: None, 2: None} 19989
+PROGRESS [14, 10, 14] {0: None, 1: None, 2: None} 19928
+PROGRESS [14, 11, 14] {0: None, 1: None, 2: None} 19867
+PROGRESS [14, 12, 14] {0: None, 1: None, 2: None} 19806
+PROGRESS [14, 13, 14] {0: None, 1: None, 2: None} 19745
+PROGRESS [14, 15, 14] {0: None, 1: None, 2: None} 19684
+PROGRESS [14, 16, 14] {0: None, 1: None, 2: None} 19623
+PROGRESS [14, 16, 14] {0: None, 1: None, 2: None} 19562
+PROGRESS [14, 16, 14] {0: None, 1: None, 2: None} 19501
+PROGRESS [14, 16, 15] {0: None, 1: None, 2: None} 19440
+PROGRESS [14, 16, 16] {0: None, 1: None, 2: None} 19379
+PROGRESS [14, 16, 17] {0: None, 1: None, 2: None} 19318
+PROGRESS [14, 16, 17] {0: None, 1: None, 2: None} 19257
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 19196
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 19135
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 19074
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 19013
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18952
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18891
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18830
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18769
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18708
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18647
+PROGRESS [15, 16, 17] {0: None, 1: None, 2: None} 18586
+PROGRESS [15, 17, 18] {0: None, 1: None, 2: None} 18525
+PROGRESS [15, 17, 19] {0: None, 1: None, 2: None} 18464
+PROGRESS [15, 17, 19] {0: None, 1: None, 2: None} 18403
+PROGRESS [15, 17, 19] {0: None, 1: None, 2: None} 18342
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 18281
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 18220
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 18159
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 18098
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 18037
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 17976
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 17915
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 17854
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 17793
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 17732
+PROGRESS [16, 17, 19] {0: None, 1: None, 2: None} 17671

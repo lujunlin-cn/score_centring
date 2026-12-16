@@ -1,0 +1,152 @@
+{
+  "status": "PASS",
+  "scope": "EXP-002 v1.2 theory arithmetic and historical v1.1 RUN-002 evidence",
+  "command": "python -B verification/replay_theory.py",
+  "matched_outputs": [
+    "archive_access.json",
+    "archive_batch.csv",
+    "archive_coupling.csv",
+    "weighted_tv.json",
+    "concentration.json",
+    "check_geometry.json",
+    "trial_budget.json",
+    "prefix_verify.json",
+    "hybrid_verify.json",
+    "packet_verify.json"
+  ],
+  "finite_certificate": {
+    "scope": "uniform reference, bounded scores, one continuous race, tablewise unbiased",
+    "vocabulary": 151936,
+    "small": {
+      "labelings": 560,
+      "posterior_cases": 40
+    },
+    "loss_scale": 100000000000000,
+    "risk_scale": 100000,
+    "comparisons": 10,
+    "minimum_gap_gt": 0.0147,
+    "rows": [
+      {
+        "tv": "1/25",
+        "loss_floor_units": 804900460981008,
+        "terms": 16215,
+        "g_floor": 10118,
+        "c24_ceil": 8426,
+        "c32_ceil": 8195
+      },
+      {
+        "tv": "1/10",
+        "loss_floor_units": 232335717818336,
+        "terms": 16215,
+        "g_floor": 23440,
+        "c24_ceil": 20353,
+        "c32_ceil": 19973
+      },
+      {
+        "tv": "23/125",
+        "loss_floor_units": 92945224869729,
+        "terms": 16215,
+        "g_floor": 38983,
+        "c24_ceil": 36206,
+        "c32_ceil": 35708
+      },
+      {
+        "tv": "1/5",
+        "loss_floor_units": 82956950004407,
+        "terms": 16215,
+        "g_floor": 41580,
+        "c24_ceil": 39073,
+        "c32_ceil": 38564
+      },
+      {
+        "tv": "1/4",
+        "loss_floor_units": 52481663652229,
+        "terms": 16215,
+        "g_floor": 49122,
+        "c24_ceil": 47652,
+        "c32_ceil": 47129
+      }
+    ],
+    "embedded_source_sha256_lf": "52f6c964a14965af13ee866e907ba6f56ef06e49342da5994ce54c66306b6d3c"
+  },
+  "prior_audit_receipts": {
+    "regraded": 10752,
+    "checkpoint_receipts": 192,
+    "metric_rows": 1572,
+    "bootstrap_draws": 5000,
+    "h3_pass": false,
+    "h4_pass": false
+  },
+  "a32_holdout": {
+    "diagnostic_rows": 312,
+    "groups": 192,
+    "mixed": 106,
+    "tokens": 409229,
+    "active": 210517,
+    "residual": 0.6539473887921913,
+    "lower": 0.599386538,
+    "four_queries_per_mixed_group_in_eight_group_batches": {
+      "balanced": 0.5119298572339868,
+      "uniform": 0.9601948162764835
+    },
+    "wins": 24,
+    "batches": 24,
+    "weighted_tv": 0.15693294647747996,
+    "p_max_gt_quarter_lower": 106382,
+    "weighted_sum_p_squared_lower": 0.2840611
+  },
+  "decision_brief": {
+    "numeric_claims_checked": 19,
+    "synthetic_c24_over_mc": [
+      41.082077312715,
+      0.176654460716
+    ],
+    "finite_grid_vjps": 4032,
+    "frozen_group_vjps": 18
+  },
+  "historical_hours_proxy": {
+    "pooled_5": 3.19,
+    "slowest_5": 3.48,
+    "slowest_7": 4.61,
+    "slowest_9": 5.75
+  },
+  "sha256_lf": {
+    "../v1.1/runs/RUN-002/metrics.csv": "72bc3b013bd3c347ba8b3ac9eb0e9869ebe66bcc833407e1e4664febd9703bbf",
+    "../v1.1/runs/RUN-002/verification/archive/hashes.json": "73fceb04e9d20c7759847962381cbe6f8d4792adb3506c0b86dc5bafbb347508",
+    "../v1.1/runs/RUN-002/verification/archive/weight_verification.json": "7ecdd040fd2cf345df72a54b5bd8bce0918fc55df736087b2b7b9c9b9b779dc8",
+    "../v1.1/runs/RUN-002/verification/independent/recomputed.json": "4f4c4b4328252d9563b49553040d4d30dc6c1c1db5bdf757703880e1153ea752",
+    "../v1.1/runs/RUN-002/verification/provenance/provenance.json": "6c928007bb24a8e8758a2364f0acec6222b43d6351648ff00f26d323f7df8fe8",
+    "adversarial_review.md": "88cd2174e48fd8cba7fff1e6649ab5d5f746c4d378eefee231dc7d4a5dcf7194",
+    "archive_access.json": "42dd2e74008bf8a1520e40ee088edad20f22467f853e0cb16ac8dcb777a63a75",
+    "archive_access.py": "b39ee8db0bbd2b01a32fe6878b5445dbc323025682b9da3c24ff947b0a92aeb2",
+    "archive_batch.csv": "11cdcb463cd2282fbfb77eebd6a23e8f276b484e4525823be59dedce7e5ed9b4",
+    "archive_coupling.csv": "73471b38f63e95e56bb250d1539afed9a70ff61657ca076e28e8f8ebfd745d06",
+    "check_geometry.json": "420e3c2067cc934b1ef69c738f14ecf5a7db9d1c5f8858435c2a2f8824fe7156",
+    "check_geometry.py": "0fdd3e6b32dfbdf584b7d3061973bda603ebbd5251f8e3839cd310eff87aab1b",
+    "clock_limits.md": "b1b43f29349073802b9c7c618c1a3667a55bc9d77664959de954f35de5d272f3",
+    "concentration.json": "03a4bcf840502780ba4c7d772969334636708bf73c1ef444e0af8a588763b8d1",
+    "concentration.py": "a3182410ebc6219df1e6a0a8f2342da171dabd11f9a0b60089dd64ce27c21fa9",
+    "decision_brief.md": "74704b4def7325324a37d73df9c4b440091365d028a751af5415325cf91e0fa2",
+    "dynamic_lower.md": "33dd861b1a3ed91f6cdde34dfd03b2fef0ce73717599819689c1cf3e39596145",
+    "finite_audit.md": "2b178d4d51165ff60d7fe064e7762ef01910c6709424a86dbaf34be17e740f70",
+    "finite_gap.md": "536c2a5e13b76d3f30fbd7df1f3e03814435b12b9b888d7126f38e5474701455",
+    "head_audit.md": "90b8ea98cf41fa807f49bf8299b5c4cfccbf12643107f9c7a3c293abf0f56ab7",
+    "heavy_head.md": "541491a23a66efa8d8c887e087c75a5397fb63b219ae225fa1470c541a6e394b",
+    "hybrid_verify.json": "e2599c00b4e2d2db760f390bdaad4b3150fa90c9997c7431f24fc1926a098894",
+    "hybrid_verify.py": "bda7da815532f93e05d05aa2e6978f6095cc61b4c208ef7315be003c2ed06700",
+    "inputs.json": "754355bea0df35d6bb5eb90d0e9ad3e50fb2dc77ea3fc5e214216168848c80ce",
+    "joint_disclosure.md": "e9293a4e0afc7bce31af6a8ae815b73343c69f5773a392e4106d3a458ab3d72e",
+    "mixed_clocks.md": "7b4d0078ee308bbef42604190847e82ed600142aa5fb9bb7947bc74cbffbae6b",
+    "packet_verify.json": "f2aecee8a3ef9740115428697bc07c83cc48d532fb98106d8580c23eea7a34b5",
+    "packet_verify.py": "4a0c4e67e6c3c1bfd355b1f98c82aa740a915b80e12c7002ccb806ba5886e640",
+    "prefix_verify.json": "0c64118e15945e70800d5b0bd917d2b30c31cd6dea54d4ecc547f6f3cc3801b5",
+    "prefix_verify.py": "3448c6df5c594deac3dc98a7b932093db1d2cc9324c70d0f9afe0c298e2e225b",
+    "protocol_freeze.md": "bac0ccfa2d61af2bb9167e3ea083fea450330d8415ffc64079ae0d41291fcfff",
+    "race_constant.md": "c3e1b799e0bccfba783991341502ebedfbfbc422af5a9ed285a4ad41edaf10f0",
+    "trial_budget.json": "1c7ad858fcce83061f7343db5a4aec42111c75d480252963bdf301bbadcef619",
+    "trial_budget.py": "ee3fe323c8fe91434b266cc29b8f5a0c9ed9eb5318527384114362817e0f4a41",
+    "verification/replay_theory.py": "5ef3dcd6c5cf3679f92a87c8fde2d5f3728b927ab0d5a23ec2d54d89f492f38f",
+    "weighted_tv.json": "21d5a1d396358fb16cbeec407266702910d7aa1f37022170a99897cffb6564a8",
+    "weighted_tv.py": "add9010b662e5e697c2010da884b99f0f6f708bf98bfd80c079b5661a9cc9b27"
+  }
+}
