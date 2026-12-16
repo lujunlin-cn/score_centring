@@ -46,9 +46,11 @@
 | TASK-040 | 对照提案 V2 复核 0.6B 机制及后续规模实验必要性 | Codex + Human | IN_REVIEW | 研究者决定 | [研究决策备忘](experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md) · [探索性分解](experiments/EXP-002/v1.1/runs/RUN-002/verification/mechanism_check.json) |
 | TASK-041 | EXP-002 v1.1 RUN-002 独立结果审查、配对重抽复算和训练记录核验 | GPT | DONE | 2026-12-16 | [独立结果审查](experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [复核入口](experiments/EXP-002/v1.1/runs/RUN-002/verification/replay_audit.py) |
 | TASK-042 | 对照提案 V2 及有限组留一理论，查重并评估 ICML 贡献边界 | GPT + Codex | IN_REVIEW | 研究者决定 | [理论查重](literature_notes/novelty_audit.md) · [条件与锐界](experiments/EXP-002/v1.1/review/identification.md) · [数学审查](experiments/EXP-002/v1.1/review/math_review.md) |
+| TASK-043 | 复核原始候选、完善理论并用 0.6B 现有证据比较研究路线 | GPT + Codex | IN_REVIEW | 2026-12-16 15:00 北京时间 | [研究者决策材料](experiments/EXP-002/v1.1/review/decision_brief.md) · [会议版](experiments/EXP-002/v1.1/review/decision_brief.pdf) |
 
 ## 当前状态
 
+- 2026-12-16 TASK-043 提交研究者。比较四条路线，核对已归档的原始构想和七项探索猜想。A32 同点普通与中心分数组二阶矩比 6.35，106 道混合题有 4 道样本排序翻转。新增统计与理论属于事后分析。研究者决定是否进入独立快照补测。九份回执及 192 个逐题记录通过[一键复核](experiments/EXP-002/v1.1/review/verify_packet.py)。
 - 2026-12-16 TASK-041 的独立统计与来源审查通过。复判 10,752 条回答、重建 1,572 行汇总与 5,000 次配对重抽。两个独立脚本从仓库内 2,973 个源记录复算，输出与各自回执一致。H3/H4 未过筛选。图销毁告警及 BF16 端到端误差仍待核实。[复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
 - TASK-010 完成四篇全文核对。TASK-042 建议保留 ICML 目标，向研究者提交有限组风险判据及边界。独立数学审查有条件通过。保持原方案结案，研究方向及新增实验待研究者决定。[查重与决策](literature_notes/novelty_audit.md)
 

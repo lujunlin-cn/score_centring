@@ -1,0 +1,26 @@
+[
+  {
+    "year": 1977,
+    "path": "papers/hoeffding_1977_completeness_excerpt.pdf",
+    "source": "https://page-one.springer.com/pdf/preview/10.1007/978-1-4612-0865-5_39",
+    "pages": 2,
+    "sha256": "0cc606cacbb51b8755896f2347de1b0cdd751bb1cd64ee9688cf2eda8e551e43",
+    "extent": "excerpt, pp. 278-279"
+  },
+  {
+    "year": 2017,
+    "path": "papers/spiess_2017_optimal_estimation.pdf",
+    "source": "https://economics.sas.upenn.edu/sites/default/files/filevault/event_papers/spiess_jmp.pdf",
+    "pages": 76,
+    "sha256": "b96263ba770a8cb3cca9ef4a9c6b15267e393f40fa64fbb888f05a5dc684c97a",
+    "extent": "complete file"
+  },
+  {
+    "year": 2026,
+    "path": "papers/tian_2026_error_analysis.pdf",
+    "source": "https://fei-tian.ai/blog/what-score-function-centering-fixes/An_Error_Analysis_of_Off-Policy_LLM_RL_Updates.pdf?v=20261027",
+    "pages": 65,
+    "sha256": "f63cb7ddea7db34629c8aca1a35e42326572f40ea9e3028109b36609e43546ad",
+    "extent": "complete file"
+  }
+]

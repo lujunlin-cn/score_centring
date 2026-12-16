@@ -4,6 +4,7 @@
 
 ## 当前状态
 
+- 2026-12-16 研究者决策材料对照原章程、七条猜想与四条后续路线。包含同点分数风险、有限组识别、辅助抽样与跨 token 证据。新增结果为归档后的探索性复算，路线与补测待研究者决定。[会议版 PDF](experiments/EXP-002/v1.1/review/decision_brief.pdf) · [证明和逐题数据入口](experiments/EXP-002/v1.1/review/decision_brief.md)
 - EXP-002 v1.1 的 Qwen3-0.6B 扩展档 RUN-002 已于 2026-12-16 完成三种子各 32 步训练和 192 道留出题诊断。独立复算通过，H3 反转 0/3，H4 相对均匀留一改善 0/3。整组效应区间仍包含零和 5% 实用线。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [运行报告](experiments/EXP-002/v1.1/runs/RUN-002/report.md) · [独立审查](experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [一键复算](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
 
 - 研究者保留 ICML 目标。理论查重、可识别条件与相同信息下的反例已提交研究者审阅。研究调整与后续验证待决定。[理论查重](literature_notes/novelty_audit.md) · [识别边界](experiments/EXP-002/v1.1/review/identification.md) · [独立数学审查](experiments/EXP-002/v1.1/review/math_review.md)
