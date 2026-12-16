@@ -1,0 +1,28 @@
+test_grade_only_last_complete_answer (test_check_receipts.ReceiptTests.test_grade_only_last_complete_answer) ... ok
+test_journal_tamper (test_check_receipts.ReceiptTests.test_journal_tamper) ... ok
+test_microblock_order_and_boundaries (test_check_receipts.ReceiptTests.test_microblock_order_and_boundaries) ... ok
+test_deletion_keeps_seeds_equally_weighted (test_check_receipts.RiskTests.test_deletion_keeps_seeds_equally_weighted) ... ok
+test_indefinite_and_corrupted_gram (test_check_receipts.RiskTests.test_indefinite_and_corrupted_gram) ... ok
+test_no_bootstrap_for_incomplete_confirmation (test_check_receipts.RiskTests.test_no_bootstrap_for_incomplete_confirmation) ... ok
+test_paired_bootstrap_deletions_and_thresholds (test_check_receipts.RiskTests.test_paired_bootstrap_deletions_and_thresholds) ... ok
+test_signed_bias_and_zero_groups (test_check_receipts.RiskTests.test_signed_bias_and_zero_groups) ... ok
+test_clock_window_includes_both_edges (test_check_receipts.WireTests.test_clock_window_includes_both_edges) ... ok
+test_draw_coordinates_match_dense_rng (test_check_receipts.WireTests.test_draw_coordinates_match_dense_rng) ... ok
+test_head_tie_order_and_duplicate (test_check_receipts.WireTests.test_head_tie_order_and_duplicate) ... ok
+test_id_stream_padding_and_domain (test_check_receipts.WireTests.test_id_stream_padding_and_domain) ... ok
+test_visible_competitor_rejects_false_winner (test_check_receipts.WireTests.test_visible_competitor_rejects_false_winner) ... ok
+test_active_decision_boundaries (test_numerical_sensitivity.NumericalTests.test_active_decision_boundaries) ... ok
+test_affine_interval_envelope (test_numerical_sensitivity.NumericalTests.test_affine_interval_envelope) ... ok
+test_full_table_replay_and_tamper (test_numerical_sensitivity.NumericalTests.test_full_table_replay_and_tamper) ... ok
+test_radii_are_conservative_both_ways (test_numerical_sensitivity.NumericalTests.test_radii_are_conservative_both_ways) ... ok
+test_zero_and_incomplete (test_numerical_sensitivity.NumericalTests.test_zero_and_incomplete) ... ok
+test_bad_bundle_or_member_hash (test_replay_run.BundleTests.test_bad_bundle_or_member_hash) ... ok
+test_cut_and_bundle_must_agree (test_replay_run.BundleTests.test_cut_and_bundle_must_agree) ... ok
+test_nonmatching_precision_or_coverage_is_rejected (test_replay_run.BundleTests.test_nonmatching_precision_or_coverage_is_rejected) ... ok
+test_repeated_seal_must_be_identical (test_replay_run.BundleTests.test_repeated_seal_must_be_identical) ... ok
+test_untrusted_members (test_replay_run.BundleTests.test_untrusted_members) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 2.643s
+
+OK

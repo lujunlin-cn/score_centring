@@ -113,7 +113,9 @@ def timing(costs, dest):
 def payload(summary, dest):
     totals, tokens = summary["payload_totals"], summary["total_valid_tokens"]
     values = [(name, totals[name]/tokens) for name in ("C24", "MC24", "MC32", "G", "J", "TOP32", "L0")]
-    captions = ["C24", "MC24", "MC32", "MC / G", "P / Ptail / J", "TOP32", "L0 全行等效"]
+    if totals["C32"] != totals["MC"] or totals["MC"] != totals["G"]:
+        raise ValueError("Expected four bytes per effective position")
+    captions = ["C24", "MC24", "MC32", "MC / G / C32", "P / Ptail / J", "TOP32", "L0 全行等效"]
     fig, ax = chart("每个有效位置的单复本通信量",
                     f"{tokens:,} 个有效位置。MC24 和 MC32 按题打包 18 位编号，取实际总字节除以位置数。",
                     left=.18, right=.95, height=4.9)
@@ -139,8 +141,8 @@ def payload(summary, dest):
 
 def certificate(dest):
     data = json.loads((VERSION / "verification/theory_checks.json").read_bytes())["finite_certificate"]
-    fig, ax = chart("均匀参考分布下，定长码的风险上界低于单赢家时钟下界",
-                    "词表 151,936。单次连续时钟竞争，分数有界，逐表无偏。柱高为时钟下界减去定长码上界。",
+    fig, ax = chart("均匀参考分布下，单次查询的最坏风险界",
+                    "词表 151,936，逐表无偏。柱高为公开连续时钟加赢家的下界，减去逐半径选系数的码字上界。",
                     left=.12, right=.965, height=4.2)
     rows = data["rows"]
     for key, label, offset, color in [("c24_ceil", "24 位", -.18, BLUE), ("c32_ceil", "32 位", .18, TEAL)]:

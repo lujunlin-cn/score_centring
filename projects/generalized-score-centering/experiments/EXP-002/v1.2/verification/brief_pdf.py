@@ -12,7 +12,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
 from reportlab.lib.utils import ImageReader
 
-from write_report import DEFAULT_RUN, VERSION, change, interval, pct, read, stamp
+from write_report import DEFAULT_RUN, VERSION, change, decision_text, interval, pct, read, stamp, verify_inputs
 
 W, H = A4
 PAD = 39
@@ -34,7 +34,7 @@ class Brief:
         self.page = canvas.Canvas(str(root/"report.pdf"), pagesize=A4, pageCompression=1, invariant=1)
         self.page.setTitle("Score Centering | 固定快照下的更新恢复")
         self.page.setAuthor("Generalized Score Centering")
-        self.cut = read(root/"run_manifest.json")
+        self.cut = verify_inputs(root)
         self.number = 0
         self.y = 0
 
@@ -157,7 +157,9 @@ def build(run, regular, bold):
                [.25, .15, .15, .19, .26])
     if complete:
         status = (f"主终点 95% 分层配对区间为 {interval(primary['ci95'])}，"
-                  f"有效重抽 {primary['valid_resamples']:,} 次。"
+                  f"有效重抽 {primary['valid_resamples']:,} 次，种子标准差 {pct(primary['seed_sd'])}。"
+                  f"删一种子最低降幅 {pct(min(primary['leave_one_seed']), 2, True)}，"
+                  f"删一题范围 {interval(primary['leave_one_group_range'])}。"
                   f"按统计门槛判为 {summary['primary']['statistical_decision']}。")
     else:
         status = (f"尚缺 {96-c['groups']} 道确认题。确认前缀受逐题耗时影响，点估计会随新题改变。"
@@ -182,18 +184,18 @@ def build(run, regular, bold):
     brief.paragraph(f"行为概率前 32 项平均覆盖 {pct(c['mean_q_head32'], 4)}。TOP32 的误差相对 MC "
                     f"{change(gains['TOP32_vs_MC'], 4)}，载荷为其 96 倍。Ptail 的偏差平方估计占自身 "
                     f"MSE 的 {pct(data['Ptail']['bias2']/data['Ptail']['mse'])}。")
-    brief.paragraph("L0 作为全行参考，恢复误差为零。P 在单次统一无偏和有限最坏风险限制下复用 MC 的梯度，"
-                    "载荷单列。偏差平方估计取两个误差复本的内积，有限样本下可出现负数。", color=SUB, pt=9.5)
+    brief.paragraph("L0 全行重放的误差为零。在全开单纯形、单次统一无偏和有限最坏风险条件下，P 的条件均值唯一，"
+                    "协议采用与 MC 相同的确定性解码。偏差平方估计取两个独立复本误差的内积，有限样本下可为负。", color=SUB, pt=9.5)
     brief.end()
 
-    brief.begin("理论与实测", "公开时钟的控制项为何会抵消过度")
+    brief.begin("理论与实测", "单位系数 G 的误差分解")
     brief.paragraph("将单次 MC 的整组误差记作 M，单位系数 G 的误差记作 M−H。相对 MC，"
                     "G 增加的误差等于控制项 H 的能量减去 M 和 H 内积的两倍。两项都用 MC 能量归一。")
     brief.measures([("确认集控制项能量", pct(ctl["control_fraction"]), ORANGE),
                     ("交叉项抵消量", pct(ctl["cancellation_fraction"]), TEAL),
                     ("净误差变化", pct(-gains["G_vs_MC"], 2, True), ORANGE)])
     brief.paragraph(f"确认集两侧赢家相同的比例为 {pct(c['matching_winners']/(2*c['tokens']))}。"
-                    f"在 {c['mixed']} 道混合题中，单位系数 G 仅在 {c['wins']['G_vs_MC']} 道题上误差更低。"
+                    f"在 {c['mixed']} 道混合题中，单位系数 G 在 {c['wins']['G_vs_MC']} 道题上误差更低。"
                     "编号的一致性无法直接衡量前缀、奖励系数和参数梯度共同决定的整组误差。")
     geom = read(VERSION/"verification/calibration_geometry.json")
     brief.paragraph(f"校准集事后分析给出的共同倍率为 {geom['control']['mse']['optimal_coefficient']:.5f}。"
@@ -201,11 +203,11 @@ def build(run, regular, bold):
                     "正式 G 使用原定单位系数。")
     brief.figures("finite_certificate", width=487)
     brief.heading("理论范围与论文选择")
-    brief.paragraph(f"有限词表证书的十组界限已复算。确认集学习器最大概率均值为 {c['mean_p_max']:.4f}，"
-                    "远高于均匀参考，且同预算对照允许一部分前缀多抽一次。现有证据支持把研究主张限定在给定接口、"
-                    "查询预算和分布条件下的恢复风险。")
-    brief.paragraph("两环境反例进一步说明，固定学习器和分数表、仅知去编号的两两统计时，特定线性控制策略的"
-                    "最坏遗憾除以 MC 风险可趋于 1/4。该构造需要重复概率与分数值，绝对风险趋零。"
+    brief.paragraph(f"有限词表证书的十组界限已复算。定长码上界按半径选系数，真机码字的系数固定。"
+                    f"确认集学习器最大概率均值为 {c['mean_p_max']:.4f}，远高于均匀参考。"
+                    "同预算对照还可对部分前缀多抽一次。论文主张应限定接口、预算与分布条件。")
+    brief.paragraph("固定学习器与分数表，仅知去编号的两两统计，且在观测辅助随机性前选择两个系数时，"
+                    "相对知道真实环境的同族最优常数，最坏遗憾除以 MC 风险可趋于 1/4。该构造需要重复概率与分数值，绝对风险趋零。"
                     "详见 verification/geometry_review.md。", color=SUB, pt=9.5)
     brief.end()
 
@@ -216,10 +218,12 @@ def build(run, regular, bold):
     brief.figures("calibration_runtime", width=478)
     brief.heading("证据边界与决策门槛")
     zero = num["observed"]["confirm"]["overall"]["to_zero"]
-    brief.paragraph(f"确认集点估计触及零所需的最不利相对向量扰动约为 {pct(zero['relative_vector'])}，"
-                    f"相对能量扰动约为 {pct(zero['relative_energy'])}。"
-                    "工程题奖励全零，显式模拟系数只用于验证反传。该题直接法与差分法的归一化差异为 0.0005712，"
-                    "全部正式题的 BF16 误差上界仍未知。")
+    boundary = decision_text(num) if complete else (
+        f"确认集点估计触及零所需的最不利相对向量扰动约为 {pct(zero['relative_vector'])}，"
+        f"相对能量扰动约为 {pct(zero['relative_energy'])}。")
+    brief.paragraph(boundary + "工程题奖励全零，显式模拟系数只用于验证反传。"
+                    f"该题直接法与差分法的归一化差异为 {num['gate']['contrast_mc_relative']:.7f}，"
+                    "正式题的 BF16 误差上界仍未知。")
     brief.paragraph("支持预期实用量级需 95% 下端高于 5%，至少两个种子为正，逐个删种子后均为正。"
                     "上端低于零指向反向。另需每种子至少 8 道混合题、至少 4,750 次有效重抽与数值稳定。")
     brief.heading("归档内容")

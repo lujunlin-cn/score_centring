@@ -99,12 +99,92 @@
         16,
         14
       ]
+    },
+    {
+      "archive": "groups_005.tar.gz",
+      "at": "2026-12-16T18:52:34.303119+00:00",
+      "counts": [
+        17,
+        17,
+        20
+      ],
+      "file": "RUN-001-d9877d0a33e045ee89504e388b686cf3.tar.gz",
+      "files": 107,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "775e191d3c0ad7941e41711d9357ea2f66e13a620fe3aa89f576c0c0e513a066",
+      "size": 6585137,
+      "starts": [
+        15,
+        17,
+        18
+      ]
+    },
+    {
+      "archive": "groups_006.tar.gz",
+      "at": "2026-12-16T19:13:27.511864+00:00",
+      "counts": [
+        20,
+        18,
+        22
+      ],
+      "file": "RUN-001-c2d6ed5fe63e489e86cf934556510e68.tar.gz",
+      "files": 155,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "9681ab4f36208b0ce35a89a22ba8cda8af89e828a5cb029c9e168f456e2a012c",
+      "size": 8572560,
+      "starts": [
+        17,
+        17,
+        20
+      ]
+    },
+    {
+      "archive": "groups_007.tar.gz",
+      "at": "2026-12-16T19:31:58.402280+00:00",
+      "counts": [
+        21,
+        19,
+        27
+      ],
+      "file": "RUN-001-7fc7f474141d43fb8febab4a37b60036.tar.gz",
+      "files": 179,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "c907a31dff3ca3f1bd9f56ad53d36fb3b455273d0b5b47168e41009930425faa",
+      "size": 11661047,
+      "starts": [
+        20,
+        18,
+        22
+      ]
+    },
+    {
+      "archive": "groups_008.tar.gz",
+      "at": "2026-12-16T19:46:46.742371+00:00",
+      "counts": [
+        26,
+        19,
+        29
+      ],
+      "file": "RUN-001-fe772efeb8ac480daa38b2c27dcc0439.tar.gz",
+      "files": 179,
+      "final": false,
+      "root": "RUN-001",
+      "sha256": "413e4a0919cb9423921aca385f0dafaae9be2ba74ac440801266d6f4e22e48f4",
+      "size": 13030019,
+      "starts": [
+        21,
+        19,
+        27
+      ]
     }
   ],
   "counts": [
-    15,
-    17,
-    18
+    26,
+    19,
+    29
   ],
   "release_sha256": "bc7e31fe728d0b9b2b251a0f121e1a3c1dcb6894183ce8a237d605b98a62906e"
 }

@@ -8,6 +8,7 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+import re
 from statistics import fmean, median
 
 import check_receipts
@@ -109,6 +110,44 @@ def by_phase(rows, public, gain):
     return output
 
 
+def device_activity(attempt, freeze):
+    """Summarize the two-line sections of npu-smi, preserving the raw samples."""
+    header = re.compile(r"^\|\s*(\d+)\s+910B2\s*\|\s*(\S+)\s*\|")
+    detail = re.compile(r"^\|\s*\d+\s*\|\s*[\dA-Fa-f:.]+\s*\|\s*(\d+)\s+"
+                        r"\d+\s*/\s*\d+\s+(\d+)\s*/\s*(\d+)\s*\|")
+    observations = {device: [] for device in freeze["devices"]}
+    failed = 0
+    records = (attempt / "devices.jsonl").read_bytes().splitlines()
+    for raw in records:
+        sample = json.loads(raw)
+        if sample["code"]:
+            failed += 1
+            continue
+        lines = sample["devices"].splitlines()
+        seen = set()
+        for line, next_line in zip(lines, lines[1:]):
+            card = header.match(line)
+            if not card:
+                continue
+            device, health = card.groups()
+            measurement = detail.match(next_line)
+            if device not in observations or not measurement:
+                continue
+            require(device not in seen, "Duplicate device in one sample")
+            seen.add(device)
+            ai, used, capacity = map(int, measurement.groups())
+            require(0 <= ai <= 100 and 0 <= used <= capacity, "Device telemetry out of range")
+            observations[device].append((ai, used, health))
+    return dict(
+        controller_samples=len(records), smi_errors=failed,
+        scope="Unweighted snapshots from the full attempt, including startup and barriers",
+        per_device={device: dict(parsed=len(items), positive_core_samples=sum(i[0]>0 for i in items),
+                                 mean_ai_core_pct=fmean(i[0] for i in items) if items else None,
+                                 peak_hbm_mb=max((i[1] for i in items), default=None),
+                                 health=dict(Counter(i[2] for i in items)))
+                    for device, items in observations.items()})
+
+
 def build(work, run):
     root = work / "RUN-001"
     summary = check_receipts.read(run / "summary.json")
@@ -130,7 +169,15 @@ def build(work, run):
     for attempt in sorted((root / "attempts").glob("*")):
         cmd = check_receipts.read(attempt / "command.json")
         status = attempt / "success.json"
+        hardware = check_receipts.read(attempt / "hardware.json")
+        require(hardware["devices"] == freeze["devices"], "Different devices in execution freeze")
+        slots = [check_receipts.read(path) for path in sorted(attempt.glob("slot_*.json"))]
+        for slot in slots:
+            require(freeze["snapshots"][str(slot["seed"])] == slot["snapshot_sha256"] and
+                    freeze["pairs"][freeze["seeds"].index(slot["seed"])] == slot["pair"],
+                    "Device mapping differs from the frozen schedule")
         attempts.append(dict(id=attempt.name, start=cmd["utc_start"], argv=cmd["argv"],
+                             os=hardware["os"], slots=slots, devices=device_activity(attempt, freeze),
                              success=check_receipts.read(status) if status.exists() else None))
     command = ["bash", "/root/work/hajimi2026/exp002-v12-1216/r1/launch.sh", "run",
                freeze["release_sha256"], "--engineering", "smoke-r1", "--review", freeze["review_sha256"]]

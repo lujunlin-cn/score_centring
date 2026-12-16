@@ -8,9 +8,9 @@
   },
   "calibration_sha256": "8a5aa47774aeee63d0bf58959c45901c486a06d2781dc391c8e62d6065118327",
   "closed_rows": [
-    15,
-    17,
-    18
+    26,
+    19,
+    29
   ],
   "code_package_sha256": "bc7e31fe728d0b9b2b251a0f121e1a3c1dcb6894183ce8a237d605b98a62906e",
   "command": [
@@ -25,7 +25,7 @@
   ],
   "controller_start_utc": "2026-12-16T15:16:08.994+00:00",
   "costs": "One replica per position. L0 is a dense FP32 row equivalent. Other bytes are encoded.",
-  "cut_utc": "2026-12-16T18:32:21.423803+00:00",
+  "cut_utc": "2026-12-16T19:46:46.742371+00:00",
   "environment": {
     "aux_stream": "EXP-002/v1.2/independent_aux",
     "commit": "5452b2e47ec991d89fd3345431a3718840ab943f",
@@ -169,7 +169,7 @@
     "FP32 accumulation",
     "tiled full-parameter FP64 Gram"
   ],
-  "ordered_rows_sha256": "a2ce69148b890d15036462c8694ee17d26896afa2c09b81614c1c002180eacab",
+  "ordered_rows_sha256": "e3ad9dc3acbf8eca3145e6282e517d5be371309ca4145e735b42b9de7adf865e",
   "platform": "single host, six Ascend 910B2, three independent learner pairs",
   "primary": {
     "decision": "UNRESOLVED",
@@ -183,7 +183,7 @@
     "statistical_decision": "UNRESOLVED"
   },
   "protocol_commit": "d6de15584924a181fb001d13275bf0e1dd4ac1de",
-  "responses": 400,
+  "responses": 592,
   "review_commit": "e4c944c1ed711db4f89abe7d2e71d741cb490a7b",
   "run": "EXP-002/v1.2/RUN-001",
   "scope": [
@@ -193,22 +193,23 @@
   ],
   "sha256": {
     "bootstrap.csv": "698e8690a46db88b92326490ded19025084cbb2611ccecb243cbc2d58403208f",
-    "costs.csv": "addda2ca1c84719650a85191da47ad9e5f9ad0390b99a2343621a7b2b19c7d01",
-    "diagnostics.json": "c4e4ea513f64a2287c3e106e4c0e5871ba8f3f028f7735a168e1a2146138054e",
-    "evidence/index.json": "50ec6c536294a197340ddd88985597f370f02721ffe5fe4889e8112bcb8197ad",
+    "costs.csv": "7eb4b2252597def9503c2451e578d2edda9b49ad8506ab95655366c0a7936157",
+    "diagnostics.json": "78f65ab33ec0f6447c2cf95b0f0c37ebf9989d9362e7e78eaf76d2197cb077b9",
+    "evidence/index.json": "4f013a39bd2bef28ba2fed7a853fafa5649d1a4a97dd674e9ef1b9b779232dc2",
     "execution_freeze.json": "7724702746aecb36675d8116d74a74054fb682f27ea63c251da402d58fbfe018",
-    "groups.csv": "734098d18588028ca84c06a9eb51b9f3b74ba453bccd438c94e4c728e62acb63",
+    "groups.csv": "777cf1a7cffd41433aeb79a17960446e4dedd76215b261262e73a9351d368586",
     "logs/controller_progress_0246.log": "67f7db0cbae2606772079e7b10472ba7b60f8328508e9eac0210f6d0505f47d9",
     "logs/local_tests.log": "ed6aa9c15912b8b2355f140df60624534535cb303c8dc9cfb575d4ead311dca3",
-    "metrics.csv": "d473b88aa8767971283c542965097bd51589ee7598512ede3e87aa2c9eeaf0de",
-    "numerical.json": "9c02eb7afaf7393535bd0395993082b6a789d646065cf54f26c8a49ca1d2c659",
-    "receipt_audit.json": "c664e921cb6182e1a3a270f7ac41910c148383454b2e5897503516e40b791388",
+    "logs/verification_tests.log": "7920d31d2c1cddfe9b697af352c79271333ba88718c7fb0fcbed651362f5d940",
+    "metrics.csv": "6c47729bdf53b8c8c05408ac8f44aa95155b8b171c06e6986f6bc594a009d71c",
+    "numerical.json": "9ff98aeca4600a92745b735b731c6788c84623867b5c8dd2212d409d30c1cf4d",
+    "receipt_audit.json": "d4c5772015f29d7b475feb3997b666545b409fdf435a157de927250d600a931d",
     "sensitivity.csv": "ae36cb4a33188ef169c6b0f47b287fc37e6584e400ad031d1ea8a8c8e903fb6c",
-    "summary.json": "361c43525ee79841a4773b2d5d1f9e789f41743babf4ca3c2b457327bd9c6332"
+    "summary.json": "5d52ddcd534ec4fa019cae71a19c14ca44f9fa877bda2f1d3dc3d22bed988a8c"
   },
   "status": "PARTIAL",
   "terminal_bundle": false,
   "times": "Group times include two parallel lanes. Per-direction and CPU block times overlap.",
   "tokenizer_verified": true,
-  "tokens": 98732
+  "tokens": 155169
 }
