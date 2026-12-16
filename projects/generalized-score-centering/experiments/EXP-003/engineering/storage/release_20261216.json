@@ -1,0 +1,70 @@
+{
+  "job": "j-1a8ca670c4bb8821c917136a768a",
+  "start": "2026-12-16T10:13:27.599777+00:00",
+  "end": "2026-12-16T10:13:41.721785+00:00",
+  "approved_manifest": "4d8b194c6bb0ff1f22b4090a43947b4696ac08bd07cf8f87301cb5b434b4e265",
+  "removed": {
+    "A": 5,
+    "B": 4,
+    "C": 34,
+    "D": 10,
+    "E": 8
+  },
+  "removed_allocated": 353101164544,
+  "retained": 14,
+  "other_files_checked": 6780,
+  "free_before": 803643326464,
+  "free_after": 803643326464,
+  "free_change": 0,
+  "matched_paths": 61,
+  "reference_commit": "8abaadf",
+  "archive_created": false,
+  "verify_job": "j-0fb1baeff155348809fb08c70fad",
+  "verification": {
+    "time": "2026-12-16T10:14:35.717558+00:00",
+    "targets_absent": 61,
+    "retained": 14,
+    "files": 6780,
+    "logs": {
+      ".json": 5931,
+      ".jsonl": 18,
+      ".log": 155,
+      ".csv": 7
+    },
+    "resources": {
+      "models/Qwen3-0.6B": 10,
+      "models/Qwen3-1.7B": 12,
+      "models/Qwen3-14B": 18,
+      "datasets": 45,
+      "benchmarks": 75,
+      "hajimi2026/Qwen3.5-9B": 16
+    },
+    "free_bytes": 803643326464,
+    "free_change": 0
+  },
+  "du_job": "j-819bb3669c0b441fec6292d91585",
+  "allocated_before": {
+    "ckpt": 389138395136,
+    ".Trash-0": 38411255808
+  },
+  "du_after": {
+    "sizes": {
+      "ckpt": 74448474112,
+      ".Trash-0": 12288
+    },
+    "free": 803643326464,
+    "at": "2026-12-16T10:15:02.941565+00:00",
+    "open_deleted": 0
+  },
+  "df_final": {
+    "job": "j-3ee4ad146d4d9b7c65bb4f524306",
+    "time": "2026-12-16T10:16:44.573+00:00",
+    "free_bytes": 1156745003008,
+    "free_change": 353101676544
+  },
+  "df": {
+    "job": "j-97b0854d70c912115f3c209dc343",
+    "time": "2026-12-16T10:15:37.849+00:00",
+    "reading": "Type     1B-blocks          Used        Avail Mounted on\nnfs  3298534883328 2494891556864 803643326464 /root/work/filestorage\n"
+  }
+}

@@ -48,7 +48,7 @@
 | TASK-042 | 对照提案 V2 及有限组留一理论，查重并评估 ICML 贡献边界 | GPT + Codex | IN_REVIEW | 研究者决定 | [理论查重](literature_notes/novelty_audit.md) · [条件与锐界](experiments/EXP-002/v1.1/review/identification.md) · [数学审查](experiments/EXP-002/v1.1/review/math_review.md) |
 | TASK-043 | 复核原始候选、完善理论并用 0.6B 现有证据比较研究路线 | GPT + Codex | DONE | 2026-12-16 | [研究者决策材料](experiments/EXP-002/v1.1/review/decision_brief.md) · [会议版](experiments/EXP-002/v1.1/review/decision_brief.pdf) |
 | TASK-044 | 路线一的 ICML 理论贡献、反例和独立快照验证协议设计 | GPT + Codex | IN_REVIEW | 研究者复审 | [ICML 评估](experiments/EXP-002/v1.2/icml_assessment.md) · [访问机制草案](experiments/EXP-002/v1.2/protocol_draft.md) · [数学审查](experiments/EXP-002/v1.2/access_review.md) · [非均匀推导](experiments/EXP-002/v1.2/nonuniform.md) |
-| TASK-045 | 盘点焕新持久盘工程中间文件并提交逐文件清理清单 | Codex + Human | IN_REVIEW | 2026-12-16 | [审批说明](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) |
+| TASK-045 | 盘点焕新持久盘并按研究者批准的 A 至 E 组清理工程中间文件 | Codex + Human | DONE | 2026-12-16 | [审批与核验](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) · [执行回执](experiments/EXP-003/engineering/storage/release_20261216.json) |
 
 ## 当前状态
 
