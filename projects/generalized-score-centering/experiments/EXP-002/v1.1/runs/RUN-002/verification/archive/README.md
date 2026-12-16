@@ -48,4 +48,8 @@ py -3.11 -B "$verification/mechanism_check.py" $archiveRun
 
 ## 全量回传状态
 
-`PARTIAL`。源清单和差分清单已封存。原始 .pt 仍在回传和独立实读校验。完成判据为 3,551 个源文件全部匹配、五个链接映射通过、无额外文件及空目录错误。远端按固定清单校验和释放后另存回执。
+`COMPLETE`. 3,551 个源文件全部匹配，五个链接映射通过，无额外文件及空目录错误。Windows 端最终实读核验已完成。
+
+## Final archive receipt
+
+The Windows archive was fully verified at 2026-12-16 16:33 Asia/Shanghai. final_verified.json reports 3,551 of 3,551 files, 558,414,802,672 bytes, five link mappings, and zero missing, size, or unexpected-file errors. The approved remote release completed at 2026-12-16 16:44:32 UTC. It processed 234 checkpoints and 226 deltas, totaling 690,644,293,780 logical bytes, while retaining 3,317 evidence files. The platform receipt reported free_change=0, so available-space change was not observable through the API.
