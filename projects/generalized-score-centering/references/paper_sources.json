@@ -58,5 +58,59 @@
     "path": "papers/wu_2017_loop.pdf",
     "sha256": "01c199e28aecffb8e101b46e248988ec46143ba1cf9175963087ce9b54bcd71a",
     "pages": 32
+  },
+  {
+    "arxiv": "2603.01162v3",
+    "path": "papers/zhou_2026_grpo_u_statistic.pdf",
+    "sha256": "4e5b6c013e77cd2b7a7e850d753f0ac41f04f4d93982175250e0e2f93b601d90",
+    "pages": 53
+  },
+  {
+    "arxiv": "2611.33064v1",
+    "path": "papers/gong_2026_u_statistics.pdf",
+    "sha256": "e693a2aa45581de15473e5da2772a6b2c2df51fd36305ab3d0d761ab6660335b",
+    "pages": 89
+  },
+  {
+    "arxiv": "2111.05300v3",
+    "path": "papers/titsias_2022_double_control.pdf",
+    "sha256": "fef2e2a4eb5141ebf7d770d7df507f7162fbc67bcb8bc38d4d705efa65e9a4c2",
+    "pages": 18
+  },
+  {
+    "arxiv": "1511.06196v3",
+    "path": "papers/agapiou_2017_importance_sampling.pdf",
+    "sha256": "d3a7b2b0f5674d00de9706ea75d6770ac16a55c068eeeb46d5be4dfcf45b7ed8",
+    "pages": 53
+  },
+  {
+    "arxiv": "2606.05800v1",
+    "path": "papers/chang_2026_salt.pdf",
+    "sha256": "a8e14c0a486720c39663d750005ced5f99e6a0aba3126da03b638b553342aeed",
+    "pages": 31
+  },
+  {
+    "arxiv": "1606.02261v1",
+    "path": "papers/tracey_2016_stackmc.pdf",
+    "sha256": "37090e1a77c39f855533dedbaeb567b21c90b74dd0cf5ccfdef5552804881aec",
+    "pages": 9
+  },
+  {
+    "arxiv": "2609.24144v1",
+    "path": "papers/sakib_2026_paired_rollouts.pdf",
+    "sha256": "e77b2de84984a4ce4294c152e50002075bd36fdb29c2022800147aed61307e49",
+    "pages": 24
+  },
+  {
+    "arxiv": "1502.05666v2",
+    "path": "papers/taylor_2017_interpolation.pdf",
+    "sha256": "61109eef03040cc9c84c6d6d56fb29e5006ac1b6dcc38bf27fc8e94f77edcbe7",
+    "pages": 27
+  },
+  {
+    "arxiv": "2102.04543v3",
+    "path": "papers/dorn_2023_quantile_balancing.pdf",
+    "sha256": "948d04f9345bb2d7a31de979c3ea7f0e6f47bc662ac4a17374dfb99db239c861",
+    "pages": 44
   }
 ]

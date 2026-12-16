@@ -13,7 +13,7 @@
 | TASK-007 | Research Audit / Research Proposal V2 | GPT | DONE | 2026-12-10 | `research_proposal.md` |
 | TASK-008 | 候选方案与自我反驳 | Claude | DONE | 待定 | `idea.md` §8–§9 |
 | TASK-009 | 可读版 HTML 报告 | GPT | DONE | 2026-12-10 | `writing/research_idea_v1.html` |
-| TASK-010 | 补充文献全文审查（DLC / GRACE / ABC / 2610.04766） | GPT | TODO | 待定 | `literature_notes/` |
+| TASK-010 | 补充文献全文审查（DLC / GRACE / ABC / 2610.04766） | GPT | IN_REVIEW | 2026-12-16 | [DLC](literature_notes/li_2026_discrepancy_lag.md) · [GRACE](literature_notes/li_2026_refresh_reweight.md) · [ABC](literature_notes/pan_2026_abc.md) · [Zhao](literature_notes/zhao_2026_variance_optimal.md) |
 | TASK-011 | 独立数学审查与审查报告 | GPT | DONE | 2026-12-10 | `writing/reviews/gpt_independent_review.md` |
 | TASK-012 | 研究方向与预实验批准 | Human | IN_PROGRESS | 待定 | EXP-001 范围的 Human 批准见 Protocol Freeze，研究方向待定 |
 | TASK-013 | EXP-001 Protocol Freeze | GPT + Human | DONE | 2026-12-10 | `experiments/EXP-001/protocol_freeze.md` |
@@ -44,13 +44,18 @@
 | TASK-038 | 核验 0.6B 成果、全量回传 Windows 并校验归档 | Codex | IN_PROGRESS | 2026-12-16 | [源端清单与复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md) · `D:\Score_centring\` |
 | TASK-039 | 1.7B 单机六卡真机验收，与 TASK-038 并行 | Codex | IN_REVIEW | 2026-12-16 | [真机报告](experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md) · [后续一步验证](experiments/EXP-003/engineering/ascend-pair/runs/20261216/check_restart17.json) |
 | TASK-040 | 对照提案 V2 复核 0.6B 机制及后续规模实验必要性 | Codex + Human | IN_REVIEW | 研究者决定 | [研究决策备忘](experiments/EXP-002/v1.1/runs/RUN-002/research_decision.md) · [探索性分解](experiments/EXP-002/v1.1/runs/RUN-002/verification/mechanism_check.json) |
+| TASK-041 | EXP-002 v1.1 RUN-002 独立结果审查、配对重抽复算和训练记录核验 | GPT | DONE | 2026-12-16 | [独立结果审查](experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [复核入口](experiments/EXP-002/v1.1/runs/RUN-002/verification/replay_audit.py) |
+| TASK-042 | 对照提案 V2 及有限组留一理论，查重并评估 ICML 贡献边界 | GPT + Codex | IN_REVIEW | 研究者决定 | [理论查重](literature_notes/novelty_audit.md) · [条件与锐界](experiments/EXP-002/v1.1/review/identification.md) · [数学审查](experiments/EXP-002/v1.1/review/math_review.md) |
 
 ## 当前状态
+
+- 2026-12-16 TASK-041 的独立统计与来源审查通过。复判 10,752 条回答、重建 1,572 行汇总与 5,000 次配对重抽。两个独立脚本从仓库内 2,973 个源记录复算，输出与各自回执一致。H3/H4 未过筛选。图销毁告警及 BF16 端到端误差仍待核实。[复算说明](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
+- TASK-010 完成四篇全文核对。TASK-042 建议保留 ICML 目标，向研究者提交有限组风险判据及边界。独立数学审查有条件通过。保持原方案结案，研究方向及新增实验待研究者决定。[查重与决策](literature_notes/novelty_audit.md)
 
 - 2026-12-16 TASK-038 和 TASK-039 并行执行。清理 8 个模型别名后，确认 8 个目标与独立 Qwen3.5-9B 均在。全量回传和 SHA-256 核对中。1.7B 三组双卡均完成双臂单步更新、重放和普通模式 Gram。另用工程题核对重启后的第二步共 71,463 个有效 token，三对梯度和状态摘要均与连续运行一致。[六卡报告](experiments/EXP-003/engineering/ascend-pair/runs/20261216/report.md) · [任务准备](experiments/EXP-003/engineering/ascend-pair/task17_template.json)
 - TASK-039 另补同标签重试、种子进度不齐和写盘中断恢复。Windows CPU 小张量连续对照到第三步，工程目录 63 项测试全部通过。新增入口限定三步工程题。六卡第三步和平台自动重试演练待实机验证。[入口](experiments/EXP-003/engineering/ascend-pair/rolling_six17.py) · [故障回归](experiments/EXP-003/engineering/test_rolling_six17.py)
 
-- 2026-12-16 04:56:49 TASK-035 运行 COMPLETE。192 份权重源端摘要、393 项指标和 5,000 次题组重抽复核通过。H3、H4 未满足筛选条件。TASK-040 建议暂停扩模和同方案重跑。GPT 独立结果审查及研究者决策待办。[远端核验](experiments/EXP-002/v1.1/runs/RUN-002/verification/remote_verification.json) · [Windows 复算](experiments/EXP-002/v1.1/runs/RUN-002/verification/effects_check.json)
+- 2026-12-16 04:56:49 TASK-035 运行 COMPLETE。192 份权重源端摘要、393 项指标和 5,000 次题组重抽复核通过。H3、H4 未满足筛选条件。TASK-040 建议暂停扩模和同方案重跑，研究者决策待办。[远端核验](experiments/EXP-002/v1.1/runs/RUN-002/verification/remote_verification.json) · [Windows 复算](experiments/EXP-002/v1.1/runs/RUN-002/verification/effects_check.json)
 
 - 2026-12-15 TASK-036 完成 Windows 本地工程准备。1.7B 单分片、14B 六分片的小型 Qwen3 样例和两进程断点、Gram、归档恢复等 52 项测试通过。正式模型接线、910B2 与焕新传输仍待验收。[脚本及容量测算](experiments/EXP-003/engineering/README.md) · [测试日志](experiments/EXP-003/engineering/windows_tests.log)
 

@@ -4,4 +4,8 @@
 *.svg -text
 report.md -text
 logs/train_*.log -text
+logs/deploy.py -text
+logs/platform_command.txt -text
+verification/archive/*.tar.gz binary
+verification/archive/*.jsonl -text
 verification/*.py text eol=lf
