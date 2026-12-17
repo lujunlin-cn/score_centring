@@ -53,6 +53,8 @@
 | TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_REVIEW | 研究者复审 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [终态审查](experiments/EXP-002/v1.2/runs/RUN-001/result_audit.md) · [复核入口](experiments/EXP-002/v1.2/verification/replay_run.py) |
 | TASK-048 | 追溯 Ptail 与 TOP32 的原始收据、作者实现差异和非零奖励真机反向 | Codex + GPT | IN_REVIEW | 2026-12-17 | [比例尾复核](experiments/EXP-002/v1.2/verification/tail_review.md) · [45 题直接反向汇总](experiments/EXP-002/v1.2/verification/tail-replay/direct_summary.json) |
 | TASK-049 | 单机六卡理论与实验安排、ICML 2027 日程及 14B 决策点 | Codex + Human | IN_REVIEW | 2026-12-17 | [研究排期](experiments/EXP-002/v1.2/icml_roadmap.md) · [研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [有限消息](experiments/EXP-002/v1.2/winner_channel.md) · [12 字节组合编码](experiments/EXP-002/v1.2/conditional_packet.md) |
+| TASK-050 | 受限接口恢复风险的独立反证、文献边界和 1.7B 研究决策 | Codex + GPT + Human | IN_PROGRESS | 2026-12-18 | [理论交接](experiments/EXP-002/v1.3/theory_review.md) · [文献](literature_notes/restricted-recovery/) |
+| TASK-051 | 0.6B A32 六卡开发试验、96 位可逆计数、完整参数反向与恢复 | Codex + GPT | IN_PROGRESS | 2026-12-18 | [开发协议](experiments/EXP-002/v1.3/protocol_freeze.md) · [开发运行](experiments/EXP-002/v1.3/runs/RUN-001/) |
 
 ## 当前状态
 
