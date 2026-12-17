@@ -2,7 +2,7 @@ metric,parsed_value,observed_value,error,status,source
 fraction_theory_verify,1,1,0,PASS,theory/disclosure_verify.json
 narrow_basis_cases,3,3,0,PASS,theory/disclosure_verify.json
 conditional_packet_matrix_psd,1,1,0,PASS,theory/disclosure_verify.json
-packet_codec_tests,7,7,0,PASS,verification/test_packet_codec.py
+packet_and_gradient_tests,10,10,0,PASS,verification/test_packet_codec.py;verification/test_c23.py;verification/test_gradient_c23.py
 c23_random_stress_cases,1000,1000,0,PASS,verification/stress_c23.py
 exact_q_binary_risk,0,0,0,PASS,theory/identifiability_counterexample.py
 qwen17_parameters,1720574976,1720574976,0,PASS,verification/qwen17_feasibility.py
