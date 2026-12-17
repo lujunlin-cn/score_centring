@@ -1,0 +1,26 @@
+{
+  "scope": "post hoc, 93/96 confirmation groups, frozen v1.2 unchanged",
+  "forward": {
+    "mixed_groups": 45,
+    "counts": {
+      "behavior_tail_lt_floor": 31656,
+      "blocks": 2914,
+      "cutoff_tie": 30232,
+      "floor_and_behavior_ge_floor": 36695,
+      "learner_tail_lt_floor": 67986,
+      "main_outside": 131,
+      "positions": 90620,
+      "sum_behavior_tail": 139.2733304593139,
+      "sum_floor_deficit": 1.6833830717912375,
+      "sum_learner_tail": 276.98455706206556,
+      "sum_tv_after_modeling": 99.84655369727274,
+      "winner_outside": 279
+    },
+    "token_means": {
+      "behavior_tail": 0.001536893957838379,
+      "floor_deficit": 1.8576286380393263e-05,
+      "learner_tail": 0.003056549956544533,
+      "tv_after_modeling": 0.0011018158651210851
+    }
+  }
+}
