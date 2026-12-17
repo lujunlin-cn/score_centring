@@ -1,0 +1,188 @@
+{
+  "scope": "EXP-002 v1.2 RUN-001 sealed confirmation prefix, descriptive secondary audit",
+  "execution_sha256": "1d195a6f1007f64e07e1eb46db77c5f348ef9497876642d9312b4d6d4e6a75d1",
+  "evidence_index_canonical_sha256": "a0cdacd37f5676bca538270e71fc03d92508b8afd3f07ac11bf7df26c4094ea8",
+  "split_checks": {
+    "planned_unique_semantic_ids": 120,
+    "planned_unique_number_multisets": 120,
+    "semantic_overlap_other_v05_splits": 0,
+    "number_multiset_overlap_other_v05_splits": 0
+  },
+  "verified": [
+    "All sealed calibration and confirmation groups matched raw archives and released questions.",
+    "No duplicate primary stream seeds or auxiliary group keys across the sealed groups.",
+    "Ptail and MC winner IDs match. Disclosed masses agree on intersections with TOP32.",
+    "TOP32 replica packets are identical. One stored error direction determines its conditional MSE.",
+    "All constant-reward Gram matrices are zero. Zero-risk groups enter both mean risks before division."
+  ],
+  "confirmation": {
+    "groups": 93,
+    "missing": [
+      509,
+      510,
+      511
+    ],
+    "mixed": 45,
+    "constant_reward": 48,
+    "all_zero_rewards": 48,
+    "responses": 744,
+    "correct": 89,
+    "positions": 205998,
+    "winner_outside_head_count_across_two_replicas": 758,
+    "mean_head_mass": 0.9981881255156492,
+    "seconds_mixed": 1211.2195331330722,
+    "seconds_constant": 62.3041609156935
+  },
+  "seed_order": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "metrics_equal_seed": {
+    "MC": {
+      "mse": 1138070.4828013186,
+      "bias_squared_estimate": -21706.928261109104,
+      "bias_squared_fraction": -0.01907344807650076,
+      "variance_estimate": 1159777.4110624278,
+      "mixed_zero_mse": 0,
+      "bytes_per_replica": 823992
+    },
+    "MC32": {
+      "mse": 690586.3605481759,
+      "bias_squared_estimate": -29899.4042676048,
+      "bias_squared_fraction": -0.04329567737751316,
+      "variance_estimate": 720485.7648157807,
+      "mixed_zero_mse": 0,
+      "bytes_per_replica": 823926
+    },
+    "J": {
+      "mse": 1060331.930618009,
+      "bias_squared_estimate": -18710.767287815917,
+      "bias_squared_fraction": -0.017646141502982413,
+      "variance_estimate": 1079042.697905825,
+      "mixed_zero_mse": 0,
+      "bytes_per_replica": 2471976
+    },
+    "Ptail": {
+      "mse": 549537.4920296794,
+      "bias_squared_estimate": 418471.8658056027,
+      "bias_squared_fraction": 0.7614982997065501,
+      "variance_estimate": 131065.62622407667,
+      "mixed_zero_mse": 0,
+      "bytes_per_replica": 2471976
+    },
+    "TOP32": {
+      "mse": 184.75128899781012,
+      "bias_squared_estimate": 184.75128899781012,
+      "bias_squared_fraction": 1.0,
+      "variance_estimate": 0.0,
+      "mixed_zero_mse": 0,
+      "bytes_per_replica": 79103232
+    }
+  },
+  "gain_definition": "1 - mean(candidate MSE) / mean(reference MSE). Equal groups within seed, then equal seeds.",
+  "descriptive_sensitivity": {
+    "Ptail_vs_MC": {
+      "gain": 0.5171322863264031,
+      "seed_gains": [
+        0.5891390596586182,
+        0.3609265598156759,
+        0.6790720413948403
+      ],
+      "two_complete_seeds": 0.6195300149139913,
+      "pooled_equal_question": 0.5231544534818993,
+      "mixed_only_equal_seed": 0.5250460945024268,
+      "wins_on_mixed": 42,
+      "loss_ids": [
+        491,
+        495,
+        497
+      ]
+    },
+    "Ptail_vs_MC32": {
+      "gain": 0.20424508298503652,
+      "seed_gains": [
+        0.30555394748450115,
+        -0.006618369447087824,
+        0.44864587830842007
+      ],
+      "two_complete_seeds": 0.3533883705483388,
+      "pooled_equal_question": 0.21276566733714963,
+      "mixed_only_equal_seed": 0.21577920005676954,
+      "wins_on_mixed": 38,
+      "loss_ids": [
+        456,
+        470,
+        491,
+        495,
+        497,
+        501,
+        521
+      ]
+    },
+    "Ptail_vs_J": {
+      "gain": 0.4817306956799988,
+      "seed_gains": [
+        0.5487634276661157,
+        0.3599151188295735,
+        0.6196315467240388
+      ],
+      "two_complete_seeds": 0.5715191359301437,
+      "pooled_equal_question": 0.4867773086471623,
+      "mixed_only_equal_seed": 0.4877617982261173,
+      "wins_on_mixed": 42,
+      "loss_ids": [
+        491,
+        495,
+        497
+      ]
+    },
+    "TOP32_vs_MC": {
+      "gain": 0.9998376627003426,
+      "seed_gains": [
+        0.9998115157533736,
+        0.9998234832747945,
+        0.9999163958065044
+      ],
+      "two_complete_seeds": 0.9998469577563001,
+      "pooled_equal_question": 0.9998382093568111,
+      "mixed_only_equal_seed": 0.9998421273060771,
+      "wins_on_mixed": 45,
+      "loss_ids": []
+    },
+    "TOP32_vs_MC32": {
+      "gain": 0.9997324718535547,
+      "seed_gains": [
+        0.999681419847498,
+        0.9997219646961776,
+        0.9998563680245408
+      ],
+      "two_complete_seeds": 0.9997399035444243,
+      "pooled_equal_question": 0.999732896427466,
+      "mixed_only_equal_seed": 0.99973932828242,
+      "wins_on_mixed": 45,
+      "loss_ids": []
+    },
+    "TOP32_vs_J": {
+      "gain": 0.9998257608927328,
+      "seed_gains": [
+        0.9997929932562682,
+        0.9998232039074489,
+        0.9999009111019633
+      ],
+      "two_complete_seeds": 0.9998276456083521,
+      "pooled_equal_question": 0.999825866824301,
+      "mixed_only_equal_seed": 0.9998297341617614,
+      "wins_on_mixed": 45,
+      "loss_ids": []
+    }
+  },
+  "limitations": [
+    "The frozen primary is G vs MC. Formal intervals and deletions require complete confirmation.",
+    "Time censoring may depend on rewards and length. No values were imputed for the three missing groups.",
+    "MC uses 4 bytes per token. Ptail uses 12 and TOP32 uses 384. J shares the 12-byte packet and uses public clocks.",
+    "Same-budget packed multi-ID MC at 12 and 384 bytes, independent query counts and runtime remain open.",
+    "This checks archived fields. Full logits, hidden competitors, Jacobians and BF16 rounding require device replay.",
+    "Split checks cannot rule out undocumented prior access, prior design choices or pretraining contamination."
+  ]
+}
