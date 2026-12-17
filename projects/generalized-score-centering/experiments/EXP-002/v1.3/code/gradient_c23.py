@@ -27,6 +27,9 @@ def decode_estimate(packet: bytes, q: np.ndarray) -> np.ndarray:
 
 def score_error(packet: bytes, q: np.ndarray) -> np.ndarray:
     q = np.asarray(q, dtype=np.float64)
+    if q.ndim != 1 or not np.isfinite(q).all() or np.any(q < 0):
+        raise ValueError("q must be a finite nonnegative vector")
+    q = q / q.sum()
     return q - decode_estimate(packet, q)
 
 

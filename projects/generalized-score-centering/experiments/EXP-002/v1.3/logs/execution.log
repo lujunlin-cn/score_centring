@@ -5,3 +5,4 @@
 2026-12-17T16:08Z Qwen3-1.7B single-step full-parameter feasibility PASS.
 2026-12-17T16:09Z broad exact-q minimax held after binary zero-risk counterexample.
 2026-12-17T16:20Z v1.3 RUN-001 marked PARTIAL. No full-gradient run dispatched.
+2026-12-18T00:49Z Qwen3-0.6B real-model C23 smoke PASS: 854 rows, 596049920-parameter finite nonzero synthetic VJP, 55.76 s, 10.65 GB HBM.

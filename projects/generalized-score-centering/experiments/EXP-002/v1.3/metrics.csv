@@ -10,6 +10,12 @@ qwen17_loss_finite,1,1,0,PASS,verification/qwen17_feasibility.py
 qwen17_grad_norm_finite,1,1,0,PASS,verification/qwen17_feasibility.py
 qwen17_hbm_peak_bytes,,9381304320,,INFO,verification/qwen17_feasibility.py
 qwen17_single_step_seconds,,7.0208740234375,,INFO,verification/qwen17_feasibility.py
+qwen06_c23_smoke_valid_tokens,,2346,,INFO,verification/qwen06_c23_smoke.py
+qwen06_c23_smoke_mass_error,,7.261047001136572e-16,7.261047001136572e-16,PASS,verification/qwen06_c23_smoke.py
+qwen06_c23_smoke_gradient_parameters,596049920,596049920,0,PASS,verification/qwen06_c23_smoke.py
+qwen06_c23_smoke_gradient_finite,1,1,0,PASS,verification/qwen06_c23_smoke.py
+qwen06_c23_smoke_gradient_nonzero,1,1,0,PASS,verification/qwen06_c23_smoke.py
+qwen06_c23_smoke_seconds,,55.756333112716675,,INFO,verification/qwen06_c23_smoke.py
 six_card_c23_full_gradient,1,0,,NOT_RUN,protocol_freeze.md
 formal_1_7b_training,1,0,,HELD,protocol_freeze.md
 

@@ -1,2 +1,3 @@
 2026-12-17T16:05Z Initial remote stress command omitted PYTHONPATH and failed with ModuleNotFoundError. Re-run with PYTHONPATH=code passed.
 2026-12-17T16:08Z 1.7B feasibility emitted a torch_dtype deprecation warning and an internal torch_npu memory-format warning. Both were non-fatal.
+2026-12-18T00:42Z First 0.6B C23 smoke exposed unnormalized raw q rows in the adapter. Fixed by normalizing q before score-error subtraction, then reran successfully. NPU teardown emitted model-context warnings after a successful exit.
