@@ -8,9 +8,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -23,8 +25,11 @@ CASES = (
     (2026121402, 17, "694348db6017248b7c442099fb5988526032b19f33228bb3be861b141fcaa41a"),
     (2026121403, 21, "dc16e2244f298581a94738048604ccf43c496c1763ae67930b66382ddeefa6a3"),
 )
-LABELS = ("L0", "MC.0", "MC.1", "Ptail.0", "Ptail.1", "TOP32.0", "direct_MC",
-          "direct_Ptail", "direct_TOP32", "fp32_TOP32", "swapped_TOP32")
+LABELS = ("L0", "MC.0", "MC.1", "Ptail.0", "Ptail.1", "TOP32.0", "floor_only",
+          "jax_full", "jax_TOP32", "jax_Ptail", "jax_direct_TOP32", "jax_direct_Ptail")
+UPSTREAM = Path("/root/work/hajimi2026/exp002-v12-1216/tail-check-1217-a/losses.py")
+UPSTREAM_SHA = "c9094e9663d1770badcfc0327c41aa201e408dd0b868d6656444c4f497b04820"
+JAX_ROOT = Path("/tmp/gsc-tail-1217-jax-923bc")
 
 
 def require(condition, detail):
@@ -72,7 +77,7 @@ def decode(learner, packet):
     values = packet["prob"]
     tail = learner.copy()
     tail[row, ids] = 0
-    leftover = 1 - values.sum(axis=1, keepdims=True)
+    leftover = np.array([1 - math.fsum(r) for r in values])[:, None]
     denom = tail.sum(axis=1, keepdims=True)
     require(np.all(denom > 0) and np.all(leftover >= -1e-14), "Bad head or empty learner tail")
     tail *= np.maximum(leftover, 0) / denom
@@ -81,27 +86,77 @@ def decode(learner, packet):
     return tail, denom[:, 0]
 
 
-def author_score(logits, actions, packet):
-    """Torch FP32 port of upstream losses.py, vanilla SC, with our archived IDs.
+def jax_worker(folder):
+    """Differentiate the pinned, unchanged upstream loss on real logits in an isolated CPU process."""
+    import importlib.util
+    if hasattr(os, "sched_getaffinity"):
+        cores = sorted(os.sched_getaffinity(0))
+        offset = (int(os.environ["EXP002_PAIR"][0]) + int(os.environ["LANE"])) * 6
+        os.sched_setaffinity(0, {cores[(offset+i) % len(cores)] for i in range(6)})
+    sys.path.insert(0, str(JAX_ROOT))
+    import jax
+    import jax.numpy as jnp
+    import numpy as np
+    require(jax.__version__ == "0.7.2" and jax.default_backend() == "cpu", "Unexpected JAX")
+    require(file_sha(UPSTREAM) == UPSTREAM_SHA, "Changed upstream losses.py")
+    spec = importlib.util.spec_from_file_location("losses", UPSTREAM)
+    upstream = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(upstream)
 
-    Differentiate the gathered log probabilities, including the log-softmax
-    Jacobian. The sampler's original JAX log probabilities are unavailable.
-    """
-    import torch
-    z = logits.detach().requires_grad_()
-    logp = z.log_softmax(-1)
-    ids = torch.tensor(packet["id"].copy(), dtype=torch.long)
-    logq_head = torch.from_numpy(packet["prob"].copy()).log().float()
-    logp_head = logp.gather(1, ids)
-    p_head = logp_head.detach().exp()
-    q_head = logq_head.exp()
-    p_tail = 1 - p_head.sum(-1)
-    q_tail = 1 - q_head.sum(-1)
-    rho = q_tail.clamp_min(0) / p_tail.clamp_min(1e-6)
-    residual = q_head - rho.log().exp()[:, None] * p_head
-    score = logp.gather(1, actions[:, None]).sum() - (residual * logp_head).sum()
-    gradient, = torch.autograd.grad(score, z)
-    return gradient.double().numpy(), p_tail.numpy(), q_tail.numpy()
+    # One unmasked label per sequence. Cancel the loss sign and normalization
+    # to extract individual score cotangents. Apply the frozen reward outside.
+    def score(z, evidence):
+        hidden = jnp.stack((z, z), axis=1)
+        loss, _ = upstream.loss_fn_rl(hidden, lambda t: t, evidence, score_center=True, chunk=1)
+        return -len(z) * loss
+
+    derivative = jax.jit(jax.grad(score))
+    batch = 16
+    logits = np.load(folder/"logits.npy", mmap_mode="r")
+    tokens = np.load(folder/"tokens.npy")
+    logq = np.load(folder/"logq.npy", mmap_mode="r")
+    heads = {method: np.load(folder/f"{method}.npy") for method in ("TOP32", "Ptail")}
+    out = np.lib.format.open_memmap(folder/"results.npy", mode="w+", dtype=np.float32,
+                                    shape=(3, *logits.shape))
+    for start in range(0, len(tokens), batch):
+        ids = np.minimum(start + np.arange(batch), len(tokens) - 1)
+        n = min(batch, len(tokens)-start)
+        z = logits[ids]
+        actions = tokens[ids].astype(np.int32)
+        base = dict(tokens=np.stack((np.zeros_like(actions), actions), 1),
+                    mask=np.broadcast_to(np.array([[False, True]]), (batch, 2)),
+                    advantages=np.ones(batch, np.float32),
+                    sampling_token_logprobs=np.repeat(logq[ids, actions, None], 2, 1))
+        full = dict(base, sampling_vocab_logprobs=np.repeat(logq[ids, None, :], 2, 1))
+        out[0, start:start+n] = np.asarray(derivative(z, full))[:n]
+        for j, packet in enumerate(heads.values(), start=1):
+            p = packet[ids]
+            head = dict(base, center_ids=np.repeat(p["id"][:, None].astype(np.int32), 2, 1),
+                        center_logprobs=np.repeat(np.log(p["prob"][:, None]).astype(np.float32), 2, 1))
+            out[j, start:start+n] = np.asarray(derivative(z, head))[:n]
+    out.flush()
+    print("JAX", jax.__version__, np.__version__, len(tokens), UPSTREAM_SHA, flush=True)
+
+
+def author_scores(logits, tokens, q, wire, location, i):
+    import numpy as np
+    rows, positions = map(np.array, zip(*location))
+    with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
+        folder = Path(temp)
+        np.save(folder/"logits.npy", logits[rows].numpy())
+        np.save(folder/"tokens.npy", tokens.flatten()[rows].numpy())
+        logq = np.lib.format.open_memmap(folder/"logq.npy", mode="w+", dtype=np.float32,
+                                         shape=(len(rows), q.shape[1]))
+        for begin in range(0, len(rows), 32):
+            raw = q[rows[begin:begin+32]]
+            logq[begin:begin+len(raw)] = np.log(raw.astype(np.float64) / raw.sum(
+                axis=1, keepdims=True, dtype=np.float64))
+        logq.flush()
+        for method in ("Ptail", "TOP32"):
+            np.save(folder/f"{method}.npy", wire[method, 0][positions])
+        env = dict(os.environ, JAX_PLATFORMS="cpu", LANE=str(i % 2), OMP_NUM_THREADS="1")
+        subprocess.run([sys.executable, "-IBu", __file__, temp, "jax"], env=env, check=True)
+        return np.load(folder/"results.npy")
 
 
 def auxiliary(folder, row):
@@ -120,14 +175,12 @@ def auxiliary(folder, row):
     return wire
 
 
-def weights(logits, actions, p, q, positions, wire, factors, counters):
+def weights(author, actions, p, q, positions, wire, factors, counters):
     import numpy as np
     n = len(positions)
     arange = np.arange(n)
-    truth = q.astype(np.float64)
-    truth /= truth.sum(axis=1, keepdims=True)
-    learner = p.astype(np.float64)
-    learner /= learner.sum(axis=1, keepdims=True)
+    truth = q.astype(np.float64) / q.sum(axis=1, dtype=np.float64, keepdims=True)
+    learner = p.astype(np.float64) / p.sum(axis=1, dtype=np.float64, keepdims=True)
     y = np.zeros_like(truth)
     y[arange, actions.numpy()] = 1
     targets = {"L0": y - truth}
@@ -140,9 +193,6 @@ def weights(logits, actions, p, q, positions, wire, factors, counters):
         candidate, _ = decode(learner, packet)
         targets[f"MC.{r}"] = truth - point
         targets[f"Ptail.{r}"] = truth - candidate
-        if r == 0:
-            targets["direct_MC"] = y - point
-            targets["direct_Ptail"] = y - candidate
     head = wire["TOP32", 0][positions]
     ids = head["id"].astype(np.int64)
     by_rank = np.argsort(-truth, axis=1, kind="stable")[:, :33]
@@ -150,20 +200,21 @@ def weights(logits, actions, p, q, positions, wire, factors, counters):
     require(np.array_equal(truth[arange[:, None], ids], head["prob"]), "Incorrect head probability")
     estimate, p_tail = decode(learner, head)
     targets["TOP32.0"] = truth - estimate
-    targets["direct_TOP32"] = y - estimate
-    direct, fp_p, fp_q = author_score(logits, actions, head)
-    targets["fp32_TOP32"] = direct - targets["L0"]
-    # Deliberately wrong rank-to-ID alignment. Keep all the same head masses.
-    damaged = head.copy()
-    damaged["prob"][:, :2] = head["prob"][:, 1::-1]
-    targets["swapped_TOP32"] = truth - decode(learner, damaged)[0]
+    q_tail = np.array([max(0., 1 - math.fsum(h)) for h in head["prob"]])
+    rho = q_tail / np.maximum(1e-6, p_tail)
+    # Differentiate the head-residual formula analytically with FP64 masses.
+    residual = head["prob"] - rho[:, None]*learner[arange[:, None], ids]
+    clipped = truth + (residual.sum(1)-1)[:, None]*learner
+    clipped[arange[:, None], ids] -= residual
+    targets["floor_only"] = clipped
+    full, top, single = author.astype(np.float64)
+    targets.update(jax_full=full, jax_TOP32=top-full, jax_Ptail=single-full,
+                   jax_direct_TOP32=top, jax_direct_Ptail=single)
     counters["positions"] += n
     counters["learner_tail_lt_floor"] += int((p_tail < 1e-6).sum())
-    counters["fp32_floor"] += int((fp_p < 1e-6).sum())
-    counters["fp32_q_nonpositive"] += int((fp_q <= 0).sum())
     counters["cutoff_tie"] += int((truth[arange, by_rank[:, 31]] == truth[arange, by_rank[:, 32]]).sum())
     counters["main_outside"] += int((ids != actions.numpy()[:, None]).all(axis=1).sum())
-    counters["tail_mass_sum"] += float((1 - head["prob"].sum(axis=1)).sum())
+    counters["tail_mass_sum"] += float(q_tail.sum())
     for label, value in targets.items():
         require(np.isfinite(value).all(), f"Nonfinite {label}")
         yield label, (value * factors[:, None]).astype(np.float32)
@@ -190,14 +241,16 @@ def replay_pair(model, part, i, row, trace, blocks, wire, totals, counters):
                 for lane in (0, 1) if t < lengths[lane]]
     factors = np.array([(r - sum(trace["rewards"])/8)/7 for r in trace["rewards"][2*i:2*i+2]])
     dense = {name: torch.zeros_like(logits) for name in LABELS}
+    author = author_scores(logits, tokens, q, wire, location, i)
     for start in range(0, len(location), 32):
         rows, positions = map(np.array, zip(*location[start:start+32]))
         check = blocks[tuple(positions)]
         for name, value in (("p", p[rows]), ("q", q[rows])):
             require(digest_array(value) == check[name+"_sha256"], f"{name} replay mismatch pair {i}")
-        for name, values in weights(logits[rows], tokens.flatten()[rows], p[rows], q[rows],
+        for name, values in weights(author[:, start:start+len(rows)], tokens.flatten()[rows], p[rows], q[rows],
                                     positions, wire, factors[rows % 2], counters):
             dense[name][rows] = torch.from_numpy(values)
+    del author
     print("REBUILT", row["seed"], i, len(location), digest(counters), flush=True)
     params = tuple(model.parameters())
     for name in LABELS:
@@ -283,7 +336,8 @@ def worker(directory, slot):
     result = dict(seed=seed, index=index, question=question["split_index"], sealed_row_sha256=pin,
                   trace_sha256=row["trace_sha256"], script=file_sha(Path(__file__)), release=RELEASE_SHA,
                   labels=LABELS, gram=matrix.tolist(), counts=counts, normalized_gram_drift=error,
-                  pair=os.environ["EXP002_PAIR"], torch=torch.__version__, start=start, end=time.time())
+                  pair=os.environ["EXP002_PAIR"], torch=torch.__version__, numpy=np.__version__,
+                  upstream=UPSTREAM_SHA, jax="0.7.2", start=start, end=time.time())
     runtime11.publish(directory / f"{seed}.json", result)
     print("RESULT", seed, error, counts, flush=True)
 
@@ -292,5 +346,7 @@ if __name__ == "__main__":
     output = Path(sys.argv[1]).resolve()
     if len(sys.argv) == 2:
         launch(output)
+    elif sys.argv[2] == "jax":
+        jax_worker(output)
     else:
         worker(output, int(sys.argv[2]))

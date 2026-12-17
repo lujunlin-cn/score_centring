@@ -1,0 +1,18 @@
+{
+  "job_id": "j-2006cc7632e1bcc77bca82fff546",
+  "request_id": "tail-check-1217-b",
+  "started_at": "2026-12-17T01:13:10.740+00:00",
+  "finished_at": "2026-12-17T01:25:46.117+00:00",
+  "script_sha256": "fd4e2971847229dcb35bb0e53db85a04cebed35899ccb3e909f6f742b59479a1",
+  "state": "SUCCEEDED",
+  "exit_code": 0,
+  "stdout_bytes": 7269,
+  "stderr_bytes": 2160,
+  "stdout_sha256": "ed3dca443b23056485bed52af470c823d8d0f3c545557667d26b80a951683aa6",
+  "stderr_sha256": "fad9f7a9605429b1c3898f20cc48b238e1f3559df2b0c55063e9008e7c5d8001",
+  "results": {
+    "2026121401.json": "320ec25b998ce9bd7a5766a05a1044fe1928667102bd5664e52c372930988614",
+    "2026121402.json": "d50867236066e12fbe8c5857f1c13188061fc073ae2368fb0266ba0e1f9ee24b",
+    "2026121403.json": "dc628e7bf04e8b641be5d1d5034ef4a5042190d4e5c5af20c25c4acacaf03232"
+  }
+}
