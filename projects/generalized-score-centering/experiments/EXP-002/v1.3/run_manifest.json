@@ -6,7 +6,7 @@
   "protocol_freeze_commit": "9edad4d",
   "execution_device": {"instance":"dl-498b8f9679563a3282887d38768de58a-0","model":"Ascend 910B2","cards_visible":[1,2,3,4,5,7],"logical_layout":[[0,1],[2,3],[4,5]],"ai_core_preflight_percent":[0,0,0,0,0,0]},
   "remote_paths":{"workspace":"/root/work/hajimi2026","persistent_store":"/root/work/filestorage","development_workspace":"/root/work/hajimi2026/exp002-v13-dev","model_17b":"/root/work/filestorage/models/Qwen3-1.7B"},
-  "remote_jobs":{"theory_verify":"j-f7fc73b1cf55be4159f904163a36","packet_pytest":"j-8fd1a3633522b3c65d998cb0e9d9","c23_stress":"j-72577eb6ebd5c3aa5070cc4051df","exact_q_counterexample":"j-918c021f706b1cbdf15bda8fb4e4","qwen17_feasibility":"j-ed22d4c4dcf032c49612f95b6dc4"},
+  "remote_jobs":{"theory_verify":"j-f7fc73b1cf55be4159f904163a36","packet_pytest":"j-8fd1a3633522b3c65d998cb0e9d9","c23_stress":"j-72577eb6ebd5c3aa5070cc4051df","exact_q_counterexample":"j-918c021f706b1cbdf15bda8fb4e4","qwen17_feasibility":"j-ed22d4c4dcf032c49612f95b6dc4","full_v13_tests":"j-ab373914a6af9f385c601d55990b"},
   "results":{"theory_fraction_verification":"PASS","packet_tests":"PASS_7_TESTS","c23_stress":"PASS_1000_CASES","exact_q_counterexample":"PASS_ZERO_RISK","qwen17_single_step":{"status":"PASS","parameters":1720574976,"loss":1.6538398265838623,"grad_norm":108.18842315673828,"hbm_peak_bytes":9381304320,"elapsed_s":7.0208740234375},"six_card_c23_full_gradient":"NOT_RUN"},
   "decision":{"recommended":"HOLD_FULL_1_7B","reason":"Exact-q binary one-sample zero-risk counterexample invalidates the previous broad minimax theorem. Retain residual-count C23-vs-MC6 theorem and require independent implementation audit before real gradient execution."}
 }
