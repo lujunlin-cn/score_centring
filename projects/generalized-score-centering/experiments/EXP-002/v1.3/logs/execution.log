@@ -1,0 +1,7 @@
+2026-12-17T15:26Z hx doctor connected to dl-498b8f9679563a3282887d38768de58a-0 with six healthy Ascend 910B2 cards.
+2026-12-17T15:48Z disclosure_verify.py PASS.
+2026-12-17T15:54Z packet and C23 tests PASS, 7 tests.
+2026-12-17T16:05Z C23 stress PASS, 1000 cases.
+2026-12-17T16:08Z Qwen3-1.7B single-step full-parameter feasibility PASS.
+2026-12-17T16:09Z broad exact-q minimax held after binary zero-risk counterexample.
+2026-12-17T16:20Z v1.3 RUN-001 marked PARTIAL. No full-gradient run dispatched.

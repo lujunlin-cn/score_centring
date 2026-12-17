@@ -53,12 +53,14 @@
 | TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_REVIEW | 研究者复审 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [终态审查](experiments/EXP-002/v1.2/runs/RUN-001/result_audit.md) · [复核入口](experiments/EXP-002/v1.2/verification/replay_run.py) |
 | TASK-048 | 追溯 Ptail 与 TOP32 的原始收据、作者实现差异和非零奖励真机反向 | Codex + GPT | IN_REVIEW | 2026-12-17 | [比例尾复核](experiments/EXP-002/v1.2/verification/tail_review.md) · [45 题直接反向汇总](experiments/EXP-002/v1.2/verification/tail-replay/direct_summary.json) |
 | TASK-049 | 单机六卡理论与实验安排、ICML 2027 日程及 14B 决策点 | Codex + Human | IN_REVIEW | 2026-12-17 | [研究排期](experiments/EXP-002/v1.2/icml_roadmap.md) · [研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [有限消息](experiments/EXP-002/v1.2/winner_channel.md) · [12 字节组合编码](experiments/EXP-002/v1.2/conditional_packet.md) |
-| TASK-050 | 受限接口恢复风险的独立反证、文献边界和 1.7B 研究决策 | Codex + GPT + Human | IN_PROGRESS | 2026-12-18 | [理论交接](experiments/EXP-002/v1.3/theory_review.md) · [文献](literature_notes/restricted-recovery/) |
-| TASK-051 | 0.6B A32 六卡开发试验、96 位可逆计数、完整参数反向与恢复 | Codex + GPT | IN_PROGRESS | 2026-12-18 | [开发协议](experiments/EXP-002/v1.3/protocol_freeze.md) · [开发运行](experiments/EXP-002/v1.3/runs/RUN-001/) |
+| TASK-050 | 受限接口恢复风险的独立反证、文献边界和 1.7B 研究决策 | Codex + GPT + Human | IN_REVIEW | 2026-12-18 | [理论交接](experiments/EXP-002/v1.3/theory_review.md) · [文献](literature_notes/restricted-recovery/) |
+| TASK-051 | 0.6B A32 六卡开发试验、96 位可逆计数、完整参数反向与恢复 | Codex + GPT | BLOCKED | 2026-12-18 | [开发协议](experiments/EXP-002/v1.3/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v1.3/report.md) |
 
 ## 当前状态
 
 - 2026-12-17 13:07 北京时间，TASK-049 提交候选证明、合成反例、12 字节六抽计数码、455 道候选题与六卡排期。规划期两名辅助研究者。下一版实验等待研究者选定范围、独立审查和新冻结。[研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [预算](experiments/EXP-002/v1.2/scale_budget.md)
+
+- 2026-12-18 00:19 北京时间，TASK-050 完成独立理论反证、查重和 v1.3 交接。exact-q 二元一次零风险反例否决 v1.2 broad minimax 下界，C23/MC6 residual-count PSD 恒等式保留为安全主线。TASK-051 在实现审查和 C23 接入完整 learner 前暂停，未启动六卡全参数反向或 1.7B 全程微调。[阶段报告](experiments/EXP-002/v1.3/report.md)
 
 - 2026-12-17 11:37 北京时间，TASK-048 全部 45 道混合题完成六方向直接全参数反向。Ptail 与固定作者损失 TOP32 相对同路径单抽 MC 的描述性 MSE 降幅为 50.61% 和 99.9547%。直接 TOP32 残差为旧理想路径的 2.787 倍。原确认仍为 93/96。[核查与适用范围](experiments/EXP-002/v1.2/verification/tail_review.md)
 

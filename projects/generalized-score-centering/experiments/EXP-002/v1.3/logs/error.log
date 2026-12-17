@@ -1,0 +1,2 @@
+2026-12-17T16:05Z Initial remote stress command omitted PYTHONPATH and failed with ModuleNotFoundError. Re-run with PYTHONPATH=code passed.
+2026-12-17T16:08Z 1.7B feasibility emitted a torch_dtype deprecation warning and an internal torch_npu memory-format warning. Both were non-fatal.

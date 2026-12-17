@@ -1,0 +1,1 @@
+No figure is generated for RUN-001. The window stopped before real gradient measurements, so a plot would add no evidence. The exact covariance matrix and packet certificates are stored in theory/disclosure_verify.json.
