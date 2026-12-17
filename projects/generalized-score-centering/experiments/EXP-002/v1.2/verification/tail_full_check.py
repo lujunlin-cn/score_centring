@@ -95,7 +95,7 @@ def direct_check(groups, files):
         report[key] = dict(mse=energy, bias2=bias, variance=energy-bias,
                            mse_over_full_energy=energy/mean(rows,"full_norm2"),
                            gain=1-energy/mean(rows,"MC"), gain_per_seed=gains,
-                           loss_ids=losses, wins=sum(r[key]<r["MC"] for r in rows),
+                           loss_ids=losses, wins=sum(1 for r in rows if r[key] < r["MC"]),
                            ratio_to_frozen_mse=energy/mean(groups,key),
                            mixed_min_median_max=[min(ratios),statistics.median(ratios),max(ratios)])
     return dict(groups=len(rows), mixed=len(mixed), by_seed=[sum(r["seed"]==s for r in rows) for s in SEEDS],

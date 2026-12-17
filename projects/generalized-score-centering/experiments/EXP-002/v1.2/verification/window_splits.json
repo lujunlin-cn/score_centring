@@ -1,0 +1,150 @@
+{
+  "status": "Planning candidates only. Zero-based, half-open ranges, exclusions precede slicing.",
+  "source": "EXP-002/v0.5/author_test",
+  "candidate_count": 455,
+  "excluded": {
+    "644": [
+      [
+        "author_train",
+        9735
+      ]
+    ]
+  },
+  "candidate_ids_sha256": "ef017852e7dc7ff01a1568be5ee3b3429df1101f60b8b220a74b8dc46ffcdb74",
+  "windows": {
+    "development_06": {
+      "start": 544,
+      "stop": 568,
+      "count": 24,
+      "ids_sha256": "ec2ec34fb64c2b93c0f5a36f5fd726de786557a4b8592bb98de1548a29caf7fe",
+      "ordered_slots": [
+        {
+          "first": 544,
+          "last_inclusive": 551,
+          "count": 8,
+          "ids_sha256": "87f7a5577ebefebc25f30ed7b4ae6bbda9421037032913b6f3b3d765cbb3df71"
+        },
+        {
+          "first": 552,
+          "last_inclusive": 559,
+          "count": 8,
+          "ids_sha256": "2fc5bd6e14804c50bc224b62c87cf4fdcbf7ef06b12f3521566724486fbb0303"
+        },
+        {
+          "first": 560,
+          "last_inclusive": 567,
+          "count": 8,
+          "ids_sha256": "e75af3e855962df81632d1a2d7fc15cf5ea8b7da47d4927b1d4d9c41595d717a"
+        }
+      ]
+    },
+    "confirmation_06": {
+      "start": 568,
+      "stop": 761,
+      "count": 192,
+      "ids_sha256": "e9a0d58eca11d07df98a4f1269a08581de835e3ca48fd6a6881faf0b13aab1c8",
+      "ordered_slots": [
+        {
+          "first": 568,
+          "last_inclusive": 631,
+          "count": 64,
+          "ids_sha256": "3858bf4e47e5dbe7d9ac917c4fd5a779bb689e955f3f4c3258754ff33ed5941d"
+        },
+        {
+          "first": 632,
+          "last_inclusive": 696,
+          "count": 64,
+          "ids_sha256": "c721bf1bab00839cf5644b0d3dfe23570a1dc05aa8ac0458b6b6d54d5118db0d"
+        },
+        {
+          "first": 697,
+          "last_inclusive": 760,
+          "count": 64,
+          "ids_sha256": "4cbe826112a0f0c5d8d2304d84de6c427cb4898478504694053bef9c0d6c641d"
+        }
+      ]
+    },
+    "confirmation_17": {
+      "start": 761,
+      "stop": 905,
+      "count": 144,
+      "ids_sha256": "2f50ff8ff2ac23d018f2bf171aaf3d05d2d3a07a2967858ebfd332ff879bae41",
+      "ordered_slots": [
+        {
+          "first": 761,
+          "last_inclusive": 808,
+          "count": 48,
+          "ids_sha256": "d1de71014de95e152e108c0aedfff75bfb8933c80532421299bb8c6cdd632e9d"
+        },
+        {
+          "first": 809,
+          "last_inclusive": 856,
+          "count": 48,
+          "ids_sha256": "8b75e72e845b777b20a41fdaa4d477d7d80f2fa339dc7dee977f18bca55bed09"
+        },
+        {
+          "first": 857,
+          "last_inclusive": 904,
+          "count": 48,
+          "ids_sha256": "72c44ed85f5cc14c61cecdbaa5b37a1cd6b06f5788b94aa9b7f81bbae31a3873"
+        }
+      ]
+    },
+    "conditional_14": {
+      "start": 905,
+      "stop": 977,
+      "count": 72,
+      "ids_sha256": "58cf0f0c363add3ff025724c6d5cadfcebd8d7dbb0ce44d2a776a0b2940fb18a",
+      "ordered_slots": [
+        {
+          "first": 905,
+          "last_inclusive": 928,
+          "count": 24,
+          "ids_sha256": "097e34520dd03e3ce3f0b582bef470e702f013dd9964a8cd7a92166a104d0511"
+        },
+        {
+          "first": 929,
+          "last_inclusive": 952,
+          "count": 24,
+          "ids_sha256": "ac24c0e7db2c58cda122559fb80fd0aaaa7e5a17e60660fb81589d2cc9d5d0f3"
+        },
+        {
+          "first": 953,
+          "last_inclusive": 976,
+          "count": 24,
+          "ids_sha256": "2d91e64728e8cd94c2d57b3d58fe4b1140da5b6b4ecf7a2a5fc0b4d3cf44d99e"
+        }
+      ]
+    },
+    "reserve": {
+      "start": 977,
+      "stop": 1000,
+      "count": 23,
+      "ids_sha256": "1954841d5c2ce0197378b5b076acea9f25cb67507b367d4f10afa3be99cc86a8",
+      "ordered_slots": [
+        {
+          "first": 977,
+          "last_inclusive": 999,
+          "count": 23,
+          "ids_sha256": "1954841d5c2ce0197378b5b076acea9f25cb67507b367d4f10afa3be99cc86a8"
+        }
+      ]
+    }
+  },
+  "history_v06": {
+    "v06_archives": 27,
+    "archive_index_sha256": "2e51a7a89b7fbe952fc59971d4d96ec6e95ec13997d0542b17c2ae75e8be27b6",
+    "direct_member_test_id_matches": 0,
+    "stopped_group_records_in_train": 107
+  },
+  "direct_text_and_single_level_tar_search": {
+    "files": {
+      "v1.1/plain": 47,
+      "v1.1/tar": 2970,
+      "v1.2/plain": 20,
+      "v1.2/tar": 876
+    },
+    "literal_matches": 0
+  },
+  "scope": "Semantic IDs and number multisets. No guarantee about unlogged access or pretraining."
+}

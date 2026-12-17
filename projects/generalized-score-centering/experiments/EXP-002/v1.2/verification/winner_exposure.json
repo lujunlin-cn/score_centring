@@ -1,0 +1,48 @@
+{
+  "scope": "Archived 45 mixed groups. Eligibility and coordinate variances only. New draws are hypothetical. No gradient or timing measurement.",
+  "positions": 90620,
+  "max_rank_32": 0.006556744191500073,
+  "numerical_cross_checks": 30,
+  "max_abs_error": 8.730793865652231e-13,
+  "budget_table": [
+    {
+      "bytes_per_position": 12,
+      "calls": 457845,
+      "calls_per_position": 5.05236150960053,
+      "fraction_rows_eligible": 0.0,
+      "fraction_rows_marker": 0.0,
+      "mean_number_marker_coordinates": 0.0,
+      "mean_selected_mass": 0.0,
+      "coefficient_squared_fraction_rows_marker": 0.0,
+      "coefficient_squared_mean_selected_mass": 0.0,
+      "relative_top32_marginal_variance_drop_same_calls": 0.0,
+      "weighted_absolute_drop_per_unit_coefficient_squared": 0.0
+    },
+    {
+      "bytes_per_position": 256,
+      "calls": 9767860,
+      "calls_per_position": 107.78922975060694,
+      "fraction_rows_eligible": 1.0,
+      "fraction_rows_marker": 0.375958842656669,
+      "mean_number_marker_coordinates": 0.7528101747355606,
+      "mean_selected_mass": 0.31929837542966844,
+      "coefficient_squared_fraction_rows_marker": 0.36636987142464883,
+      "coefficient_squared_mean_selected_mass": 0.3129989968385408,
+      "relative_top32_marginal_variance_drop_same_calls": 0.44051456190432814,
+      "weighted_absolute_drop_per_unit_coefficient_squared": 0.0007261012779180462
+    },
+    {
+      "bytes_per_position": 384,
+      "calls": 14651802,
+      "calls_per_position": 161.68397704700948,
+      "fraction_rows_eligible": 1.0,
+      "fraction_rows_marker": 0.4184953974816473,
+      "mean_number_marker_coordinates": 0.9488533551264337,
+      "mean_selected_mass": 0.37545144155884,
+      "coefficient_squared_fraction_rows_marker": 0.4081269778061087,
+      "coefficient_squared_mean_selected_mass": 0.3674060426786487,
+      "relative_top32_marginal_variance_drop_same_calls": 0.5573169789413654,
+      "weighted_absolute_drop_per_unit_coefficient_squared": 0.0006113798024597415
+    }
+  ]
+}

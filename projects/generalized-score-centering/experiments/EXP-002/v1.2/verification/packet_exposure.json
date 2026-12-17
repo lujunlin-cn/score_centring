@@ -1,0 +1,32 @@
+{
+  "scope": "Hypothetical support probabilities, six IID draws, 45 mixed groups. Numerical evaluation of bounds from archived TOP32. No gradient claim.",
+  "positions": 90620,
+  "uniform": {
+    "one_distinct": [
+      0.6715912407502096,
+      0.6715912407502098
+    ],
+    "six_distinct": [
+      0.003136769369477957,
+      0.0031471665865961938
+    ],
+    "two_to_five": [
+      0.3252615926631938,
+      0.32527198988031225
+    ]
+  },
+  "coefficient_squared": {
+    "one_distinct": [
+      0.6798693806597828,
+      0.6798693806597829
+    ],
+    "six_distinct": [
+      0.002540206112036697,
+      0.0025469703706489837
+    ],
+    "two_to_five": [
+      0.31758364896956826,
+      0.3175904132281805
+    ]
+  }
+}

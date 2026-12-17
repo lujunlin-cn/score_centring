@@ -51,8 +51,14 @@
 | TASK-045 | 盘点焕新持久盘并按研究者批准的 A 至 E 组清理工程中间文件 | Codex + Human | DONE | 2026-12-16 | [审批与核验](experiments/EXP-003/engineering/storage/cleanup_20261216.md) · [逐文件清单](experiments/EXP-003/engineering/storage/cleanup_20261216.csv) · [执行回执](experiments/EXP-003/engineering/storage/release_20261216.json) |
 | TASK-046 | 路线一的可恢复性证明、最接近文献、0.6B 归档证据和规模决策 | Codex + Human | DONE | 2026-12-16 23:00 北京时间 | [理论与训练决策包](experiments/EXP-002/v1.2/decision_brief.md) · [独立审阅](experiments/EXP-002/v1.2/adversarial_review.md) · Human 选择固定快照验证 |
 | TASK-047 | 0.6B A32 固定快照七类接口全参数恢复验证 | Codex + GPT | IN_REVIEW | 研究者复审 | [冻结协议](experiments/EXP-002/v1.2/protocol_freeze.md) · [运行记录](experiments/EXP-002/v1.2/runs/RUN-001/report.md) · [终态审查](experiments/EXP-002/v1.2/runs/RUN-001/result_audit.md) · [复核入口](experiments/EXP-002/v1.2/verification/replay_run.py) |
+| TASK-048 | 追溯 Ptail 与 TOP32 的原始收据、作者实现差异和非零奖励真机反向 | Codex + GPT | IN_REVIEW | 2026-12-17 | [比例尾复核](experiments/EXP-002/v1.2/verification/tail_review.md) · [45 题直接反向汇总](experiments/EXP-002/v1.2/verification/tail-replay/direct_summary.json) |
+| TASK-049 | 单机六卡理论与实验安排、ICML 2027 日程及 14B 决策点 | Codex + Human | IN_REVIEW | 2026-12-17 | [研究排期](experiments/EXP-002/v1.2/icml_roadmap.md) · [研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [有限消息](experiments/EXP-002/v1.2/winner_channel.md) · [12 字节组合编码](experiments/EXP-002/v1.2/conditional_packet.md) |
 
 ## 当前状态
+
+- 2026-12-17 13:07 北京时间，TASK-049 提交候选证明、合成反例、12 字节六抽计数码、455 道候选题与六卡排期。规划期两名辅助研究者。下一版实验等待研究者选定范围、独立审查和新冻结。[研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [预算](experiments/EXP-002/v1.2/scale_budget.md)
+
+- 2026-12-17 11:37 北京时间，TASK-048 全部 45 道混合题完成六方向直接全参数反向。Ptail 与固定作者损失 TOP32 相对同路径单抽 MC 的描述性 MSE 降幅为 50.61% 和 99.9547%。直接 TOP32 残差为旧理想路径的 2.787 倍。原确认仍为 93/96。[核查与适用范围](experiments/EXP-002/v1.2/verification/tail_review.md)
 
 - 2026-12-17 07:41 北京时间，TASK-047 达到原时限，正式结果 PARTIAL。确认 93/96 题，作者题号 509–511 缺少完整收据，509 的中断轨迹已保存。两份完整种子的 G 增益均负，正向必要条件无法满足。完整区间与全体数值误差界未决。[下一窗口建议](experiments/EXP-002/v1.2/next_window.md)
 

@@ -1,0 +1,254 @@
+{
+  "scope": "finite rational calculations, synthetic categorical laws only",
+  "marginal_cases": 3689,
+  "marker_mode": 2443,
+  "max_variance": 16.00887384399089,
+  "stream_cases": 33788,
+  "lattice_monomials": 624,
+  "joint": {
+    "count_and_coin_cases": 797881,
+    "signed_forms": 3000,
+    "cases": [
+      {
+        "calls": 5,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 5,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 5,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 12,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 12,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 12,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 32,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 0,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 32,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 70,
+        "higher_than_plain": 26
+      },
+      {
+        "calls": 32,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 52,
+        "higher_than_plain": 44
+      },
+      {
+        "calls": 64,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 108,
+        "higher_than_plain": 12
+      },
+      {
+        "calls": 64,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 70,
+        "higher_than_plain": 26
+      },
+      {
+        "calls": 64,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 54,
+        "higher_than_plain": 42
+      },
+      {
+        "calls": 107,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 84,
+        "higher_than_plain": 36
+      },
+      {
+        "calls": 107,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 110,
+        "higher_than_plain": 10
+      },
+      {
+        "calls": 107,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 102,
+        "higher_than_plain": 14
+      },
+      {
+        "calls": 108,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 120,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 108,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 110,
+        "higher_than_plain": 10
+      },
+      {
+        "calls": 108,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 92,
+        "higher_than_plain": 24
+      },
+      {
+        "calls": 161,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 120,
+        "higher_than_plain": 0
+      },
+      {
+        "calls": 161,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 104,
+        "higher_than_plain": 16
+      },
+      {
+        "calls": 161,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 100,
+        "higher_than_plain": 16
+      },
+      {
+        "calls": 162,
+        "probabilities": [
+          "1/3",
+          "1/3",
+          "1/3"
+        ],
+        "lower_than_plain": 114,
+        "higher_than_plain": 6
+      },
+      {
+        "calls": 162,
+        "probabilities": [
+          "3/4",
+          "1/6",
+          "1/12"
+        ],
+        "lower_than_plain": 102,
+        "higher_than_plain": 18
+      },
+      {
+        "calls": 162,
+        "probabilities": [
+          "9/10",
+          "2/25",
+          "1/50"
+        ],
+        "lower_than_plain": 94,
+        "higher_than_plain": 22
+      }
+    ]
+  }
+}

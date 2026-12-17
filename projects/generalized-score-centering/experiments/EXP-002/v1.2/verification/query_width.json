@@ -1,0 +1,24 @@
+{
+  "grid_exact_minimax": 27576,
+  "uniform_cap_contiguous_checks": 2223,
+  "strict_opposite_sign_witnesses": 8696,
+  "greedy_example": {
+    "widths_first_row": [
+      101,
+      100,
+      1
+    ],
+    "widths_second_row": [
+      7,
+      3,
+      0
+    ],
+    "widths_at_0_1_2_probes_on_first": [
+      101,
+      103,
+      8
+    ],
+    "greedy": 101,
+    "optimal": 8
+  }
+}

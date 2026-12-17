@@ -1,0 +1,158 @@
+{
+  "scope": "Finite arithmetic checks of rare_tail_bounds.md and synthetic curves.",
+  "posterior_masks": 1836,
+  "named_search_paths": 22244,
+  "affinity_cases": 27,
+  "beta_projection_cases": 176,
+  "rate_bound_cases": 1404,
+  "poisson_transition_approx": 0.8043522628456374,
+  "finite_world": {
+    "two_world_primal_dual_identities": 48,
+    "clock_response_partitions": 15,
+    "four_world_uniform_bayes_0_1_2_calls": {
+      "P": [
+        "5/2",
+        "39/20",
+        "549/400"
+      ],
+      "J": [
+        "5/2",
+        "4501/2574",
+        "4755827/4416984"
+      ],
+      "J_and_E": [
+        "5/2",
+        "1/2",
+        "0"
+      ]
+    }
+  },
+  "same_payload_reversal": [
+    {
+      "bits": 24,
+      "clock_rows": 3,
+      "winner_rows": 4,
+      "epsilon": "1/20",
+      "code_low": 0.9688450057365353,
+      "code_high": 0.9689147697561913,
+      "public_winners": 0.9960269227655593,
+      "best_public": "C24"
+    },
+    {
+      "bits": 24,
+      "clock_rows": 3,
+      "winner_rows": 4,
+      "epsilon": "4/5",
+      "code_low": 0.9473795098396501,
+      "code_high": 0.9473939789821886,
+      "public_winners": 0.9380642366260062,
+      "best_public": "G18"
+    },
+    {
+      "bits": 32,
+      "clock_rows": 9,
+      "winner_rows": 16,
+      "epsilon": "1/20",
+      "code_low": 0.9094166781259307,
+      "code_high": 0.9096131464915235,
+      "public_winners": 0.9842021525021359,
+      "best_public": "C32"
+    },
+    {
+      "bits": 32,
+      "clock_rows": 9,
+      "winner_rows": 16,
+      "epsilon": "4/5",
+      "code_low": 0.8502995757567683,
+      "code_high": 0.8503385357306903,
+      "public_winners": 0.7743375424440436,
+      "best_public": "G18"
+    }
+  ],
+  "capped_support": {
+    "capped_simplex_tables": 2952,
+    "exact_named_posteriors": 330,
+    "gamma_mixture_information_bounds": 420
+  },
+  "adaptive_step": {
+    "winner_clock_steps": 216,
+    "potential_reciprocal_bounds": 864
+  },
+  "fixed_table": {
+    "exact_probability_transcripts": 13616,
+    "omitted_item_moments": 250,
+    "uniform_support_pairs": 9384
+  },
+  "examples": [
+    {
+      "calls": 1,
+      "beta": 0.01,
+      "D": 1024,
+      "k": 0,
+      "lambda": 0.01,
+      "p0": 0.99,
+      "threshold_A": 0.01,
+      "shrinkage_c": 0.0,
+      "biased_upper_over_beta2": 0.99,
+      "biased_lower_4_over_beta2": 0.9899902344713298,
+      "unbiased_upper_over_beta2": 100.0,
+      "unbiased_lower_4_over_beta2": 98.90243998580989
+    },
+    {
+      "calls": 16,
+      "beta": 0.01,
+      "D": 1024,
+      "k": 0,
+      "lambda": 0.16,
+      "p0": 0.8514577710948755,
+      "threshold_A": 0.14298972803355708,
+      "shrinkage_c": 0.0,
+      "biased_upper_over_beta2": 0.8514577710948755,
+      "biased_lower_4_over_beta2": 0.8513127350338979,
+      "unbiased_upper_over_beta2": 6.25,
+      "unbiased_lower_4_over_beta2": 5.725525553435806
+    },
+    {
+      "calls": 64,
+      "beta": 0.01,
+      "D": 1024,
+      "k": 0,
+      "lambda": 0.64,
+      "p0": 0.525596487525562,
+      "threshold_A": 0.40231922100789536,
+      "shrinkage_c": 0.0,
+      "biased_upper_over_beta2": 0.525596487525562,
+      "biased_lower_4_over_beta2": 0.5251336108459963,
+      "unbiased_upper_over_beta2": 1.5625,
+      "unbiased_lower_4_over_beta2": 1.1058555055487207
+    },
+    {
+      "calls": 100,
+      "beta": 0.01,
+      "D": 1024,
+      "k": 0,
+      "lambda": 1.0,
+      "p0": 0.3660323412732292,
+      "threshold_A": 0.4868973257355968,
+      "shrinkage_c": 0.16332932548101736,
+      "biased_upper_over_beta2": 0.37456294468759127,
+      "biased_lower_4_over_beta2": 0.36541427762762924,
+      "unbiased_upper_over_beta2": 1.0,
+      "unbiased_lower_4_over_beta2": 0.5758312309037525
+    },
+    {
+      "calls": 256,
+      "beta": 0.01,
+      "D": 1024,
+      "k": 0,
+      "lambda": 2.56,
+      "p0": 0.0763149839065938,
+      "threshold_A": 0.45279702180165077,
+      "shrinkage_c": 1.0336620263772067,
+      "biased_upper_over_beta2": 0.17988715674576655,
+      "biased_lower_4_over_beta2": 0.07542348519155671,
+      "unbiased_upper_over_beta2": 0.390625,
+      "unbiased_lower_4_over_beta2": 0.08157625029788172
+    }
+  ]
+}
