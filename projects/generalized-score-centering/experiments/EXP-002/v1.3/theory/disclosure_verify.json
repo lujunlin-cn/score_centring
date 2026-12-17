@@ -1,0 +1,197 @@
+{
+  "status": "PASS",
+  "narrow_basis": [
+    {
+      "m": 3,
+      "t": "2/5",
+      "grid_denominator": 60,
+      "uniform_value": "1/15",
+      "grid_max_value": "1/15",
+      "grid_argmax": [
+        "1/3",
+        "1/3",
+        "1/3"
+      ],
+      "expected": "1/15",
+      "uniform_matches_expected": true,
+      "grid_max_at_uniform_value": true,
+      "grid_max_not_above_uniform": true
+    },
+    {
+      "m": 4,
+      "t": "3/10",
+      "grid_denominator": 20,
+      "uniform_value": "3/20",
+      "grid_max_value": "3/20",
+      "grid_argmax": [
+        "1/4",
+        "1/4",
+        "1/4",
+        "1/4"
+      ],
+      "expected": "3/20",
+      "uniform_matches_expected": true,
+      "grid_max_at_uniform_value": true,
+      "grid_max_not_above_uniform": true
+    },
+    {
+      "m": 5,
+      "t": "6/25",
+      "grid_denominator": 20,
+      "uniform_value": "8/25",
+      "grid_max_value": "8/25",
+      "grid_argmax": [
+        "1/5",
+        "1/5",
+        "1/5",
+        "1/5",
+        "1/5"
+      ],
+      "expected": "8/25",
+      "uniform_matches_expected": true,
+      "grid_max_at_uniform_value": true,
+      "grid_max_not_above_uniform": true
+    }
+  ],
+  "binary_zero_hit": [
+    {
+      "beta": "1/5",
+      "t": "2/5",
+      "gap": "7/3",
+      "calls": 3,
+      "zero_hit_probability": "64/125",
+      "radius_squared": "49/900",
+      "risk": "784/13725",
+      "finite": true
+    },
+    {
+      "beta": "1/2",
+      "t": "3/4",
+      "gap": "2",
+      "calls": 2,
+      "zero_hit_probability": "1/4",
+      "radius_squared": "1/4",
+      "risk": "1/12",
+      "finite": true
+    },
+    {
+      "beta": "3/10",
+      "t": "9/10",
+      "gap": "5/2",
+      "calls": 4,
+      "zero_hit_probability": "2401/10000",
+      "radius_squared": "1",
+      "risk": "2401/7599",
+      "finite": true
+    }
+  ],
+  "exact_probability_binary": [
+    {
+      "theta": "1/7",
+      "target": "6/7",
+      "decoded_if_first": "6/7",
+      "decoded_if_second": "6/7",
+      "zero_error": true
+    },
+    {
+      "theta": "2/5",
+      "target": "3/5",
+      "decoded_if_first": "3/5",
+      "decoded_if_second": "3/5",
+      "zero_error": true
+    },
+    {
+      "theta": "9/10",
+      "target": "1/10",
+      "decoded_if_first": "1/10",
+      "decoded_if_second": "1/10",
+      "zero_error": true
+    }
+  ],
+  "conditional_packet": {
+    "n": 4,
+    "extra_replicates": 2,
+    "total_probability": "1",
+    "support_probability_sum": "1",
+    "identity_lhs": "54211/1240272",
+    "identity_rhs": "54211/1240272",
+    "identity_holds": true,
+    "packet_trace": "54211/2480544",
+    "original_trace": "54211/826848",
+    "packet_not_larger": true,
+    "matrix_difference": [
+      [
+        "54211/2480544",
+        "-54211/2480544"
+      ],
+      [
+        "-54211/2480544",
+        "54211/2480544"
+      ]
+    ],
+    "matrix_difference_psd": true,
+    "support_rows": [
+      {
+        "support": [
+          0
+        ],
+        "support_probability": "1/16",
+        "conditional_trace": "0",
+        "packet_trace": "0"
+      },
+      {
+        "support": [
+          1
+        ],
+        "support_probability": "1/81",
+        "conditional_trace": "0",
+        "packet_trace": "0"
+      },
+      {
+        "support": [
+          2
+        ],
+        "support_probability": "1/1296",
+        "conditional_trace": "0",
+        "packet_trace": "0"
+      },
+      {
+        "support": [
+          0,
+          1
+        ],
+        "support_probability": "11/27",
+        "conditional_trace": "261/3872",
+        "packet_trace": "87/3872"
+      },
+      {
+        "support": [
+          0,
+          2
+        ],
+        "support_probability": "29/216",
+        "conditional_trace": "81/1682",
+        "packet_trace": "27/1682"
+      },
+      {
+        "support": [
+          1,
+          2
+        ],
+        "support_probability": "4/81",
+        "conditional_trace": "31/128",
+        "packet_trace": "31/384"
+      },
+      {
+        "support": [
+          0,
+          1,
+          2
+        ],
+        "support_probability": "1/3",
+        "conditional_trace": "17/288",
+        "packet_trace": "17/864"
+      }
+    ]
+  }
+}

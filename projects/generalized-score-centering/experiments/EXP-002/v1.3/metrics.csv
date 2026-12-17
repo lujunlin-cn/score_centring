@@ -1,0 +1,15 @@
+metric,parsed_value,observed_value,error,status,source
+fraction_theory_verify,1,1,0,PASS,theory/disclosure_verify.json
+narrow_basis_cases,3,3,0,PASS,theory/disclosure_verify.json
+conditional_packet_matrix_psd,1,1,0,PASS,theory/disclosure_verify.json
+packet_codec_tests,7,7,0,PASS,verification/test_packet_codec.py
+c23_random_stress_cases,1000,1000,0,PASS,verification/stress_c23.py
+exact_q_binary_risk,0,0,0,PASS,theory/identifiability_counterexample.py
+qwen17_parameters,1720574976,1720574976,0,PASS,verification/qwen17_feasibility.py
+qwen17_loss_finite,1,1,0,PASS,verification/qwen17_feasibility.py
+qwen17_grad_norm_finite,1,1,0,PASS,verification/qwen17_feasibility.py
+qwen17_hbm_peak_bytes,,9381304320,,INFO,verification/qwen17_feasibility.py
+qwen17_single_step_seconds,,7.0208740234375,,INFO,verification/qwen17_feasibility.py
+six_card_c23_full_gradient,1,0,,NOT_RUN,protocol_freeze.md
+formal_1_7b_training,1,0,,HELD,protocol_freeze.md
+
