@@ -36,3 +36,4 @@ Jupyter 服务恢复后，hardened C23、失败闭 runner/statistics、输入边
 最终预检任务成功，六张可见卡均无运行进程，AI Core 为 0%。
 
 `stats13` 的合成接口测试已在本地和远端通过，覆盖 COMPLETE 汇总、5,000 次 Bootstrap 元数据和非空 sensitivity 输出。该测试只验证统计器，不产生真实实验结论。
+- C23 now exposes a deterministic semantic group-key derivation helper. Local and remote regression passed 14 tests plus 1,000 stress cases.

@@ -40,6 +40,18 @@ def _rng(key, replica, position, domain):
     return np.random.Generator(np.random.PCG64(seed))
 
 
+def derive_key(*, semantic_id, seed, phase, group):
+    """Derive a unique 256-bit auxiliary key from a frozen group identity."""
+    if not isinstance(semantic_id, str) or not semantic_id:
+        raise ValueError("Missing semantic group identity")
+    if type(seed) is not int or type(group) is not int or group < 0:
+        raise ValueError("Invalid group identity")
+    if phase not in ("development", "smoke"):
+        raise ValueError("Invalid phase")
+    material = f"EXP-002/v1.3/key/{phase}/{seed}/{group}/{semantic_id}".encode("utf-8")
+    return hashlib.sha256(material).hexdigest()
+
+
 def normalized(q):
     q = np.asarray(q, dtype=np.float64)
     if q.ndim != 1 or not np.isfinite(q).all() or np.any(q < 0):

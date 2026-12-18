@@ -1,6 +1,6 @@
 import numpy as np
 
-from c23 import _rng, make_row, make_rows
+from c23 import _rng, derive_key, make_row, make_rows
 from packet_codec import decode_packet
 
 
@@ -44,3 +44,13 @@ def test_extreme_observed_masses_use_finite_conditional_law():
                    replica=0, position=0)
     assert np.isfinite(row["c23"]).all()
     assert abs(float(row["c23"].sum()) - 1.0) < 1e-12
+
+
+def test_group_key_is_semantically_unique_and_replayable():
+    first = derive_key(semantic_id="q-1", seed=2026121401,
+                       phase="development", group=0)
+    second = derive_key(semantic_id="q-2", seed=2026121401,
+                        phase="development", group=0)
+    assert first != second and len(first) == 64
+    assert first == derive_key(semantic_id="q-1", seed=2026121401,
+                               phase="development", group=0)
