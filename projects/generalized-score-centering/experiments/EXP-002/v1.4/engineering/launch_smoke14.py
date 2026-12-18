@@ -7,6 +7,7 @@ import time
 ROOT = Path("/root/work/filestorage/ckpt/exp002-v14/RUN-005")
 CODE = Path("/root/work/filestorage/hajimi2026/exp002-v14-1218/code")
 OLD = Path("/root/work/hajimi2026/exp002-v12-1216/r1/code")
+CORPUS = Path("/root/work/filestorage/datasets/exp002-countdown-v0.6")
 ROOT.mkdir(parents=True, exist_ok=True)
 deadline = time.time() + float(os.environ.get("GSC_SMOKE_SECONDS", "3600"))
 freeze = {
@@ -49,7 +50,7 @@ def launch(stop_after, suffix):
                 env["GSC_STOP_AFTER_SMOKE"] = "1"
             command = [sys.executable, "-Bu", str(Path(__file__).with_name("run_slot14.py")), str(slot)]
             handle = log.open("w", encoding="utf-8")
-            procs.append((subprocess.Popen(command, cwd=str(CODE.parent), env=env,
+            procs.append((subprocess.Popen(command, cwd=str(CORPUS), env=env,
                                            stdout=handle, stderr=subprocess.STDOUT), handle))
         codes = [proc.wait() for proc, _ in procs]
     finally:
