@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import hashlib
-from math import factorial
+from math import lgamma, log
 import re
 
 import numpy as np
@@ -18,14 +18,17 @@ def _law(probabilities, draws):
     ):
         raise ValueError("Invalid observed probabilities")
     local = masses / masses.max()
+    log_local = np.log(local)
     outcomes = list(compositions(draws, len(local)))
-    weights = []
+    log_weights = []
     for counts in outcomes:
-        weight = 1.
-        for count, prob in zip(counts, local, strict=True):
-            weight *= prob ** (count - 1) / factorial(count)
-        weights.append(weight)
-    weights = np.asarray(weights)
+        log_weight = 0.0
+        for count, log_prob in zip(counts, log_local, strict=True):
+            log_weight += (count - 1) * float(log_prob) - lgamma(count + 1)
+        log_weights.append(log_weight)
+    log_weights = np.asarray(log_weights, dtype=np.float64)
+    log_weights -= np.max(log_weights)
+    weights = np.exp(log_weights)
     return outcomes, weights / weights.sum()
 
 
