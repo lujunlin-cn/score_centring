@@ -1,0 +1,60 @@
+{
+  "protocol": "EXP-002/v1.5",
+  "version": "v1.5",
+  "status": "EXECUTION_FREEZE_FORMAL_TRAINING",
+  "git_sha": "593cf5b",
+  "window_start": "2026-12-18T23:59:33+08:00",
+  "deadline": "2026-12-19T19:59:32+08:00",
+  "deadline_epoch": 1797681572,
+  "topology": {
+    "hosts": 1,
+    "containers": 1,
+    "hardware": "Ascend 910B2",
+    "cards": 6,
+    "logical_pairs": [
+      "0,1",
+      "2,3",
+      "4,5"
+    ]
+  },
+  "model": "Qwen3-1.7B",
+  "model_path": "/root/work/filestorage/models/Qwen3-1.7B",
+  "dataset_path": "/root/work/filestorage/datasets/exp002-countdown-v0.6/data",
+  "checkpoint_root": "/root/work/filestorage/ckpt/exp002-v15-formal",
+  "training": {
+    "arms": [
+      "A"
+    ],
+    "seeds": [
+      2026121401,
+      2026121402,
+      2026121403
+    ],
+    "updates": 32,
+    "groups_per_update": 8,
+    "responses_per_group": 8,
+    "optimizer": "SGD",
+    "lr": 0.01,
+    "momentum": 0,
+    "weight_decay": 0,
+    "clip": 1,
+    "normalization": "global effective response tokens",
+    "dtype": "BF16 model FP32 master and gradient accumulation"
+  },
+  "source": "author_train",
+  "question_schedule": "sort SHA256([v1.0, seed, schedule, semantic_id]) and take first 256",
+  "script": "/root/work/hajimi2026/releases/gsc-v15-formal/train_a32.py",
+  "script_sha256": "3184c7cb29539f4d507d18868d907c6dc62fa45fdd95b4f2ea58e9ed00de71f6",
+  "launch_script_sha256": "1013a4a07d30a3c85ce663ec212797103e4dd4268bc690468b0341e59c2e7c99",
+  "upstream_release_sha256": "f024f531e570400b9e8fd19ee4a45be27d79a9676ff00128b8a9ee15105c12eb",
+  "engineering_gate_job": "j-411a5b026f14a399d7a9176603a8",
+  "stop_criteria": [
+    "nonfinite gradient",
+    "probability mismatch",
+    "checkpoint mismatch",
+    "four consecutive zero advantage updates",
+    "device or input integrity failure"
+  ],
+  "dispatch": "pending_platform_training_task",
+  "scientific_scope": "training generates A32 snapshots only; fixed-track full 12-label confirmation remains separate and fail-closed"
+}
