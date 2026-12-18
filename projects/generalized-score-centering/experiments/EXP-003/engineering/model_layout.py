@@ -39,7 +39,11 @@ def split_named(model, ranks):
 def inspect_layout(model, ranks):
     """No weights allocated. Shape fields come from each Qwen3 config.json."""
     import torch
-    from transformers import Qwen3Config, Qwen3ForCausalLM
+    try:
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+    except ImportError:
+        from transformers.models.qwen3.configuration_qwen3 import Qwen3Config
+        from transformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM
 
     if model not in PARAMETERS:
         raise ValueError('Unknown model')
