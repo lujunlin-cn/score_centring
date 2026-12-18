@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 import sys
 
-RELEASE = Path("/root/work/hajimi2026/releases/gsc06-formal-0fef241/code")
+RELEASE = Path("/root/work/hajimi2026/releases/gsc11-six-6486504be6/code")
 DATA = Path("/root/work/filestorage/datasets/exp002-countdown-v0.6")
 ROOT = Path("/root/work/filestorage/ckpt/exp002-v15-formal")
 MODEL = "Qwen3-1.7B"
@@ -34,7 +34,9 @@ def run(seed):
     import torch
     import torch_npu
     import training
-    from large_training import train_a
+    from accelerated_learner import accumulate_group
+    from fused_rollout import generate
+    from training import train
     from policy import load
     from transformers import AutoTokenizer
 
@@ -71,7 +73,8 @@ def run(seed):
 
     training.schedule = frozen_schedule
     training.UPDATES = UPDATES
-    result = train_a(case, sampler, tokenizer, valid, config)
+    result = train(case, sampler, tokenizer, valid, config, sample_group=generate,
+                   accumulate=accumulate_group, prefetch=True)
     print("A32_COMPLETE", seed, result, flush=True)
 
 

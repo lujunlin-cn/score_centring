@@ -9,6 +9,7 @@ export ASCEND_VISIBLE_DEVICES="${ASCEND_VISIBLE_DEVICES:?platform physical mappi
 export PYTHONUNBUFFERED=1
 base=/root/work/hajimi2026
 script=$base/releases/gsc-v15-formal/train_a32.py
+export PYTHONPATH="$base/releases/gsc11-six-6486504be6/code:$PYTHONPATH"
 mkdir -p /root/work/filestorage/ckpt/exp002-v15-formal
 for slot in 0 1 2; do
   case "$slot" in
