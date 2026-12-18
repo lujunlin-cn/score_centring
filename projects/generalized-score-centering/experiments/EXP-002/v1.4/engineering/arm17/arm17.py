@@ -25,7 +25,7 @@ from report17 import finish, report
 
 HERE = Path(__file__).resolve().parent
 STORAGE = Path('/root/work/filestorage/ckpt/exp002-v14-arm17')
-CUTOFF = datetime.fromisoformat('2026-12-19T10:33:00+08:00').timestamp()
+CUTOFF = datetime.fromisoformat('2026-12-19T19:59:32+08:00').timestamp()
 PROMPT = 'ac07accfa5d9a4817110dcf74aac09488506aef0b92f748f1b0df9089607bfe4'
 STAGES = ('first', 'resume', 'continuous')
 
