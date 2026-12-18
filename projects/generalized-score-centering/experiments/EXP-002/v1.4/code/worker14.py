@@ -147,6 +147,25 @@ def collect(root, seed, phase, *, resources=None, require_finished=False):
     return history
 
 
+def verify_boundary(root, row, verified):
+    """Validate bytes from a fresh process. Timing files can differ on replay."""
+    evidence = retrieve(verified)
+    attempt = verified.parent
+    trace = retrieve(attempt / "trace.json")
+    files = inventory(attempt / "payload", row["aux_key"], row)
+    expected = dict(row_sha256=digest(row), execution=row["execution"],
+                    trace_sha256=row["trace_sha256"], aux_sha256=row["aux_sha256"])
+    if (any(evidence[k] != v for k, v in expected.items())
+            or digest(trace) != row["trace_sha256"] or evidence["replay_files"] != files
+            or evidence["pid"] == row["pid"] or evidence["replay_s"] <= 0
+            or any(files[k] != row["payload_files"][k] for k in files if k != "cost.json")
+            or verified.is_symlink() or attempt.is_symlink()
+            or attempt.parent != (root / row["trace_path"]).parents[2] / "replays"
+            or not re.fullmatch(f"{row['index']:03d}_[a-f0-9]{{32}}", attempt.name)):
+        raise ValueError("Replay evidence changed or process was reused")
+    return digest(evidence)
+
+
 def end_marker(history, identity, seed):
     if history[0]["phase"] == "development" and not any(sum(r["rewards"]) for r in history):
         raise ValueError(f"All zero rewards for seed {seed}")
