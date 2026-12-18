@@ -5,7 +5,7 @@ import sys
 import time
 
 ROOT = Path("/root/work/filestorage/ckpt/exp002-v14/RUN-001")
-CODE = Path("/root/work/hajimi2026/exp002-v14-1218/code")
+CODE = Path("/root/work/filestorage/hajimi2026/exp002-v14-1218/code")
 OLD = Path("/root/work/hajimi2026/exp002-v12-1216/r1/code")
 ROOT.mkdir(parents=True, exist_ok=True)
 deadline = time.time() + float(os.environ.get("GSC_SMOKE_SECONDS", "3600"))
