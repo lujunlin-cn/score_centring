@@ -9,4 +9,4 @@ sys.path[:0] = [str(CODE), str(OLD)]
 import worker14
 
 slot = int(sys.argv[1])
-worker14.run(ROOT, slot, "smoke", stop_after_smoke=True)
+worker14.run(ROOT, slot, "smoke", stop_after_smoke=os.environ.get("GSC_STOP_AFTER_SMOKE") == "1")
