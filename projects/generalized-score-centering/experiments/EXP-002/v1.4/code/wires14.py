@@ -283,7 +283,9 @@ def _jax_batches(source, sink, rows, vocab, derivative):
             array[n:] = array[n - 1]
         heads = {}
         for label in AUTHOR_LABELS[1:]:
-            payload = source.read(n * WIRE_BYTES[label])
+            payload = bytearray(n * WIRE_BYTES[label])
+            _read_into(source, payload)
+            payload = bytes(payload)
             heads[label] = _head_inputs(payload, rows=n, vocab=vocab, top=label == "TOP32.0")
         sampled_logq = logq[np.arange(BATCH), actions]
         base = dict(

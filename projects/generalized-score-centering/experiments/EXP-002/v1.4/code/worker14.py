@@ -28,6 +28,10 @@ def inputs(seed, phase):
     data = read(input14.UPSTREAM / "input_check.json")["dataset_check"]
     split = "smoke" if phase == "smoke" else "test"
     folder = Path(data["root"])
+    for name, expected in data["hashes"].items():
+        candidate = folder / name
+        if not candidate.is_file() or sha(candidate) != expected:
+            raise ValueError(f"Dataset receipt changed: {name}")
     if policy.DATA.resolve() != folder.resolve():
         raise ValueError("Data directory changed")
     weights = read(folder / "weights.json")[MODEL]
