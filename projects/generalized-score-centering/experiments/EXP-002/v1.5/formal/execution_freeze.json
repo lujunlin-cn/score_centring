@@ -2,7 +2,7 @@
   "protocol": "EXP-002/v1.5",
   "version": "v1.5",
   "status": "EXECUTION_FREEZE_FORMAL_TRAINING",
-  "git_sha": "593cf5b",
+  "git_sha": "7c02ab7",
   "window_start": "2026-12-18T23:59:33+08:00",
   "deadline": "2026-12-19T19:59:32+08:00",
   "deadline_epoch": 1797681572,
