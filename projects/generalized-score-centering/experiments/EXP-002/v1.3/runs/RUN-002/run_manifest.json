@@ -35,14 +35,14 @@
   "npu_model": "Ascend 910B2",
   "remote_disk_free_bytes": 1214092673024,
   "code_sha256": {
-    "code/c23.py": "be02812f1a8c69d614f8dcee2da8bfd28520abbed8422ade6dc9a76287c2abc6",
+    "code/c23.py": "4ac00806f5c8261a2ebec245268e8300811ba473e77c73b881f370a0acee72cc",
     "code/gradient_c23.py": "a8a8de2a0f44e7bee3b3a060d3dcadefe75d27674d60e4e08251226963f748ba",
     "theory_review.md": "c2e897fccf4ae5428530b9f3927a9be7c94575cf7539683fc4842cfe12669967"
   },
   "results": {
     "local_pytest": {
       "status": "PASS",
-      "tests": 10
+      "tests": 12
     },
     "remote_pytest": {
       "status": "PASS",
