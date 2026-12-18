@@ -56,7 +56,13 @@ def _risk_pair(gram, name):
         gram[first, first] + gram[truth, truth] - 2.0 * gram[first, truth]
         + gram[second, second] + gram[truth, truth] - 2.0 * gram[second, truth]
     )
-    bias2 = 0.5 * (gram[first, second] + gram[second, first])
+    # Replica covariance is computed after subtracting the L0 reference.
+    bias2 = 0.5 * (
+        gram[first, second] - gram[first, truth] - gram[truth, second]
+        + gram[truth, truth]
+        + gram[second, first] - gram[second, truth] - gram[truth, first]
+        + gram[truth, truth]
+    )
     return float(mse), float(bias2), float(mse - bias2)
 
 
@@ -166,6 +172,42 @@ def _decision(endpoint, coverage, margin):
     return {"decision": "UNRESOLVED", "reasons": reasons}
 
 
+def _sensitivity(values):
+    """Compute delete-one-seed and delete-one-group gain diagnostics."""
+    seed_means = [value.mean(axis=0) if len(value) else None for value in values]
+    leave_seed = {name: [] for name in NAMES}
+    leave_group = {name: [] for name in NAMES}
+    for omitted_seed in range(len(SEEDS)):
+        retained = [seed_means[i] for i in range(len(SEEDS)) if i != omitted_seed
+                    and seed_means[i] is not None]
+        if len(retained) == len(SEEDS) - 1:
+            gains = _gains(np.mean(retained, axis=0)[:, 0])
+            for index, name in enumerate(NAMES):
+                leave_seed[name].append(_number(gains[index]))
+        else:
+            for name in NAMES:
+                leave_seed[name].append(None)
+        for group_index in range(GROUPS_PER_SEED):
+            retained = []
+            valid = True
+            for seed_index, value in enumerate(values):
+                if not len(value):
+                    valid = False
+                    break
+                if seed_index == omitted_seed:
+                    if len(value) <= 1:
+                        valid = False
+                        break
+                    retained.append(np.delete(value, group_index, axis=0).mean(axis=0))
+                else:
+                    retained.append(value.mean(axis=0))
+            if valid:
+                gains = _gains(np.mean(retained, axis=0)[:, 0])
+                for index, name in enumerate(NAMES):
+                    leave_group[name].append(_number(gains[index]))
+    return leave_seed, leave_group
+
+
 def summarize(rows, out, *, numerical_margin=None):
     """Summarize rows while keeping the v1.2 output file contract."""
     if numerical_margin is not None and (
@@ -252,6 +294,7 @@ def summarize(rows, out, *, numerical_margin=None):
         if bootstrap is not None else np.empty((0, len(PAIRS)))
     )
     comparisons = {}
+    leave_seed, leave_group = _sensitivity(values)
     for index, name in enumerate(NAMES):
         comparisons[name] = {
             "gain": _number(estimate[index]),
@@ -259,8 +302,13 @@ def summarize(rows, out, *, numerical_margin=None):
             "seed_sd": _number(seed_gains[:, index].std(ddof=1)) if complete else None,
             "ci95": _interval(boot_gains[:, index]),
             "valid_resamples": int(np.isfinite(boot_gains[:, index]).sum()),
-            "leave_one_seed": None,
-            "invalid_group_deletions": 0,
+            "leave_one_seed": leave_seed[name],
+            "leave_one_group_range": (
+                [min(v for v in leave_group[name] if v is not None),
+                 max(v for v in leave_group[name] if v is not None)]
+                if any(v is not None for v in leave_group[name]) else None
+            ),
+            "invalid_group_deletions": sum(v is None for v in leave_group[name]),
         }
 
     method_rows = []
@@ -337,10 +385,19 @@ def summarize(rows, out, *, numerical_margin=None):
              "mse", "bias2", "variance", "mse_over_l0_energy"),
             method_rows,
         )
+        sensitivity_rows = []
+        for name in NAMES:
+            for seed_index, seed in enumerate(SEEDS):
+                sensitivity_rows.append(("seed", seed, None, None,
+                                         name, leave_seed[name][seed_index]))
+            for group_index, gain in enumerate(leave_group[name]):
+                seed = SEEDS[group_index // GROUPS_PER_SEED]
+                sensitivity_rows.append(("group", seed, group_index % GROUPS_PER_SEED,
+                                         None, name, gain))
         _write_csv(
             folder / "sensitivity.csv",
-            ("delete", "seed", "index", "semantic_id", *NAMES),
-            [],
+            ("delete", "seed", "index", "semantic_id", "comparison", "gain"),
+            sensitivity_rows,
         )
         draws = []
         if bootstrap is not None:
