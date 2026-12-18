@@ -1,0 +1,13 @@
+# RUN-002 remote retest log
+
+- Local v1.3 unit tests: 10 passed in 6.35 s.
+- Local exact-q Fraction counterexample: 10/10 cases, exact risk 0 and MC risk positive.
+- Local C23 stress: 1,000 cases passed.
+- Remote hx doctor: connected, `auth_source=chrome_profile`, writable terminal and file APIs.
+- Remote visible NPU devices: 0, 1, 4, 5, 6, 7. No training processes were running.
+- Remote retest: 10 passed in 2.81 s.
+- Remote exact-q counterexample: passed.
+- Remote C23 stress: 1,000 cases passed.
+- No full-parameter development run was started in this retest.
+- Remote Qwen3-0.6B C23 smoke job j-13e28a7b2c19848b0c2fa454c50c succeeded with exit_code=0. It used synthetic coefficients and is engineering-only.
+- Remote Qwen3-1.7B single-step feasibility job j-c7db12ee37d9fd1d6bed7a47f3a0 succeeded with exit_code=0. It is feasibility-only and is not a training update.

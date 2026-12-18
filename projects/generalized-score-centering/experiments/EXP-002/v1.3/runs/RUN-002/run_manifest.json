@@ -1,0 +1,92 @@
+{
+  "experiment": "EXP-002",
+  "version": "v1.3",
+  "run": "RUN-002",
+  "status": "PARTIAL",
+  "purpose": "Approved 24-hour window preflight and independent remote retest",
+  "utc_start": "2026-12-18T04:45:00Z",
+  "remote_instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "remote_host": "dl-498b8f9679563a3282887d38768de58a-r0-5a8d8dae0ee1-0",
+  "auth_source": "chrome_profile",
+  "remote_project": "/root/work/filestorage/hajimi2026",
+  "remote_development_dir": "/root/work/filestorage/hajimi2026/exp002-v13-dev-20261218",
+  "visible_devices": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    7
+  ],
+  "logical_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "npu_model": "Ascend 910B2",
+  "remote_disk_free_bytes": 1214092673024,
+  "code_sha256": {
+    "code/c23.py": "be02812f1a8c69d614f8dcee2da8bfd28520abbed8422ade6dc9a76287c2abc6",
+    "code/gradient_c23.py": "a8a8de2a0f44e7bee3b3a060d3dcadefe75d27674d60e4e08251226963f748ba",
+    "theory_review.md": "c2e897fccf4ae5428530b9f3927a9be7c94575cf7539683fc4842cfe12669967"
+  },
+  "results": {
+    "local_pytest": {
+      "status": "PASS",
+      "tests": 10
+    },
+    "remote_pytest": {
+      "status": "PASS",
+      "tests": 10
+    },
+    "remote_exact_q_counterexample": {
+      "status": "PASS",
+      "scope": "Exact real disclosure, outside the countable-mode premise."
+    },
+    "remote_c23_stress": {
+      "status": "PASS",
+      "cases": 1000,
+      "seed": 20261217
+    },
+    "full_parameter_0_6b_development": "NOT_RUN",
+    "full_parameter_1_7b_training": "NOT_RUN",
+    "qwen06_c23_smoke": {
+      "status": "PASS",
+      "job_id": "j-13e28a7b2c19848b0c2fa454c50c",
+      "valid_tokens": 2346,
+      "rows": 854,
+      "mass_error": 7.261047001136572E-16,
+      "gradient_parameters": 596049920,
+      "gradient_finite": true,
+      "gradient_nonzero": true,
+      "hbm_peak_bytes": 10647210496,
+      "elapsed_s": 128.78052949905396,
+      "synthetic_coefficients": true,
+      "teardown_warning": "torch_npu model-destroy context warning after successful exit"
+    },
+    "qwen17_single_step": {
+      "status": "PASS",
+      "job_id": "j-c7db12ee37d9fd1d6bed7a47f3a0",
+      "model": "/root/work/filestorage/models/Qwen3-1.7B",
+      "parameters": 1720574976,
+      "loss": 1.6538398265838623,
+      "grad_norm": 108.18842315673828,
+      "hbm_peak_bytes": 9381304320,
+      "elapsed_s": 6.854298114776611,
+      "visible": "4,5,6,7,0,1",
+      "purpose": "single-step feasibility only"
+    }
+  },
+  "command": "hx exec --cwd exp002-v13-dev-20261218 --request-id v13-remote-retest-20261218 -- bash -lc 'set -e; export PYTHONPATH=code; python3 -m pytest -q verification/test_packet_codec.py verification/test_c23.py verification/test_gradient_c23.py; python3 theory/identifiability_counterexample.py; python3 verification/stress_c23.py'",
+  "decision": "PRELIGHT_PASS_FORMAL_RUN_HELD",
+  "stop_reason": "GPT independent implementation audit and new execution freeze are still required before full-parameter development run."
+}

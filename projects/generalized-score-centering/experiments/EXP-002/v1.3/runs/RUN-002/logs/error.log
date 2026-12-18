@@ -1,0 +1,3 @@
+No test failures in RUN-002 remote retest.
+Formal run remains held pending independent implementation audit and execution freeze.
+- Local legacy v1.2 unittest discovery was attempted. 18 tests passed and 3 tests errored during import because the Windows host lacks torch. These are environment-specific legacy learner tests and were not used as the v1.3 remote gate. The remote v1.3 gate ran in the Ascend environment and passed 10/10.

@@ -1,63 +1,72 @@
-"""Conditional-count simulator used by the v1.3 packet experiment."""
+"""Behaviour-side sampling and reversible histogram messages for EXP-002 v1.3."""
 from __future__ import annotations
 
-from itertools import combinations
-from math import factorial
 import hashlib
+from math import factorial
+import re
 
 import numpy as np
 
-from packet_codec import encode_packet
-
-
-def _compositions(total, size):
-    for cuts in combinations(range(1, total), size - 1):
-        edges = (0, *cuts, total)
-        yield tuple(right - left for left, right in zip(edges, edges[1:]))
+from packet_codec import compositions, encode_packet
 
 
 def _law(probabilities, draws):
-    values = []
+    """Cancel the common product of observed masses to avoid underflow."""
+    masses = np.asarray(probabilities, dtype=np.float64)
+    if masses.ndim != 1 or not 1 <= len(masses) <= draws or not np.all(
+        np.isfinite(masses) & (masses > 0)
+    ):
+        raise ValueError("Invalid observed probabilities")
+    local = masses / masses.max()
+    outcomes = list(compositions(draws, len(local)))
     weights = []
-    for counts in _compositions(draws, len(probabilities)):
-        weight = 1.0
-        for count, probability in zip(counts, probabilities):
-            weight *= probability**count / factorial(count)
-        values.append(counts)
+    for counts in outcomes:
+        weight = 1.
+        for count, prob in zip(counts, local, strict=True):
+            weight *= prob ** (count - 1) / factorial(count)
         weights.append(weight)
-    weights = np.asarray(weights, dtype=np.float64)
-    weights /= weights.sum()
-    return values, weights
+    weights = np.asarray(weights)
+    return outcomes, weights / weights.sum()
 
 
-def _rng(key, replica, position):
-    seed = int.from_bytes(
-        hashlib.sha256(f"EXP-002/v1.3/c23/{key}/{replica}/{position}".encode()).digest(),
-        "little",
-    )
+def _rng(key, replica, position, domain):
+    if not re.fullmatch("[0-9a-f]{64}", key) or replica not in (0, 1) or position < 0:
+        raise ValueError("Invalid auxiliary stream identity")
+    material = f"EXP-002/v1.3/{key}/{replica}/{position}/{domain}".encode("ascii")
+    seed = int.from_bytes(hashlib.sha256(material).digest(), "little")
     return np.random.Generator(np.random.PCG64(seed))
 
 
-def make_row(q, *, key, replica, position, draws=6, copies=23):
+def normalized(q):
     q = np.asarray(q, dtype=np.float64)
     if q.ndim != 1 or not np.isfinite(q).all() or np.any(q < 0):
-        raise ValueError("q must be a finite nonnegative vector")
-    q = q / q.sum()
-    rng = _rng(key, replica, position)
-    original = rng.choice(len(q), size=draws, p=q)
-    support, counts = np.unique(original, return_counts=True)
-    support = tuple(int(value) for value in support)
-    counts = tuple(int(value) for value in counts)
-    local = q[list(support)]
-    outcomes, weights = _law(local, draws)
-    simulated = np.zeros(len(support), dtype=np.int64)
-    for _ in range(copies):
-        simulated += outcomes[int(rng.choice(len(outcomes), p=weights))]
-    packet = encode_packet(support, counts, tuple(int(value) for value in simulated),
-                           vocab=len(q), draws=draws, copies=copies)
-    return dict(packet=packet, support=support, counts=counts, summed=tuple(simulated.tolist()),
-                mc=np.asarray(counts, dtype=np.float64) / draws,
-                c23=(np.asarray(counts, dtype=np.float64) + simulated) / (draws * (copies + 1)))
+        raise ValueError("Invalid probability row")
+    total = q.sum()
+    if abs(total - 1.) > 2e-6:
+        raise ValueError("Raw probability row outside tolerance")
+    return q / total
+
+
+def simulate(observed, draws, copies, rng):
+    outcomes, weights = _law(observed, draws)
+    samples = rng.choice(len(outcomes), size=copies, p=weights)
+    return tuple(np.asarray(outcomes)[samples].sum(axis=0).tolist())
+
+
+def make_row(q, *, key, replica, position, draws=6, copies=23):
+    q = normalized(q)
+    rng = _rng(key, replica, position, "winners")
+    original = rng.choice(len(q), size=draws, replace=True, p=q)
+    ids, frequency = np.unique(original, return_counts=True)
+    support, counts = tuple(ids.tolist()), tuple(frequency.tolist())
+    summed = simulate(q[ids], draws, copies, _rng(key, replica, position, "conditional"))
+    packet = encode_packet(support, counts, summed, vocab=len(q), draws=draws, copies=copies)
+    # With zero side copies the aggregate has exactly one state per histogram.
+    plain = encode_packet(support, counts, (0,) * len(ids), vocab=len(q), draws=draws, copies=0)
+    first = int(original[0])
+    return dict(packet=packet, plain=plain, first=first, first_mass=float(q[first]),
+                support=support, counts=counts, summed=summed,
+                mc=frequency / draws, c23=(frequency + summed) / (draws * (copies + 1)))
 
 
 def make_rows(q_rows, *, key, replica, draws=6, copies=23):
