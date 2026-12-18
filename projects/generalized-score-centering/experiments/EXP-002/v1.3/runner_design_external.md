@@ -31,3 +31,7 @@
 ## 静态结论
 
 当前代码提供了输入/输出边界和统计消费接口，不能声称 C23 已经完成 24 题全参数开发实验。真正的阻塞点是输入 manifest、worker/measure 接线、独立 audit 和 execution freeze。
+
+## input13 境界
+
+`code/input13.py` 只冻结三个八题窗口 `[544,552)`, `[552,560)`, `[560,568)`，并提供自哈希 manifest 校验。当前没有生成 `inputs_v13.json`，因此它不会读取或伪装复用 v1.2 输入。正式运行前必须由 GPT 审查该 manifest、模型/Tokenizer 哈希和题目重复检查。
