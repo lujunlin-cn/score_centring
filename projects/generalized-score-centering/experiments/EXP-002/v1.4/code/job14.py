@@ -67,12 +67,16 @@ def check_runtime():
     subprocess.run([sys.executable, "-B", str(RELEASE / "verification/test_wires14.py")],
                    check=True, timeout=180, cwd=CORPUS)
     versions = {"triton_import": triton.__version__, "triton_path": triton.__file__}
-    for name in ("triton", "triton-ascend", "numpy", "torch", "torch-npu", "transformers", "verl"):
+    for name in ("numpy", "torch", "torch-npu", "transformers", "verl"):
         try:
             versions[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
-            if name != "triton-ascend":
-                raise
+            raise
+    for name in ("triton", "triton-ascend", "triton_ascend"):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
     return versions
 
 
