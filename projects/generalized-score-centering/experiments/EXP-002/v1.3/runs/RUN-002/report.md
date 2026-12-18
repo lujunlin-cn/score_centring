@@ -24,3 +24,7 @@
 ## 原始证据
 
 见 `run_manifest.json`、`logs/`、`remote_job/`、`remote_job_17/` 和 `verification/`。
+
+## 当前服务状态
+
+在网页控制台确认 `test` 环境已经运行并占用六张卡，但嵌入式 Jupyter iframe 返回 404，hx doctor 返回 HTTP 503。该服务故障只阻止后续远端同步，不改变已归档的成功 smoke 和回归结果。恢复前没有重复提交任务。
