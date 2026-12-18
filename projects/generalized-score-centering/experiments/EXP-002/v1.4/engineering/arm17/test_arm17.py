@@ -122,6 +122,56 @@ class ArmTests(unittest.TestCase):
         self.assertEqual(read(stopped)['step'], 1)
         self.assertEqual(baseline, _model_receipt(model))
 
+    def test_checkpoint_payload_state_and_rng_are_revalidated(self):
+        """A stale master, optimizer or RNG payload cannot retain an old trace."""
+        policy = ArmPolicy('1.7B', 'smoke-content', SEEDS[0], '1' * 64, (1,), 1, 4, 0)
+        store = ArmStore(self.temp, policy)
+        model = learner()
+        groups = [dict(step=1, position=i, semantic_id='s', prompt=[], seeds=[1, 2, 3, 4],
+                        width=2, row_error=0., outcomes=[], rewards=[0] * 8,
+                        advantages=[0.] * 8, valid_tokens=8, q_sha256='q',
+                        normalization=[], rng={'streams': [dict(end='00')] * 4})
+                  for i in range(8)]
+        # The content checker only needs a complete checkpoint trace for this fixture.
+        for group in groups:
+            group['normalization'] = [dict(lengths=[1, 1], shape=[1, 2, 151936],
+                                          effective_sha256='0' * 64, raw_sha256='0' * 64)] * 4
+        gradients = {'weight': torch.ones(2, 2)}
+        update = _update(model, gradients, [8] * 8, 1)
+        trace = dict(seed=SEEDS[0], step=1, groups=groups,
+                     updates={'A': dict(arm='A', update=update, grad_sha256='0' * 64)})
+        with store.stage(1, trace) as folder:
+            self.assertEqual(save(model, 'A', folder, groups), 4)
+        folder = store.folder(1)
+        self.assertTrue(state17.single_layout(folder, policy))
+        payload_path = folder / 'A_000.pt'
+        original = payload_path.read_bytes()
+        payload = torch.load(payload_path, map_location='cpu', weights_only=True)
+        payload['master']['weight'].add_(0.5)
+        torch.save(payload, payload_path)
+        with self.assertRaisesRegex(ValueError, 'digest differs'):
+            state17.single_layout(folder, policy)
+        payload_path.write_bytes(original)
+        payload = torch.load(payload_path, map_location='cpu', weights_only=True)
+        payload['rng_state']['0'][0][0] ^= 1
+        torch.save(payload, payload_path)
+        with self.assertRaisesRegex(ValueError, 'RNG mismatch'):
+            state17.single_layout(folder, policy)
+        payload_path.write_bytes(original)
+        payload = torch.load(payload_path, map_location='cpu', weights_only=True)
+        payload['optimizer']['param_groups'][0]['lr'] = 0.02
+        torch.save(payload, payload_path)
+        with self.assertRaisesRegex(ValueError, 'SGD schema'):
+            state17.single_layout(folder, policy)
+
+    def test_failure_classification_persists_only_fatal_stops(self):
+        transient = arm17.stop_classification(RuntimeError('device reset'))
+        self.assertTrue(transient['retryable'])
+        self.assertEqual(transient['category'], 'transient_device')
+        fatal = arm17.stop_classification(ValueError('checkpoint hash mismatch'))
+        self.assertFalse(fatal['retryable'])
+        self.assertEqual(fatal['category'], 'fatal_integrity')
+
     def test_crash_and_32_step_retention_with_small_masters(self):
         policy = ArmPolicy('1.7B', 'smoke-long', SEEDS[0], '1' * 64, (16, 32), 1, 4, 0)
         store = ArmStore(self.temp, policy)

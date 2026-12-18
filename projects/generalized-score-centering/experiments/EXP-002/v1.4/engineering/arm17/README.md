@@ -27,4 +27,4 @@ build_arm17.py --output 生成单个可执行脚本。脚本本身没有 hx 提�
 
 正式运行需要保留真实物理卡表、镜像包版本、启动命令、权重和数据端 SHA-256。没有这些收据时，工程状态只能记录为 PARTIAL。
 
-`checksum_manifest.json` 固定当前代码、协议草案、题表和历史工程回执的 SHA-256。它是本地打包和主程远端复核的输入，不代表正式训练执行冻结。
+checksum_manifest.json 固定当前代码、协议草案、题表和历史工程回执的 SHA-256。question_table.json 和 question_schedule.csv 保存正式题表的完整 ID 与逐步顺序。它们是本地打包和主程远端复核的输入，不代表正式训练执行冻结。

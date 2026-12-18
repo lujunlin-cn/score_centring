@@ -19,5 +19,6 @@
   "model_hashes": null,
   "data_hashes": null,
   "question_table_sha256": null,
+  "a32_manifest": "a32_manifest.json",
   "dispatch_approval": null
 }

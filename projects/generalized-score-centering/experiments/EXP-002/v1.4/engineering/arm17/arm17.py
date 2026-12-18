@@ -30,6 +30,32 @@ PROMPT = 'ac07accfa5d9a4817110dcf74aac09488506aef0b92f748f1b0df9089607bfe4'
 STAGES = ('first', 'resume', 'continuous')
 
 
+def stop_classification(error):
+    """Classify child failures without turning recoverable device loss into a stop."""
+    message = str(error).lower()
+    if isinstance(error, (InterruptedError, TimeoutError)):
+        return dict(category='transient_interrupt', retryable=True,
+                    reason='controller interruption or wall-clock deadline')
+    if isinstance(error, RuntimeError) and any(token in message for token in (
+            'device lost', 'device failure', 'device reset', 'device hang',
+            'heartbeat timeout', 'acl error', 'rtmodeldestroy', 'npu timeout')):
+        return dict(category='transient_device', retryable=True,
+                    reason='recoverable NPU/runtime failure')
+    if isinstance(error, OSError) and not any(token in message for token in (
+            'checkpoint', 'corrupt', 'hash', 'binding', 'insufficient', 'disk',
+            'no space', 'quota', 'reserve')):
+        return dict(category='transient_io', retryable=True,
+                    reason='recoverable filesystem or transport failure')
+    return dict(category='fatal_integrity', retryable=False,
+                reason='protocol, data, checkpoint or numerical integrity failure')
+
+
+def stopped_receipt(attempt, phase, error):
+    classification = stop_classification(error)
+    return dict(attempt=attempt, phase=phase, exception=type(error).__name__,
+                error=str(error), traceback=traceback.format_exc(), **classification)
+
+
 def deadline(value):
     instant = datetime.fromisoformat(value)
     if instant.tzinfo is None or instant.timestamp() > CUTOFF:
@@ -90,7 +116,9 @@ def definition(root, stop, source, meta):
 def complete_update(learner, gradients, traces, streak, stop_file, apply_step):
     from train11 import _batch, _model_receipt
     if streak == 3 and not any(any(t['advantages']) for t in traces):
-        publish(stop_file, dict(reason='four_consecutive_zero_advantage_batches', step=traces[0]['step']))
+        publish(stop_file, dict(category='scientific_stop', retryable=False,
+                                reason='four_consecutive_zero_advantage_batches',
+                                step=traces[0]['step']))
     stats = _batch(traces, streak)
     if not stats['mixed_groups']:
         before = _model_receipt(learner)
@@ -240,7 +268,12 @@ def run_pair(folder, store, stage, slot):
 
 
 def check_stops(root):
-    if any(root.glob('stopped_*.json')) or any(root.glob('restarted/seeds/*/stopped.json')):
+    files = [*root.glob('stopped_*.json'), *root.glob('restarted/seeds/*/stopped.json')]
+    for path in files:
+        receipt = read(path)
+        if receipt.get('retryable') is not False or not receipt.get('category'):
+            raise ValueError(f'Invalid persistent stop receipt: {path}')
+    if files:
         raise ValueError('Recorded engineering integrity or training stop')
 
 
@@ -258,11 +291,13 @@ def child(root, stage, attempt, stop, source):
                 or identity['pairs'][slot] != PAIRS[slot] or request['phase'] != stage
                 or request['identity_sha256'] != digest(identity)):
             raise ValueError('Changed child command or immutable run identity')
-        initialize(folder)
         try:
+            initialize(folder)
             run_pair(folder, store_for(root, identity, slot), stage, slot)
-        except (ValueError, KeyError, TypeError) as error:
-            publish(root / f'stopped_{slot}.json', dict(attempt=attempt, phase=stage, error=str(error)))
+        except Exception as error:
+            receipt = stopped_receipt(attempt, stage, error)
+            if not receipt['retryable']:
+                publish(root / f'stopped_{slot}.json', receipt)
             raise
 
 
@@ -327,6 +362,9 @@ def controller(root, selected, until, stop, source):
                 report(root, identity, 'PARTIAL')
         except BaseException as error:
             if (root / 'identity.json').exists():
+                classification = stop_classification(error)
+                if not classification['retryable']:
+                    publish(root / 'stopped_controller.json', stopped_receipt('controller', selected, error))
                 status = 'FAILED' if any(root.glob('stopped_*.json')) else 'PARTIAL'
                 report(root, read(root / 'identity.json'), status, reason=str(error))
             raise

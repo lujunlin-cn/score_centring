@@ -119,7 +119,7 @@ def report(root, identity, status, *, reason=None, proof=None):
                              f"{stats['valid_tokens']} | {update['norm']:.9g} | {update['delta_l2']:.9g} |")
         lines.extend(['', '所有恢复进程重放了上一步 8 组，逐组核对概率、随机流、奖励、优势和轨迹。'
                       '两条路径的梯度、FP32 主参数、BF16 投影及优化器摘要逐步一致。'
-                      'CPU 已重新读取并核对 6 份 A 断点文件的 SHA-256。', '',
+                      'CPU 在每个种子的每一步重新读取 A_000.pt，核对参数布局、总数、文件 SHA-256、绑定值、SGD 超参数、FP32 master、BF16 投影、优化器和 8 组 RNG 状态。', '',
                       '2026-12-16 旧工程记录与本次 A 的逐字段差异见 complete.json 的 previous_differences。'])
     lines.extend(['', 'metrics.csv 按种子列出分阶段时长和峰值。连续对照只写收据。'
                   '若封条已落盘而计时收据缺失，写盘与整步秒数留空。'
@@ -145,6 +145,6 @@ def finish(root, identity, previous_path):
         publish(root / 'complete.json', summary)
         report(root, identity, 'COMPLETE', proof=summary)
         print('VERIFIED', root, digest(summary), flush=True)
-    except (ValueError, KeyError, TypeError, OSError) as error:
+    except Exception as error:
         report(root, identity, 'FAILED', reason=str(error))
         raise

@@ -1,0 +1,11 @@
+{
+  "status": "NOT_RUN",
+  "model": "Qwen3-1.7B",
+  "arm": "A",
+  "seeds": {
+    "2026121401": {"step": 32, "checkpoint": null, "sha256": null},
+    "2026121402": {"step": 32, "checkpoint": null, "sha256": null},
+    "2026121403": {"step": 32, "checkpoint": null, "sha256": null}
+  },
+  "reason": "Formal A32 training requires a separate researcher-approved execution freeze."
+}

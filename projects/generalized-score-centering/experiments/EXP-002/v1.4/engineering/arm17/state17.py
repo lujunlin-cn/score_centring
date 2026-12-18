@@ -6,13 +6,57 @@ import math
 import re
 
 from checkpoints import Checkpoints, digest, read, regular
-from policy_storage import Policy
+from policy_storage import PARAMETERS, Policy
 
 
 SMOKE_ID = 'c298e763907d74b338ff2052e76187485454529a6274454c3971f7d9f3283296'
 SEEDS = (2026121401, 2026121402, 2026121403)
 PAIRS = ('0,1', '2,3', '4,5')
 HASH = re.compile('[a-f0-9]{64}')
+OPTIMIZER = dict(algorithm='SGD', lr=0.01, momentum=0, weight_decay=0, max_norm=1.)
+SHARD_FIELDS = {'version', 'arm', 'rank', 'master', 'optimizer', 'binding', 'rng_state', 'numel'}
+
+
+def _state_digest(master, optimizer):
+    """Match TrialLearner's named-byte digest without allocating full projected weights."""
+    import torch
+
+    group = dict(lr=OPTIMIZER['lr'], momentum=OPTIMIZER['momentum'], dampening=0,
+                 weight_decay=OPTIMIZER['weight_decay'], nesterov=False, maximize=False,
+                 foreach=False, differentiable=False, fused=None, params=list(range(len(master))))
+    optimizer_hash = digest(optimizer)
+    if optimizer_hash != digest(dict(state={}, param_groups=[group])):
+        raise ValueError('Changed checkpoint SGD schema, hyperparameters or parameter order')
+    fp32, bf16 = sha256(), sha256()
+    for name, value in master.items():
+        fp32.update(name.encode())
+        bf16.update(name.encode())
+        # _read has checked contiguous, compact, disjoint mapped CPU FP32 storage.
+        for block in value.detach().view(-1).split(1 << 20):
+            projected = block.to(torch.bfloat16)
+            if not torch.isfinite(projected).all().item():
+                raise ValueError(f'Nonfinite master or BF16 projection for {name}')
+            fp32.update(memoryview(block.view(torch.uint8).numpy()))
+            bf16.update(memoryview(projected.view(torch.uint8).numpy()))
+    return dict(master_sha256=fp32.hexdigest(), bf16_sha256=bf16.hexdigest(),
+                optimizer_sha256=optimizer_hash)
+
+
+def _check_rng(rng, groups):
+    """Each of the eight groups has four independent width-two generator states."""
+    import torch
+
+    if len(groups) != 8 or not isinstance(rng, dict) or set(rng) != {str(i) for i in range(8)}:
+        raise ValueError('Changed checkpoint RNG group schema')
+    for i, group in enumerate(groups):
+        states = rng[str(i)]
+        streams = group['rng']['streams']
+        if not isinstance(states, list) or len(states) != 4 or len(streams) != 4:
+            raise ValueError('Changed checkpoint RNG stream count')
+        for value, stream in zip(states, streams, strict=True):
+            if (not isinstance(value, torch.Tensor) or value.dtype != torch.uint8
+                    or value.ndim != 1 or value.numpy().tobytes().hex() != stream['end']):
+                raise ValueError(f'Checkpoint RNG mismatch in group {i}')
 
 
 class ArmPolicy(Policy):
@@ -26,14 +70,30 @@ class ArmPolicy(Policy):
 
 
 def single_layout(folder, policy):
-    from learner_state import layout_rank
+    """Check payload before sealing, on recovery, and again when reporting both steps."""
+    from learner_state import _read
     path = folder / 'A_000.pt'
     regular(path)
-    tensors = layout_rank(path, 'A', 0)
-    if sum(math.prod(shape) for shape in tensors.values()) != policy.parameters:
-        raise ValueError('Incomplete A parameter layout')
-    # The same one-shard, tied-weight layout is independently computed by EXP-003.
-    return digest([list(tensors.items())])
+    payload = _read(path, 'A', 0)
+    # _read binds the rank, arm and binding.json, and verifies the true element count.
+    if (set(payload) != SHARD_FIELDS or type(payload['version']) is not int
+            or payload['numel'] != policy.parameters):
+        raise ValueError('Unexpected A checkpoint schema or parameter count')
+    master = payload['master']
+    layout = digest([list((name, tuple(value.shape)) for name, value in master.items())])
+    if policy.parameters == PARAMETERS['1.7B']:
+        from model_layout import inspect_layout
+        if len(master) != 310 or layout != inspect_layout('1.7B', 1)['layout_sha256']:
+            raise ValueError('Different Qwen3-1.7B parameter layout')
+    record = read(folder / 'trace.json')
+    if 'seed' not in record and policy.run_id.startswith('smoke-'):
+        return layout
+    if record['seed'] != policy.seed or set(record['updates']) != {'A'}:
+        raise ValueError('Checkpoint belongs to a different seed or arm')
+    _check_rng(payload['rng_state'], record['groups'])
+    if _state_digest(master, payload['optimizer']) != record['updates']['A']['update']['state']:
+        raise ValueError('Checkpoint master, BF16 or optimizer digest differs from step trace')
+    return layout
 
 
 class ArmStore(Checkpoints):
@@ -46,6 +106,14 @@ class ArmStore(Checkpoints):
         self.case = self.root / 'seeds' / str(policy.seed)
         self.steps = self.case / 'steps'
         self.shards = ['A_000.pt']
+
+    def _check_weights(self, row):
+        # The inherited transaction already checks file digests, binding and the seal chain.
+        folder = super()._check_weights(row)
+        if (read(folder / 'trace.json')['step'] != row['step']
+                or single_layout(folder, self.policy) != row['layout_sha256']):
+            raise ValueError('Checkpoint step or layout differs from the sealed manifest')
+        return folder
 
     @contextmanager
     def stage(self, step, trace):
@@ -202,7 +270,9 @@ def verified_pair(root, identity, slot, continuous_attempt, previous):
         previous_state = recovery_evidence(record, digest(manifest))
         signatures.append(signature)
         checkpoints.append(dict(step=step, file=manifest['files'][1], seal=digest(manifest),
-                                trace_sha256=manifest['files'][0]['sha256'], attempt=record['attempt']))
+                                trace_sha256=manifest['files'][0]['sha256'], attempt=record['attempt'],
+                                state=previous_state['state'], rng_ends_sha256=previous_state['rng_ends_sha256'],
+                                binding=manifest['binding'], layout_sha256=manifest['layout_sha256']))
     if len(stream_keys) != 64 or not any(s['stats']['mixed_groups'] for s in signatures):
         raise ValueError('Engineering gate needs unique streams and a genuine nonzero update')
     return dict(seed=seed, logical_pair=PAIRS[slot], steps=signatures, checkpoints=checkpoints,
