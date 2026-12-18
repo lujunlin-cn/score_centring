@@ -14,3 +14,4 @@
 - Jupyter service recovered. Hardened C23, fail-closed job13/stats13, input13 boundary and RNG isolation tests were synced after dry-run review.
 - Remote hardened regression `v13-hardened-regression-20261218` passed 12 tests, exact-q boundary and 1,000 stress cases.
 - Remote input/runner check compiled input13.py, job13.py and stats13.py, printed the three frozen development windows and returned DRY_RUN with UNPACKAGED_DEVELOPMENT_TREE. No scientific rows were created.
+- Final preflight job `j-d29c0e065263a3799a1afa88dc3b` succeeded. All six visible cards reported no running NPU processes and AI Core 0%.
