@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "model": "/root/work/filestorage/models/Qwen3-1.7B",
+  "device": "npu:0",
+  "parameters": 1720574976,
+  "loss_finite": true,
+  "grad_norm_finite": true,
+  "loss": 1.6538398265838623,
+  "grad_norm": 108.18842315673828,
+  "hbm_peak_bytes": 9381304320,
+  "elapsed_s": 6.854298114776611,
+  "visible": "4,5,6,7,0,1"
+}

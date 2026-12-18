@@ -1,0 +1,49 @@
+{
+  "argv": [
+    "<redacted>"
+  ],
+  "artifacts": [],
+  "boot": "a2ef00fa-9b52-460c-9ec7-4f1388048144",
+  "cwd": "/root/work/filestorage/hajimi2026/exp002-v13-dev-20261218",
+  "env_names": [],
+  "exit_code": 0,
+  "fingerprint": "fa30f6784395beee3557281a05f4233b831debe503add29a43e17fcd0a86101b",
+  "finished_at": "2026-12-18T05:19:30.071+00:00",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-5a8d8dae0ee1-0",
+  "init": "",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "interpreter": "/usr/local/python3.12.13/bin/python3",
+  "job_id": "j-c7db12ee37d9fd1d6bed7a47f3a0",
+  "pid": 932,
+  "pid_start": "1821269975",
+  "python": "python3",
+  "request_id": "v13-qwen17-feasibility-20261218",
+  "reserved_epoch": 1797571143.73971,
+  "script_path": "/root/work/filestorage/hajimi2026/exp002-v13-dev-20261218/verification/qwen17_feasibility.py",
+  "script_sha256": "7bba248b07e40f6278293ad3160ac151fdb4d81673209a0b4780625cf66ed8ac",
+  "signal": null,
+  "started_at": "2026-12-18T05:19:04.129+00:00",
+  "state": "SUCCEEDED",
+  "stderr": "/root/work/filestorage/hajimi2026/hx-state/ac5f4ab722065952c98a/jobs/j-c7db12ee37d9fd1d6bed7a47f3a0/stderr.log",
+  "stdout": "/root/work/filestorage/hajimi2026/hx-state/ac5f4ab722065952c98a/jobs/j-c7db12ee37d9fd1d6bed7a47f3a0/stdout.log",
+  "submitted_at": "2026-12-18T05:19:03.739+00:00",
+  "supervisor_pid": 931,
+  "supervisor_start": "1821269936",
+  "stdout_bytes": 337,
+  "stderr_bytes": 1487,
+  "files": [
+    {
+      "path": "/root/work/filestorage/hajimi2026/hx-state/ac5f4ab722065952c98a/jobs/j-c7db12ee37d9fd1d6bed7a47f3a0/stdout.log",
+      "present": true,
+      "bytes": 337,
+      "sha256": "f1b2d3da70780c5a6ddde4777e0a271fb25e4f19043ba1e72d1a0fca259745e0"
+    },
+    {
+      "path": "/root/work/filestorage/hajimi2026/hx-state/ac5f4ab722065952c98a/jobs/j-c7db12ee37d9fd1d6bed7a47f3a0/stderr.log",
+      "present": true,
+      "bytes": 1487,
+      "sha256": "6605209c12aa76d1699e0027d226005001ee409453a5e3fdd55d80b1d9e1a1ab"
+    }
+  ],
+  "complete": true
+}
