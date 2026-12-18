@@ -34,3 +34,5 @@
 Jupyter 服务恢复后，hardened C23、失败闭 runner/statistics、输入边界和随机流测试已按 dry-run 预览后同步。远端回归通过 12 项测试、exact-q 边界和 1,000 行压力测试。`input13.py`、`job13.py`、`stats13.py` 通过编译，runner 只返回 DRY_RUN 和 `UNPACKAGED_DEVELOPMENT_TREE`，没有产生科学 row。
 
 最终预检任务成功，六张可见卡均无运行进程，AI Core 为 0%。
+
+`stats13` 的合成接口测试已在本地和远端通过，覆盖 COMPLETE 汇总、5,000 次 Bootstrap 元数据和非空 sensitivity 输出。该测试只验证统计器，不产生真实实验结论。
