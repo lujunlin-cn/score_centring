@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 
-ROOT = Path("/root/work/filestorage/ckpt/exp002-v14/RUN-002")
+ROOT = Path("/root/work/filestorage/ckpt/exp002-v14/RUN-003")
 CODE = Path("/root/work/filestorage/hajimi2026/exp002-v14-1218/code")
 OLD = Path("/root/work/hajimi2026/exp002-v12-1216/r1/code")
 ROOT.mkdir(parents=True, exist_ok=True)
