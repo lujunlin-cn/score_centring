@@ -35,3 +35,5 @@
 ## input13 境界
 
 `code/input13.py` 只冻结三个八题窗口 `[544,552)`, `[552,560)`, `[560,568)`，并提供自哈希 manifest 校验。当前没有生成 `inputs_v13.json`，因此它不会读取或伪装复用 v1.2 输入。正式运行前必须由 GPT 审查该 manifest、模型/Tokenizer 哈希和题目重复检查。
+
+`stats13.py` 现已补充 leave-one-seed 与 leave-one-group sensitivity 输出，空输入仍返回 PARTIAL，不会伪造完整区间。该统计代码仍未获得 GPT 的最终审查，也没有真实 row 可供计算。
