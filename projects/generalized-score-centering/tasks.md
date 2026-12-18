@@ -56,6 +56,9 @@
 | TASK-050 | 受限接口恢复风险的独立反证、文献边界和 1.7B 研究决策 | Codex + GPT + Human | IN_REVIEW | 2026-12-18 | [理论交接](experiments/EXP-002/v1.3/theory_review.md) · [文献](literature_notes/restricted-recovery/) |
 | TASK-051 | 0.6B A32 六卡开发试验、96 位可逆计数、完整参数反向与恢复 | Codex + GPT | IN_REVIEW | 2026-12-18 | [v1.4报告](experiments/EXP-002/v1.4/report.md) · [RUN-003证据](experiments/EXP-002/v1.4/engineering/run003_evidence.tar.gz) · [独立统计](experiments/EXP-002/v1.4/engineering/run003_extract/verify003/) |
 | TASK-052 | 单机六卡 24 小时排期、理论判据和 1.7B A32 训练决策 | Codex + Human | IN_REVIEW | 2026-12-18 | [24 小时研究与实验安排](experiments/EXP-002/v1.3/research_window_24h.md) · [理论稳健性](experiments/EXP-002/v1.4/theory/robustness.md) · [阶段进展](experiments/EXP-002/v1.4/engineering/progress_report_20261218.md) |
+| TASK-053 | Qwen3-1.7B 单机六卡恢复核验与 A 臂三种子各 32 步全参数正式训练 | Codex + GPT | IN_PROGRESS | 2026-12-19 | [v1.5 冻结协议](experiments/EXP-002/v1.5/protocol_freeze.md) · [工程门禁](experiments/EXP-002/v1.5/engineering/gate_freeze.json) |
+| TASK-054 | Qwen3-1.7B A32 固定轨迹 C23 与 MC6 完整参数复验和结果核查 | Codex + GPT | IN_PROGRESS | 2026-12-19 | [确认与停止规则](experiments/EXP-002/v1.5/protocol_freeze.md) |
+| TASK-055 | 受限接口、可逆容量、Gram 可识别性和条件风险的联合边界 | GPT + Codex | TODO | 2026-12-19 | [v1.5](experiments/EXP-002/v1.5/) |
 
 ## 当前状态
 

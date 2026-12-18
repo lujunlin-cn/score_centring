@@ -1,0 +1,35 @@
+{
+  "git_sha": "8ae5d2cff95366ee191d5b9025880e2c1c4c7e05",
+  "protocol": "EXP-002/v1.4/engineering/arm17",
+  "scope": "engineering restart vs continuous only",
+  "review": "independent GPT engineering preview accepts exact 2432d74c deployment with runtime checks",
+  "run_id": "gsc17-gate-dec19a",
+  "deadline": "2026-12-19T10:33:00+08:00",
+  "script_sha256": "2432d74ce918cf6959ef05c9b23b5b0fb3f1fa8867f0867940e0c64660615750",
+  "source_sha256": "78892f96a8aed14c039109c79b1fa26eaa0f4c323efd5501de4a33e1da0762af",
+  "wrapper_sha256": "af0f36e3c93cf327729587cbaf3dfde4c9fe57b0846aa704e8140b4448e8f604",
+  "release_sha256": "76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e",
+  "command": "hx submit --profile rlqwen --cwd hajimi2026 --file projects/generalized-score-centering/experiments/EXP-002/v1.5/engineering/gate.sh --request-id gsc17-gate-dec19a --json",
+  "preflight": "j-88403f0e874a5c4fb401b153d14f",
+  "host": "dl-498b8f9679563a3282887d38768de58a-r0-0324ca7504ac-0",
+  "visible": "6,7,0,1,4,5",
+  "model": "Qwen3-1.7B",
+  "source": "author_smoke",
+  "seed_slots": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "stages": [
+    "first",
+    "resume",
+    "continuous",
+    "verify"
+  ],
+  "parameters": 1720574976,
+  "pairs": [
+    "0,1",
+    "2,3",
+    "4,5"
+  ]
+}
