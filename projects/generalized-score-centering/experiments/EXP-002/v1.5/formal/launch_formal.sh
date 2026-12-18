@@ -11,7 +11,7 @@ base=/root/work/hajimi2026
 script=$base/releases/gsc-v15-formal/train_a32.py
 export PYTHONPATH="$base/releases/gsc11-six-6486504be6/code:$PYTHONPATH"
 mkdir -p /root/work/filestorage/ckpt/exp002-v15-formal
-for slot in 0 1 2; do
+pids=()\nfor slot in 0 1 2; do
   case "$slot" in
     0) pair=0,1;;
     1) pair=2,3;;
@@ -24,3 +24,4 @@ for slot in 0 1 2; do
   ) >"/root/work/filestorage/ckpt/exp002-v15-formal/seed_${slot}.log" 2>&1 &
 done
 wait
+
