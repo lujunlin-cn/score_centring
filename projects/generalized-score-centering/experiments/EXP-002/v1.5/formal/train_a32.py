@@ -51,6 +51,7 @@ def run(seed):
     sampler = load(MODEL, 0, learner=False)
     case = ROOT / MODEL / str(seed)
     case.mkdir(parents=True, exist_ok=True)
+    (case / "logs").mkdir(parents=True, exist_ok=True)
     config = dict(protocol="EXP-002/v1.5", model=MODEL, seed=seed, width=2,
                   updates=UPDATES, groups_per_step=8, responses_per_group=8,
                   execution_sha256=os.environ["GSC_V15_FREEZE"])
