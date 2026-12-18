@@ -203,6 +203,7 @@ def run(root, slot, phase, stop_after_smoke=False):
     import verl.utils.activation_offload
     from policy import load
 
+    input14.verify_upstream()
     if (torch.npu.device_count() != 2 or not runtime11.dual()
             or os.environ["EXP002_PAIR"] != runtime11.pair_for(slot)):
         raise RuntimeError("Two logical devices required per seed")
