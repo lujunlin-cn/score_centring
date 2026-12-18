@@ -54,14 +54,18 @@
 | TASK-048 | 追溯 Ptail 与 TOP32 的原始收据、作者实现差异和非零奖励真机反向 | Codex + GPT | IN_REVIEW | 2026-12-17 | [比例尾复核](experiments/EXP-002/v1.2/verification/tail_review.md) · [45 题直接反向汇总](experiments/EXP-002/v1.2/verification/tail-replay/direct_summary.json) |
 | TASK-049 | 单机六卡理论与实验安排、ICML 2027 日程及 14B 决策点 | Codex + Human | IN_REVIEW | 2026-12-17 | [研究排期](experiments/EXP-002/v1.2/icml_roadmap.md) · [研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [有限消息](experiments/EXP-002/v1.2/winner_channel.md) · [12 字节组合编码](experiments/EXP-002/v1.2/conditional_packet.md) |
 | TASK-050 | 受限接口恢复风险的独立反证、文献边界和 1.7B 研究决策 | Codex + GPT + Human | IN_REVIEW | 2026-12-18 | [理论交接](experiments/EXP-002/v1.3/theory_review.md) · [文献](literature_notes/restricted-recovery/) |
-| TASK-051 | 0.6B A32 六卡开发试验、96 位可逆计数、完整参数反向与恢复 | Codex + GPT | IN_PROGRESS | 2026-12-18 | [开发协议](experiments/EXP-002/v1.3/protocol_freeze.md) · [阶段报告](experiments/EXP-002/v1.3/report.md) |
-| TASK-052 | 单机六卡 24 小时排期、理论判据和 1.7B A32 训练决策 | Codex + Human | IN_PROGRESS | 2026-12-18 | [24 小时研究与实验安排](experiments/EXP-002/v1.3/research_window_24h.md) |
+| TASK-051 | 0.6B A32 六卡开发试验、96 位可逆计数、完整参数反向与恢复 | Codex + GPT | IN_PROGRESS | 2026-12-18 | [开发协议](experiments/EXP-002/v1.3/protocol_freeze.md) · [v1.4协议](experiments/EXP-002/v1.4/protocol_freeze.md) · [RUN-006收据](experiments/EXP-002/v1.4/engineering/smoke_run006.tar.gz) |
+| TASK-052 | 单机六卡 24 小时排期、理论判据和 1.7B A32 训练决策 | Codex + Human | IN_REVIEW | 2026-12-18 | [24 小时研究与实验安排](experiments/EXP-002/v1.3/research_window_24h.md) · [理论稳健性](experiments/EXP-002/v1.4/theory/robustness.md) · [阶段进展](experiments/EXP-002/v1.4/engineering/progress_report_20261218.md) |
 
 ## 当前状态
 
 - 2026-12-17 13:07 北京时间，TASK-049 提交候选证明、合成反例、12 字节六抽计数码、455 道候选题与六卡排期。规划期两名辅助研究者。下一版实验等待研究者选定范围、独立审查和新冻结。[研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [预算](experiments/EXP-002/v1.2/scale_budget.md)
 
 - 2026-12-18 00:19 北京时间，TASK-050 完成独立理论反证、查重和 v1.3 交接。exact-q 二元一次零风险反例否决 v1.2 broad minimax 下界，C23/MC6 residual-count PSD 恒等式保留为安全主线。TASK-051 在实现审查和 C23 接入完整 learner 前暂停，未启动六卡全参数反向或 1.7B 全程微调。[阶段报告](experiments/EXP-002/v1.3/report.md)
+
+- 2026-12-18 20:30 北京时间，TASK-051 的 v1.4 RUN-006 工程门禁完成。单机六卡物理设备为 0,1,4,5,6,7，逻辑 seed 对为 0,1 / 2,3 / 4,5。三组 smoke 全参数 12 方向反向、独立新进程 replay、JAX CPU 收据、Gram、码字和 144 次 VJP 均通过。独立归档审查 COMPLETE，归档 SHA-256 为 `dfd862a5c39f57e51b62665d070df0b808316d53ac449c843f853d372e175721`。24 题开发尚未启动，等待训练任务的六卡资源。[RUN-006报告](experiments/EXP-002/v1.4/verification/replay006/report.md) · [独立实现签发](experiments/EXP-002/v1.4/verification/implementation_release_audit.md)
+
+- 2026-12-18 20:35 北京时间，TASK-052 理论收口。固定 C23 通道的条件 UMVU、容量、Gram 风险恒等式和有限精度反例已用精确枚举复核。跨随机支持的多包总层数非充分反例保留为非冻结理论对照。1.7B arm17 的 checkpoint 内容篡改故障已复现并修复到 9/9 本地测试通过，新的 arm17 release 尚未重新发布或真机验收，故 1.7B 仍 BLOCKED。[理论附录](experiments/EXP-002/v1.4/theory/robustness.md) · [arm17审查](experiments/EXP-002/v1.4/engineering/arm17/engineering_review.md)
 
 - 2026-12-17 11:37 北京时间，TASK-048 全部 45 道混合题完成六方向直接全参数反向。Ptail 与固定作者损失 TOP32 相对同路径单抽 MC 的描述性 MSE 降幅为 50.61% 和 99.9547%。直接 TOP32 残差为旧理想路径的 2.787 倍。原确认仍为 93/96。[核查与适用范围](experiments/EXP-002/v1.2/verification/tail_review.md)
 

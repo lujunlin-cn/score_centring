@@ -1,0 +1,108 @@
+{
+  "bootstrap": {
+    "draws": 0,
+    "generator": "PCG64",
+    "indices_sha256": null,
+    "seed": 20261217
+  },
+  "comparisons": {
+    "smoke": {}
+  },
+  "cost_scope": "Bytes and calls per method cover one replica. L0 counts full FP32 rows. Wire bytes include the audit replica. Times sum within each seed.",
+  "coverage": [
+    {
+      "complete": true,
+      "correct": 0,
+      "elapsed_s": 753.9357932917774,
+      "gram_s": 63.912351697683334,
+      "missing": [],
+      "mixed": 0,
+      "observed": 1,
+      "payload_totals": {
+        "C23": 28152,
+        "L0": 1425767424,
+        "MC6": 28152,
+        "Ptail": 28152,
+        "TOP32": 600576
+      },
+      "phase": "smoke",
+      "planned": 1,
+      "responses": 8,
+      "sample_s": 26.482292264699936,
+      "seed": 2026121401,
+      "valid_tokens": 2346
+    },
+    {
+      "complete": true,
+      "correct": 2,
+      "elapsed_s": 738.7128379829228,
+      "gram_s": 49.46061688661575,
+      "missing": [],
+      "mixed": 1,
+      "observed": 1,
+      "payload_totals": {
+        "C23": 23532,
+        "L0": 1191785984,
+        "MC6": 23532,
+        "Ptail": 23532,
+        "TOP32": 502016
+      },
+      "phase": "smoke",
+      "planned": 1,
+      "responses": 8,
+      "sample_s": 38.05478274449706,
+      "seed": 2026121402,
+      "valid_tokens": 1961
+    },
+    {
+      "complete": true,
+      "correct": 3,
+      "elapsed_s": 718.3418823555112,
+      "gram_s": 62.62001413106918,
+      "missing": [],
+      "mixed": 1,
+      "observed": 1,
+      "payload_totals": {
+        "C23": 20304,
+        "L0": 1028302848,
+        "MC6": 20304,
+        "Ptail": 20304,
+        "TOP32": 433152
+      },
+      "phase": "smoke",
+      "planned": 1,
+      "responses": 8,
+      "sample_s": 22.036860931664705,
+      "seed": 2026121403,
+      "valid_tokens": 1692
+    }
+  ],
+  "full_row_equivalent_bytes": 3645856256,
+  "groups": 3,
+  "identity_checks": 12,
+  "payload_totals": {
+    "C23": 71988,
+    "L0": 3645856256,
+    "MC6": 71988,
+    "Ptail": 71988,
+    "TOP32": 1535744
+  },
+  "phase": "smoke",
+  "planned_groups": 3,
+  "primary": {
+    "decision": "UNRESOLVED",
+    "descriptive_target": 0.05,
+    "path_flip": null,
+    "reasons": [
+      "engineering_smoke"
+    ]
+  },
+  "seed_order": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "status": "COMPLETE",
+  "total_valid_tokens": 5999,
+  "worst_order": "ascending baseline MSE minus candidate MSE, then seed and index"
+}

@@ -1,0 +1,70 @@
+{
+  "capacity": {
+    "L": 30898369404354875870406015008,
+    "L_K": 76290653325580525805728430208,
+    "bits_L": 95,
+    "bits_L_K": 96,
+    "max_layers_96_bits_L": 36,
+    "max_layers_96_bits_L_K": 24
+  },
+  "finite_grid_counterexample": {
+    "baseline_one_draw_mse": "2/9",
+    "decoder": "Bernoulli(quantized_p)",
+    "grid": 8,
+    "grid_estimator_mse": "17/72",
+    "interpretation": "finite alphabet alone does not imply a countable parameter-kernel",
+    "mse_increase": "1/72",
+    "p": "1/3",
+    "quantized_p": "3/8"
+  },
+  "finite_mode_derivative": {
+    "conclusion": "same frozen mode plus exact agreement on three points identifies all three conditional means",
+    "degree": 2,
+    "determinant": "1/16",
+    "invertible": true,
+    "test_points": [
+      "1/4",
+      "1/2",
+      "3/4"
+    ]
+  },
+  "fixed_channel": {
+    "conditional_mean": "L/(24*6)",
+    "layers": 24,
+    "q_independence": true,
+    "support_states": 24850
+  },
+  "scope": {
+    "1_7B_prediction": "C23 mean MSE <= MC6 mean MSE in expectation when auxiliary streams are independent and the learner map is fixed per row; magnitude is governed by conditional count covariance and Gram geometry, not parameter count",
+    "floating_point": "not tested",
+    "full_gradient": "linear fixed-map prediction only",
+    "hardware": "not tested"
+  },
+  "status": "PASS",
+  "two_copy_risk": {
+    "conditional_mse": "4469/194400",
+    "cross_term": "0",
+    "mc_mse": "97/1350",
+    "nonnegative_difference": "9499/194400",
+    "target": "4/3"
+  },
+  "two_packet_support": {
+    "conclusion": "cross-support total layers are not sufficient; this does not by itself prove global nonexistence of a UMVU estimator",
+    "draws": 3,
+    "layers_per_packet": 2,
+    "probability_p": "1/3",
+    "probability_q": "1/2",
+    "ratio_at_p": "1/4",
+    "ratio_at_q": "2/3",
+    "records_same_total": [
+      [
+        4,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ]
+  }
+}

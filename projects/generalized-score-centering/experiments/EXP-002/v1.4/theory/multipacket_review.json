@@ -1,0 +1,62 @@
+{
+  "fixed_support_boundary": {
+    "n3_m2_mixed_ratio": "P(L1=2,L2=4)/P(L1=3,L2=3)=1/4 for every p in (0,1)",
+    "scope": "This does not apply when each packet samples its own support.",
+    "statement": "When both packets are explicitly conditioned on the same fixed support S, all conditional layers share one parameter-free count law. Their total count is sufficient for that conditional experiment, and the total-frequency estimator is the conditional UMVU."
+  },
+  "independent_support_boundary": {
+    "scope": "The n=3,m=2 Fraction certificate proves the loss of sufficiency for total L only.",
+    "statement": "When packet supports are sampled independently, support labels and their denominators remain parameter-bearing. Directly summing packet totals loses this information."
+  },
+  "n3_m2": {
+    "aggregate_only_umvu_exists": false,
+    "aggregate_only_unbiased_estimators_exist": true,
+    "interpretation": "For aggregate totals L only, unbiased estimators exist but no unrestricted real-valued UMVU estimator exists in this n=3,m=2 channel. This is not the full C23 packet observation.",
+    "likelihood_kernel_dimension": 6,
+    "likelihood_rank": 9,
+    "m": 2,
+    "n": 3,
+    "ordered_packet_state_values": [
+      0,
+      2,
+      3,
+      4,
+      6
+    ],
+    "umvu_orthogonality_augmented_rank": 16,
+    "umvu_orthogonality_rank": 15,
+    "unbiased_system_rank": 9,
+    "unordered_two_packet_observations": 15
+  },
+  "n3_m2_full_packet": {
+    "interpretation": "For the actual packet retaining support, K, and L, unbiased estimators exist but no unrestricted real-valued UMVU estimator exists for two independently supported packets.",
+    "labeled_two_packet_observations": 36,
+    "likelihood_kernel_dimension": 27,
+    "likelihood_rank": 9,
+    "m": 2,
+    "n": 3,
+    "single_packet_states": 6,
+    "umvu_exists": false,
+    "umvu_orthogonality_augmented_rank": 37,
+    "umvu_orthogonality_rank": 36,
+    "unbiased_estimators_exist": true,
+    "unbiased_system_rank": 9
+  },
+  "n6_m24": {
+    "a": 98,
+    "exact_basis_degree": 196,
+    "interpretation": "The Fraction polynomial basis and two-prime rank audit apply to independently supported binary aggregate packets. The packet state here is L only. Retaining K changes the observation space and must be analyzed separately.",
+    "m": 24,
+    "n": 6,
+    "one_packet_rank": 99,
+    "one_packet_states": 99,
+    "two_packet_kernel_dimension": 4753,
+    "two_packet_rank": 197,
+    "two_packet_rank_modular_witness": {
+      "1000003": 197,
+      "1000033": 197
+    },
+    "two_packet_unordered_states": 4950
+  },
+  "status": "PASS"
+}

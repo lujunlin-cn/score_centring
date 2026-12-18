@@ -1,0 +1,43 @@
+{
+  "checker_sha256": "292ddb45934c093fb0b60c18a691d90e76b3b013926a711fa009ebcba2d7e836",
+  "checks": {
+    "ambiguous_rounding": 1,
+    "deterministic_support": 8229,
+    "histogram_pairs": 11998,
+    "ptail_hits_in_top32": 11977,
+    "sealed_seeds": 3,
+    "synthetic_groups": 1,
+    "undisclosed_mass": 61,
+    "verified_resampling": 3707,
+    "vjp_calls": 144
+  },
+  "execution": "3c8803ac244554cd146467872e5f676bd2e0c20a5e91c3ea1f9febd1b83ca9d7",
+  "git_sha": "7f8a90178d68d3cdf818c8958ae082709ad324ae",
+  "groups": 3,
+  "phase": "smoke",
+  "planned_groups": 3,
+  "replays": [
+    {
+      "index": 0,
+      "replay_pid": 10105,
+      "seed": 2026121401,
+      "worker_pid": 8707
+    },
+    {
+      "index": 0,
+      "replay_pid": 10106,
+      "seed": 2026121402,
+      "worker_pid": 8708
+    },
+    {
+      "index": 0,
+      "replay_pid": 10107,
+      "seed": 2026121403,
+      "worker_pid": 8709
+    }
+  ],
+  "rows_sha256": "6715fbe3054c3d1fa5e899e0d3e1235ec11878b3327a19d9e6d348b4e809fa7d",
+  "run": "RUN-006",
+  "status": "COMPLETE",
+  "tokenizer_verified": false
+}
