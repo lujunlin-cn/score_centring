@@ -1,6 +1,6 @@
 import numpy as np
 
-from c23 import make_row, make_rows
+from c23 import _rng, make_row, make_rows
 from packet_codec import decode_packet
 
 
@@ -31,3 +31,16 @@ def test_constant_support_has_zero_conditional_variance():
     row = make_row(q, key="2"*64, replica=0, position=0)
     assert row["support"] == (0,)
     assert np.array_equal(row["mc"], row["c23"])
+
+
+def test_winner_and_conditional_streams_are_domain_separated():
+    winner = _rng("3" * 64, 0, 7, "winners").integers(0, 2**63, size=8)
+    conditional = _rng("3" * 64, 0, 7, "conditional").integers(0, 2**63, size=8)
+    assert not np.array_equal(winner, conditional)
+
+
+def test_extreme_observed_masses_use_finite_conditional_law():
+    row = make_row(np.array([1e-300, 1e-200, 1.0]), key="4" * 64,
+                   replica=0, position=0)
+    assert np.isfinite(row["c23"]).all()
+    assert abs(float(row["c23"].sum()) - 1.0) < 1e-12
