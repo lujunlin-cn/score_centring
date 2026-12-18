@@ -1,0 +1,315 @@
+"""Controller for the v1.5 Qwen3-1.7B fixed-trajectory confirmation."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import time
+from typing import Any
+
+import numpy as np
+
+from diag17 import METHODS, PARAMETERS, run_group
+
+MODEL = "Qwen3-1.7B"
+SEEDS = (2026121401, 2026121402, 2026121403)
+PAIRS = ("0,1", "2,3", "4,5")
+GROUPS_PER_SEED = 48
+RESPONSES_PER_GROUP = 8
+
+
+def digest(value: Any) -> str:
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                     separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def file_hash(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def publish(path: Path, value: Any) -> None:
+    raw = (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False) + "\n").encode()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        if path.read_bytes() != raw:
+            raise ValueError(f"Conflicting receipt: {path}")
+        return
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    if temporary.exists():
+        temporary.unlink()
+    with temporary.open("xb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.rename(path)
+
+
+def read(path: Path) -> Any:
+    return json.loads(path.read_bytes())
+
+
+def load_confirmation_manifest(path: Path) -> dict:
+    manifest = read(path)
+    if manifest.get("protocol") != "EXP-002/v1.5":
+        raise ValueError("Wrong confirmation protocol")
+    if manifest.get("interval") != [761, 905] or manifest.get("count") != 144:
+        raise ValueError("Wrong confirmation interval")
+    questions = manifest.get("questions")
+    if not isinstance(questions, list) or len(questions) != 144:
+        raise ValueError("Confirmation question count changed")
+    if [row.get("index") for row in questions] != list(range(761, 905)):
+        raise ValueError("Confirmation order changed")
+    ids = [row.get("semantic_id") for row in questions]
+    if any(not isinstance(value, str) or len(value) != 64 for value in ids):
+        raise ValueError("Invalid semantic ID")
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate confirmation semantic ID")
+    expected = "2f50ff8ff2ac23d018f2bf171aaf3d05d2d3a07a2967858ebfd332ff879bae41"
+    if digest(ids) != expected or manifest.get("semantic_ids_sha256") != expected:
+        raise ValueError("Confirmation ID digest changed")
+    return manifest
+
+
+def seed_questions(manifest: dict, seed: int) -> list[dict]:
+    if seed not in SEEDS:
+        raise ValueError(f"Unknown seed {seed}")
+    slot = SEEDS.index(seed)
+    questions = manifest["questions"][slot * GROUPS_PER_SEED:(slot + 1) * GROUPS_PER_SEED]
+    if len(questions) != GROUPS_PER_SEED:
+        raise ValueError("Missing per-seed confirmation questions")
+    return [dict(row, split="author_test", split_index=row["index"], interface="tags")
+            for row in questions]
+
+
+def seed_pair(seed: int) -> str:
+    try:
+        return PAIRS[SEEDS.index(seed)]
+    except ValueError as error:
+        raise ValueError(f"Unknown seed {seed}") from error
+
+
+def zero_gram() -> list[list[float]]:
+    return np.zeros((len(METHODS), len(METHODS)), dtype=np.float64).tolist()
+
+
+def auxiliary_key(seed: int, question: dict, trace: dict) -> str:
+    """Reproduce the v1.4 public-domain auxiliary-key derivation."""
+    import c23
+
+    group_key = c23.derive_key(semantic_id=question["semantic_id"], seed=seed,
+                               phase=question["split"], group=question["split_index"])
+    return digest([group_key, digest(trace)])
+
+
+def save_packets(folder: Path, pairs: list, lengths: list[int]) -> dict:
+    """Persist both packet replicas before any learner backward is started."""
+    payload_root = folder / "packets"
+    payload_root.mkdir(parents=True, exist_ok=True)
+    receipt = {"lengths": lengths, "pairs": []}
+    for index, pair in enumerate(pairs):
+        pair_root = payload_root / f"pair_{index}"
+        pair_root.mkdir(parents=True, exist_ok=True)
+        wires = {}
+        for label, payload in sorted(pair.wire.items()):
+            path = pair_root / f"{label.replace('.', '_')}.bin"
+            if path.exists() and path.read_bytes() != payload:
+                raise ValueError(f"Packet changed: {path}")
+            if not path.exists():
+                path.write_bytes(payload)
+            wires[label] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+        receipt["pairs"].append({"audit": pair.audit, "wire": wires})
+    publish(folder / "packets.json", receipt)
+    return receipt
+
+
+def packet_receipt_matches(folder: Path, pairs: list) -> bool:
+    receipt = read(folder / "packets.json")
+    for index, pair in enumerate(pairs):
+        pair_receipt = receipt["pairs"][index]["wire"]
+        for label, payload in pair.wire.items():
+            expected = pair_receipt[label]
+            if expected != {"bytes": len(payload),
+                            "sha256": hashlib.sha256(payload).hexdigest()}:
+                return False
+            stored = folder / "packets" / f"pair_{index}" / f"{label.replace('.', '_')}.bin"
+            if not stored.is_file() or stored.read_bytes() != payload:
+                return False
+    return True
+
+
+def validate_group(path: Path) -> dict:
+    value = read(path)
+    if value.get("labels") != list(METHODS):
+        raise ValueError(f"Changed method labels in {path}")
+    gram = np.asarray(value.get("gram"), dtype=np.float64)
+    if gram.shape != (len(METHODS), len(METHODS)) or not np.isfinite(gram).all():
+        raise ValueError(f"Invalid Gram in {path}")
+    if not np.allclose(gram, gram.T, rtol=0, atol=1e-8):
+        raise ValueError(f"Non-symmetric Gram in {path}")
+    return value
+
+
+def render_prompt(tokenizer, question: dict) -> list[int]:
+    from interfaces import messages
+    chat = messages("D", question)
+    return tokenizer.apply_chat_template(chat, tokenize=True, enable_thinking=False,
+                                         add_generation_prompt=True, return_dict=False)
+
+
+def load_a32_learner(release: Path, checkpoint: Path, device: int):
+    import torch
+    import torch_npu  # noqa: F401
+    from policy import load
+
+    torch.npu.set_device(device)
+    model = load(MODEL, device, learner=True)
+    model.eval()
+    model.requires_grad_(True)
+    candidate = checkpoint
+    if candidate.is_dir():
+        manifest = candidate / "checkpoint_manifest.json"
+        if manifest.exists():
+            data = read(manifest)
+            entry = data.get("32", data.get("step_32", data.get("A32")))
+            if isinstance(entry, dict):
+                candidate = candidate / entry.get("path", "")
+            elif isinstance(entry, str):
+                candidate = candidate / entry
+        if candidate.is_dir():
+            choices = sorted(candidate.rglob("A.pt")) + sorted(candidate.rglob("A_32.pt"))
+            if not choices:
+                raise FileNotFoundError(f"No A32 checkpoint under {checkpoint}")
+            candidate = choices[-1]
+    payload = torch.load(candidate, map_location="cpu", weights_only=True, mmap=True)
+    state = payload.get("master", payload.get("model", payload.get("state_dict", payload)))
+    if not isinstance(state, dict):
+        raise ValueError("Unsupported A32 checkpoint payload")
+    names = dict(model.named_parameters())
+    if set(state) != set(names):
+        raise ValueError("A32 checkpoint parameter names differ")
+    with torch.no_grad():
+        for name, parameter in names.items():
+            value = state[name]
+            if value.shape != parameter.shape:
+                raise ValueError(f"A32 shape changed for {name}")
+            parameter.copy_(value.to(device=parameter.device, dtype=parameter.dtype))
+    if sum(value.numel() for value in names.values()) != PARAMETERS:
+        raise ValueError("Unexpected Qwen3-1.7B parameter count")
+    return model, file_hash(candidate), candidate
+
+
+def summarize(seed: int, rows: list[dict], checkpoint_sha256: str) -> dict:
+    rewards = [reward for row in rows for reward in row["rewards"]]
+    return {
+        "protocol": "EXP-002/v1.5", "model": MODEL, "seed": seed,
+        "groups": len(rows), "responses": len(rewards),
+        "correct": sum(rewards),
+        "mixed_groups": sum(len(set(row["rewards"])) > 1 for row in rows),
+        "valid_tokens": sum(row["valid_tokens"] for row in rows),
+        "checkpoint_sha256": checkpoint_sha256, "labels": list(METHODS),
+    }
+
+
+def run_seed(seed: int, manifest_path: Path, output: Path, release: Path,
+             checkpoint: Path, deadline: float | None = None) -> dict:
+    manifest = load_confirmation_manifest(manifest_path)
+    pair = seed_pair(seed)
+    if os.environ.get("ASCEND_RT_VISIBLE_DEVICES") != pair:
+        raise RuntimeError(f"Expected logical pair {pair}")
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    if str(release) not in sys.path:
+        sys.path.insert(0, str(release))
+    import torch
+    import torch_npu  # noqa: F401
+    from policy import load
+    from runtime11 import draw
+    from transformers import AutoTokenizer
+
+    data_root = Path(os.environ.get("EXP002_DATA", "/root/work/filestorage/datasets/exp002-countdown-v0.6"))
+    os.chdir(data_root)
+    weights = read(data_root / "data" / "weights.json")[MODEL]
+    tokenizer = AutoTokenizer.from_pretrained(weights["path"], local_files_only=True)
+    valid = set(tokenizer.get_vocab().values())
+    sampler = load(MODEL, 0, learner=False)
+    learner, checkpoint_sha256, checkpoint_file = load_a32_learner(release, checkpoint, 1)
+    seed_dir = output / str(seed)
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    identity = {"protocol": "EXP-002/v1.5", "seed": seed, "pair": pair,
+                "manifest_sha256": file_hash(manifest_path),
+                "checkpoint_sha256": checkpoint_sha256,
+                "checkpoint_file": str(checkpoint_file), "labels": list(METHODS)}
+    publish(seed_dir / "identity.json", identity)
+    rows = []
+    for group, question in enumerate(seed_questions(manifest, seed)):
+        if deadline is not None and time.time() >= deadline:
+            raise TimeoutError("Confirmation deadline reached")
+        prompt = render_prompt(tokenizer, question)
+        trace, parts = draw(sampler, tokenizer, valid, question, prompt, seed, "probe")
+        trace_digest = digest(trace)
+        publish(seed_dir / f"trace_{group:03d}.json", trace)
+        if len(trace["outcomes"]) != RESPONSES_PER_GROUP:
+            raise ValueError("Wrong response group size")
+        group_path = seed_dir / f"group_{group:03d}.json"
+        if group_path.exists():
+            existing = validate_group(group_path)
+            if existing["trace_sha256"] != trace_digest:
+                raise ValueError("Replayed behavior trace changed")
+            if not (seed_dir / f"group_{group:03d}" / "packets.json").is_file():
+                raise ValueError("Missing committed packet receipt")
+            rows.append(existing)
+            del parts
+            continue
+        key = auxiliary_key(seed, question, trace)
+        from diag17 import encode_parts
+        pairs, lengths = encode_parts(parts, trace, key)
+        packets = save_packets(seed_dir / f"group_{group:03d}", pairs, lengths)
+        if len(set(trace["rewards"])) > 1:
+            result = run_group(learner, prompt, parts, trace, key)
+            gram = result["gram"]
+        else:
+            gram = zero_gram()
+        from diag17 import encode_parts
+        replay_pairs, replay_lengths = encode_parts(parts, trace, key)
+        if replay_lengths != lengths or not packet_receipt_matches(
+                seed_dir / f"group_{group:03d}", replay_pairs):
+            raise ValueError("Packet replay differs from committed auxiliary receipt")
+        row = {"seed": seed, "group": group, "index": question["index"],
+               "semantic_id": question["semantic_id"], "trace_sha256": trace_digest,
+               "rewards": trace["rewards"], "valid_tokens": trace["valid_tokens"],
+               "labels": list(METHODS), "gram": gram,
+               "packets_sha256": digest(packets),
+               "mixed": len(set(trace["rewards"])) > 1}
+        publish(group_path, row)
+        rows.append(row)
+        del parts
+    summary = summarize(seed, rows, checkpoint_sha256)
+    if summary["correct"] == 0:
+        raise RuntimeError(f"All-zero reward seed {seed}")
+    publish(seed_dir / "summary.json", summary)
+    publish(seed_dir / "complete.json", {"summary_sha256": digest(summary), "groups": 48})
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int, choices=SEEDS, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--release", type=Path, required=True)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--deadline", type=float)
+    args = parser.parse_args()
+    print(json.dumps(run_seed(args.seed, args.manifest, args.output, args.release,
+                              args.checkpoint, args.deadline), sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()

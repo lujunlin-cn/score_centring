@@ -1,5 +1,22 @@
 # Qwen3-1.7B fixed-trajectory diagnostic adapter
 
+## Confirmation controller
+
+`build_confirmation_inputs.py` derives the frozen `author_test[761:905]`
+manifest from the v0.5 archive. It validates the source hash, the 144-row
+interval, the semantic-ID digest, and the three contiguous 48-question seed
+slices. It refuses changed content.
+
+`controller17.py` loads one frozen A32 checkpoint and runs one seed on its
+assigned logical pair. It commits the behavior trace and both packet replicas
+before computing twelve full-parameter Gram directions. Replayed groups must
+match the trace and packet bytes. A seed with zero correct rewards fails closed.
+
+The six-card launcher is `launch_confirm17.sh`. Set `GSC_V15_FREEZE`,
+`ASCEND_VISIBLE_DEVICES`, and the release paths in the execution environment.
+The three processes use pairs `0,1`, `2,3`, and `4,5` for seeds
+`2026121401`, `2026121402`, and `2026121403`.
+
 `diag17.py` is the 1.7B learner-side adapter for the v1.5 held-out replay. It
 uses the reviewed causal `block_replay.teacher_logits` path and the frozen v1.4
 packet encoder. The causal graph is retained while score derivatives are
