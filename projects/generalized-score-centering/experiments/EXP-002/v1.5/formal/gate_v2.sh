@@ -17,7 +17,7 @@ import subprocess
 import sys
 release = Path('/root/work/hajimi2026/releases/gsc11-six-6486504be6')
 bundle = Path('/root/work/hajimi2026/arm17_bundle_20261218.py')
-if sha256(bundle.read_bytes()).hexdigest() != '8341753f773d05823404a887bce71093b990823d5e61965e0b5e420d643a5b87': raise RuntimeError('Repaired bundle mismatch')
+if sha256(bundle.read_bytes()).hexdigest() != '80745ac5faf406856511da7e616b570e9f06f98ff9628a6e617befad64a6239b': raise RuntimeError('Repaired bundle mismatch')
 if sha256((release / 'release.json').read_bytes()).hexdigest() != '76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e': raise RuntimeError('Upstream release mismatch')
 sys.path.insert(0, str(release / 'code'))
 from job11 import physical_devices, verify_release
