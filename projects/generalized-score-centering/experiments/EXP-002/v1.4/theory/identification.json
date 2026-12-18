@@ -1,0 +1,192 @@
+{
+  "capacity": {
+    "rows": [
+      {
+        "d": 2,
+        "r": 4,
+        "tables": 13,
+        "pointwise": 7,
+        "uniform": 7,
+        "uniform_gain": "1/81920",
+        "blended_bound": "237773/156250000"
+      },
+      {
+        "d": 3,
+        "r": 3,
+        "tables": 42,
+        "pointwise": 13,
+        "uniform": 16,
+        "uniform_gain": "1/62208",
+        "blended_bound": "2101171/625000000"
+      },
+      {
+        "d": 4,
+        "r": 2,
+        "tables": 92,
+        "pointwise": 14,
+        "uniform": 28,
+        "uniform_gain": "1/9216",
+        "blended_bound": "9967143/1250000000"
+      },
+      {
+        "d": 5,
+        "r": 1,
+        "tables": 136,
+        "pointwise": 10,
+        "uniform": 25,
+        "uniform_gain": "1/2",
+        "blended_bound": "24814927/1250000000"
+      }
+    ],
+    "totals": {
+      "histograms": 17087341956125169470984904768,
+      "full_positive_global": 17087341956125169470985094687,
+      "all_faces_global": 17087341956125169494069300928,
+      "pointwise_conditional": 17090715412132523099517988928,
+      "uniform_conditional": 17100835824557353011806984448,
+      "iid23": 76290653325580525805728430208,
+      "dyadic": 71415660808020101651477483008
+    },
+    "blended": [
+      {
+        "bits": 94,
+        "weight": 10,
+        "intervals": [
+          10,
+          9,
+          7,
+          5
+        ],
+        "states": 19718656957749463439250480768,
+        "residual_below": "1/11"
+      },
+      {
+        "bits": 95,
+        "weight": 26,
+        "intervals": [
+          16,
+          14,
+          12,
+          8
+        ],
+        "states": 32875118727937091683681743168,
+        "residual_below": "1/27"
+      },
+      {
+        "bits": 96,
+        "weight": 49,
+        "intervals": [
+          92,
+          49,
+          25,
+          11
+        ],
+        "states": 71415660808020101651477483008,
+        "residual_below": "1/50"
+      }
+    ],
+    "bits": {
+      "histograms": 94,
+      "full_positive_global": 94,
+      "all_faces_global": 94,
+      "pointwise_conditional": 94,
+      "uniform_conditional": 94,
+      "iid23": 96,
+      "dyadic": 96
+    }
+  },
+  "directions": {
+    "root_bracket_numerators": [
+      20949695428,
+      20949695429
+    ],
+    "denominator": 1000000000000,
+    "examples": [
+      {
+        "weights": [
+          1,
+          1
+        ],
+        "scores": [
+          1,
+          -1
+        ],
+        "gain": "299/384"
+      },
+      {
+        "weights": [
+          1,
+          99
+        ],
+        "scores": [
+          1,
+          -1
+        ],
+        "gain": "1884977236456941/78814613600000000"
+      },
+      {
+        "weights": [
+          1,
+          999
+        ],
+        "scores": [
+          1,
+          -1
+        ],
+        "gain": "19134747772636045969341/7988014661336000000000000"
+      },
+      {
+        "weights": [
+          90,
+          8,
+          2
+        ],
+        "scores": [
+          0,
+          0,
+          1
+        ],
+        "gain": "150738059946416575699/3159903137862450000000"
+      },
+      {
+        "weights": [
+          90,
+          8,
+          2
+        ],
+        "scores": [
+          0,
+          1,
+          0
+        ],
+        "gain": "10180391008390117/54168540476953125"
+      },
+      {
+        "weights": [
+          90,
+          8,
+          2
+        ],
+        "scores": [
+          1,
+          -1,
+          0
+        ],
+        "gain": "4224396033839483887260479339/23115468467196640212450000000"
+      },
+      {
+        "weights": [
+          90,
+          8,
+          2
+        ],
+        "scores": [
+          1,
+          1,
+          1
+        ],
+        "gain": null
+      }
+    ]
+  }
+}
