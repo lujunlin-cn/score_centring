@@ -1,0 +1,4 @@
+seed,source,semantic_id_count,steps,groups_per_step,responses_per_group,ids_sha256,selection_rule,holdout
+2026121401,author_train,256,32,8,8,4e17957f7b3565954be375b86da51188c2fb1360c9ab89779939fa4d3d54b496,"sort SHA256([v1.0,seed,schedule,semantic_id]) and take first 256",none
+2026121402,author_train,256,32,8,8,a26d201503927fb1390463fcba4ca1937db16f6e3c4f7c1c6e0039a3cac535e0,"sort SHA256([v1.0,seed,schedule,semantic_id]) and take first 256",none
+2026121403,author_train,256,32,8,8,a2d53224f71db8fc1753aee8db1b82a55d1b475a947b8d36e6da6cb083d714d3,"sort SHA256([v1.0,seed,schedule,semantic_id]) and take first 256",none

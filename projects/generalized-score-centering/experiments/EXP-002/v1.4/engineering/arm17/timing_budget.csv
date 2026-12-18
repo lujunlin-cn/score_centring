@@ -1,0 +1,11 @@
+item,observed_or_assumed,value,unit,source_or_note
+six17a_three_pair_first_step,observed,790.55,s,EXP-003 engineering report
+six17a_seed_2026121401,observed,556.76,s,EXP-003 engineering report
+six17a_seed_2026121402,observed,504.76,s,EXP-003 engineering report
+six17a_seed_2026121403,observed,639.54,s,EXP-003 engineering report
+six17a_restore_three_pair,observed,456.87,s,EXP-003 engineering report
+arm17_conservative_post_first,assumed,639.54,s,use slowest observed seed
+arm17_32_step_wall_conservative,derived,21073.16,s,"(790.55+456.87+31*639.54)/0.70"
+arm17_32_step_hours_conservative,derived,8.36,hours,device budget with 70 percent planning factor
+arm17_32_step_card_hours_conservative,derived,50.17,card-hours,six cards times wall hours
+formal_window_deadline,frozen_for_engineering,2026-12-19T10:33:00+08:00,ISO-8601,EXP-002 v1.4 approved 24-hour window

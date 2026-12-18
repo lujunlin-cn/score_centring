@@ -1,0 +1,23 @@
+{
+  "status": "DRAFT_NOT_FROZEN",
+  "protocol": "EXP-002/v1.4/formal-1.7B-A32",
+  "model": "Qwen3-1.7B",
+  "arms": ["A"],
+  "source": "author_train",
+  "steps_per_seed": 32,
+  "seeds": [2026121401, 2026121402, 2026121403],
+  "logical_pairs": ["0,1", "2,3", "4,5"],
+  "milestones": [16, 32],
+  "release_sha256": "76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e",
+  "data_root": "/root/work/filestorage/datasets/exp002-countdown-v0.6/data",
+  "model_root": "/root/work/filestorage/models/Qwen3-1.7B",
+  "checkpoint_root": "/root/work/filestorage/ckpt/exp002-v14-formal-a32",
+  "optimizer": {"algorithm": "SGD", "lr": 0.01, "momentum": 0.0, "weight_decay": 0.0, "max_norm": 1.0},
+  "deadline": null,
+  "execution_command": null,
+  "code_git_sha": null,
+  "model_hashes": null,
+  "data_hashes": null,
+  "question_table_sha256": null,
+  "dispatch_approval": null
+}

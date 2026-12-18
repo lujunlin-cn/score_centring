@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "ENGINEERING_DRAFT",
+  "bundle": {
+    "script_sha256": "7daa518b9f42a7f2fcee22b6a85e96b1e4746c1c417f57b48e9ae9e639927db0",
+    "source_sha256": "d912fea247b7433bca8eb09a5a6eedade57a903e9de471ca44defae014e32910"
+  },
+  "release_sha256": "76c83fe4c2c66cd63b2e502e386a20fb8db2878e26f2975152e3e61788527c4e",
+  "historical_receipts": {
+    "six17a": "b57c56f2ba53aca844b6aed283db0349aff015bed243c2b407c740cae7ec0b93",
+    "restart17a": "1eace596f07296f88bbcc248e3cc8deada10782fd40357f3b58317c0bfec3c58"
+  },
+  "files": {
+    "arm17.py": {
+      "bytes": 18010,
+      "sha256": "09a1eed721698647f83f98a9176dace611b396438c21f86452e1008c07c3efb7"
+    },
+    "build_arm17.py": {
+      "bytes": 4026,
+      "sha256": "ce2dbc7298b303c9d21c82d2df038be4a9e73ab78e5bb2dc35a5970dfc3d9a2a"
+    },
+    "execution_freeze_template.json": {
+      "bytes": 877,
+      "sha256": "6689e8bc103a89ebe8751a160e1aef21b826d4a5f7ef1adba546206b9076c071"
+    },
+    "protocol_draft.md": {
+      "bytes": 3666,
+      "sha256": "fa7459ffa64ed8a754f424b61eb3d810b1b1b387d50a10e707031add02b3d098"
+    },
+    "question_table.csv": {
+      "bytes": 622,
+      "sha256": "078489e066121b7d4f3171ccda84f9d7aa2a7255d06b90eaad6ee9565b40354f"
+    },
+    "README.md": {
+      "bytes": 2526,
+      "sha256": "9e257238d8961d5d003aadda67ad676d86c113d0830c271cc1fe116e59b0ed42"
+    },
+    "report17.py": {
+      "bytes": 8601,
+      "sha256": "0eca2daa62c3c0f1fd4a89f9eabb67c059448eeabcff956a3a9543cc26fca37c"
+    },
+    "state17.py": {
+      "bytes": 11127,
+      "sha256": "08c8049567c98ce7cbedc8cd511723d1a2972acb17c8aaaa8fd74bc708ec4d9e"
+    },
+    "test_arm17.py": {
+      "bytes": 12781,
+      "sha256": "ff30cba3d346776c9eb6606d5a2496cd7b69dd6da71a62c2e3a01871572fceb9"
+    },
+    "timing_budget.csv": {
+      "bytes": 863,
+      "sha256": "bf93b6a563c196a269a53fd1bd8c1cd81682280c479700ac47650be3280708b5"
+    }
+  }
+}
