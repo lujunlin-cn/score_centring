@@ -1,0 +1,265 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4069.23it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 305/311 [00:00<00:00, 3048.28it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3086.50it/s]
+/usr/local/python3.12.13/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.5.4. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[W1218 05:10:22.626787076 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.006.691 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.627339379 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.008.730 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.627805862 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.009.270 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.628263004 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.009.715 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.628709457 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.010.173 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.629159669 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.010.619 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.629589202 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.011.068 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.630011044 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.011.495 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.630432556 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.011.913 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.630853879 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.012.336 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.631267201 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.012.755 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.631698184 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.013.177 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.632178006 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.013.614 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.632609639 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.014.090 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.633023611 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.014.511 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.633448614 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.014.926 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.633874216 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.015.351 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.634295838 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.015.774 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.634729651 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.016.217 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.635139323 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.016.634 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.635543566 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.017.036 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.635974928 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.017.457 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.636458041 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.017.919 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.636876713 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.018.360 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.637302956 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.018.789 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.637728278 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.019.206 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.638140180 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.019.627 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.638567133 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.020.052 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)
+[W1218 05:10:22.639005735 NPUGraph.cpp:333] Warning: NPU warning, error code is 107004[Error]: 
+[Error]: The model is not in the current context.
+        Check whether the loaded model is consistent with the current context.
+EE9999: Inner Error!
+EE9999[PID: 708] 2026-12-18-05:10:22.020.481 (EE9999):  Model is not in current ctx.[FUNC:ModelDestroy][FILE:api_impl.cc][LINE:4075]
+        TraceBack (most recent call last):
+       rtModelDestroy execution failed, reason=model not in current ctx[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       destroy rtModel failed, runtime result = 107004[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function reset)

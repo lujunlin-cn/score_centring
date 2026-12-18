@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "seed": 2026121401,
+  "valid_tokens": 2346,
+  "rows": 854,
+  "packet_bytes": 12,
+  "mass_error": 7.261047001136572e-16,
+  "gradient_parameters": 596049920,
+  "gradient_finite": true,
+  "gradient_nonzero": true,
+  "hbm_peak_bytes": 10647210496,
+  "elapsed_s": 128.78052949905396,
+  "pair": null,
+  "synthetic_coefficients": true
+}
