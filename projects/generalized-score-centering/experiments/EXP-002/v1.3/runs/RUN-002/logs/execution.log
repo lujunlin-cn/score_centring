@@ -11,3 +11,6 @@
 - No full-parameter development run was started in this retest.
 - Remote Qwen3-0.6B C23 smoke job j-13e28a7b2c19848b0c2fa454c50c succeeded with exit_code=0. It used synthetic coefficients and is engineering-only.
 - Remote Qwen3-1.7B single-step feasibility job j-c7db12ee37d9fd1d6bed7a47f3a0 succeeded with exit_code=0. It is feasibility-only and is not a training update.
+- Jupyter service recovered. Hardened C23, fail-closed job13/stats13, input13 boundary and RNG isolation tests were synced after dry-run review.
+- Remote hardened regression `v13-hardened-regression-20261218` passed 12 tests, exact-q boundary and 1,000 stress cases.
+- Remote input/runner check compiled input13.py, job13.py and stats13.py, printed the three frozen development windows and returned DRY_RUN with UNPACKAGED_DEVELOPMENT_TREE. No scientific rows were created.

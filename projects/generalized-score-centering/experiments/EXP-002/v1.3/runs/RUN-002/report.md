@@ -28,3 +28,7 @@
 ## 当前服务状态
 
 在网页控制台确认 `test` 环境已经运行并占用六张卡，但嵌入式 Jupyter iframe 返回 404，hx doctor 返回 HTTP 503。该服务故障只阻止后续远端同步，不改变已归档的成功 smoke 和回归结果。恢复前没有重复提交任务。
+
+## 恢复后的远端回归
+
+Jupyter 服务恢复后，hardened C23、失败闭 runner/statistics、输入边界和随机流测试已按 dry-run 预览后同步。远端回归通过 12 项测试、exact-q 边界和 1,000 行压力测试。`input13.py`、`job13.py`、`stats13.py` 通过编译，runner 只返回 DRY_RUN 和 `UNPACKAGED_DEVELOPMENT_TREE`，没有产生科学 row。
