@@ -1,0 +1,23 @@
+[
+  {
+    "draws": 3,
+    "layers": 2,
+    "full_packet_states": 6,
+    "ordered_pair_states": 36,
+    "middle_monomials": 5,
+    "restricted_rank": 5,
+    "augmented_rank": 6,
+    "bias_quadratic_coefficient": "9/2"
+  },
+  {
+    "draws": 6,
+    "layers": 24,
+    "full_packet_states": 467,
+    "ordered_pair_states": 218089,
+    "middle_monomials": 193,
+    "restricted_rank": 5,
+    "augmented_rank": 6,
+    "bias_quadratic_coefficient": "619/2",
+    "pooled_likelihood_ratio_change": "137656310293626928473255626953462008797108987/99101119211459698026921799861207826784639824340076855438606336"
+  }
+]
