@@ -1,0 +1,17 @@
+{
+  "environment": "qwen4",
+  "instance": "dl-77f37a945d1731eda6fbbde2fd7c2030-0",
+  "observed_device": "Ascend 910B2",
+  "visible_npu_ids": [5, 6],
+  "python": "3.12.13",
+  "purpose": "theory-only verification",
+  "training_task_touched": false,
+  "npu_processes_before_test": 0,
+  "remote_workspace_note": "The qwen4 /root/work/filestorage/hajimi2026 tree did not contain the local v1.5 theory directory. Exact theorem checks were therefore run from the local repository, while qwen4 access and idle-device status were verified in the shell terminal.",
+  "local_checks": [
+    "python -B projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/packet_boundary.py",
+    "python -B projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/test_packet_boundary_general.py",
+    "python -B projects/generalized-score-centering/experiments/EXP-002/v1.4/theory/robustness.py"
+  ],
+  "status": "PASS_WITH_SCOPE_RESTRICTIONS"
+}
