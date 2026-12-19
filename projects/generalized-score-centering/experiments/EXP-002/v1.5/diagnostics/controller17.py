@@ -10,16 +10,24 @@ from pathlib import Path
 import sys
 import time
 from typing import Any
+from uuid import uuid4
 
 import numpy as np
 
-from diag17 import METHODS, PARAMETERS, run_group
+from checkpoint17 import select_a32
+from diag17 import METHODS, PARAMETERS, encode_parts, run_group
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
+import stats17
 
 MODEL = "Qwen3-1.7B"
 SEEDS = (2026121401, 2026121402, 2026121403)
 PAIRS = ("0,1", "2,3", "4,5")
 GROUPS_PER_SEED = 48
 RESPONSES_PER_GROUP = 8
+PHASE = "confirmation"
+MANIFEST_DIGEST = "2648d035ab94ec32118fefab0c2fc38ce8a819e55d525f98fcf53928008920c4"
+DEADLINE = 1797681572
 
 
 def digest(value: Any) -> str:
@@ -36,19 +44,28 @@ def file_hash(path: Path) -> str:
 def publish(path: Path, value: Any) -> None:
     raw = (json.dumps(value, ensure_ascii=False, sort_keys=True,
                       separators=(",", ":"), allow_nan=False) + "\n").encode()
+    publish_bytes(path, raw)
+
+
+def publish_bytes(path: Path, raw: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         if path.read_bytes() != raw:
             raise ValueError(f"Conflicting receipt: {path}")
         return
-    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    if temporary.exists():
-        temporary.unlink()
-    with temporary.open("xb") as stream:
-        stream.write(raw)
-        stream.flush()
-        os.fsync(stream.fileno())
-    temporary.rename(path)
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            if path.read_bytes() != raw:
+                raise ValueError(f"Conflicting receipt: {path}")
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def read(path: Path) -> Any:
@@ -74,6 +91,8 @@ def load_confirmation_manifest(path: Path) -> dict:
     expected = "2f50ff8ff2ac23d018f2bf171aaf3d05d2d3a07a2967858ebfd332ff879bae41"
     if digest(ids) != expected or manifest.get("semantic_ids_sha256") != expected:
         raise ValueError("Confirmation ID digest changed")
+    if digest(manifest) != MANIFEST_DIGEST:
+        raise ValueError("Confirmation data changed")
     return manifest
 
 
@@ -100,11 +119,13 @@ def zero_gram() -> list[list[float]]:
 
 
 def auxiliary_key(seed: int, question: dict, trace: dict) -> str:
-    """Reproduce the v1.4 public-domain auxiliary-key derivation."""
-    import c23
-
-    group_key = c23.derive_key(semantic_id=question["semantic_id"], seed=seed,
-                               phase=question["split"], group=question["split_index"])
+    """Extend the frozen v1.3 domain to the independent confirmation phase."""
+    index = question["split_index"]
+    start = 761 + GROUPS_PER_SEED * SEEDS.index(seed)
+    if question["split"] != "author_test" or not start <= index < start + GROUPS_PER_SEED:
+        raise ValueError("Wrong confirmation split or seed")
+    material = f"EXP-002/v1.3/key/{PHASE}/{seed}/{index}/{question['semantic_id']}"
+    group_key = hashlib.sha256(material.encode("utf-8")).hexdigest()
     return digest([group_key, digest(trace)])
 
 
@@ -119,20 +140,21 @@ def save_packets(folder: Path, pairs: list, lengths: list[int]) -> dict:
         wires = {}
         for label, payload in sorted(pair.wire.items()):
             path = pair_root / f"{label.replace('.', '_')}.bin"
-            if path.exists() and path.read_bytes() != payload:
-                raise ValueError(f"Packet changed: {path}")
-            if not path.exists():
-                path.write_bytes(payload)
+            publish_bytes(path, payload)
             wires[label] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
         receipt["pairs"].append({"audit": pair.audit, "wire": wires})
     publish(folder / "packets.json", receipt)
     return receipt
 
 
-def packet_receipt_matches(folder: Path, pairs: list) -> bool:
+def packet_receipt_matches(folder: Path, pairs: list, lengths: list[int]) -> bool:
     receipt = read(folder / "packets.json")
+    if receipt["lengths"] != lengths or len(receipt["pairs"]) != len(pairs):
+        return False
     for index, pair in enumerate(pairs):
         pair_receipt = receipt["pairs"][index]["wire"]
+        if receipt["pairs"][index]["audit"] != pair.audit or pair_receipt.keys() != pair.wire.keys():
+            return False
         for label, payload in pair.wire.items():
             expected = pair_receipt[label]
             if expected != {"bytes": len(payload),
@@ -146,13 +168,7 @@ def packet_receipt_matches(folder: Path, pairs: list) -> bool:
 
 def validate_group(path: Path) -> dict:
     value = read(path)
-    if value.get("labels") != list(METHODS):
-        raise ValueError(f"Changed method labels in {path}")
-    gram = np.asarray(value.get("gram"), dtype=np.float64)
-    if gram.shape != (len(METHODS), len(METHODS)) or not np.isfinite(gram).all():
-        raise ValueError(f"Invalid Gram in {path}")
-    if not np.allclose(gram, gram.T, rtol=0, atol=1e-8):
-        raise ValueError(f"Non-symmetric Gram in {path}")
+    stats17.validate_row(value)
     return value
 
 
@@ -163,32 +179,22 @@ def render_prompt(tokenizer, question: dict) -> list[int]:
                                          add_generation_prompt=True, return_dict=False)
 
 
-def load_a32_learner(release: Path, checkpoint: Path, device: int):
+def load_a32_learner(checkpoint: Path, seed: int, device: int):
     import torch
     import torch_npu  # noqa: F401
     from policy import load
+    from recovery_gate import tensor_digest
 
+    candidate, checksum = select_a32(checkpoint, seed)
+    entry = read(checkpoint / "checkpoints" / "step_32.json")["A"]
     torch.npu.set_device(device)
     model = load(MODEL, device, learner=True)
     model.eval()
     model.requires_grad_(True)
-    candidate = checkpoint
-    if candidate.is_dir():
-        manifest = candidate / "checkpoint_manifest.json"
-        if manifest.exists():
-            data = read(manifest)
-            entry = data.get("32", data.get("step_32", data.get("A32")))
-            if isinstance(entry, dict):
-                candidate = candidate / entry.get("path", "")
-            elif isinstance(entry, str):
-                candidate = candidate / entry
-        if candidate.is_dir():
-            choices = sorted(candidate.rglob("A.pt")) + sorted(candidate.rglob("A_32.pt"))
-            if not choices:
-                raise FileNotFoundError(f"No A32 checkpoint under {checkpoint}")
-            candidate = choices[-1]
     payload = torch.load(candidate, map_location="cpu", weights_only=True, mmap=True)
-    state = payload.get("master", payload.get("model", payload.get("state_dict", payload)))
+    if entry["sha256"] != checksum or payload["metadata"] != entry["metadata"]:
+        raise ValueError("A32 checkpoint metadata changed")
+    state = payload["master"]
     if not isinstance(state, dict):
         raise ValueError("Unsupported A32 checkpoint payload")
     names = dict(model.named_parameters())
@@ -197,12 +203,15 @@ def load_a32_learner(release: Path, checkpoint: Path, device: int):
     with torch.no_grad():
         for name, parameter in names.items():
             value = state[name]
-            if value.shape != parameter.shape:
-                raise ValueError(f"A32 shape changed for {name}")
-            parameter.copy_(value.to(device=parameter.device, dtype=parameter.dtype))
+            if (value.shape != parameter.shape or value.dtype != torch.float32
+                    or parameter.dtype != torch.bfloat16 or not torch.isfinite(value).all()):
+                raise ValueError(f"Invalid A32 parameter {name}")
+            parameter.copy_(value)
     if sum(value.numel() for value in names.values()) != PARAMETERS:
         raise ValueError("Unexpected Qwen3-1.7B parameter count")
-    return model, file_hash(candidate), candidate
+    if tensor_digest(names) != entry["bf16"]:
+        raise ValueError("A32 BF16 projection changed")
+    return model, checksum, candidate
 
 
 def summarize(seed: int, rows: list[dict], checkpoint_sha256: str) -> dict:

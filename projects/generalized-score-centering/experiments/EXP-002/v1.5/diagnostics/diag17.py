@@ -1,25 +1,23 @@
-"""Exact 1.7B fixed-trajectory C23/MC6 replay adapter.
+"""Frozen 1.7B confirmation with full causal VJPs and a tiled FP64 Gram.
 
-The adapter is intentionally independent of the v1.4 0.6B worker.  It consumes
-one width-two behavior microbatch and uses the already reviewed Qwen3-1.7B
-``fast_learner.replay`` path.  C23 and MC6 packets are decoded into a detached
-full-vocabulary distribution before they are passed to the B score path.
-
-The parent controller supplies the flat release imports and a fresh pair of
-NPU-local learner models.  This module never updates model parameters.
+The sampler's four width-two microbatches are encoded before differentiation.
+Each replay graph serves all requested directions, then goes out of scope.
+Only the current group's FP32 sums live across microbatches.
 """
-
 from __future__ import annotations
 
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
-from typing import Iterable
+from threading import Event
+from time import perf_counter
 
 import numpy as np
 
 
 VOCAB = 151936
 PARAMETERS = 1720574976
+COPY_ELEMENTS = 1 << 26  # 256 MiB of FP32 values
 METHODS = (
     "L0", "MC6.0", "MC6.1", "Ptail.0", "Ptail.1", "C23.0", "C23.1",
     "TOP32.0", "DMC6.0", "DMC6.1", "DC23.0", "DC23.1",
@@ -28,253 +26,226 @@ RANDOM_METHODS = ("MC6.0", "MC6.1", "C23.0", "C23.1")
 AUTHOR_METHODS = ("L0", "TOP32.0", "Ptail.0", "Ptail.1")
 
 
-def _array_sha(value: np.ndarray) -> str:
-    return sha256(np.ascontiguousarray(value).tobytes()).hexdigest()
-
-
 def encode_parts(parts, trace, key):
-    """Encode all four microbatches with the frozen v1.4 packet encoder."""
+    """Use the same raw-row, action, mask and packet checks as the v1.4 worker."""
     import measure14
 
-    lengths = [len(item["tokens"]) for item in trace["outcomes"]]
-    if len(parts) != 4 or len(lengths) != 8:
-        raise ValueError("Expected four width-two parts and eight outcomes")
+    lengths = measure14._validate(parts, trace)
     pairs = []
-    for pair, part in enumerate(parts):
-        pair_lengths = list(part[2])
-        if pair_lengths != lengths[2 * pair:2 * pair + 2]:
-            raise ValueError("Sampler lengths differ from the trace")
-        pairs.append(measure14._encode(part, pair, lengths, key))
+    for index, part in enumerate(parts):
+        pair = measure14._encode(part, index, lengths, key)
+        pair.audit["group_key"] = key
+        pairs.append(pair)
     return pairs, lengths
-
-
-def _decoded_distribution(actions: np.ndarray, payload: bytes, *, conditional: bool,
-                          rows: int) -> np.ndarray:
-    """Decode a packet to q_hat without access to the behavior q rows."""
-    import wires14
-
-    scores = wires14.histogram_scores(actions, payload, vocab=VOCAB,
-                                      conditional=conditional)
-    q_hat = -scores
-    q_hat[np.arange(rows), actions] += 1.0
-    if q_hat.shape != (rows, VOCAB) or q_hat.dtype != np.float32:
-        raise ValueError("Invalid decoded score shape")
-    if not np.isfinite(q_hat).all() or np.any(q_hat < -3e-6):
-        raise ArithmeticError("Decoded distribution is non-finite or negative")
-    q_hat[q_hat < 0] = 0
-    row_sums = q_hat.sum(axis=1, dtype=np.float64)
-    if np.any(np.abs(row_sums - 1) > 2e-6):
-        raise ArithmeticError("Decoded distribution is not normalized")
-    q_hat /= row_sums[:, None].astype(np.float32)
-    return q_hat
 
 
 def decoded_candidate(parts, pairs, lengths, label):
     """Return detached CPU q_hat parts for MC6 or C23."""
     import torch
+    import measure12
+    from gradient_c23 import decode_estimate
 
     if label not in RANDOM_METHODS:
         raise ValueError("Only full q-hat packet methods are supported by this adapter")
     conditional = label.startswith("C23")
-    replica = int(label[-1])
     result = []
-    import measure12
     for pair, (part, packet) in enumerate(zip(parts, pairs, strict=True)):
         tokens, _, pair_lengths = part
-        active = sum(pair_lengths)
         rows, _ = measure12._positions(lengths, pair)
-        flat_tokens = tokens.numpy().reshape(-1)
-        actions = flat_tokens[rows]
         payload = packet.wire[label]
-        q_hat = _decoded_distribution(actions, payload, conditional=conditional, rows=active)
+        if len(payload) != 12 * len(rows) or len(rows) != sum(pair_lengths):
+            raise ValueError("Histogram byte count or active lane count changed")
         dense = np.zeros((len(tokens), 2, VOCAB), dtype=np.float32)
-        cursor = 0
-        for lane, length in enumerate(pair_lengths):
-            dense[:length, lane] = q_hat[cursor:cursor + length]
-            cursor += length
+        # Payload rows are time-major, interleaving lanes until the first EOS.
+        for index, row in enumerate(rows):
+            message = payload[12*index:12*(index+1)]
+            dense[row // 2, row % 2] = decode_estimate(message, VOCAB, conditional=conditional)
         result.append((tokens, torch.from_numpy(dense), pair_lengths))
     return result
 
 
-def _loss_terms(model, prompt, part, factors, *, q, arm):
-    """Build differentiable score terms with the pinned 1.7B replay."""
+def _logits(model, prefix, tokens):
+    """Retain the A32 learner's accelerated teacher-forced roots before loss."""
+    import accelerated_learner
+    from probe_paired_step import scoped
+
+    def roots(chunks, *args, **kwargs):
+        return chunks
+
+    # Keep the 1.7B attention, projection and graph contexts from training.
+    # Supplying our own cotangents only replaces the final score computation.
+    replay = scoped(accelerated_learner.replay, loss_terms=roots)
+    return replay(model, prefix, tokens, None, None, "A", trace=True)
+
+
+def _host_add(total, gradients):
+    """Batch small D2H copies. Large projections transfer directly."""
     import torch
-    from fast_learner import replay
 
-    tokens, q_rows, lengths = part
-    device = next(model.parameters()).device
-    ids = tokens.to(device)
-    center = None if q is None else q.to(device)
-    factors = torch.as_tensor(factors, dtype=torch.float32, device=device)
-    mask = torch.arange(len(tokens), device=device)[:, None] < torch.tensor(
-        lengths, device=device)
-    factors = factors * mask
-    return replay(model, torch.tensor([prompt] * 2, device=device), ids, center,
-                  factors, arm, tail=True, vector_b=True)
+    initial = total is None
+    if initial:
+        total = torch.empty(PARAMETERS, device="cpu", dtype=torch.float32)
+    offset = 0
+    pending = []
+    size = 0
+
+    def copy_batch():
+        nonlocal offset, size
+        flat = pending[0] if len(pending) == 1 else torch.cat(pending)
+        slot = total.narrow(0, offset, size)
+        if initial:
+            slot.copy_(flat)
+        else:
+            slot.add_(flat.cpu())
+        pending.clear()
+        offset += size
+        size = 0
+
+    for gradient in gradients:
+        if pending and size + gradient.numel() > COPY_ELEMENTS:
+            copy_batch()
+        pending.append(gradient.reshape(-1))
+        size += gradient.numel()
+    if pending:
+        copy_batch()
+    if offset != PARAMETERS:
+        raise ValueError("Incomplete Qwen3-1.7B gradient")
+    return total
 
 
-def _scores_for_label(logits, actions, q, wire, label):
-    import wires14
-
-    if label in AUTHOR_METHODS:
-        return wires14.author_scores(logits, actions, q, wire, lane=0)[label]
-    if label.startswith("MC6"):
-        return wires14.histogram_scores(actions, wire[label], vocab=VOCAB, conditional=False)
-    if label.startswith("C23"):
-        return wires14.histogram_scores(actions, wire[label], vocab=VOCAB, conditional=True)
-    raise ValueError(f"Unknown score method {label}")
-
-
-def _dense_vjp(model, prompt, part, pair, lengths, factors, wire, label, *, reference=None):
-    """Run one exact 1.7B causal VJP from a frozen score derivative."""
-    import torch
-    from block_replay import teacher_logits
+def _measure(model, prompt, parts, pairs, lengths, factors, labels, key):
+    """Run the v1.4 directions on a single frozen 1.7B learner per seed."""
     import measure12
+    import measure14
+    import torch
+    from probe_paired_step import scoped
 
-    tokens, normalized, pair_lengths = part
-    device = next(model.parameters()).device
-    prefix = torch.tensor([prompt] * 2, dtype=torch.long, device=device)
-    ids = tokens.to(device)
-    chunks = teacher_logits(model, prefix, ids, 128, align=True)
-    flat = np.concatenate([chunk.detach().cpu().numpy() for _, chunk in chunks], axis=0)
-    rows, _ = measure12._positions(lengths, pair)
-    actions = tokens.numpy().reshape(-1)[rows]
-    q = normalized.raw_rows.numpy().reshape(-1, VOCAB)[rows]
-    score = _scores_for_label(flat.reshape(-1, VOCAB)[rows], actions, q, wire, label)
-    if reference is not None:
-        score = score - reference
-    if score.dtype != np.float32 or score.shape != (len(rows), VOCAB):
-        raise ValueError("Invalid score derivative")
-    dense = np.zeros((len(tokens), 2, VOCAB), dtype=np.float32)
-    lane_factors = np.asarray(factors, dtype=np.float32)
-    dense.reshape(-1, VOCAB)[rows] = score * lane_factors[rows % 2, None]
-    gradients = {}
-    for chunk_index, (start, logits) in enumerate(chunks):
-        grad = torch.from_numpy(dense[start:start + len(logits)]).to(device)
-        torch.autograd.backward(logits, grad, retain_graph=chunk_index + 1 < len(chunks))
-        for name, parameter in model.named_parameters():
-            if parameter.grad is None:
-                raise ValueError(f"Missing gradient for {name}")
-            value = parameter.grad.detach().to(torch.float32).cpu()
-            if name in gradients:
-                gradients[name].add_(value)
-            else:
-                gradients[name] = value.clone()
-            parameter.grad = None
-        del grad
-    del chunks, flat, dense
-    return gradients
+    params = tuple(model.parameters())
+    if (model.training or sum(p.numel() for p in params) != PARAMETERS
+            or any(not p.requires_grad or p.device != params[0].device for p in params)):
+        raise ValueError("Expected a full-parameter eval-mode 1.7B learner")
+    if params[0].device.type == "npu":
+        torch.npu.set_device(params[0].device.index)
+        if any(p.dtype != torch.bfloat16 for p in params):
+            raise ValueError("Expected a BF16 learner")
+    if tuple(measure14.LABELS) != METHODS or len(parts) != 4 or len(pairs) != 4:
+        raise ValueError("Unexpected Gram labels or microbatch count")
+
+    def directions(author, actions, pair):
+        for label, values, reference in measure14._directions(author, actions, pair):
+            if label in labels:
+                yield label, values, reference
+            del values
+
+    # Scope the v1.4 size check to this learner, without mutating shared modules.
+    backward = scoped(measure14._backward, PARAMETERS=PARAMETERS, LABELS=labels,
+                      _directions=directions, _host_add=_host_add)
+    microbatch = scoped(measure14._microbatch, _logits=_logits, _backward=backward)
+    totals = {}
+    timing = []
+    stop = Event()
+    for index, (part, pair) in enumerate(zip(parts, pairs, strict=True)):
+        measure14.check_time()
+        rows, positions = measure12._positions(lengths, index)
+        if (pair.audit.get("group_key") != key or pair.audit["pair"] != index
+                or not np.array_equal(pair.rows, rows)
+                or not np.array_equal(pair.positions, positions)
+                or {name: sha256(data).hexdigest() for name, data in pair.wire.items()}
+                != pair.audit["wire_sha256"]):
+            raise ValueError("Packet bytes, group or active row mapping changed")
+        # The v1.4 worker annotates its copy with a learner logit digest.
+        # Preserve the packet receipt that was already sealed before replay.
+        scratch = replace(pair, audit=pair.audit.copy(),
+                          timing=dict(pair.timing, vjp_s={}, decode_s={}, cotangent_s={}))
+        microbatch(model, prompt, part, scratch, factors[2*index:2*index+2],
+                   totals, stop, replay=False)
+        timing.append(dict(scratch.timing, logits_sha256=scratch.audit["logits_sha256"]))
+    return totals, timing
+
+
+def _accumulate(model, prompt, parts, trace, pairs, label, gradients):
+    import measure14
+    import torch
+
+    if trace["prompt"] != prompt:
+        raise ValueError("Prompt changed since sampling")
+    lengths = measure14._validate(parts, trace)
+    factors, _ = measure14._coefficients(trace["rewards"], False)
+    totals, _ = _measure(model, prompt, parts, pairs, lengths, factors, (label,),
+                         pairs[0].audit["group_key"])
+    offset = 0
+    for name, param in model.named_parameters():
+        if label in totals:
+            value = totals[label].narrow(0, offset, param.numel()).view(param.shape)
+        else:
+            if np.any(factors):
+                raise ValueError("Missing nonzero group direction")
+            value = torch.zeros(param.shape, device="cpu", dtype=torch.float32)
+        if name in gradients:
+            gradients[name].add_(value)
+        else:
+            gradients[name] = value
+        offset += param.numel()
 
 
 def accumulate_method(model, prompt, parts, trace, pairs, label, gradients):
-    """Accumulate one method's exact full-parameter VJP on a Qwen3-1.7B model."""
+    """Accumulate one method as named CPU FP32 gradients for direct checks."""
     if label not in AUTHOR_METHODS + RANDOM_METHODS:
         raise ValueError(f"Unknown score method {label}")
-    lengths = [len(item["tokens"]) for item in trace["outcomes"]]
-    factors = (np.asarray(trace["rewards"], dtype=np.float32) - np.mean(trace["rewards"])) / 7.0
-    for pair, part in enumerate(parts):
-        local = _dense_vjp(model, prompt, part, pair, lengths,
-                           factors[2 * pair:2 * pair + 2], pairs[pair].wire, label)
-        for name, value in local.items():
-            if name in gradients:
-                gradients[name].add_(value)
-            else:
-                gradients[name] = value
-    if sum(value.numel() for value in gradients.values()) != PARAMETERS:
-        raise ValueError("Unexpected 1.7B gradient size")
+    _accumulate(model, prompt, parts, trace, pairs, label, gradients)
 
 
 def accumulate_difference(model, prompt, parts, trace, pairs, label, gradients):
-    """Accumulate candidate minus L0 in one autograd pass per microbatch."""
+    """Subtract L0 in score space before backpropagation."""
+    if label in RANDOM_METHODS:
+        label = "D" + label
     if label not in ("DMC6.0", "DMC6.1", "DC23.0", "DC23.1"):
         raise ValueError("Difference requires MC6 or C23")
-    base_label = label[1:]
-    lengths = [len(item["tokens"]) for item in trace["outcomes"]]
-    factors = (np.asarray(trace["rewards"], dtype=np.float32) - np.mean(trace["rewards"])) / 7.0
-    for pair, part in enumerate(parts):
-        pair_factors = factors[2 * pair:2 * pair + 2]
-        import torch
-        from block_replay import teacher_logits
-        import measure12
-        tokens, normalized, _ = part
-        device = next(model.parameters()).device
-        prefix = torch.tensor([prompt] * 2, dtype=torch.long, device=device)
-        ids = tokens.to(device)
-        chunks = teacher_logits(model, prefix, ids, 128, align=True)
-        flat = np.concatenate([chunk.detach().cpu().numpy() for _, chunk in chunks], axis=0)
-        rows, _ = measure12._positions(lengths, pair)
-        actions = tokens.numpy().reshape(-1)[rows]
-        q = normalized.raw_rows.numpy().reshape(-1, VOCAB)[rows]
-        candidate = _scores_for_label(flat.reshape(-1, VOCAB)[rows], actions, q,
-                                      pairs[pair].wire, base_label)
-        # L0 is the full behavior row and does not consume a wire payload.
-        import wires14
-        reference = wires14.author_scores(flat.reshape(-1, VOCAB)[rows], actions, q,
-                                          pairs[pair].wire, lane=0)["L0"]
-        dense = np.zeros((len(tokens), 2, VOCAB), dtype=np.float32)
-        dense.reshape(-1, VOCAB)[rows] = (candidate - reference) * pair_factors[rows % 2, None]
-        for chunk_index, (start, logits) in enumerate(chunks):
-            grad = torch.from_numpy(dense[start:start + len(logits)]).to(device)
-            torch.autograd.backward(logits, grad, retain_graph=chunk_index + 1 < len(chunks))
-            for name, parameter in model.named_parameters():
-                if parameter.grad is None:
-                    raise ValueError(f"Missing gradient for {name}")
-                value = parameter.grad.detach().to(torch.float32).cpu()
-                if name in gradients:
-                    gradients[name].add_(value)
-                else:
-                    gradients[name] = value.clone()
-                parameter.grad = None
-        del chunks, flat, dense, candidate, reference
-    flat = sum(value.numel() for value in gradients.values())
-    if flat != PARAMETERS:
-        raise ValueError(f"Unexpected 1.7B difference gradient size {flat}")
+    _accumulate(model, prompt, parts, trace, pairs, label, gradients)
 
 
 def smoke_decode_check(parts, trace, pairs):
     """CPU-only packet invariant used before a real NPU VJP."""
-    for label in ("MC6.0", "C23.0", "MC6.1", "C23.1"):
-        decoded_candidate(parts, pairs, [len(x["tokens"]) for x in trace["outcomes"]], label)
-    return {label: _array_sha(np.asarray(pairs[0].audit["positions"], dtype="<i8"))
-            for label in RANDOM_METHODS}
+    lengths = [len(x["tokens"]) for x in trace["outcomes"]]
+    result = {}
+    for label in RANDOM_METHODS:
+        digest = sha256()
+        for _, distribution, _ in decoded_candidate(parts, pairs, lengths, label):
+            digest.update(memoryview(distribution.numpy()).cast("B"))
+        result[label] = digest.hexdigest()
+    return result
 
 
-def run_group(model, prompt, parts, trace, key, *, output=None):
-    """Compute and return the frozen twelve-direction Gram for one group.
+def run_group(model, prompt, parts, trace, key, *, output=None, pairs=None, smoke=False):
+    """Reduce a whole group before publishing any Gram, including cross-pair terms."""
+    import measure12
+    import measure14
 
-    `output` is an optional directory where the caller can place packet and
-    gradient receipts. The adapter itself does not write checkpoints or mutate
-    the learner. The returned gradients are CPU FP32 named tensors, which lets
-    the parent worker retain bounded one-group evidence and discard them after
-    its Gram reduction.
-    """
-    pairs, lengths = encode_parts(parts, trace, key)
-    gradients = {}
-    for label in METHODS:
-        current = {}
-        if label.startswith("D"):
-            accumulate_difference(model, prompt, parts, trace, pairs, label, current)
-        else:
-            accumulate_method(model, prompt, parts, trace, pairs, label, current)
-        gradients[label] = current
-    import torch
-
-    flat = {label: torch.cat([value.reshape(-1) for _, value in sorted(items.items())])
-            for label, items in gradients.items()}
-    matrix = torch.empty((len(METHODS), len(METHODS)), dtype=torch.float64)
-    for i, left in enumerate(METHODS):
-        for j, right in enumerate(METHODS):
-            matrix[i, j] = torch.dot(flat[left].double(), flat[right].double())
-    if not torch.isfinite(matrix).all().item() or (matrix.diag() < 0).any().item():
-        raise ArithmeticError("Non-finite or negative Gram diagonal")
+    if pairs is None:
+        pairs, lengths = encode_parts(parts, trace, key)
+    else:
+        lengths = measure14._validate(parts, trace)
+    if trace["prompt"] != prompt:
+        raise ValueError("Prompt changed since sampling")
+    factors, synthetic = measure14._coefficients(trace["rewards"], smoke)
+    totals, timing = _measure(model, prompt, parts, pairs, lengths, factors, METHODS, key)
+    started = perf_counter()
+    if np.any(factors):
+        matrix = measure12._gram(totals, METHODS)
+        if not matrix[0, 0] > 0:
+            raise ArithmeticError("Nonpositive L0 energy in a mixed group")
+    else:
+        if totals:
+            raise ArithmeticError("Unexpected gradients for constant rewards")
+        matrix = np.zeros((len(METHODS), len(METHODS)), dtype=np.float64)
+    gram_s = perf_counter() - started
+    del totals
+    result = dict(key=key, labels=list(METHODS), lengths=lengths, rewards=trace["rewards"],
+                  valid_tokens=trace["valid_tokens"], gram=matrix.tolist(),
+                  coefficients=factors.tolist(), smoke_coefficients=synthetic)
     if output is not None:
         from runtime11 import publish
 
-        folder = Path(output)
-        folder.mkdir(parents=True, exist_ok=True)
-        publish(folder / "group.json", dict(key=key, labels=list(METHODS), lengths=lengths,
-                                             rewards=trace["rewards"], valid_tokens=trace["valid_tokens"],
-                                             gram=matrix.tolist()))
-    return dict(key=key, labels=list(METHODS), lengths=lengths, rewards=trace["rewards"],
-                valid_tokens=trace["valid_tokens"], gram=matrix.numpy().tolist(), gradients=gradients)
+        publish(Path(output) / "group.json", result)
+    return dict(result, gram_s=gram_s, timing=timing)
 
