@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from checkpoint17 import select_r16_a32
+from r16_checkpoint import load_r16_learner
 from diag17 import METHODS, PARAMETERS, encode_parts, run_group
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
@@ -185,32 +185,7 @@ def load_a32_learner(checkpoint: Path, seed: int, device: int):
     from policy import load
     from recovery_gate import tensor_digest
 
-    candidate, checksum, entry = select_r16_a32(checkpoint, seed)
-    torch.npu.set_device(device)
-    model = load(MODEL, device, learner=True)
-    model.eval()
-    model.requires_grad_(True)
-    payload = torch.load(candidate, map_location="cpu", weights_only=True, mmap=True)
-    if entry["sha256"] != checksum or payload["metadata"] != entry["metadata"]:
-        raise ValueError("A32 checkpoint metadata changed")
-    state = payload["master"]
-    if not isinstance(state, dict):
-        raise ValueError("Unsupported A32 checkpoint payload")
-    names = dict(model.named_parameters())
-    if set(state) != set(names):
-        raise ValueError("A32 checkpoint parameter names differ")
-    with torch.no_grad():
-        for name, parameter in names.items():
-            value = state[name]
-            if (value.shape != parameter.shape or value.dtype != torch.float32
-                    or parameter.dtype != torch.bfloat16 or not torch.isfinite(value).all()):
-                raise ValueError(f"Invalid A32 parameter {name}")
-            parameter.copy_(value)
-    if sum(value.numel() for value in names.values()) != PARAMETERS:
-        raise ValueError("Unexpected Qwen3-1.7B parameter count")
-    if tensor_digest(names) != entry["bf16"]:
-        raise ValueError("A32 BF16 projection changed")
-    return model, checksum, candidate
+    return load_r16_learner(checkpoint, seed, device)
 
 
 def summarize(seed: int, rows: list[dict], checkpoint_sha256: str) -> dict:
