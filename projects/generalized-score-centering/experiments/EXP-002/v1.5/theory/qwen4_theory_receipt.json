@@ -2,7 +2,10 @@
   "environment": "qwen4",
   "instance": "dl-77f37a945d1731eda6fbbde2fd7c2030-0",
   "observed_device": "Ascend 910B2",
-  "visible_npu_ids": [5, 6],
+  "visible_npu_ids": [
+    5,
+    6
+  ],
   "python": "3.12.13",
   "purpose": "theory-only verification",
   "training_task_touched": false,
@@ -13,5 +16,12 @@
     "python -B projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/test_packet_boundary_general.py",
     "python -B projects/generalized-score-centering/experiments/EXP-002/v1.4/theory/robustness.py"
   ],
-  "status": "PASS_WITH_SCOPE_RESTRICTIONS"
+  "status": "PASS_WITH_SCOPE_RESTRICTIONS_REMOTE_RECHECKED",
+  "remote_checks": {
+    "packet_boundary.py": "PASS",
+    "robustness.py": "PASS",
+    "packet_boundary_sha256": "8d736b9d17ff049d221ebf4fd6ef9f94baffb6a7a793a544698014de98049a09",
+    "robustness_sha256": "30abb4e0f2fcbb789859c30bc36674e9ee62a97c1500a78edc4c7a5e00211068",
+    "note": "test_packet_boundary_general.py is repository-root dependent and is not used as the remote check; packet_boundary.py is the authoritative remote exact certificate."
+  }
 }
