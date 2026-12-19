@@ -25,6 +25,8 @@ output=/root/work/filestorage/ckpt/exp002-v16-r16b-confirm
 export GSC_R16_RELEASE_CODE="$upstream"
 export GSC_R16_UPSTREAM_CODE="$upstream"
 export PYTHONPATH="$release:$measure_code:$v12_code:$upstream${PYTHONPATH:+:$PYTHONPATH}"
+export EXP002_JAX_ROOT=/root/work/filestorage/hajimi2026/runtime-v14-jax072/jax_cpu
+export EXP002_LOSSES=/root/work/hajimi2026/exp002-v12-1216/tail-check-1217-a/losses.py
 
 mkdir -p "$output"
 for slot in 0 1 2; do
