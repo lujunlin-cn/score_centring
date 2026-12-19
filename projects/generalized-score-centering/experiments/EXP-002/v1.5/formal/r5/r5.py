@@ -193,7 +193,7 @@ def formal_rollout(model, tokenizer, valid, question, prompt, seed):
         normalization.append(dict(
             lengths=list(lengths), shape=[max_length, 2, 151936],
             raw_sha256=q_sha, effective_sha256=q_sha,
-            normalization_error=[[float(value), float(value)] for value in row_error],
+            normalization_error=[[float(value) for value in row] for row in row_error],
             rounding_error=[[0.0, 0.0] for _ in row_error],
         ))
         streams.append(dict(
