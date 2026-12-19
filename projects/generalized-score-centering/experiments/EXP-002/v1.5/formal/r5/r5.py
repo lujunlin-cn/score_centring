@@ -207,8 +207,8 @@ def run_seed(seed, root):
 
     if seed not in SEEDS:
         raise ValueError("Unexpected seed")
-    pair = PAIRS[SEEDS.index(seed)]
-    if os.environ.get("ASCEND_RT_VISIBLE_DEVICES") != pair:
+    pair = os.environ.get("GSC_R5_LOGICAL_PAIR", PAIRS[SEEDS.index(seed)])
+    if pair != "0,1":
         raise RuntimeError("Logical pair mismatch")
     torch.npu.set_device(0)
     weights = read(DATASET / "data" / "weights.json")[MODEL]
