@@ -31,10 +31,11 @@
 
 ## 仍需独立审查或补证
 
-1. 将一般 (n,m) 的跨随机支持 UMVU 失效证明逐步写成主文定理，并处理 (n=3,m=2) 边界。
-2. 对概率量化、随机位成本和解码失败概率给出误差界或单独实验。浮点风险差的通用误差界已写入 `finite_precision_bound.md`，真机仍需提供对应误差收据。
-3. 由 GPT 完成 Result Audit，由 Claude 完成 Research Audit。
-4. 等待 1.7B 固定轨迹复验，不能把任务排队视为结果。
+1. 对概率量化、随机位成本和解码失败概率给出误差界或单独实验。浮点风险差的通用误差界已写入 `finite_precision_bound.md`，真机仍需提供对应误差收据。
+2. 由 GPT 完成 Result Audit，由 Claude 完成 Research Audit。
+3. 等待 1.7B 固定轨迹复验，不能把任务排队视为结果。
+
+一般 (n,m) 的正交引理、连通引理、边界条件和 (n=3..10,m=2..12) 的 88 格精确回归已补入 `packet_boundary_formal.md` 与 `test_packet_boundary_grid.py`。这解决了上一轮独立审查指出的形式缺口，但仍等待最终独立复审签字。
 
 ## 决策
 
