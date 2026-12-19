@@ -14,6 +14,7 @@ controller=/root/work/hajimi2026/projects/generalized-score-centering/experiment
 release=/root/work/hajimi2026/releases/gsc-v16-r16-formal2
 upstream=/root/work/hajimi2026/releases/gsc11-six-6486504be6/code
 measure_code=/root/work/hajimi2026/releases/gsc14-7f8a90178d68/code
+v12_code=/root/work/hajimi2026/exp002-v12-1216/r1/code
 checkpoint_root=/root/work/filestorage/ckpt/exp002-v16-r16b/Qwen3-1.7B
 output=/root/work/filestorage/ckpt/exp002-v16-r16b-confirm
 
@@ -23,7 +24,7 @@ output=/root/work/filestorage/ckpt/exp002-v16-r16b-confirm
 # silently resolve to a stale working-tree module.
 export GSC_R16_RELEASE_CODE="$upstream"
 export GSC_R16_UPSTREAM_CODE="$upstream"
-export PYTHONPATH="$release:$measure_code:$upstream${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$release:$measure_code:$v12_code:$upstream${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -p "$output"
 for slot in 0 1 2; do
