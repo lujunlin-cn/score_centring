@@ -35,7 +35,7 @@
 2. 由 GPT 完成 Result Audit，由 Claude 完成 Research Audit。
 3. 等待 1.7B 固定轨迹复验，不能把任务排队视为结果。
 
-一般 (n,m) 的正交引理、连通引理、边界条件和 (n=3..10,m=2..12) 的 88 格精确回归已补入 `packet_boundary_formal.md` 与 `test_packet_boundary_grid.py`。这解决了上一轮独立审查指出的形式缺口，但仍等待最终独立复审签字。
+一般 (n,m) 的正交引理、连通引理、边界条件和 (n=3..10,m=2..12) 的 88 格精确回归已补入 `packet_boundary_formal.md` 与 `test_packet_boundary_grid.py`。最终独立复审已给出 `PASS with scope restrictions`。论文级状态仍保留 `REVISION / IN_REVIEW`，因为 GPT Result Audit、Claude Research Audit 和有限精度实测收据尚未完成。
 
 ## 决策
 
