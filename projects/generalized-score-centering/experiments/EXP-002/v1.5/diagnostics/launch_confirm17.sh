@@ -11,9 +11,9 @@ export GSC_V15_FREEZE="${GSC_V15_FREEZE:?v1.5 execution freeze missing}"
 
 manifest=/root/work/hajimi2026/projects/generalized-score-centering/experiments/EXP-002/v1.5/diagnostics/confirmation_inputs.json
 controller=/root/work/hajimi2026/projects/generalized-score-centering/experiments/EXP-002/v1.5/diagnostics/controller17.py
-release=/root/work/hajimi2026/releases/gsc11-six-6486504be6/code
-checkpoint_root=/root/work/filestorage/ckpt/exp002-v15-formal/Qwen3-1.7B
-output=/root/work/filestorage/ckpt/exp002-v15-confirm
+release=/root/work/hajimi2026/releases/gsc-v16-r16-formal2
+checkpoint_root=/root/work/filestorage/ckpt/exp002-v16-r16b/Qwen3-1.7B
+output=/root/work/filestorage/ckpt/exp002-v16-r16b-confirm
 
 mkdir -p "$output"
 for slot in 0 1 2; do

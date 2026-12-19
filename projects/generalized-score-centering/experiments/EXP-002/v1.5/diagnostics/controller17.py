@@ -222,7 +222,12 @@ def run_seed(seed: int, manifest_path: Path, output: Path, release: Path,
     tokenizer = AutoTokenizer.from_pretrained(weights["path"], local_files_only=True)
     valid = set(tokenizer.get_vocab().values())
     sampler = load(MODEL, 0, learner=False)
-    learner, checkpoint_sha256, checkpoint_file = load_a32_learner(release, checkpoint, 1)
+    # The strict R16 loader is keyed by the R16b checkpoint case and integer
+    # seed.  The release directory is already on sys.path above.  Passing the
+    # release path as the case and the checkpoint path as the seed silently
+    # routes to the old selector and makes the confirmation fail before the
+    # first group.
+    learner, checkpoint_sha256, checkpoint_file = load_a32_learner(checkpoint, seed, 1)
     seed_dir = output / str(seed)
     seed_dir.mkdir(parents=True, exist_ok=True)
     identity = {"protocol": "EXP-002/v1.5", "seed": seed, "pair": pair,
