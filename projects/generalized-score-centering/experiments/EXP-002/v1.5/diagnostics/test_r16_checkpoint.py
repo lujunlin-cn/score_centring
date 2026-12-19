@@ -18,6 +18,7 @@ R16_ROOT = Path("D:/Score_centring/exp002-v15/r16b")
 
 
 class R16ReceiptTests(unittest.TestCase):
+    @unittest.skipUnless(R16_ROOT.exists(), "R16 archive unavailable")
     def test_frozen_schedule_and_first_group_are_accepted(self):
         for seed in r16.SEEDS:
             case = R16_ROOT / str(seed)
@@ -26,6 +27,7 @@ class R16ReceiptTests(unittest.TestCase):
             group = json.loads((case / "logs/group_000.json").read_bytes())
             r16._validate_group(group, schedule[0], seed, 1, 0)
 
+    @unittest.skipUnless(R16_ROOT.exists(), "R16 archive unavailable")
     def test_current_release_is_reported_as_failed_and_incomplete(self):
         for seed in r16.SEEDS:
             report = r16.audit_r16(R16_ROOT, seed)
@@ -37,6 +39,7 @@ class R16ReceiptTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r16.select_r16_a32(R16_ROOT, seed)
 
+    @unittest.skipUnless(R16_ROOT.exists(), "R16 archive unavailable")
     def test_forged_reward_and_token_hash_fail(self):
         seed = r16.SEEDS[0]
         case = R16_ROOT / str(seed)

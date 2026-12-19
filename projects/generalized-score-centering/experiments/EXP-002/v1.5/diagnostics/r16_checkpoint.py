@@ -99,7 +99,10 @@ def _safe_child(root: Path, relative: str, *, expected: str | None = None) -> Pa
 def _seed_case(case: Path, seed: int) -> Path:
     if type(seed) is not int or seed not in SEEDS:
         raise ValueError(f"Unexpected R16 seed: {seed}")
-    root = Path(case)
+    raw_root = Path(case)
+    if raw_root.is_symlink():
+        raise ValueError(f"Redirected R16 case root: {case}")
+    root = raw_root.resolve()
     candidate = root / str(seed)
     if candidate.is_dir() and not candidate.is_symlink():
         return candidate
