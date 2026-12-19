@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from checkpoint17 import select_a32
+from checkpoint17 import select_r16_a32
 from diag17 import METHODS, PARAMETERS, encode_parts, run_group
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
@@ -185,8 +185,7 @@ def load_a32_learner(checkpoint: Path, seed: int, device: int):
     from policy import load
     from recovery_gate import tensor_digest
 
-    candidate, checksum = select_a32(checkpoint, seed)
-    entry = read(checkpoint / "checkpoints" / "step_32.json")["A"]
+    candidate, checksum, entry = select_r16_a32(checkpoint, seed)
     torch.npu.set_device(device)
     model = load(MODEL, device, learner=True)
     model.eval()
@@ -260,8 +259,11 @@ def run_seed(seed: int, manifest_path: Path, output: Path, release: Path,
     for group, question in enumerate(seed_questions(manifest, seed)):
         if deadline is not None and time.time() >= deadline:
             raise TimeoutError("Confirmation deadline reached")
+        group_started = time.perf_counter()
         prompt = render_prompt(tokenizer, question)
+        sampled_started = time.perf_counter()
         trace, parts = draw(sampler, tokenizer, valid, question, prompt, seed, "probe")
+        sample_s = time.perf_counter() - sampled_started
         trace_digest = digest(trace)
         publish(seed_dir / f"trace_{group:03d}.json", trace)
         if len(trace["outcomes"]) != RESPONSES_PER_GROUP:
@@ -279,22 +281,46 @@ def run_seed(seed: int, manifest_path: Path, output: Path, release: Path,
         key = auxiliary_key(seed, question, trace)
         from diag17 import encode_parts
         pairs, lengths = encode_parts(parts, trace, key)
+        serialization_started = time.perf_counter()
         packets = save_packets(seed_dir / f"group_{group:03d}", pairs, lengths)
+        serialization_s = time.perf_counter() - serialization_started
+        factors = [
+            (reward - sum(trace["rewards"]) / RESPONSES_PER_GROUP) / 7
+            for reward in trace["rewards"]
+        ]
+        gram_s = 0.0
         if len(set(trace["rewards"])) > 1:
             result = run_group(learner, prompt, parts, trace, key)
             gram = result["gram"]
+            factors = result["coefficients"]
+            gram_s = result.get("gram_s", 0.0)
         else:
             gram = zero_gram()
         from diag17 import encode_parts
         replay_pairs, replay_lengths = encode_parts(parts, trace, key)
         if replay_lengths != lengths or not packet_receipt_matches(
-                seed_dir / f"group_{group:03d}", replay_pairs):
+                seed_dir / f"group_{group:03d}", replay_pairs, lengths):
             raise ValueError("Packet replay differs from committed auxiliary receipt")
-        row = {"seed": seed, "group": group, "index": question["index"],
+        total = sum(lengths)
+        payload_bytes = {name: width * total for name, width in stats17.WIDTHS.items()}
+        auxiliary_calls = {name: calls * total for name, calls in stats17.CALLS.items()}
+        packet_folder = seed_dir / f"group_{group:03d}"
+        row = {"phase": PHASE, "seed": seed, "group": group, "index": group,
+               "split_index": question["index"],
                "semantic_id": question["semantic_id"], "trace_sha256": trace_digest,
                "rewards": trace["rewards"], "valid_tokens": trace["valid_tokens"],
+               "lengths": lengths, "sample_s": sample_s,
+               "coefficients": factors,
+               "serialization_s": serialization_s,
+               "elapsed_s": time.perf_counter() - group_started,
+               "gram_s": gram_s,
+               "payload_bytes": payload_bytes, "auxiliary_calls": auxiliary_calls,
+               "conditional_resamples": 23 * total,
+               "wire_bytes": 328 * total, "audit_replica_bytes": 36 * total,
+               "audit_json_bytes": (packet_folder / "packets.json").stat().st_size,
                "labels": list(METHODS), "gram": gram,
                "packets_sha256": digest(packets),
+               "manifest_digest": MANIFEST_DIGEST,
                "mixed": len(set(trace["rewards"])) > 1}
         publish(group_path, row)
         rows.append(row)

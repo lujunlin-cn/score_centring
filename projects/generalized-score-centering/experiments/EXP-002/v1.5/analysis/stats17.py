@@ -37,18 +37,32 @@ EXTRA_COSTS = ("conditional_resamples", "wire_bytes", "audit_replica_bytes",
 RISK = ("reference_norm2", "mse", "bias2", "variance", "mse_over_l0_energy")
 DRAWS = 5000
 RNG_SEED = 20261217
+# Numerical guard for the frozen strict 5% gate. The protocol threshold stays
+# exactly 0.05. Values within one ulp-scale neighborhood are treated as the
+# boundary and cannot be promoted by percentile rounding.
+PRIMARY_BOUNDARY_EPS = 1e-12
+MANIFEST_DIGEST = "2648d035ab94ec32118fefab0c2fc38ce8a819e55d525f98fcf53928008920c4"
+_MANIFEST_PATH = Path(__file__).resolve().parents[1] / "diagnostics" / "confirmation_inputs.json"
+_CONFIRMATION_IDS = tuple(
+    row["semantic_id"] for row in json.loads(_MANIFEST_PATH.read_bytes())["questions"]
+) if _MANIFEST_PATH.is_file() else ()
 
 
 def _check_costs(row):
     n = row["valid_tokens"]
+    required = row.get("phase") == "confirmation"
     for key in TIMES + ("serialization_s",):
         if key == "serialization_s" and key not in row:
+            if required:
+                raise ValueError("Missing serialization_s")
             continue
         value = row.get(key)
         if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
             raise ValueError(f"Invalid timing {key}")
     for key, rates in (("payload_bytes", WIDTHS), ("auxiliary_calls", CALLS)):
         if key == "auxiliary_calls" and key not in row:
+            if required:
+                raise ValueError("Missing auxiliary_calls")
             continue
         counts = row.get(key)
         if not isinstance(counts, dict) or counts.keys() != rates.keys():
@@ -66,6 +80,8 @@ def _check_costs(row):
     if "audit_json_bytes" in row:
         if type(row["audit_json_bytes"]) is not int or row["audit_json_bytes"] < 0:
             raise ValueError("Invalid audit_json_bytes")
+    elif required:
+        raise ValueError("Missing audit_json_bytes")
 
 
 def _check_metadata(row):
@@ -82,6 +98,12 @@ def _check_metadata(row):
     sid = row.get("semantic_id")
     if not isinstance(sid, str) or not sid.strip() or sid != sid.strip():
         raise ValueError("Invalid semantic_id")
+    if not smoke:
+        if row.get("manifest_digest") != MANIFEST_DIGEST:
+            raise ValueError("Confirmation manifest digest mismatch")
+        expected = _CONFIRMATION_IDS[SEEDS.index(seed) * GROUPS_PER_SEED + index]
+        if sid != expected:
+            raise ValueError("Confirmation semantic_id does not match frozen manifest")
 
     rewards, lengths = row.get("rewards"), row.get("lengths")
     if (not isinstance(rewards, list) or len(rewards) != 8
@@ -98,6 +120,8 @@ def _check_metadata(row):
                 or any(type(c) not in (int, float) for c in coefficients)
                 or coefficients != expected):
             raise ValueError("Incorrect group coefficients")
+    elif not smoke:
+        raise ValueError("Missing coefficients")
     if (not isinstance(lengths, list) or len(lengths) != 8
             or any(type(n) is not int or not 1 <= n <= 1024 for n in lengths)
             or type(row.get("valid_tokens")) is not int or sum(lengths) != row["valid_tokens"]):
@@ -242,9 +266,11 @@ def _risk_fields(norm, triple):
 def _gains(mse):
     candidate = mse[..., [METHODS.index(left) for left, _ in PAIRS]]
     baseline = mse[..., [METHODS.index(right) for _, right in PAIRS]]
-    ratio = np.full_like(candidate, np.nan)
-    np.divide(candidate, baseline, out=ratio, where=baseline > 0)
-    return 1.0 - ratio
+    # Evaluate 1 - candidate/baseline without subtracting two near-unit
+    # numbers. In particular 1 - 19/20 rounds above the strict 5% threshold.
+    gain = np.full_like(candidate, np.nan)
+    np.divide(baseline - candidate, baseline, out=gain, where=baseline > 0)
+    return gain
 
 
 def _bootstrap(mse):
@@ -302,9 +328,34 @@ def _worst(mse, rows):
                    _number(gains[i, j]))
 
 
-def _primary(phase, complete, comparisons):
+def _path_decision(comparison):
+    """Apply the frozen interval and seed rules on one numerical path."""
+    gains = comparison["seed_gains"]
+    deletions = comparison["leave_one_seed"]
+    if (comparison["gain"] is None or None in gains or None in deletions
+            or comparison["invalid_group_deletions"]):
+        return "UNRESOLVED", ["invalid_denominator"]
+    if comparison["valid_resamples"] < 4750 or comparison["ci95"] is None:
+        return "UNRESOLVED", ["too_few_valid_bootstrap_resamples"]
+    lower, upper = comparison["ci95"]
+    if upper < 0:
+        return "REVERSED", []
+    if upper < 0.05:
+        return "BELOW_TARGET", []
+    reasons = []
+    if lower <= 0.05 + PRIMARY_BOUNDARY_EPS:
+        reasons.append("primary_ci_below_five_percent")
+    if sum(value > 0 for value in gains) < 2:
+        reasons.append("fewer_than_two_positive_seeds")
+    if len(deletions) != len(SEEDS) or any(value <= 0 for value in deletions):
+        reasons.append("leave_one_seed_not_positive")
+    return ("UNRESOLVED" if reasons else "PASS_PRIMARY"), reasons
+
+
+def _primary(phase, complete, comparisons, coverage):
     reasons = []
     flip = None
+    paths = {}
     if not complete:
         reasons.append("incomplete_coverage")
     if phase == "smoke":
@@ -312,27 +363,22 @@ def _primary(phase, complete, comparisons):
     elif phase != "confirmation":
         reasons.append("unexpected_phase")
     elif complete:
+        if any(seed["mixed"] < 8 for seed in coverage):
+            reasons.append("too_few_mixed_groups")
         direct = comparisons["C23_vs_MC6"]["gain"]
         difference = comparisons["DC23_vs_DMC6"]["gain"]
-        if direct is None or difference is None:
-            reasons.append("invalid_denominator")
-        else:
+        if direct is not None and difference is not None:
             flip = direct < 0 < difference or difference < 0 < direct
             if flip:
                 reasons.append("path_flip")
-            main = comparisons["C23_vs_MC6"]
-            lower = None if main["ci95"] is None else main["ci95"][0]
-            if lower is None or lower <= 0.05:
-                reasons.append("primary_ci_below_five_percent")
-            if sum(value is not None and value > 0 for value in main["seed_gains"]) < 2:
-                reasons.append("fewer_than_two_positive_seeds")
-            if main["valid_resamples"] < 4750:
-                reasons.append("too_few_valid_bootstrap_resamples")
-            leave_seed = main["leave_one_seed"]
-            if not leave_seed or any(value is None or value <= 0 for value in leave_seed):
-                reasons.append("leave_one_seed_not_positive")
+        for name in ("C23_vs_MC6", "DC23_vs_DMC6"):
+            paths[name], issues = _path_decision(comparisons[name])
+            reasons.extend(issue for issue in issues if issue not in reasons)
+        if paths["C23_vs_MC6"] != paths["DC23_vs_DMC6"]:
+            reasons.append("numerical_path_changes_decision")
     return {
-        "decision": "UNRESOLVED" if reasons else "PASS_PRIMARY",
+        "decision": "UNRESOLVED" if reasons else paths["C23_vs_MC6"],
+        "path_decisions": paths,
         "reasons": reasons, "path_flip": flip, "descriptive_target": 0.05,
     }
 
@@ -446,7 +492,7 @@ def _summarize(phase, ordered, records, out):
         "groups": len(ordered), "planned_groups": sum(c["planned"] for c in coverage),
         "coverage": coverage, "seed_order": list(SEEDS),
         "comparisons": {phase: comparisons},
-        "primary": _primary(phase, complete, comparisons),
+        "primary": _primary(phase, complete, comparisons, coverage),
         "bootstrap": {
             "generator": "PCG64", "seed": RNG_SEED, "draws": len(draws),
             "indices_sha256": checksum,

@@ -1,0 +1,100 @@
+{
+  "created_utc": "2026-12-19T09:59:15.6589750Z",
+  "git_sha": "cdf51c1787a0580b70654e93f20a30cd140222e7",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "28dfbde5ce3c0dfdaaaedf6417d75f9fda7b7b948d7ede6a0ec7835c89cafdb9",
+      "bytes": 16919
+    },
+    {
+      "path": "projects/generalized-score-centering/research_proposal.md",
+      "sha256": "ed5ffdd2ed9565f5fbfc346b6e89dcb9026f3b1ed578c233dfedde630647e5eb",
+      "bytes": 7004
+    },
+    {
+      "path": "projects/generalized-score-centering/idea.md",
+      "sha256": "7c4ad86630450429d863e096d9c0f949884c881d40bdc91346bc07c97de34e7c",
+      "bytes": 90712
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-001/result_audit.md",
+      "sha256": "b66ef4c971903c66f20e8e7926eacd80747be75de58e020c280b3fd16ea99bb6",
+      "bytes": 7211
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.4/verification/result_audit_run003.md",
+      "sha256": "e1d39477183de1d5a7f544f3d54dd443bfbfe5d362d44d72de32c899038cf50e",
+      "bytes": 2729
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/protocol_freeze.md",
+      "sha256": "c60e96160b7af8dc0169715d44c2207d09bbb0512b66a81f94d81eb7d15bbfc0",
+      "bytes": 4939
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/formal/execution_amendment_r16b.md",
+      "sha256": "b9dbc7aaf5352c029e68c3cd58fd536de7cb9082484a405016dd0c1e6d573c68",
+      "bytes": 1970
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/closure_status.md",
+      "sha256": "16aedad6cf2d734998197a0009cbda38b8935eb38e95f42e840cec2255031595",
+      "bytes": 2783
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/independent_review_packet_final.md",
+      "sha256": "8a0cf357efbba000262b38e3fa723edd7da45cd62c4e430444fdf5440ef4aea2",
+      "bytes": 2647
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/independent_review_gram.md",
+      "sha256": "763eb0aa6cb4e61194c5efc71e3303e0fd52f6ee767edd84068f01e4211d848c",
+      "bytes": 5532
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/analysis/analyze.py",
+      "sha256": "7a9267e0698d9660baab4619ab81bca57df5710825e0cc72b1961b55ef76dbd1",
+      "bytes": 2927
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/analysis/stats17.py",
+      "sha256": "cf7eac11f375033dec8bc1924331ef533a6c25c24e8936b797eca586383a71e1",
+      "bytes": 24524
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/diagnostics/controller17.py",
+      "sha256": "efcab2455b854d03f746527d1b0f86b5c672c41274190e01850b20f6f00a3187",
+      "bytes": 15203
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/diagnostics/checkpoint17.py",
+      "sha256": "c456caac452db2a90cb872c28f8c4f59726d87a288ed2daf5499af202de9e47c",
+      "bytes": 7245
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/packet_boundary.py",
+      "sha256": "0305613ec2c4a93b6dd480f98a8205c091857b9dcefb63c1b544a59193f3e585",
+      "bytes": 4317
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/test_packet_boundary_general.py",
+      "sha256": "77643b520e73898968b03a44dd71df6c19f0181c261660c8e663eccb1f587a90",
+      "bytes": 918
+    },
+    {
+      "path": "projects/generalized-score-centering/experiments/EXP-002/v1.5/theory/test_packet_boundary_grid.py",
+      "sha256": "ce14850cae6a0f8ec1fc7fbf0343664b5331ec6f1267a2b1316afd2fec9202b5",
+      "bytes": 518
+    }
+  ],
+  "python": "Python 3.14.0",
+  "tests": {
+    "analysis": "7 passed, 11 subtests",
+    "diagnostics": "9 passed",
+    "theory": "packet-boundary exact + 88-grid PASS",
+    "prewriting_math": "PASS",
+    "prewriting_empirical": "PASS at archived Gram and disclosed-packet level",
+    "prewriting_confirmation": "fail-closed regression PASS, real R16 pending"
+  }
+}

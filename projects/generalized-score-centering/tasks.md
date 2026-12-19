@@ -60,7 +60,11 @@
 | TASK-054 | Qwen3-1.7B A32 固定轨迹 C23 与 MC6 完整参数复验和结果核查 | Codex + GPT | IN_PROGRESS | 2026-12-19 | [确认与停止规则](experiments/EXP-002/v1.5/protocol_freeze.md) |
 | TASK-055 | 受限接口、可逆容量、Gram 可识别性和条件风险的联合边界 | GPT + Codex | IN_REVIEW | 2026-12-19 | [联合论证与数据复算](experiments/EXP-002/v1.5/theory/joint_boundary.md) · [双包反例与证明](experiments/EXP-002/v1.5/theory/packet_boundary.md) · [形式化补充](experiments/EXP-002/v1.5/theory/packet_boundary_formal.md) · [有限精度界](experiments/EXP-002/v1.5/theory/finite_precision_bound.md) · [精确证书](experiments/EXP-002/v1.5/theory/packet_boundary.json) · [接口定义](experiments/EXP-002/v1.5/theory/interface_definition.md) · [独立接口审查](experiments/EXP-002/v1.5/theory/independent_review_packet.md) · [独立接口最终复审](experiments/EXP-002/v1.5/theory/independent_review_packet_final.md) · [独立 Gram 审查](experiments/EXP-002/v1.5/theory/independent_review_gram.md) · [闭环状态](experiments/EXP-002/v1.5/theory/closure_status.md) · [R5失败分析](experiments/EXP-002/v1.5/engineering/r5_failure_analysis.md) |
 
+| TASK-056 | ICML Theory 动笔前材料、证明和近邻核对、统计图表、复现核验与 14B 候选设计 | Codex + GPT + Human | IN_PROGRESS | 2026-12-20 | [交接入口](writing/pre_submission/README.md) · [独立核查](writing/reviews/) |
+
 ## 当前状态
+
+- 2026-12-19 北京时间，研究者批准追加最多 120 卡时，仅用于 TASK-053/054 三份 1.7B A32 快照和固定轨迹确认。生效点为原窗口截止。R16b 三个双卡任务均已产生首步更新和恢复重放收据。TASK-056 以 1.7B 条件假设筹备文稿，结果随真实证据和独立审查更新。14B 仅准备候选方案。[资源修订](experiments/EXP-002/v1.5/formal/execution_amendment_r16b.md)
 
 - 2026-12-17 13:07 北京时间，TASK-049 提交候选证明、合成反例、12 字节六抽计数码、455 道候选题与六卡排期。规划期两名辅助研究者。下一版实验等待研究者选定范围、独立审查和新冻结。[研究设计](experiments/EXP-002/v1.2/theory_plan.md) · [预算](experiments/EXP-002/v1.2/scale_budget.md)
 
