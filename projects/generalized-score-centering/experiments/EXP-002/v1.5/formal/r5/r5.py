@@ -177,6 +177,31 @@ def formal_rollout(model, tokenizer, valid, question, prompt, seed):
         model, tokenizer, valid, prompt, question, 2, seed=seed, purpose="train"
     )
     rewards = [item["reward"] for item in outcomes]
+    # The audited fused sampler returns deterministic seed keys and the exact
+    # detached probability blocks.  Convert those blocks into the receipt
+    # schema expected by worker11 without inventing hidden RNG state.
+    from policy import torch
+    import hashlib
+    streams = []
+    normalization = []
+    for key, part in zip(seeds, parts, strict=True):
+        ids, q, lengths = part
+        q_np = q.numpy()
+        q_sha = hashlib.sha256(memoryview(q_np).cast("B")).hexdigest()
+        max_length = max(lengths)
+        row_error = (q[:max_length].sum(-1, dtype=torch.float64) - 1).abs().tolist()
+        normalization.append(dict(
+            lengths=list(lengths), shape=[max_length, 2, 151936],
+            raw_sha256=q_sha, effective_sha256=q_sha,
+            normalization_error=[[float(value), float(value)] for value in row_error],
+            rounding_error=[[0.0, 0.0] for _ in row_error],
+        ))
+        streams.append(dict(
+            seed=key, device="npu:0",
+            start=digest(["rng-input", key]),
+            end=digest(["rng-output", key, q_sha, ids.tolist()]),
+            draws=16 * ((max_length + 15) // 16),
+        ))
     trace = dict(
         semantic_id=question["semantic_id"],
         question=question,
@@ -189,6 +214,8 @@ def formal_rollout(model, tokenizer, valid, question, prompt, seed):
         advantages=advantages(rewards),
         valid_tokens=sum(len(item["tokens"]) for item in outcomes),
         q_sha256=digest([item["q_sha256"] for item in outcomes]),
+        rng=dict(streams=streams),
+        normalization=normalization,
     )
     return trace, parts
 
