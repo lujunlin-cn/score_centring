@@ -58,14 +58,13 @@ class R16ReceiptTests(unittest.TestCase):
             r16._finite({"nested": [1, float("inf")]})
 
     def test_failure_receipt_is_not_accepted_as_completion(self):
-        with self.assertRaisesRegex(ValueError, "failure receipt"):
-            with self.subTest("forged stopped receipt"):
-                from tempfile import TemporaryDirectory
+        from tempfile import TemporaryDirectory
 
-                with TemporaryDirectory() as folder:
-                    root = Path(folder)
-                    (root / "stopped.json").write_text("{}", encoding="utf-8")
-                    r16._reject_failure_receipts(root)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "stopped.json").write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "failure receipt"):
+                r16._reject_failure_receipts(root)
 
     def test_advantage_receipt(self):
         self.assertEqual(r16._advantages([1, 1, 1, 0, 1, 1, 0, 1]),

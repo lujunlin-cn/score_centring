@@ -123,7 +123,7 @@ def _release_json(seed_case: Path) -> dict | None:
         if value:
             locations.append(Path(value))
     for folder in locations:
-        path = folder / "release.json"
+        path = folder if folder.name == "release.json" else folder / "release.json"
         if path.is_file() and not path.is_symlink():
             release = _read(path)
             files = release.get("files")
@@ -133,7 +133,7 @@ def _release_json(seed_case: Path) -> dict | None:
                 if (not isinstance(name, str) or Path(name).is_absolute()
                         or not _hex(expected)):
                     raise ValueError("Invalid R16 release file manifest")
-                member = folder / name
+                member = path.parent / name
                 _regular(member)
                 if _file_hash(member) != expected:
                     raise ValueError(f"R16 release member hash mismatch: {name}")
@@ -151,7 +151,7 @@ def _expected_keys(seed: int, semantic_id: str) -> list[int]:
 
 def _reject_failure_receipts(seed_case: Path) -> None:
     forbidden = []
-    for path in seed_case.iterdir():
+    for path in seed_case.rglob("*.json"):
         if not path.is_file() or path.is_symlink():
             continue
         name = path.name.lower()
@@ -297,6 +297,8 @@ def _receipt_hashes(seed_case: Path, schedule: list[dict], seed: int,
             "empty_streak": 0 if mixed else previous_empty + 1,
         }
         previous_empty = expected["empty_streak"]
+        if previous_empty >= 4:
+            raise ValueError(f"R16 four consecutive zero-advantage updates at step {step}")
         for key, value in expected.items():
             if update.get(key) != value:
                 raise ValueError(f"R16 update {step} aggregate mismatch in {key}")
@@ -387,7 +389,9 @@ def _validate_group(group: Any, schedule_row: dict, seed: int, step: int, index:
                 or stream.get("device") != "npu:0"
                 or stream.get("draws") != 16 * ((max_length + 15) // 16)
                 or not isinstance(stream.get("start"), str) or not isinstance(stream.get("end"), str)
-                or stream["start"] == stream["end"]):
+                or stream["start"] == stream["end"]
+                or re.fullmatch(r"(?:[0-9a-f]{2})+", stream["start"]) is None
+                or re.fullmatch(r"(?:[0-9a-f]{2})+", stream["end"]) is None):
             raise ValueError(f"R16 group {index} RNG stream changed")
 
 
@@ -404,6 +408,12 @@ def _validate_checkpoint_receipt(seed_case: Path, step: int, identity: str,
         raise ValueError(f"R16 checkpoint {step} identity or history mismatch")
     expected_path = f"checkpoints/step_{step:02d}_A.pt"
     candidate = _safe_child(seed_case, entry.get("path", ""), expected=expected_path)
+    checkpoint_dir = seed_case / "checkpoints"
+    expected_payloads = {f"step_{item:02d}_A.pt" for item in CHECKPOINT_STEPS}
+    extras = sorted(path.name for path in checkpoint_dir.iterdir()
+                    if path.name not in expected_payloads)
+    if extras:
+        raise ValueError(f"Unexpected R16 checkpoint payloads: {extras}")
     checksum = _file_hash(candidate)
     if entry.get("sha256") != checksum or not _hex(entry.get("bf16")):
         raise ValueError(f"R16 checkpoint {step} SHA-256 or BF16 receipt mismatch")
