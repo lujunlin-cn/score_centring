@@ -4,6 +4,8 @@
 
 ## 当前状态
 
+- 2026-12-20，EXP-002 v1.5 R16b 的 Qwen3-1.7B 三种子固定轨迹确认已完成 144/144 题组。严格 loader、576 项 Gram 恒等式核对和 5,000 次 PCG64 Bootstrap 均通过。C23 相对 MC6 的主路径增益为 45.31%，95% CI 为 42.98%–47.55%；difference 路径增益为 45.63%，95% CI 为 43.28%–47.88%。该结果限定在 R16b 固定轨迹和受限接口风险，不等同于一般多步训练收益。独立 GPT Result Audit 完成前，任务状态保留 IN_REVIEW。[报告](experiments/EXP-002/v1.5/report.md) · [汇总](experiments/EXP-002/v1.5/summary.json) · [审计](experiments/EXP-002/v1.5/verification/result_audit_r16b.md)
+
 - 2026-12-16 研究者决策材料对照原章程、七条猜想与四条后续路线。包含同点分数风险、有限组识别、辅助抽样与跨 token 证据。新增结果为归档后的探索性复算，路线与补测待研究者决定。[会议版 PDF](experiments/EXP-002/v1.1/review/decision_brief.pdf) · [证明和逐题数据入口](experiments/EXP-002/v1.1/review/decision_brief.md)
 - EXP-002 v1.1 的 Qwen3-0.6B 扩展档 RUN-002 已于 2026-12-16 完成三种子各 32 步训练和 192 道留出题诊断。独立复算通过，H3 反转 0/3，H4 相对均匀留一改善 0/3。整组效应区间仍包含零和 5% 实用线。[方案](experiments/EXP-002/v1.1/spec_v1_1.md) · [运行报告](experiments/EXP-002/v1.1/runs/RUN-002/report.md) · [独立审查](experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md) · [一键复算](experiments/EXP-002/v1.1/runs/RUN-002/verification/archive/README.md)
 

@@ -1,0 +1,186 @@
+{
+  "bootstrap": {
+    "draws": 5000,
+    "generator": "PCG64",
+    "indices_sha256": "58e2edd34dd7aca51a6912807c08bee21b22265e65ee6cb999a5a5b7e587d72f",
+    "seed": 20261217
+  },
+  "comparisons": {
+    "confirmation": {
+      "C23_vs_MC6": {
+        "ci95": [
+          0.42981465424735443,
+          0.4755094922901083
+        ],
+        "gain": 0.45310804467798843,
+        "invalid_group_deletions": 0,
+        "invalid_resamples": 0,
+        "leave_one_group_range": [
+          0.4487602454833104,
+          0.4588782769255711
+        ],
+        "leave_one_seed": [
+          0.4540105965519367,
+          0.45201282688831956,
+          0.45359635098349654
+        ],
+        "seed_gains": [
+          0.45253498194074654,
+          0.4559010775353806,
+          0.44901912139315375
+        ],
+        "seed_sd": 0.003441249658817478,
+        "valid_resamples": 5000
+      },
+      "DC23_vs_DMC6": {
+        "ci95": [
+          0.4328037007022336,
+          0.4788075011554118
+        ],
+        "gain": 0.4562501354165326,
+        "invalid_group_deletions": 0,
+        "invalid_resamples": 0,
+        "leave_one_group_range": [
+          0.45153392231617595,
+          0.46180782385434205
+        ],
+        "leave_one_seed": [
+          0.455742781725487,
+          0.45571177511713784,
+          0.45690364340237377
+        ],
+        "seed_gains": [
+          0.4565715710128833,
+          0.45762671574436375,
+          0.4507789617682819
+        ],
+        "seed_sd": 0.0036868999349488982,
+        "valid_resamples": 5000
+      },
+      "MC6_vs_Ptail": {
+        "ci95": [
+          0.9835956950107371,
+          0.9891415356151555
+        ],
+        "gain": 0.986765724941235,
+        "invalid_group_deletions": 0,
+        "invalid_resamples": 0,
+        "leave_one_group_range": [
+          0.9862572986059895,
+          0.9872994929073589
+        ],
+        "leave_one_seed": [
+          0.990423611271003,
+          0.9844997903407783,
+          0.9860910861919976
+        ],
+        "seed_gains": [
+          0.9825284084346217,
+          0.9903597050879492,
+          0.9905883422524724
+        ],
+        "seed_sd": 0.004588827289797688,
+        "valid_resamples": 5000
+      }
+    }
+  },
+  "cost_scope": "Bytes and calls per method cover one replica. L0 counts full FP32 rows. Wire bytes include the audit replica. Times sum within each seed.",
+  "coverage": [
+    {
+      "complete": true,
+      "correct": 198,
+      "elapsed_s": 48878.05469985306,
+      "gram_s": 3546.3034988194704,
+      "missing": [],
+      "mixed": 29,
+      "observed": 48,
+      "payload_totals": {
+        "C23": 2277288,
+        "L0": 115334009856,
+        "MC6": 2277288,
+        "Ptail": 2277288,
+        "TOP32": 48582144
+      },
+      "phase": "confirmation",
+      "planned": 48,
+      "responses": 384,
+      "sample_s": 1510.4009654447436,
+      "seed": 2026121401,
+      "valid_tokens": 189774
+    },
+    {
+      "complete": true,
+      "correct": 207,
+      "elapsed_s": 47386.92624049261,
+      "gram_s": 3632.3917629159987,
+      "missing": [],
+      "mixed": 30,
+      "observed": 48,
+      "payload_totals": {
+        "C23": 2249796,
+        "L0": 113941668352,
+        "MC6": 2249796,
+        "Ptail": 2249796,
+        "TOP32": 47995648
+      },
+      "phase": "confirmation",
+      "planned": 48,
+      "responses": 384,
+      "sample_s": 1579.0504608564079,
+      "seed": 2026121402,
+      "valid_tokens": 187483
+    },
+    {
+      "complete": true,
+      "correct": 166,
+      "elapsed_s": 43406.380125354975,
+      "gram_s": 3005.473411940038,
+      "missing": [],
+      "mixed": 26,
+      "observed": 48,
+      "payload_totals": {
+        "C23": 2615304,
+        "L0": 132452942848,
+        "MC6": 2615304,
+        "Ptail": 2615304,
+        "TOP32": 55793152
+      },
+      "phase": "confirmation",
+      "planned": 48,
+      "responses": 384,
+      "sample_s": 1683.2772710472345,
+      "seed": 2026121403,
+      "valid_tokens": 217942
+    }
+  ],
+  "full_row_equivalent_bytes": 361728621056,
+  "groups": 144,
+  "identity_checks": 576,
+  "payload_totals": {
+    "C23": 7142388,
+    "L0": 361728621056,
+    "MC6": 7142388,
+    "Ptail": 7142388,
+    "TOP32": 152370944
+  },
+  "phase": "confirmation",
+  "planned_groups": 144,
+  "primary": {
+    "decision": "PASS_PRIMARY",
+    "descriptive_target": 0.05,
+    "path_decisions": {
+      "C23_vs_MC6": "PASS_PRIMARY",
+      "DC23_vs_DMC6": "PASS_PRIMARY"
+    },
+    "path_flip": false,
+    "reasons": []
+  },
+  "seed_order": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "status": "COMPLETE",
+  "total_valid_tokens": 595199,
+  "worst_order": "ascending baseline MSE minus candidate MSE, then seed and index"
+}

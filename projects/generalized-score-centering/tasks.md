@@ -61,6 +61,7 @@
 | TASK-055 | 受限接口、可逆容量、Gram 可识别性和条件风险的联合边界 | GPT + Codex | IN_REVIEW | 2026-12-19 | [联合论证与数据复算](experiments/EXP-002/v1.5/theory/joint_boundary.md) · [双包反例与证明](experiments/EXP-002/v1.5/theory/packet_boundary.md) · [形式化补充](experiments/EXP-002/v1.5/theory/packet_boundary_formal.md) · [有限精度界](experiments/EXP-002/v1.5/theory/finite_precision_bound.md) · [精确证书](experiments/EXP-002/v1.5/theory/packet_boundary.json) · [接口定义](experiments/EXP-002/v1.5/theory/interface_definition.md) · [独立接口审查](experiments/EXP-002/v1.5/theory/independent_review_packet.md) · [独立接口最终复审](experiments/EXP-002/v1.5/theory/independent_review_packet_final.md) · [独立 Gram 审查](experiments/EXP-002/v1.5/theory/independent_review_gram.md) · [闭环状态](experiments/EXP-002/v1.5/theory/closure_status.md) · [R5失败分析](experiments/EXP-002/v1.5/engineering/r5_failure_analysis.md) |
 
 | TASK-056 | ICML Theory 动笔前材料、证明和近邻核对、统计图表、复现核验与 14B 候选设计 | Codex + GPT + Human | IN_PROGRESS | 2026-12-20 | [交接入口](writing/pre_submission/README.md) · [独立核查](writing/reviews/) |
+| TASK-057 | EXP-002 v1.5 R16b 三种子固定轨迹最终审计、Gram/Bootstrap 汇总与结果归档 | Codex + GPT | IN_REVIEW | 2026-12-20 | [最终报告](experiments/EXP-002/v1.5/report.md) · [统计汇总](experiments/EXP-002/v1.5/summary.json) · [独立审计](experiments/EXP-002/v1.5/verification/result_audit_r16b.md) |
 
 ## 当前状态
 

@@ -1,0 +1,38 @@
+{
+  "protocol": "EXP-002/v1.5",
+  "release": "R16b",
+  "status": "COMPLETE",
+  "generated_at": "2026-12-20T14:10:56.688483+00:00",
+  "git_sha": "cdf51c1787a0580b70654e93f20a30cd140222e7",
+  "analysis_summary_sha256": "d7b02e4e16203a7f1d53b176ba599a8c252fdfdc90082a573023b19ecc272fd9",
+  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "actual_device": "Ascend 910B2, 2-card pairs across three independent seed tasks",
+  "seeds": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "groups_per_seed": 48,
+  "responses_per_group": 8,
+  "bootstrap_draws": 5000,
+  "primary_decision": "PASS_PRIMARY",
+  "paths": {
+    "C23_vs_MC6": "PASS_PRIMARY",
+    "DC23_vs_DMC6": "PASS_PRIMARY"
+  },
+  "execution_instance": "dl-77f37a945d1731eda6fbbde2fd7c2030-0",
+  "remote_analysis": "/root/work/filestorage/ckpt/exp002-v16-r16b-confirm-final-analysis",
+  "artifacts": [
+    "confirmation_results.csv",
+    "metrics.csv",
+    "diagnostics_gram.csv",
+    "costs.csv",
+    "bootstrap.csv",
+    "sensitivity.csv",
+    "worst.csv",
+    "summary.json",
+    "report.md"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "protocol": "EXP-002/v1.5",
+  "release": "R16b",
+  "generated_at": "2026-12-20T14:15:35.689010+00:00",
+  "status": "COMPLETE",
+  "loader": "stats17.validate_row",
+  "validated_rows": 144,
+  "seed_groups": {
+    "2026121401": 48,
+    "2026121402": 48,
+    "2026121403": 48
+  },
+  "complete_receipts": {
+    "2026121401": true,
+    "2026121402": true,
+    "2026121403": true
+  },
+  "identity_checks": 576,
+  "bootstrap_draws": 5000,
+  "bootstrap_indices_sha256": "58e2edd34dd7aca51a6912807c08bee21b22265e65ee6cb999a5a5b7e587d72f",
+  "primary": {
+    "decision": "PASS_PRIMARY",
+    "descriptive_target": 0.05,
+    "path_decisions": {
+      "C23_vs_MC6": "PASS_PRIMARY",
+      "DC23_vs_DMC6": "PASS_PRIMARY"
+    },
+    "path_flip": false,
+    "reasons": []
+  },
+  "comparisons": {
+    "C23_vs_MC6": {
+      "ci95": [
+        0.42981465424735443,
+        0.4755094922901083
+      ],
+      "gain": 0.45310804467798843,
+      "invalid_group_deletions": 0,
+      "invalid_resamples": 0,
+      "leave_one_group_range": [
+        0.4487602454833104,
+        0.4588782769255711
+      ],
+      "leave_one_seed": [
+        0.4540105965519367,
+        0.45201282688831956,
+        0.45359635098349654
+      ],
+      "seed_gains": [
+        0.45253498194074654,
+        0.4559010775353806,
+        0.44901912139315375
+      ],
+      "seed_sd": 0.003441249658817478,
+      "valid_resamples": 5000
+    },
+    "DC23_vs_DMC6": {
+      "ci95": [
+        0.4328037007022336,
+        0.4788075011554118
+      ],
+      "gain": 0.4562501354165326,
+      "invalid_group_deletions": 0,
+      "invalid_resamples": 0,
+      "leave_one_group_range": [
+        0.45153392231617595,
+        0.46180782385434205
+      ],
+      "leave_one_seed": [
+        0.455742781725487,
+        0.45571177511713784,
+        0.45690364340237377
+      ],
+      "seed_gains": [
+        0.4565715710128833,
+        0.45762671574436375,
+        0.4507789617682819
+      ],
+      "seed_sd": 0.0036868999349488982,
+      "valid_resamples": 5000
+    },
+    "MC6_vs_Ptail": {
+      "ci95": [
+        0.9835956950107371,
+        0.9891415356151555
+      ],
+      "gain": 0.986765724941235,
+      "invalid_group_deletions": 0,
+      "invalid_resamples": 0,
+      "leave_one_group_range": [
+        0.9862572986059895,
+        0.9872994929073589
+      ],
+      "leave_one_seed": [
+        0.990423611271003,
+        0.9844997903407783,
+        0.9860910861919976
+      ],
+      "seed_gains": [
+        0.9825284084346217,
+        0.9903597050879492,
+        0.9905883422524724
+      ],
+      "seed_sd": 0.004588827289797688,
+      "valid_resamples": 5000
+    }
+  },
+  "sha256": {
+    "confirmation_results.csv": "055ff1ffb0740049f8f6563a56b02e8f08aec43a6aa10f341611f9c8d98dd2f6",
+    "metrics.csv": "7b2a67495569629080589d7fae6da8b39f26da81d8822eb6c5c282b60d743f7c",
+    "diagnostics_gram.csv": "a0dec02b2614df127e57307d6fec19fe02992cfbb6242de9eb994e1d0aefbad6",
+    "costs.csv": "523cae4113a485ad22f1da4e3f519038595e51b00771435b23870ccbabd7a68e",
+    "bootstrap.csv": "da6f21dd8b606739bcf0e7688c5e97e8580a0fb05f2c3779a059a7bac81f55e3",
+    "sensitivity.csv": "190c5932b82d10b1abfc0d8c256c3e20e7c3f8bbc157477b8b757c8b60887bf2",
+    "worst.csv": "def39a69b4064ce5b478ec0ada7710017b709bcd1f82784b8e54597f8b3a363c",
+    "summary.json": "d7b02e4e16203a7f1d53b176ba599a8c252fdfdc90082a573023b19ecc272fd9",
+    "report.md": "e161db7c656c9346d59909ebe297a478c50971d4ecd58e4d245dd4e5a8723f2c"
+  },
+  "remote_analysis": "/root/work/filestorage/ckpt/exp002-v16-r16b-confirm-final-analysis",
+  "scope": "固定轨迹受限接口风险，不能外推为一般多步训练收益"
+}
