@@ -9,6 +9,24 @@ from policy_storage import PARAMETERS
 QWEN14_STAGES = ((0, 9), (9, 20), (20, 31), (31, 40))
 
 
+def stage_parameter_map(model, stage):
+    """Map a truncated Qwen3 module's local names to ordered full-model keys."""
+    begin, end = QWEN14_STAGES[stage]
+    if len(model.model.layers) != end - begin:
+        raise ValueError('Unexpected stage layer count')
+    names = {}
+    for local, _ in model.named_parameters():
+        if (local.startswith('model.embed_tokens.') and stage != 0 or
+                local.startswith(('model.norm.', 'lm_head.')) and stage != 3):
+            continue
+        key = local
+        if local.startswith('model.layers.'):
+            _, _, layer, suffix = local.split('.', 3)
+            key = f'model.layers.{begin + int(layer)}.{suffix}'
+        names[local] = key
+    return names
+
+
 def split_named(model, ranks):
     # named_parameters de-duplicates tied embeddings, matching the saved FP32 masters.
     parameters = list(model.named_parameters())
@@ -16,7 +34,7 @@ def split_named(model, ranks):
         raise ValueError('Invalid whole-tensor partition count')
     sizes = list(accumulate((p.numel() for _, p in parameters), initial=0))
     if ranks == 4 and sizes[-1] == PARAMETERS['14B']:
-        # Two hosts, one arm per host. Keep the embedding and head at opposite ends.
+        # Keep the embedding and head at opposite ends of the four stages.
         before = {key: i for i, (key, _) in enumerate(parameters)}
         edges = [0]
         for layer, _ in QWEN14_STAGES[1:]:

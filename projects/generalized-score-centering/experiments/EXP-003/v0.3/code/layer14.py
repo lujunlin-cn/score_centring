@@ -7,14 +7,46 @@ import multiprocessing as mp
 
 from probe import ROOT, initialize
 from sampler14 import PATH
-from model_layout import QWEN14_STAGES
+from model_layout import QWEN14_STAGES, stage_parameter_map
+
+
+def _load_stage_parameters(model, names, device, restored):
+    """Only module attributes are stage-local. Both weight sources use global keys."""
+    import torch
+    if restored is not None:
+        if not isinstance(restored, dict) or list(restored) != list(names.values()):
+            raise ValueError('Stage checkpoint parameter order or global names changed')
+        for local, key in names.items():
+            value = restored[key]
+            if (not isinstance(value, torch.Tensor) or value.device.type != 'cpu'
+                    or value.dtype != torch.float32 or value.shape != model.get_parameter(local).shape):
+                raise ValueError(f'Invalid CPU FP32 master for {key}')
+        for local, key in names.items():
+            parent, attr = local.rsplit('.', 1)
+            tensor = restored[key].detach().bfloat16().to(device)
+            setattr(model.get_submodule(parent), attr, torch.nn.Parameter(tensor))
+        return
+
+    from safetensors import safe_open
+    from runtime11 import read
+    index = read(PATH/'model.safetensors.index.json')['weight_map']
+    groups = {}
+    for local, key in names.items():
+        groups.setdefault(index[key], []).append((local, key))
+    for part, keys in groups.items():
+        with safe_open(PATH/part, framework='pt', device='cpu') as source:
+            for local, key in keys:
+                tensor = source.get_tensor(key)
+                parent, attr = local.rsplit('.', 1)
+                module = model.get_submodule(parent)
+                if tensor.shape != getattr(module, attr).shape or tensor.dtype != torch.bfloat16:
+                    raise ValueError(f'Changed tensor {key}')
+                setattr(module, attr, torch.nn.Parameter(tensor.to(device)))
 
 
 def build(stage, rank, state_root=None, master_state=None):
     import torch
     from transformers import AutoConfig, Qwen3ForCausalLM
-    from safetensors import safe_open
-    from runtime11 import read
     cfg = AutoConfig.from_pretrained(PATH, local_files_only=True)
     if (cfg.num_hidden_layers, cfg.hidden_size, cfg.num_attention_heads, cfg.num_key_value_heads) != (40,5120,40,8):
         raise ValueError('Unexpected pinned Qwen3 architecture')
@@ -27,14 +59,12 @@ def build(stage, rank, state_root=None, master_state=None):
     # Only real stage parameters are loaded. Rotary buffers are rebuilt from the pinned config.
     from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding
     model.model.rotary_emb = Qwen3RotaryEmbedding(config=cfg, device='cpu')
-    index = read(PATH/'model.safetensors.index.json')['weight_map']
     restored = master_state
     if state_root is not None and master_state is not None:
         raise ValueError('Pass either state_root or master_state, not both')
     if state_root is not None:
         # A formal update checkpoint stores one CPU FP32 master per stage.
         # Load only the active stage and project it to the model's BF16 runtime.
-        import torch
         checkpoint = Path(state_root) / f'A_{stage:03d}.pt'
         if not checkpoint.is_file() or checkpoint.is_symlink():
             raise ValueError(f'Missing stage checkpoint {checkpoint}')
@@ -45,41 +75,9 @@ def build(stage, rank, state_root=None, master_state=None):
         restored = payload.get('master')
         if not isinstance(restored, dict):
             raise ValueError(f'Missing stage master {checkpoint}')
-    groups = {}
-    names = {}
-    for local, value in model.named_parameters():
-        if (local.startswith('model.embed_tokens.') and stage != 0 or
-                local.startswith(('model.norm.', 'lm_head.')) and stage != 3):
-            continue
-        key = local
-        if key.startswith('model.layers.'):
-            fields = key.split('.')
-            fields[2] = str(int(fields[2])+begin)
-            key = '.'.join(fields)
-        groups.setdefault(index[key], []).append((local, key))
-        names[local] = key
+    names = stage_parameter_map(model, stage)
     device = torch.device(f'npu:{rank}')
-    for part, keys in groups.items():
-        if restored is None:
-            source_context = safe_open(PATH/part, framework='pt', device='cpu')
-            source = source_context.__enter__()
-        else:
-            source_context = None
-            source = None
-        try:
-            for local, key in keys:
-                tensor = (restored[local].detach().to(dtype=torch.bfloat16)
-                          if restored is not None else source.get_tensor(key))
-                parent, attr = local.rsplit('.', 1)
-                module = model.get_submodule(parent)
-                if tensor.shape != getattr(module, attr).shape or tensor.dtype != torch.bfloat16:
-                    raise ValueError(f'Changed tensor {key}')
-                setattr(module, attr, torch.nn.Parameter(tensor.to(device)))
-        finally:
-            if source_context is not None:
-                source_context.__exit__(None, None, None)
-    if restored is not None and set(restored) != set(names):
-        raise ValueError('Stage checkpoint parameter map differs from model')
+    _load_stage_parameters(model, names, device, restored)
     model.model.rotary_emb.to(device)
     if stage != 0:
         model.model.embed_tokens = None
@@ -87,9 +85,9 @@ def build(stage, rank, state_root=None, master_state=None):
         model.model.norm = torch.nn.Identity()
         model.lm_head = torch.nn.Identity()
     model.eval()
-    if set(dict(model.named_parameters())) != set(names):
-        raise ValueError('Lost stage parameters')
-    return model, [names[k] for k,_ in model.named_parameters()]
+    if list(dict(model.named_parameters())) != list(names):
+        raise ValueError('Lost or reordered stage parameters')
+    return model, list(names.values())
 
 
 def contexts(model, device, optimized, *, forward_cap=4, tile=128):

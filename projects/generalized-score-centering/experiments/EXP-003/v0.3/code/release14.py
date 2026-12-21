@@ -35,7 +35,7 @@ DEFAULT_RUNTIME = {
 }
 PROTOCOL_FILES = ("protocol_freeze.md", "seed_manifest.json", "input_bindings.json")
 CODE_FILES = (
-    "long14.py", "stage14.py", "layer14.py", "sampler14.py", "probe.py", "chain14.py",
+    "long14.py", "stage14.py", "layer14.py", "sampler14.py", "probe.py", "chain14.py", "parity14.py",
     "fast_learner.py", "kv_five.py", "learner_state.py", "model_layout.py",
     "checkpoints.py", "policy_storage.py", "state14.py", "inputs14.py", "release14.py",
     "question_table.json", "qwen3_14b_pins.json", "launch_long14.sh", "linked_sampling.py",

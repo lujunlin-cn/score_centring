@@ -80,7 +80,7 @@ class Release14Tests(unittest.TestCase):
         manifest = self.verify()["manifest"]
         self.assertEqual(self.git_sha, manifest["git_sha"])
         self.assertEqual(manifest["input_bindings"], self.bindings)
-        self.assertEqual(len(manifest["code_files"]), 19)
+        self.assertEqual(len(manifest["code_files"]), 20)
         self.assertFalse((self.output / "code/paired14.py").exists())
         self.assertEqual(manifest["topology"]["cards_per_instance"], 2)
         self.assertEqual(manifest["topology"]["instances"], 1)

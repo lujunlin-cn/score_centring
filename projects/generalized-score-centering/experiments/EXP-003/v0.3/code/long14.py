@@ -26,7 +26,8 @@ import torch
 from probe import ROOT, initialize
 from sampler14 import PATH, check_files, model
 from stage14 import stage_model, backward_batch, carry_hash
-from chain14 import pipeline_forward, parity, tensor_hash
+from chain14 import pipeline_forward, tensor_hash
+from parity14 import compare_rows
 
 
 MODEL = "Qwen3-14B"
@@ -120,8 +121,6 @@ def draw_update(sampler, tokenizer, valid, questions, seed, step, folder):
         del parts
     if len(traces) != GROUPS_PER_UPDATE or len(batches) != GROUPS_PER_UPDATE * 4:
         raise ValueError("Incomplete formal update rollout")
-    if not any(len(set(t["rewards"])) > 1 for t in traces):
-        raise RuntimeError(f"All groups collapsed at seed={seed}, step={step}")
     runtime_publish(folder / "draw.json", dict(step=step, rows=records,
                                                 valid_tokens=sum(x["valid_tokens"] for x in traces),
                                                 trace_sha256=runtime_digest(traces)))
@@ -129,7 +128,8 @@ def draw_update(sampler, tokenizer, valid, questions, seed, step, folder):
     return traces, batches, prefixes
 
 
-def forward_stage_long(activate, stage, device, batches, inputs, prefixes):
+def forward_stage_long(activate, stage, device, batches, inputs, prefixes,
+                       traces, same_weights):
     import torch
     boundaries, records = [], []
     with torch.no_grad():
@@ -149,7 +149,10 @@ def forward_stage_long(activate, stage, device, batches, inputs, prefixes):
                 records.append(dict(index=index, seconds=elapsed,
                                     hashes=[tensor_hash(v) for v in saved]))
             else:
-                proof = parity(values, batches[index][1], batches[index][2])
+                proof = compare_rows(
+                    values, batches[index], traces[index // 4], index % 4,
+                    same_weights=same_weights,
+                )
                 if not proof["passed"]:
                     raise ValueError(f"Probability parity failed at group {index // 4}: {proof}")
                 records.append(dict(index=index, seconds=elapsed, parity=proof,
@@ -158,7 +161,7 @@ def forward_stage_long(activate, stage, device, batches, inputs, prefixes):
     return boundaries, records
 
 
-def update_parameters(shards, valid_tokens):
+def update_parameters(shards, valid_tokens, *, require_signal=True):
     import torch
     from recovery_gate import tensor_digest
     ordered = [param for stage in range(4) for param in shards[stage][0].values()]
@@ -169,13 +172,17 @@ def update_parameters(shards, valid_tokens):
             raise ValueError("Missing accumulated gradient")
         param.grad.div_(valid_tokens)
     norm = torch.nn.utils.clip_grad_norm_(ordered, 1.0, error_if_nonfinite=True).item()
-    if not math.isfinite(norm) or norm <= 0:
+    if not math.isfinite(norm) or (require_signal and norm <= 0):
         raise ValueError("Invalid global gradient norm")
     delta_sq = 0.0
     bf16_changes = 0
     receipts = []
     for stage in range(4):
         master, optimizer = shards[stage]
+        if not require_signal:
+            optimizer.zero_grad(set_to_none=True)
+            receipts.append(dict(stage=stage, master_sha256=tensor_digest(master)))
+            continue
         before = {name: value.detach().clone() for name, value in master.items()}
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
@@ -185,7 +192,7 @@ def update_parameters(shards, valid_tokens):
             bf16_changes += int((value.detach().bfloat16() != old.bfloat16()).sum().item())
         receipts.append(dict(stage=stage, master_sha256=tensor_digest(master)))
     delta = math.sqrt(delta_sq)
-    if not math.isfinite(delta) or delta <= 0:
+    if not math.isfinite(delta) or (require_signal and delta <= 0):
         raise ValueError("Zero or non-finite SGD displacement")
     return dict(norm=norm, delta_l2=delta, bf16_changes=bf16_changes,
                 valid_tokens=valid_tokens, parameters=PARAMETERS, tensors=TENSORS,
@@ -222,7 +229,7 @@ def _step_traces(root: Path, step: int) -> list[dict]:
 
 
 def run_update(seed, step, root: Path, prior_state, identity_sha: str,
-               history: list[str]):
+               history: list[str], streak: int):
     import torch
     from runtime11 import digest as runtime_digest, release_sampler
     from train11 import _batch
@@ -241,7 +248,7 @@ def run_update(seed, step, root: Path, prior_state, identity_sha: str,
     if len(questions) != GROUPS_PER_UPDATE:
         raise ValueError("Schedule exhausted")
     traces, batches, prefixes = draw_update(sampler, tokenizer, valid, questions, seed, step, folder)
-    stats = _batch(traces, 0)
+    stats = _batch(traces, streak)
     sampler = None
     gc.collect()
     torch.npu.empty_cache()
@@ -255,8 +262,10 @@ def run_update(seed, step, root: Path, prior_state, identity_sha: str,
     for stage in range(4):
         stage_state = None if prior_state is None else prior_state[stage][0]
         with stage_model(stage, 1, master_state=stage_state) as (activate, names):
-            values, records = forward_stage_long(activate, stage, device, batches,
-                                                 histories[-1], prefixes)
+            values, records = forward_stage_long(
+                activate, stage, device, batches, histories[-1], prefixes,
+                traces, same_weights=(step == 1),
+            )
         if stage < 3:
             histories.append(values)
         forwards.append(records)
@@ -283,7 +292,12 @@ def run_update(seed, step, root: Path, prior_state, identity_sha: str,
                 values, row = backward_batch(*args, stage_grads, optimized=True)
                 if stage > 0:
                     stage_carry[index] = values
-            cpu_grads = {k: v.detach().cpu() for k, v in stage_grads.items()}
+            if stage_grads:
+                cpu_grads = {k: v.detach().cpu() for k, v in stage_grads.items()}
+            else:
+                with activate(len(batches[0][0])) as net:
+                    cpu_grads = {k: torch.zeros_like(v.detach().cpu(), dtype=torch.float32)
+                                 for k, v in zip(names, net.parameters(), strict=True)}
             if prior_state is not None:
                 master, optimizer = prior_state[stage]
             else:
@@ -300,7 +314,11 @@ def run_update(seed, step, root: Path, prior_state, identity_sha: str,
                           "parameters": sum(v.numel() for v in master.values()),
                           "grad_sha256": tensor_digest(cpu_grads)}
         publish(folder / f"back_{stage}.json", reports[stage])
-    update = update_parameters(gradients, stats["valid_tokens"])
+    update = update_parameters(
+        gradients, stats["valid_tokens"], require_signal=bool(stats["mixed_groups"]),
+    )
+    update.update({key: stats[key] for key in
+                   ("correct", "mixed_groups", "empty_streak", "positive_rate", "collapse_rate")})
     update["seed"] = seed
     update["step"] = step
     update["elapsed_s"] = time.perf_counter() - started
@@ -325,6 +343,48 @@ def _checkpoint_steps(root: Path) -> list[int]:
     return sorted(set(result))
 
 
+def _quarantine_unsealed(root: Path, latest: int) -> None:
+    """Move every post-seal or incomplete step out of the retry path."""
+    steps = root / "steps"
+    recovery = root / "recovery"
+    recovery.mkdir(parents=True, exist_ok=True)
+    if steps.exists():
+        for folder in sorted(steps.glob("step_*")):
+            try:
+                number = int(folder.name.split("_", 1)[1])
+            except (IndexError, ValueError):
+                number = latest + 1
+            if number > latest or not (folder / "complete.json").is_file():
+                target = recovery / f"orphan_step_{number:02d}"
+                suffix = 0
+                while target.exists():
+                    suffix += 1
+                    target = recovery / f"orphan_step_{number:02d}_{suffix:02d}"
+                folder.rename(target)
+    metrics = sorted(root.glob("metric_*.json"))
+    for path in metrics:
+        try:
+            number = int(path.stem.split("_", 1)[1])
+        except (IndexError, ValueError):
+            number = latest + 1
+        if number > latest:
+            target = recovery / path.name
+            suffix = 0
+            while target.exists():
+                suffix += 1
+                target = recovery / f"{path.stem}_{suffix:02d}.json"
+            path.rename(target)
+    ledger = root / "metrics.jsonl"
+    if ledger.exists():
+        target = recovery / f"metrics_{int(time.time())}.jsonl"
+        ledger.rename(target)
+        with ledger.open("w", encoding="utf-8") as stream:
+            for number in range(1, latest + 1):
+                metric = root / f"metric_{number:02d}.json"
+                if metric.is_file():
+                    stream.write(metric.read_text(encoding="utf-8").strip() + "\n")
+
+
 def _restore_checkpoint(root: Path, step: int, identity_sha: str):
     import state14
     folder = root / "checkpoints" / f"step_{step:02d}"
@@ -337,12 +397,21 @@ def _restore_checkpoint(root: Path, step: int, identity_sha: str):
 
 def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
     root.mkdir(parents=True, exist_ok=True)
+    release_sha = os.environ["GSC_RELEASE_SHA"]
+    release_binding = read(Path(__file__).resolve().parents[1] / "input_bindings.json")[str(seed)]
+    from inputs14 import prepare
+    _, _, live_binding = prepare(seed)
+    if live_binding != release_binding:
+        raise ValueError("Live model, tokenizer, data or schedule binding differs from release")
     identity = {"protocol": "EXP-003/v0.3", "model": MODEL, "seed": seed,
                 "updates": UPDATES, "groups_per_update": GROUPS_PER_UPDATE,
                 "responses_per_group": RESPONSES_PER_GROUP,
                 "optimizer": {"name": "SGD", "lr": 0.01, "momentum": 0,
                               "weight_decay": 0},
-                "model_path": str(PATH)}
+                "model_path": str(PATH), "release_sha256": release_sha,
+                "run_id": os.environ.get("GSC_RUN_ID", "run-001"),
+                "model_revision": release_binding["model_revision"],
+                "input_binding": release_binding}
     publish(root / "identity.json", identity)
     identity_sha = digest(identity)
     publish(root / "identity_sha256.json", identity_sha)
@@ -351,12 +420,17 @@ def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
 
     checkpoints = _checkpoint_steps(root)
     latest = max(checkpoints, default=0)
+    _quarantine_unsealed(root, latest)
     prior_state = None
     history = []
+    streak = 0
     start = 1
     if latest:
         prior_state, history = _restore_checkpoint(root, latest, identity_sha)
         start = latest + 1
+        metric = root / f"metric_{latest:02d}.json"
+        if metric.is_file():
+            streak = read(metric).get("empty_streak", 0)
 
     # A completed uncheckpointed update cannot be trusted as learner state.
     # Preserve it for audit and restart from the last sealed milestone.
@@ -374,18 +448,23 @@ def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
         valid = set(tokenizer.get_vocab().values())
         replay_rollout_step(seed, root, start - 1, tokenizer, valid)
         print("REPLAYED", seed, start - 1, flush=True)
-        return
+        os.environ.pop("GSC_REPLAY_LAST", None)
 
     for step in range(start, max_updates + 1):
         update, checkpoint, prior_state, trace_sha = run_update(
-            seed, step, root, prior_state, identity_sha, history)
+            seed, step, root, prior_state, identity_sha, history, streak)
         history.append(trace_sha)
+        streak = update["empty_streak"]
         publish(root / f"metric_{step:02d}.json", update)
         with (root / "metrics.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(update, sort_keys=True) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         print("UPDATE", json.dumps(update, sort_keys=True), flush=True)
+        if step == 1 and os.environ.get("GSC_STEP1_RESTARTED") != "1":
+            os.environ["GSC_STEP1_RESTARTED"] = "1"
+            os.environ["GSC_REPLAY_LAST"] = "1"
+            os.execv(sys.executable, [sys.executable, *sys.argv])
     publish(root / "complete.json", {"protocol": "EXP-003/v0.3", "seed": seed,
                                     "updates": max_updates,
                                     "target_updates": UPDATES,
@@ -407,6 +486,7 @@ def main():
     from release14 import validate_release
     validate_release(Path(__file__).resolve().parents[1], expected_sha256=args.release_sha)
     os.environ["GSC_RUN_ID"] = args.run_id
+    os.environ["GSC_RELEASE_SHA"] = args.release_sha
     if args.gate:
         args.max_updates = 1
     os.environ.setdefault("HF_HUB_OFFLINE", "1")

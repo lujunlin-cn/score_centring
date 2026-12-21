@@ -84,29 +84,22 @@ def count_bf16_delta_and_norm(master: dict[str, torch.Tensor], original: dict[st
     return math.sqrt(squared), changed
 
 
-def load_stage_originals(stage: int, names: list[str]) -> dict[str, torch.Tensor]:
+def load_stage_originals(names: list[str]) -> dict[str, torch.Tensor]:
     index = read(MODEL / "model.safetensors.index.json")["weight_map"]
-    starts = (0, 9, 20, 31)
-    begin = starts[stage]
     result = {}
-    groups: dict[str, list[tuple[str, str]]] = {}
-    for local in names:
-        key = local
-        if key.startswith("model.layers."):
-            fields = key.split(".")
-            fields[2] = str(int(fields[2]) + begin)
-            key = ".".join(fields)
-        groups.setdefault(index[key], []).append((local, key))
+    groups: dict[str, list[str]] = {}
+    for key in names:
+        groups.setdefault(index[key], []).append(key)
     for part, rows in groups.items():
         with safe_open(MODEL / part, framework="pt", device="cpu") as source:
-            for local, key in rows:
-                result[local] = source.get_tensor(key)
+            for key in rows:
+                result[key] = source.get_tensor(key)
     return result
 
 
 def main() -> None:
     started = time.time()
-    torch.set_num_threads(min(64, os.cpu_count() or 1))
+    torch.set_num_threads(min(6, os.cpu_count() or 1))
     step = ROOT / "steps" / "step_01"
     checkpoint = ROOT / "checkpoints" / "step_01"
     receipt = read(checkpoint / "checkpoint.json")
@@ -121,9 +114,15 @@ def main() -> None:
     total_bf16_changes = 0
     optimizer_checks = []
     rng_placeholders = []
+    if len(receipt["files"]) != 4 or complete["checkpoint"] != receipt:
+        raise ValueError("Incomplete or mismatched checkpoint")
+    seen = set()
     for stage, record in enumerate(receipt["files"]):
+        if record["stage"] != stage or record["path"] != f"A_{stage:03d}.pt":
+            raise ValueError("Invalid checkpoint order")
         path = checkpoint / record["path"]
-        if sha256(path) != record["sha256"] or path.stat().st_size != path.stat().st_size:
+        actual = sha256(path)
+        if actual != record["sha256"]:
             raise ValueError(f"Checkpoint hash mismatch: {path}")
         payload = torch.load(path, map_location="cpu", mmap=True, weights_only=True)
         master = payload["master"]
@@ -146,11 +145,15 @@ def main() -> None:
         total_parameters += params
         total_tensors += len(master)
         all_master_digest[stage] = tensor_digest_hex_json(master)
-        original = load_stage_originals(stage, names)
+        if seen.intersection(names) or params != record["numel"]:
+            raise ValueError("Duplicate keys or changed stage size")
+        seen.update(names)
+        original = load_stage_originals(names)
         delta, changed = count_bf16_delta_and_norm(master, original)
+        del original
         total_delta_sq += delta * delta
         total_bf16_changes += changed
-        rows.append({"stage": stage, "path": str(path), "sha256": sha256(path),
+        rows.append({"stage": stage, "path": str(path), "sha256": actual,
                      "parameters": params, "tensors": len(master),
                      "master_sha256_legacy": all_master_digest[stage],
                      "master_sha256_receipt": update["state"][stage]["master_sha256"],
@@ -158,6 +161,13 @@ def main() -> None:
                      "delta_l2_stage": delta, "bf16_changes_stage": changed,
                      "optimizer_ok": optimizer_ok})
 
+        print("LEGACY_STAGE", stage, rows[-1]["master_digest_match"], flush=True)
+    if (total_parameters != PARAMETERS or total_tensors != TENSORS or
+            set(read(MODEL / "model.safetensors.index.json")["weight_map"]) != seen or
+            not all(optimizer_checks) or not all(row["master_digest_match"] for row in rows) or
+            total_bf16_changes != update["bf16_changes"] or
+            not math.isclose(math.sqrt(total_delta_sq), update["delta_l2"], rel_tol=1e-3)):
+        raise ValueError("Legacy checkpoint failed independent validation")
     groups = [read(path) for path in sorted(step.glob("group_*.json"))]
     reward_sum = sum(sum(group["rewards"]) for group in groups)
     mixed = sum(len(set(group["rewards"])) > 1 for group in groups)
@@ -208,7 +218,9 @@ def main() -> None:
                  "torch": torch.__version__, "elapsed_s": time.time() - started},
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+    with OUTPUT.open("x", encoding="utf-8") as stream:
+        json.dump(result, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+        stream.write("\n")
     print(json.dumps({"output": str(OUTPUT), "status": result["status"],
                       "parameters": total_parameters, "tensors": total_tensors,
                       "delta_l2": result["checks"]["recomputed_delta_l2"],
