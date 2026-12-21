@@ -1,0 +1,14 @@
+{
+  "protocol": "EXP-003/v0.3",
+  "model_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "seeds": [2026121401, 2026121402, 2026121403],
+  "updates_per_seed": 32,
+  "prompt_groups_per_update": 8,
+  "group_size": 8,
+  "groups_per_seed": 256,
+  "responses_per_seed": 2048,
+  "training_arm": "A",
+  "checkpoint_updates": [8, 16, 24, 32],
+  "optimizer": {"type": "SGD", "lr": 0.01, "momentum": 0.0, "weight_decay": 0.0},
+  "dispatch_authorized": false
+}
