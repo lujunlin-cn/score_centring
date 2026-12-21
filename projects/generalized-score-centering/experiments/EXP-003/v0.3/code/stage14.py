@@ -168,10 +168,13 @@ def backward_batch(activate, names, stage, device, inputs, upstream, prefix, bat
             for key, param in zip(names, net.parameters(), strict=True):
                 if param.grad is None:
                     raise ValueError(f'Missing {key}')
+                # Keep accumulated full-parameter gradients on the host. This
+                # bounds NPU HBM while retaining FP32 accumulation semantics.
+                value = param.grad.detach().float().cpu()
                 if key in gradients:
-                    gradients[key].add_(param.grad)
+                    gradients[key].add_(value)
                 else:
-                    gradients[key] = param.grad.detach().float()
+                    gradients[key] = value
                 param.grad = None
         torch.npu.synchronize()
         vjp_s = perf_counter() - start
