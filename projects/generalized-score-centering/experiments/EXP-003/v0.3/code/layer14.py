@@ -10,7 +10,7 @@ from sampler14 import PATH
 from model_layout import QWEN14_STAGES
 
 
-def build(stage, rank, state_root=None):
+def build(stage, rank, state_root=None, master_state=None):
     import torch
     from transformers import AutoConfig, Qwen3ForCausalLM
     from safetensors import safe_open
@@ -28,7 +28,9 @@ def build(stage, rank, state_root=None):
     from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding
     model.model.rotary_emb = Qwen3RotaryEmbedding(config=cfg, device='cpu')
     index = read(PATH/'model.safetensors.index.json')['weight_map']
-    restored = None
+    restored = master_state
+    if state_root is not None and master_state is not None:
+        raise ValueError('Pass either state_root or master_state, not both')
     if state_root is not None:
         # A formal update checkpoint stores one CPU FP32 master per stage.
         # Load only the active stage and project it to the model's BF16 runtime.

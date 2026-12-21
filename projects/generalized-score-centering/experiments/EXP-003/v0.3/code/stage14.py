@@ -8,11 +8,11 @@ from layer14 import build, contexts, release_stage
 
 
 @contextmanager
-def stage_model(index, rank, state_root=None):
+def stage_model(index, rank, state_root=None, master_state=None):
     """Keep graph banks separate for short and long microbatches in the same stage."""
     import torch
     torch.npu.set_device(rank)
-    model, names = build(index, rank, state_root=state_root)
+    model, names = build(index, rank, state_root=state_root, master_state=master_state)
     banks = {}
     device = torch.device('npu', rank)
 

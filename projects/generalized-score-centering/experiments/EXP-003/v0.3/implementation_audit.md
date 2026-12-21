@@ -10,11 +10,15 @@ CPU FP32 masters, and projects the next update from an immutable checkpoint.
 
 The checkpoint transaction writes four stage files (`A_000.pt` through
 `A_003.pt`) with a binding receipt, parameter count, optimizer state and file
-hashes. The next update refuses to start when the previous checkpoint receipt
-is missing. Existing completed steps are skipped only when their immutable
-`complete.json` is present.
+hashes. The formal runner now uses `state14.save_checkpoint` and
+`state14.load_checkpoint`, carries the native 32-stream sampler receipt into
+the binding, keeps FP32 masters in memory between milestones, and restores the
+latest sealed milestone in a fresh process. Uncheckpointed step directories
+are moved to `recovery/` before a resumed run so they cannot silently provide
+learner state.
 
-The two-card gate must still verify one real update, finite non-zero gradients,
-non-zero BF16 displacement, full-vocabulary probability parity, checkpoint
-seal, and fresh-process reload. The current code has passed local compilation,
-but no scientific run is accepted until the live gate receipt is archived.
+Local implementation tests pass `24/24` and Python compilation succeeds. The
+two-card gate must still verify one real update, finite non-zero gradients,
+non-zero BF16 displacement, full-vocabulary probability parity, strict
+checkpoint seal, and fresh-process replay. No formal platform task may be
+submitted until that live gate receipt is archived.

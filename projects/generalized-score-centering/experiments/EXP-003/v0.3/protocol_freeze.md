@@ -18,7 +18,9 @@ This version replaces the fixed-track 24-question confirmation plan. The experim
 - Full-parameter BF16 device weights with FP32 CPU master weights.
 - SGD with LR `0.01`, momentum `0`, weight decay `0`.
 - Global token-level loss normalization by valid response-token count.
-- Full-vocabulary Score Centering with detached sampler probabilities.
+- The formal arm is ordinary Score A, matching R16b. Full-vocabulary Score
+  Centering is not applied in this A-only learner. Sampler probabilities are
+  detached and retained only in rollout receipts and parity diagnostics.
 - KV reuse, segmented reverse, graph/fast path and bounded CPU offload are enabled only after exact trajectory, probability, gradient and cotangent parity.
 - Checkpoints at updates 8, 16, 24 and 32. Each seed requires fresh-process restore and first-step replay.
 - Platform task priority high, resume enabled, maximum 20 automatic retries.

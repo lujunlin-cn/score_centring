@@ -160,6 +160,7 @@ def forward_stage_long(activate, stage, device, batches, inputs, prefixes):
 
 def update_parameters(shards, valid_tokens):
     import torch
+    from recovery_gate import tensor_digest
     ordered = [param for stage in range(4) for param in shards[stage][0].values()]
     if len(ordered) != TENSORS or sum(p.numel() for p in ordered) != PARAMETERS:
         raise ValueError("Incomplete 14B parameter set")
@@ -182,85 +183,13 @@ def update_parameters(shards, valid_tokens):
             old = before[name]
             delta_sq += float((value.detach() - old).norm().item() ** 2)
             bf16_changes += int((value.detach().bfloat16() != old.bfloat16()).sum().item())
-        receipts.append(dict(stage=stage, master_sha256=digest({k: v.detach().numpy().tobytes().hex()
-                                                                for k, v in master.items()})))
+        receipts.append(dict(stage=stage, master_sha256=tensor_digest(master)))
     delta = math.sqrt(delta_sq)
     if not math.isfinite(delta) or delta <= 0:
         raise ValueError("Zero or non-finite SGD displacement")
     return dict(norm=norm, delta_l2=delta, bf16_changes=bf16_changes,
                 valid_tokens=valid_tokens, parameters=PARAMETERS, tensors=TENSORS,
                 state=receipts)
-
-
-def save_checkpoint(folder: Path, shards, identity: str, step: int) -> dict:
-    import torch
-    folder.mkdir(parents=True, exist_ok=True)
-    binding = digest([identity, step])
-    publish(folder / "binding.json", binding)
-    rows = []
-    for stage in range(4):
-        master, optimizer = shards[stage]
-        path = folder / f"A_{stage:03d}.pt"
-        if path.exists():
-            raise FileExistsError(path)
-        payload = {"version": 1, "arm": "A", "rank": stage,
-                   "master": {k: v.detach().cpu().contiguous() for k, v in master.items()},
-                   "optimizer": optimizer.state_dict(), "binding": binding,
-                   "rng_state": {"python": str(step)},
-                   "numel": sum(v.numel() for v in master.values())}
-        temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-        torch.save(payload, temporary)
-        with temporary.open("ab") as stream:
-            stream.flush()
-            os.fsync(stream.fileno())
-        temporary.rename(path)
-        rows.append({"stage": stage, "path": path.name,
-                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                     "numel": payload["numel"]})
-    receipt = {"protocol": "EXP-003/v0.3", "step": step, "binding": binding,
-               "files": rows, "parameters": PARAMETERS, "tensors": TENSORS}
-    publish(folder / "checkpoint.json", receipt)
-    return receipt
-
-
-def validate_checkpoint(folder: Path, identity: str, expected_step: int) -> dict:
-    """Validate every stage file before using a prior learner state."""
-    receipt_path = folder / "checkpoint.json"
-    binding_path = folder / "binding.json"
-    if not receipt_path.is_file() or not binding_path.is_file():
-        raise ValueError(f"Missing checkpoint receipt in {folder}")
-    receipt = read(receipt_path)
-    if (receipt.get("protocol") != "EXP-003/v0.3" or
-            receipt.get("step") != expected_step or
-            receipt.get("parameters") != PARAMETERS or
-            receipt.get("tensors") != TENSORS):
-        raise ValueError("Checkpoint identity changed")
-    expected_binding = digest([identity, expected_step])
-    if json.loads(binding_path.read_bytes()) != expected_binding or receipt.get("binding") != expected_binding:
-        raise ValueError("Checkpoint binding changed")
-    files = receipt.get("files")
-    if not isinstance(files, list) or len(files) != 4:
-        raise ValueError("Incomplete stage checkpoint receipt")
-    for row in files:
-        path = folder / row["path"]
-        if (not path.is_file() or path.is_symlink() or
-                hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]):
-            raise ValueError(f"Checkpoint file hash mismatch: {path}")
-    return receipt
-
-
-def load_master_checkpoint(folder: Path, stage: int, names: list[str]):
-    """Load the CPU FP32 master, preserving residual precision across updates."""
-    payload = torch.load(folder / f"A_{stage:03d}.pt", map_location="cpu",
-                         mmap=True, weights_only=True)
-    master = payload.get("master") if isinstance(payload, dict) else None
-    if not isinstance(master, dict) or list(master) != list(names):
-        raise ValueError("Checkpoint master layout differs from active stage")
-    values = {name: torch.nn.Parameter(value.detach().cpu().float().contiguous())
-              for name, value in master.items()}
-    if any(not torch.isfinite(value).all().item() for value in values.values()):
-        raise ValueError("Non-finite FP32 checkpoint master")
-    return values
 
 
 def replay_rollout_step(seed: int, root: Path, step: int, tokenizer, valid) -> None:
@@ -284,19 +213,25 @@ def replay_rollout_step(seed: int, root: Path, step: int, tokenizer, valid) -> N
     release_sampler(sampler)
 
 
-def run_update(seed, step, root: Path, state_root: Path | None):
+def _step_traces(root: Path, step: int) -> list[dict]:
+    folder = root / "steps" / f"step_{step:02d}"
+    paths = sorted(folder.glob("group_*.json"))
+    if len(paths) != GROUPS_PER_UPDATE:
+        raise ValueError(f"Expected {GROUPS_PER_UPDATE} rollout receipts for step {step}")
+    return [read(path) for path in paths]
+
+
+def run_update(seed, step, root: Path, prior_state, identity_sha: str,
+               history: list[str]):
     import torch
     from runtime11 import digest as runtime_digest, release_sampler
     from train11 import _batch
     from recovery_gate import tensor_digest
-    from stage14 import stage_model
+    import state14
 
     folder = root / "steps" / f"step_{step:02d}"
     folder.mkdir(parents=True, exist_ok=False)
     check_files()
-    identity = root.joinpath("identity.json").read_text()
-    if state_root is not None:
-        validate_checkpoint(state_root, identity, step - 1)
     tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(PATH, local_files_only=True)
     valid = set(tokenizer.get_vocab().values())
     sampler = model().requires_grad_(False).to("npu:0")
@@ -318,7 +253,8 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     forwards = []
     started = time.perf_counter()
     for stage in range(4):
-        with stage_model(stage, 1, state_root=state_root) as (activate, names):
+        stage_state = None if prior_state is None else prior_state[stage][0]
+        with stage_model(stage, 1, master_state=stage_state) as (activate, names):
             values, records = forward_stage_long(activate, stage, device, batches,
                                                  histories[-1], prefixes)
         if stage < 3:
@@ -334,7 +270,8 @@ def run_update(seed, step, root: Path, state_root: Path | None):
         stage_grads = {}
         stage_carry = {}
         stage_inputs = histories[stage]
-        with stage_model(stage, 1, state_root=state_root) as (activate, names):
+        stage_state = None if prior_state is None else prior_state[stage][0]
+        with stage_model(stage, 1, master_state=stage_state) as (activate, names):
             active = [index for index in range(len(batches))
                       if any(traces[index // 4]["advantages"])]
             for index in active:
@@ -347,16 +284,16 @@ def run_update(seed, step, root: Path, state_root: Path | None):
                 if stage > 0:
                     stage_carry[index] = values
             cpu_grads = {k: v.detach().cpu() for k, v in stage_grads.items()}
-            if state_root is not None:
-                master = load_master_checkpoint(state_root, stage, names)
+            if prior_state is not None:
+                master, optimizer = prior_state[stage]
             else:
                 with activate(len(batches[0][0])) as net:
                     master = {k: torch.nn.Parameter(v.detach().cpu().float())
                               for k, v in zip(names, net.parameters(), strict=True)}
+                optimizer = torch.optim.SGD(master.values(), lr=0.01, momentum=0,
+                                            weight_decay=0, foreach=False)
             for name in master:
                 master[name].grad = cpu_grads[name]
-        optimizer = torch.optim.SGD(master.values(), lr=0.01, momentum=0,
-                                    weight_decay=0, foreach=False)
         gradients[stage] = (master, optimizer)
         carries = stage_carry
         reports[stage] = {"stage": stage, "tensors": len(master),
@@ -368,13 +305,34 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     update["step"] = step
     update["elapsed_s"] = time.perf_counter() - started
     publish(folder / "update.json", update)
+    trace_sha = runtime_digest(traces)
     checkpoint = None
     if step == 1 or step in CHECKPOINTS:
-        checkpoint = save_checkpoint(root / "checkpoints" / f"step_{step:02d}", gradients,
-                                     root.joinpath("identity.json").read_text(), step)
+        checkpoint = state14.save_checkpoint(
+            root / "checkpoints" / f"step_{step:02d}", gradients,
+            identity_sha, step, [*history, trace_sha], traces)
     publish(folder / "complete.json", {"step": step, "checkpoint": checkpoint,
-                                       "trace_sha256": runtime_digest(traces)})
-    return update, checkpoint
+                                       "trace_sha256": trace_sha})
+    return update, checkpoint, gradients, trace_sha
+
+
+def _checkpoint_steps(root: Path) -> list[int]:
+    result = []
+    for path in (root / "checkpoints").glob("step_*/checkpoint.json") if (root / "checkpoints").exists() else []:
+        receipt = read(path)
+        if type(receipt.get("step")) is int:
+            result.append(receipt["step"])
+    return sorted(set(result))
+
+
+def _restore_checkpoint(root: Path, step: int, identity_sha: str):
+    import state14
+    folder = root / "checkpoints" / f"step_{step:02d}"
+    receipt = read(folder / "checkpoint.json")
+    traces = _step_traces(root, step)
+    restored = state14.load_checkpoint(folder, identity_sha, step,
+                                       receipt["history"], traces)
+    return restored, list(receipt["history"])
 
 
 def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
@@ -386,23 +344,42 @@ def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
                               "weight_decay": 0},
                 "model_path": str(PATH)}
     publish(root / "identity.json", identity)
-    completed = []
+    identity_sha = digest(identity)
+    publish(root / "identity_sha256.json", identity_sha)
+    if not 1 <= max_updates <= UPDATES:
+        raise ValueError("Invalid max_updates")
+
+    checkpoints = _checkpoint_steps(root)
+    latest = max(checkpoints, default=0)
+    prior_state = None
+    history = []
+    start = 1
+    if latest:
+        prior_state, history = _restore_checkpoint(root, latest, identity_sha)
+        start = latest + 1
+
+    # A completed uncheckpointed update cannot be trusted as learner state.
+    # Preserve it for audit and restart from the last sealed milestone.
     for path in sorted((root / "steps").glob("step_*/complete.json")) if (root / "steps").exists() else []:
-        completed.append(read(path)["step"])
-    start = max(completed, default=0) + 1
+        step = read(path).get("step")
+        if type(step) is int and step >= start:
+            archive = root / "recovery" / f"orphan_step_{step:02d}"
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            source = path.parent
+            if source.exists() and not archive.exists():
+                source.rename(archive)
+
     if start > 1 and os.environ.get("GSC_REPLAY_LAST") == "1":
         tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(PATH, local_files_only=True)
         valid = set(tokenizer.get_vocab().values())
         replay_rollout_step(seed, root, start - 1, tokenizer, valid)
         print("REPLAYED", seed, start - 1, flush=True)
         return
-    if not 1 <= max_updates <= UPDATES:
-        raise ValueError("Invalid max_updates")
+
     for step in range(start, max_updates + 1):
-        state_root = root / "checkpoints" / f"step_{step - 1:02d}" if step > 1 else None
-        if state_root is not None and not (state_root / "checkpoint.json").is_file():
-            raise ValueError(f"Missing previous checkpoint {state_root}")
-        update, checkpoint = run_update(seed, step, root, state_root)
+        update, checkpoint, prior_state, trace_sha = run_update(
+            seed, step, root, prior_state, identity_sha, history)
+        history.append(trace_sha)
         publish(root / f"metric_{step:02d}.json", update)
         with (root / "metrics.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(update, sort_keys=True) + "\n")
@@ -418,10 +395,20 @@ def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, choices=SEEDS, required=True)
+    parser.add_argument("--release-sha", required=False)
+    parser.add_argument("--run-id", required=False, default="run-001")
+    parser.add_argument("--gate", action="store_true")
     parser.add_argument("--root", type=Path,
                         default=Path("/root/work/filestorage/ckpt/exp003-v03-14b"))
     parser.add_argument("--max-updates", type=int, default=UPDATES)
     args = parser.parse_args()
+    if not args.release_sha:
+        raise SystemExit("--release-sha is required for EXP-003/v0.3 execution")
+    from release14 import validate_release
+    validate_release(Path(__file__).resolve().parents[1], expected_sha256=args.release_sha)
+    os.environ["GSC_RUN_ID"] = args.run_id
+    if args.gate:
+        args.max_updates = 1
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
     run_seed(args.seed, args.root / str(args.seed), args.max_updates)
