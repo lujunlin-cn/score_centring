@@ -140,7 +140,7 @@ def forward_stage_long(activate, stage, device, batches, inputs, prefixes):
             with activate(len(ids)) as net:
                 torch.npu.synchronize()
                 started = time.perf_counter()
-                values = pipeline_forward(net, stage, x, tile=128, prefix=prefix, ids=targets)
+                values = pipeline_forward(net, stage, x, tile=8, prefix=prefix, ids=targets)
                 torch.npu.synchronize()
                 elapsed = time.perf_counter() - started
             if stage < 3:
