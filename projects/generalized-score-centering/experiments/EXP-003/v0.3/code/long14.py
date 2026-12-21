@@ -335,7 +335,10 @@ def run_update(seed, step, root: Path, state_root: Path | None):
         stage_carry = {}
         stage_inputs = histories[stage]
         with stage_model(stage, 1, state_root=state_root) as (activate, names):
-            for index, (ids, raw, lengths) in enumerate(batches):
+            active = [index for index in range(len(batches))
+                      if any(traces[index // 4]["advantages"])]
+            for index in active:
+                ids, raw, lengths = batches[index]
                 prefix = torch.tensor([prefixes[index // 4]] * 2, device=device)
                 args = (activate, names, stage, device, stage_inputs[index],
                         carries.get(index), prefix, (ids, raw, lengths),
