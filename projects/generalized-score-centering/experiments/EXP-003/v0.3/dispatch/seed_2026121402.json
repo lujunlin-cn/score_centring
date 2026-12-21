@@ -1,0 +1,44 @@
+{
+  "protocol": "EXP-003/v0.3",
+  "model": "Qwen3-14B",
+  "model_path": "/root/work/filestorage/models/Qwen3-14B",
+  "release_path": "/root/work/hajimi2026/releases/gsc14-formal-16ebf7c",
+  "release_sha256": "a1f5d19a25150e60bbb4af67aec39f5210dd219c47ef14b19e5be74eab661d19",
+  "git_sha": "16ebf7ccd8ac257d2b2064bcfc9489441865f0bf",
+  "image": "rlinfra:V4",
+  "resource": {
+    "cards": 2,
+    "card_type": "910B2",
+    "sampler_logical_device": 0,
+    "learner_logical_device": 1,
+    "cpu": 40,
+    "memory_gb": 480
+  },
+  "priority": "high",
+  "resume": {
+    "enabled": true,
+    "max_retries": 20
+  },
+  "updates": 32,
+  "groups_per_update": 8,
+  "group_size": 8,
+  "responses": 2048,
+  "checkpoint_updates": [
+    8,
+    16,
+    24,
+    32
+  ],
+  "training_arm": "A",
+  "optimizer": {
+    "type": "SGD",
+    "lr": 0.01,
+    "momentum": 0.0,
+    "weight_decay": 0.0
+  },
+  "command_template": "bash code/launch_long14.sh --release-sha {release_sha256} --seed {seed} --run-id {run_id} --root /root/work/filestorage/ckpt/exp003-v03-14b",
+  "seed": 2026121402,
+  "run_id": "formal-2026121402",
+  "root": "/root/work/filestorage/ckpt/exp003-v03-14b/2026121402",
+  "command": "bash code/launch_long14.sh --release-sha a1f5d19a25150e60bbb4af67aec39f5210dd219c47ef14b19e5be74eab661d19 --seed 2026121402 --run-id formal-2026121402 --root /root/work/filestorage/ckpt/exp003-v03-14b"
+}

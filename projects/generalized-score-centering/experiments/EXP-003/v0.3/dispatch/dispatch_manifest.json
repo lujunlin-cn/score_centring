@@ -1,0 +1,17 @@
+{
+  "protocol": "EXP-003/v0.3",
+  "release_sha256": "a1f5d19a25150e60bbb4af67aec39f5210dd219c47ef14b19e5be74eab661d19",
+  "git_sha": "16ebf7ccd8ac257d2b2064bcfc9489441865f0bf",
+  "seeds": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "tasks": [
+    "seed_2026121401.json",
+    "seed_2026121402.json",
+    "seed_2026121403.json"
+  ],
+  "gate_required": true,
+  "status": "READY_AFTER_GATE"
+}
