@@ -223,6 +223,67 @@ def save_checkpoint(folder: Path, shards, identity: str, step: int) -> dict:
     return receipt
 
 
+def validate_checkpoint(folder: Path, identity: str, expected_step: int) -> dict:
+    """Validate every stage file before using a prior learner state."""
+    receipt_path = folder / "checkpoint.json"
+    binding_path = folder / "binding.json"
+    if not receipt_path.is_file() or not binding_path.is_file():
+        raise ValueError(f"Missing checkpoint receipt in {folder}")
+    receipt = read(receipt_path)
+    if (receipt.get("protocol") != "EXP-003/v0.3" or
+            receipt.get("step") != expected_step or
+            receipt.get("parameters") != PARAMETERS or
+            receipt.get("tensors") != TENSORS):
+        raise ValueError("Checkpoint identity changed")
+    expected_binding = digest([identity, expected_step])
+    if json.loads(binding_path.read_bytes()) != expected_binding or receipt.get("binding") != expected_binding:
+        raise ValueError("Checkpoint binding changed")
+    files = receipt.get("files")
+    if not isinstance(files, list) or len(files) != 4:
+        raise ValueError("Incomplete stage checkpoint receipt")
+    for row in files:
+        path = folder / row["path"]
+        if (not path.is_file() or path.is_symlink() or
+                hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]):
+            raise ValueError(f"Checkpoint file hash mismatch: {path}")
+    return receipt
+
+
+def load_master_checkpoint(folder: Path, stage: int, names: list[str]):
+    """Load the CPU FP32 master, preserving residual precision across updates."""
+    payload = torch.load(folder / f"A_{stage:03d}.pt", map_location="cpu",
+                         mmap=True, weights_only=True)
+    master = payload.get("master") if isinstance(payload, dict) else None
+    if not isinstance(master, dict) or list(master) != list(names):
+        raise ValueError("Checkpoint master layout differs from active stage")
+    values = {name: torch.nn.Parameter(value.detach().cpu().float().contiguous())
+              for name, value in master.items()}
+    if any(not torch.isfinite(value).all().item() for value in values.values()):
+        raise ValueError("Non-finite FP32 checkpoint master")
+    return values
+
+
+def replay_rollout_step(seed: int, root: Path, step: int, tokenizer, valid) -> None:
+    """Replay the sealed rollout of a completed step in a fresh process."""
+    from runtime11 import draw
+    from train11 import _verify_trace
+    sampler = model().requires_grad_(False).to("npu:0")
+    schedule = load_schedule(seed)
+    begin = (step - 1) * GROUPS_PER_UPDATE
+    for local, question in enumerate(schedule[begin:begin + GROUPS_PER_UPDATE]):
+        expected = read(root / "steps" / f"step_{step:02d}" / f"group_{local:02d}.json")
+        prompt = prompt_for(tokenizer, question)
+        actual, parts = draw(sampler, tokenizer, valid, question, prompt, seed, "train")
+        actual = dict(actual, position=expected["position"], step=step, question=question)
+        if digest(actual) != digest(expected):
+            raise ValueError(f"Fresh-process rollout replay differs at group {local}")
+        del parts
+    publish(root / f"replay_step_{step:02d}.json",
+            {"step": step, "groups": GROUPS_PER_UPDATE, "replayed": True})
+    from runtime11 import release_sampler
+    release_sampler(sampler)
+
+
 def run_update(seed, step, root: Path, state_root: Path | None):
     import torch
     from runtime11 import digest as runtime_digest, release_sampler
@@ -233,6 +294,9 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     folder = root / "steps" / f"step_{step:02d}"
     folder.mkdir(parents=True, exist_ok=False)
     check_files()
+    identity = root.joinpath("identity.json").read_text()
+    if state_root is not None:
+        validate_checkpoint(state_root, identity, step - 1)
     tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(PATH, local_files_only=True)
     valid = set(tokenizer.get_vocab().values())
     sampler = model().requires_grad_(False).to("npu:0")
@@ -280,9 +344,12 @@ def run_update(seed, step, root: Path, state_root: Path | None):
                 if stage > 0:
                     stage_carry[index] = values
             cpu_grads = {k: v.detach().cpu() for k, v in stage_grads.items()}
-            with activate(len(batches[0][0])) as net:
-                master = {k: torch.nn.Parameter(v.detach().cpu().float())
-                          for k, v in zip(names, net.parameters(), strict=True)}
+            if state_root is not None:
+                master = load_master_checkpoint(state_root, stage, names)
+            else:
+                with activate(len(batches[0][0])) as net:
+                    master = {k: torch.nn.Parameter(v.detach().cpu().float())
+                              for k, v in zip(names, net.parameters(), strict=True)}
             for name in master:
                 master[name].grad = cpu_grads[name]
         optimizer = torch.optim.SGD(master.values(), lr=0.01, momentum=0,
@@ -298,8 +365,10 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     update["step"] = step
     update["elapsed_s"] = time.perf_counter() - started
     publish(folder / "update.json", update)
-    checkpoint = save_checkpoint(root / "checkpoints" / f"step_{step:02d}", gradients,
-                                 root.joinpath("identity.json").read_text(), step)
+    checkpoint = None
+    if step == 1 or step in CHECKPOINTS:
+        checkpoint = save_checkpoint(root / "checkpoints" / f"step_{step:02d}", gradients,
+                                     root.joinpath("identity.json").read_text(), step)
     publish(folder / "complete.json", {"step": step, "checkpoint": checkpoint,
                                        "trace_sha256": runtime_digest(traces)})
     return update, checkpoint
@@ -318,6 +387,12 @@ def run_seed(seed: int, root: Path, max_updates: int = UPDATES):
     for path in sorted((root / "steps").glob("step_*/complete.json")) if (root / "steps").exists() else []:
         completed.append(read(path)["step"])
     start = max(completed, default=0) + 1
+    if start > 1 and os.environ.get("GSC_REPLAY_LAST") == "1":
+        tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(PATH, local_files_only=True)
+        valid = set(tokenizer.get_vocab().values())
+        replay_rollout_step(seed, root, start - 1, tokenizer, valid)
+        print("REPLAYED", seed, start - 1, flush=True)
+        return
     if not 1 <= max_updates <= UPDATES:
         raise ValueError("Invalid max_updates")
     for step in range(start, max_updates + 1):
