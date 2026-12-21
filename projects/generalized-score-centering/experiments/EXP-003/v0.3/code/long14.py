@@ -269,7 +269,7 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     for stage in reversed(range(4)):
         stage_grads = {}
         stage_carry = {}
-        stage_inputs = histories[stage] if stage < 3 else histories[2]
+        stage_inputs = histories[stage]
         with stage_model(stage, 1, state_root=state_root) as (activate, names):
             for index, (ids, raw, lengths) in enumerate(batches):
                 prefix = torch.tensor([prefixes[index // 4]] * 2, device=device)
