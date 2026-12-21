@@ -18,7 +18,8 @@ def stage_model(index, rank, state_root=None):
 
     @contextmanager
     def activate(length, optimized=True):
-        width = next(t for t in (32, 64, 128) if length <= 8*t) if optimized else 128
+        widths = (8, 16, 32, 64, 128)
+        width = next(t for t in widths if length <= 8*t) if optimized else 8
         if width in banks:
             model._stage_graphs = banks[width]
         scope = contexts(model, device, optimized, tile=width)
@@ -100,7 +101,7 @@ def forward_stage(activate, stage, device, batches, inputs, prefix):
             with activate(len(ids)) as net:
                 torch.npu.synchronize()
                 start = perf_counter()
-                values = pipeline_forward(net, stage, x, tile=128, prefix=prefix, ids=targets)
+                values = pipeline_forward(net, stage, x, tile=8, prefix=prefix, ids=targets)
                 torch.npu.synchronize()
                 elapsed = perf_counter() - start
             if stage < 3:
@@ -138,7 +139,7 @@ def backward_batch(activate, names, stage, device, inputs, upstream, prefix, bat
     with activate(len(ids), optimized) as net:
         torch.npu.synchronize()
         start = perf_counter()
-        outputs = pipeline_forward(net, stage, x, tile=128, prefix=prefix, ids=targets)
+        outputs = pipeline_forward(net, stage, x, tile=8, prefix=prefix, ids=targets)
         torch.npu.synchronize()
         forward_s = perf_counter() - start
         if [tensor_hash(value) for value in outputs] != receipt['hashes']:

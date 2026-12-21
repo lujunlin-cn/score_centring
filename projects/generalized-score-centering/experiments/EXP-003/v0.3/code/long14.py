@@ -248,7 +248,9 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     torch.npu.empty_cache()
     # Frozen two-card mapping: sampler on NPU 0, learner stages on NPU 1.
     device = torch.device("npu:1")
-    histories = [[]]
+    # Stage 0 consumes token IDs directly. Later stages consume the saved
+    # boundary tensors for each of the 32 response lanes.
+    histories = [[[] for _ in batches]]
     forwards = []
     started = time.perf_counter()
     for stage in range(4):
@@ -267,10 +269,11 @@ def run_update(seed, step, root: Path, state_root: Path | None):
     for stage in reversed(range(4)):
         stage_grads = {}
         stage_carry = {}
+        stage_inputs = histories[stage] if stage < 3 else histories[2]
         with stage_model(stage, 1, state_root=state_root) as (activate, names):
             for index, (ids, raw, lengths) in enumerate(batches):
                 prefix = torch.tensor([prefixes[index // 4]] * 2, device=device)
-                args = (activate, names, stage, device, histories[stage][index],
+                args = (activate, names, stage, device, stage_inputs[index],
                         carries.get(index), prefix, (ids, raw, lengths),
                         traces[index // 4], index, "A", forwards[stage][index])
                 values, row = backward_batch(*args, stage_grads, optimized=True)
