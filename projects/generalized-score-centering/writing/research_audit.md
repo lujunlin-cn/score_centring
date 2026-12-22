@@ -2,7 +2,31 @@
 
 TASK-060 · 修订稿 0.2 · IN_REVIEW，交作者通读。[匿名 PDF](paper.pdf) · [LaTeX](paper.tex) · [文献](../references/bibliography.bib) · [蓝图](blueprint.md) · [修订对照](revision_plan.md) · [叙事决策](decisions.md)
 
+## D05 · 标题与引言的局部核查
+
+作者选定 *The Fundamental Limits of Variance Reduction in Score Centering*，中文为《得分中心化中方差缩减的基本极限》。中文第 1–2 页、英文第 1 页的现有引言均用“噪声”和“误差下界”引出方法。下表的修改建议见 [D06 试读稿](revision_plan.md#d06)，待作者批注。
+
+| 核查位置 | 现有证据和需补足的衔接 |
+|---|---|
+| [引言第二段和问题](paper_zh.tex#L82) | 两版引言都尚未定义方差。固定主轨迹、模型、系数和采样分布后，对无偏估计有 $\mathbb E_q\lVert T-G(q)\rVert^2=\operatorname{tr}\operatorname{Cov}_q(T)$。式 (3) 的随机性来自辅助抽样和估计规则。需在写出问题时说明这一口径。 |
+| [六抽例子与定理 1](paper_zh.tex#L168) | 只看编号时，样本平均达到下界。还可用命中标签相对概率时，所有合格估计器给定命中集合的均值相同。引言给出下界，等号条件留在 §3。可前移“允许精确传输相对概率时，对计数作条件平均即达到下界”。附录 A 的反例限定了外推范围。 |
+| [推论 2](paper_zh.tex#L253) 与 [实测](paper_zh.tex#L376) | 12 字节构造缩小样本均值到下界之间的差距。实测比较两种方法相对于全词表参考的总重建 MSE，单独报告 45.31%。 |
+| [双包段落](paper_zh.tex#L96) | 先说明已知两个包来自同一分布时，无偏性约束的定义域改变，再谈该消息机制下统一最优性失效。第 5 节定理 4 是理论结论。 |
+
+两份交付源码包各自在空目录编译，产出英文 16 页、中文 20 页。核对 PDF 题名、作者、页眉，渲染检查两版前两页。逐页文本扣除题名和页眉后与提交 `7535d66` 完全相同，书签和链接数量一致。英文正文的渲染与旧稿一致，中文首页正文的词框坐标最大变化小于 0.06 点，其余各页正文渲染一致。
+
+| D05 文件 | SHA-256 |
+|---|---|
+| paper.tex | `8d510f2d7cf444a15272b135c98270eb82dcff0ccf7fec9c545c13d01ca81219` |
+| paper.pdf | `4a589c9499ac857f67dda1cd421a71b806b8381b88dcae66cab4b00e5466be05` |
+| paper_source.zip | `ce314ad5878d55c98113b92de3ecc399f3ad4d5ab1783d5894cf94ccd5231518` |
+| paper_zh.tex | `1ec7b2f9f7d36fefe40df427acf96221a9345dc6647f0ad73bc8b728e16909aa` |
+| paper_zh.pdf | `d7003bbf278676ebaf34eae07cd5d95e4243e44f06d50d556011e502f225d34f` |
+| paper_zh_source.zip | `efb5a1800eb8286dbee2d36c6bcbb0ad78f5a9986c2f87990b6a30bddb0d8a0a` |
+
 ## 0.2 中文审阅稿
+
+以下 0.2 中文与英文构建记录和哈希对应更名前的提交 `7535d66`。D05 沿用该版的章节和页码。
 
 [中文 PDF](paper_zh.pdf) 与[中文 LaTeX](paper_zh.tex) 对应英文提交 `16786c165765937d620ce4a45e367a963a669e25`。以中文页码批注即可。每个一级标题右侧给出原英稿所在页，PDF 书签可直达各节。实验提示词和书目保留原文。
 

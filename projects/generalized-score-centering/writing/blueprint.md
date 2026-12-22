@@ -1,8 +1,10 @@
-# ICML 2027 · Monte Carlo Score Centering 能消除多少噪声
+# ICML 2027 · 得分中心化中方差缩减的基本极限
 
-TASK-060 · 稿件 0.2 · 作者已确认 D03-A、D04-A。英文无图稿面向主会 Theory。[阅读 PDF](paper.pdf) · [决策沿革](decisions.md) · [修订逐项对照](revision_plan.md)
+TASK-060 · 稿件 0.2 · 作者已确认 D03-A、D04-A、D05-2。英文无图稿面向主会 Theory。[阅读 PDF](paper.pdf) · [决策沿革](decisions.md) · [修订逐项对照](revision_plan.md)
 
-**题目**　*How Much Noise Can We Remove from Monte Carlo Score Centering?*
+**题目**　*The Fundamental Limits of Variance Reduction in Score Centering*
+
+题目中的方差指固定主轨迹后，无偏重建精确 SC 梯度时由辅助抽样与估计器随机性产生的协方差迹。定理 1 分别刻画仅有辅助编号、还可使用命中集合内相对概率时的最小方差。推论 2 给出有限消息构造相对第二个极限的保证。见 C25–C27。
 
 ## 四段叙事
 
