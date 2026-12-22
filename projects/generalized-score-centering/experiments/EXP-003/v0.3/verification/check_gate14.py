@@ -203,15 +203,24 @@ def check_checkpoint(folder: Path, failures: list[str]) -> bool:
         failures.append("checkpoint: receipt seal mismatch")
     if receipt.get("step") != 1 or receipt.get("protocol") != PROTOCOL:
         failures.append("checkpoint: protocol or step mismatch")
-    for item in receipt.get("files", []):
-        path = folder / item.get("path", "")
-        if not path.is_file() or file_hash(path) != item.get("sha256"):
+    context = {k: v for k, v in receipt.items() if k not in ("files", "binding")}
+    if receipt.get("binding") != digest(context) or read(folder / "binding.json") != digest(context):
+        failures.append("checkpoint: incorrect binding")
+    files = receipt.get("files", [])
+    if len(files) != 4 or sum(x["numel"] for x in files) != PARAMETERS or sum(x["tensors"] for x in files) != TENSORS:
+        failures.append("checkpoint: invalid shard counts")
+        return False
+    for index, item in enumerate(files):
+        path = folder / f"A_{index:03d}.pt"
+        if (item["stage"] != index or item["path"] != path.name or path.is_symlink()
+                or not path.is_file() or path.stat().st_size != item["bytes"]
+                or file_hash(path) != item.get("sha256")):
             failures.append(f"checkpoint: hash mismatch {path.name}")
     return not failures
 
 
 def check(root: Path, seed: int, expected_release_sha: str | None,
-          restore_release_sha: str | None) -> dict:
+          restore_release_sha: str | None, recovery: Path | None = None) -> dict:
     failures: list[str] = []
     warnings: list[str] = []
     root = root.resolve()
@@ -223,10 +232,9 @@ def check(root: Path, seed: int, expected_release_sha: str | None,
         failures.append("identity_sha256: mismatch")
     if expected_release_sha:
         release = root / "release_sha256.json"
-        if release.is_file() and read(release) != expected_release_sha:
+        if (identity.get("release_sha256") != expected_release_sha
+                or release.is_file() and read(release) != expected_release_sha):
             failures.append("release_sha256: mismatch")
-        else:
-            warnings.append("release_sha256 receipt not present in gate root")
 
     step = root / "steps" / "step_01"
     traces = []
@@ -246,7 +254,8 @@ def check(root: Path, seed: int, expected_release_sha: str | None,
     else:
         failures.append("missing draw.json")
 
-    forward_rows = []
+    checked = 0
+    max_error = 0.0
     for stage in range(4):
         path = step / f"forward_{stage}.json"
         if not path.is_file():
@@ -255,13 +264,19 @@ def check(root: Path, seed: int, expected_release_sha: str | None,
         rows = read(path)
         if not isinstance(rows, list) or len(rows) != 32:
             failures.append(f"forward_{stage}: expected 32 microbatches")
-        forward_rows.extend(rows)
+        if [entry.get("index") for entry in rows] != list(range(32)):
+            failures.append(f"forward_{stage}: microbatch order changed")
         if stage == 3:
             for row in rows:
                 parity = row.get("parity", {})
-                if not parity.get("passed") or float(parity.get("max_error", math.inf)) > 2e-6:
+                error = parity.get("max_error")
+                if (parity.get("passed") is not True or parity.get("mode") != "same_weights"
+                        or not isinstance(error, (float, int)) or not 0 <= error <= 2e-6):
                     failures.append("forward_3: probability parity failed")
-    if forward_rows and sum(row.get("parity", {}).get("checked", 0) for row in read(step / "forward_3.json")) != sum(item.get("valid_tokens", 0) for item in traces):
+                else:
+                    max_error = max(error, max_error)
+                checked += parity.get("checked", 0)
+    if checked != sum(item.get("valid_tokens", 0) for item in traces):
         failures.append("forward_3: checked token count mismatch")
 
     total_parameters = total_tensors = 0
@@ -279,8 +294,15 @@ def check(root: Path, seed: int, expected_release_sha: str | None,
         failures.append(f"back: totals {(total_parameters, total_tensors)}")
 
     update = step / "update.json"
+    correct = sum(sum(t["rewards"]) for t in traces)
+    mixed = sum(len(set(t["rewards"])) > 1 for t in traces)
     if update.is_file():
         row = read(update)
+        for key, value in dict(correct=correct, mixed_groups=mixed, positive_rate=correct/64,
+                               seed=seed, step=1, parameters=PARAMETERS, tensors=TENSORS).items():
+            close(row.get(key), value, f"update.{key}", failures)
+        if row != read(root / "metric_01.json") or not 0 < row.get("bf16_changes", 0) <= PARAMETERS:
+            failures.append("update: changed metric or missing BF16 displacement")
         if not math.isfinite(float(row.get("norm", math.nan))) or float(row.get("norm", 0)) <= 0:
             failures.append("update.norm: not finite and positive")
         if not math.isfinite(float(row.get("delta_l2", math.nan))) or float(row.get("delta_l2", 0)) <= 0:
@@ -292,7 +314,7 @@ def check(root: Path, seed: int, expected_release_sha: str | None,
 
     checkpoint_ok = check_checkpoint(root / "checkpoints" / "step_01", failures)
     replay = root / "replay_step_01.json"
-    recovery = root / "recovery" / "restore_step_01.json"
+    recovery = recovery or root / "recovery" / "restore_step_01.json"
     if not replay.is_file():
         warnings.append("missing replay_step_01.json")
     else:
@@ -308,12 +330,35 @@ def check(root: Path, seed: int, expected_release_sha: str | None,
             failures.append("restore_step_01: seed or step mismatch")
         if restore_release_sha and item.get("restore_release_sha256") != restore_release_sha:
             failures.append("restore_step_01: release SHA mismatch")
-        if not isinstance(item.get("bf16_sha256"), list) or len(item["bf16_sha256"]) != 4:
+        if (not isinstance(item.get("bf16_sha256"), list) or len(item["bf16_sha256"]) != 4
+                or not all(re.fullmatch("[0-9a-f]{64}", name) for name in item["bf16_sha256"])):
             failures.append("restore_step_01: four-stage BF16 receipt missing")
+        if item.get("original_pid") == item.get("restore_pid"):
+            failures.append("independent reload used the original process")
+        if checkpoint_ok and replay.is_file() and update.is_file():
+            cp = read(root / "checkpoints/step_01/checkpoint.json")
+            ends = [s["end"] for trace in traces for s in trace["rng"]["streams"]]
+            expected = dict(identity=expected_identity_sha, seed=seed, trace_sha256=digest(traces),
+                            history=[digest(traces)], rng_streams=ends, arm="A", parameters=PARAMETERS,
+                            tensors=TENSORS, stages=4)
+            for key, value in expected.items():
+                close(cp.get(key), value, "checkpoint." + key, failures)
+            expected_restore = dict(seal=digest(cp), binding=cp["binding"], rng_streams=ends,
+                                    trace_sha256=digest(traces), replay_sha256=digest(read(replay)),
+                                    release_sha256=identity["release_sha256"],
+                                    master_sha256=[r["master_sha256"] for r in read(update)["state"]])
+            for key, value in expected_restore.items():
+                close(item.get(key), value, "restore." + key, failures)
+            if read(step / "complete.json") != dict(step=1, checkpoint=cp, trace_sha256=digest(traces)):
+                failures.append("step completion does not bind checkpoint and group traces")
+    if read(root / "complete.json") != dict(updates=1, target_updates=32, checkpoints=[],
+                                             protocol=PROTOCOL, seed=seed):
+        failures.append("gate completion mismatch")
     status = "COMPLETE" if not failures and checkpoint_ok and recovery_ok and replay.is_file() else "PARTIAL"
     return {"status": status, "protocol": PROTOCOL, "model": MODEL, "seed": seed,
             "root": str(root), "failures": failures, "warnings": warnings,
-            "verified": {"groups": len(traces), "checkpoint": checkpoint_ok,
+            "verified": {"groups": len(traces), "correct": correct, "mixed_groups": mixed,
+                         "valid_tokens": checked, "max_error": max_error, "checkpoint": checkpoint_ok,
                          "replay": replay.is_file(), "fresh_process_restore": recovery_ok,
                          "parameters": total_parameters, "tensors": total_tensors}}
 
@@ -324,13 +369,15 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=SEEDS[0], choices=SEEDS)
     parser.add_argument("--release-sha")
     parser.add_argument("--restore-release-sha")
+    parser.add_argument("--recovery", type=Path, help="Independent readback proof outside the run tree")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    result = check(args.root, args.seed, args.release_sha, args.restore_release_sha)
+    result = check(args.root, args.seed, args.release_sha, args.restore_release_sha, args.recovery)
     payload = json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(payload, encoding="utf-8")
+        with args.out.open("x", encoding="utf-8") as stream:
+            stream.write(payload)
     print(payload, end="")
     return 0 if result["status"] == "COMPLETE" else 2
 

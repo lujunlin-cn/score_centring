@@ -7,6 +7,7 @@ process recovery PASS.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
@@ -21,7 +22,6 @@ from safetensors import safe_open
 
 ROOT = Path("/root/work/filestorage/ckpt/exp003-v03-test-step1l/2026121401")
 MODEL = Path("/root/work/filestorage/models/Qwen3-14B")
-UPSTREAM = Path("/root/work/filestorage/hajimi2026/exp003-v03-code")
 OUTPUT = Path("/root/work/hajimi2026/legacy_gate14/legacy_reload.json")
 PARAMETERS = 14_768_307_200
 TENSORS = 443
@@ -37,12 +37,6 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(16 * 1024 * 1024), b""):
             h.update(block)
     return h.hexdigest()
-
-
-def canonical_digest(value) -> str:
-    raw = json.dumps(value, ensure_ascii=False, sort_keys=True,
-                     separators=(",", ":"), allow_nan=False).encode()
-    return hashlib.sha256(raw).hexdigest()
 
 
 def tensor_digest_hex_json(master: dict[str, torch.Tensor]) -> str:
@@ -67,6 +61,7 @@ def tensor_digest_hex_json(master: dict[str, torch.Tensor]) -> str:
 def count_bf16_delta_and_norm(master: dict[str, torch.Tensor], original: dict[str, torch.Tensor]):
     changed = 0
     squared = 0.0
+    fp32_squared = 0.0
     for name, value in master.items():
         ref = original[name]
         if value.dtype != torch.float32 or ref.dtype != torch.bfloat16:
@@ -75,13 +70,14 @@ def count_bf16_delta_and_norm(master: dict[str, torch.Tensor], original: dict[st
         target = ref.detach().cpu().float().reshape(-1)
         if flat.numel() != target.numel():
             raise ValueError(f"shape mismatch {name}")
+        fp32_squared += (flat - target).norm().item() ** 2
         for begin in range(0, flat.numel(), 1 << 20):
             end = min(begin + (1 << 20), flat.numel())
             a = flat[begin:end]
             b = target[begin:end]
             squared += float((a - b).double().square().sum().item())
             changed += int((a.bfloat16() != b.bfloat16()).sum().item())
-    return math.sqrt(squared), changed
+    return math.sqrt(squared), changed, fp32_squared
 
 
 def load_stage_originals(names: list[str]) -> dict[str, torch.Tensor]:
@@ -98,6 +94,10 @@ def load_stage_originals(names: list[str]) -> dict[str, torch.Tensor]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUTPUT)
+    parser.add_argument("--compare", type=Path, help="R4 seed folder for independent byte comparison")
+    args = parser.parse_args()
     started = time.time()
     torch.set_num_threads(min(6, os.cpu_count() or 1))
     step = ROOT / "steps" / "step_01"
@@ -111,6 +111,7 @@ def main() -> None:
     total_tensors = 0
     all_master_digest = {}
     total_delta_sq = 0.0
+    reference_delta_sq = 0.0
     total_bf16_changes = 0
     optimizer_checks = []
     rng_placeholders = []
@@ -149,7 +150,16 @@ def main() -> None:
             raise ValueError("Duplicate keys or changed stage size")
         seen.update(names)
         original = load_stage_originals(names)
-        delta, changed = count_bf16_delta_and_norm(master, original)
+        delta, changed, reference_sq = count_bf16_delta_and_norm(master, original)
+        reference_delta_sq += reference_sq
+        stored = hashlib.sha256()
+        for name, value in master.items():
+            stored.update(name.encode())
+            stored.update(memoryview(value.detach().view(torch.uint8).numpy()).cast("B"))
+        if args.compare:
+            ref = read(args.compare / "steps/step_01/update.json")["state"][stage]["master_sha256"]
+            if stored.hexdigest() != ref:
+                raise ValueError(f"Stage {stage} FP32 master differs across runs")
         del original
         total_delta_sq += delta * delta
         total_bf16_changes += changed
@@ -159,9 +169,14 @@ def main() -> None:
                      "master_sha256_receipt": update["state"][stage]["master_sha256"],
                      "master_digest_match": all_master_digest[stage] == update["state"][stage]["master_sha256"],
                      "delta_l2_stage": delta, "bf16_changes_stage": changed,
-                     "optimizer_ok": optimizer_ok})
+                     "master_sha256": stored.hexdigest(), "optimizer_ok": optimizer_ok})
 
-        print("LEGACY_STAGE", stage, rows[-1]["master_digest_match"], flush=True)
+        print("LEGACY_STAGE", stage, json.dumps(rows[-1]), flush=True)
+    print(json.dumps(dict(numel=total_parameters, tensors=total_tensors, changed=total_bf16_changes,
+                          reported=update["delta_l2"], fp32=math.sqrt(reference_delta_sq),
+                          fp64=math.sqrt(total_delta_sq), optimizer=all(optimizer_checks),
+                          name_count=len(seen), missing=sorted(set(read(MODEL / "model.safetensors.index.json")["weight_map"])-seen))),
+          flush=True)
     if (total_parameters != PARAMETERS or total_tensors != TENSORS or
             set(read(MODEL / "model.safetensors.index.json")["weight_map"]) != seen or
             not all(optimizer_checks) or not all(row["master_digest_match"] for row in rows) or
@@ -201,6 +216,8 @@ def main() -> None:
             "update_delta_l2": update["delta_l2"],
             "update_bf16_changes": update["bf16_changes"],
             "recomputed_delta_l2": math.sqrt(total_delta_sq),
+            "fp32_reduction_delta_l2": math.sqrt(reference_delta_sq),
+            "matched_r4_path": str(args.compare) if args.compare else None,
             "recomputed_bf16_changes": total_bf16_changes,
             "delta_close_to_update": abs(math.sqrt(total_delta_sq) - update["delta_l2"]) < 1e-4,
             "legacy_master_digests": rows,
@@ -217,11 +234,11 @@ def main() -> None:
         "host": {"hostname": platform.node(), "python": platform.python_version(),
                  "torch": torch.__version__, "elapsed_s": time.time() - started},
     }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT.open("x", encoding="utf-8") as stream:
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
         stream.write("\n")
-    print(json.dumps({"output": str(OUTPUT), "status": result["status"],
+    print(json.dumps({"output": str(args.out), "status": result["status"],
                       "parameters": total_parameters, "tensors": total_tensors,
                       "delta_l2": result["checks"]["recomputed_delta_l2"],
                       "bf16_changes": total_bf16_changes}, sort_keys=True))
