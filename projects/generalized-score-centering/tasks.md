@@ -62,7 +62,7 @@
 
 | TASK-056 | ICML Theory 动笔前材料、证明和近邻核对、统计图表、复现核验与 14B 候选设计 | Codex + GPT + Human | IN_PROGRESS | 2026-12-20 | [交接入口](writing/pre_submission/README.md) · [独立核查](writing/reviews/) |
 | TASK-057 | EXP-002 v1.5 R16b 三种子固定轨迹最终审计、Gram/Bootstrap 汇总与结果归档 | Codex + GPT | DONE | 2026-12-20 | [最终报告](experiments/EXP-002/v1.5/report.md) · [统计汇总](experiments/EXP-002/v1.5/summary.json) · [独立审计](experiments/EXP-002/v1.5/verification/result_audit_r16b.md) |
-| TASK-060 | ICML 2027 无图英文稿 0.2，MC 降噪上限与固定轨迹验证 | Human + Codex | IN_REVIEW | 作者通读 | [修订稿 PDF](writing/paper.pdf) · [LaTeX](writing/paper.tex) · [文献](references/bibliography.bib) · [会议规范](writing/venue_profile.md) · [叙事决策](writing/decisions.md) · [修订对照](writing/revision_plan.md) · [蓝图与主张证据矩阵](writing/blueprint.md) · [审查记录](writing/research_audit.md) |
+| TASK-060 | ICML 2027 英文稿 0.2 和中文审阅稿，MC 降噪上限与固定轨迹验证 | Human + Codex | IN_REVIEW | 作者通读 | [中文审阅稿](writing/paper_zh.pdf) · [中文源码](writing/paper_zh.tex) · [英文稿](writing/paper.pdf) · [英文源码](writing/paper.tex) · [文献](references/bibliography.bib) · [会议规范](writing/venue_profile.md) · [叙事决策](writing/decisions.md) · [修订对照](writing/revision_plan.md) · [蓝图与主张证据矩阵](writing/blueprint.md) · [审查记录](writing/research_audit.md) |
 
 ## 当前状态
 
