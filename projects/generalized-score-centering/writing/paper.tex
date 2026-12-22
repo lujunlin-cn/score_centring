@@ -21,74 +21,432 @@
 \newcommand{\MC}{\textsc{MC6}}
 \newcommand{\CC}{\textsc{C23}}
 \newcommand{\refg}{G_{\mathrm{ref}}}
-\icmltitlerunning{Recovering Score-Centered Gradients from 12 Bytes per Token}
+\icmltitlerunning{How Much Noise Can We Remove from Monte Carlo Score Centering?}
 
 \begin{document}
 \twocolumn[
-\icmltitle{Recovering Score-Centered Gradients from 12 Bytes per Token}
+\icmltitle{How Much Noise Can We Remove from Monte Carlo Score Centering?}
 \begin{icmlauthorlist}
 \icmlauthor{Anonymous Authors}{anon}
 \end{icmlauthorlist}
 \icmlaffiliation{anon}{Anonymous Institution}
 \icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
-\icmlkeywords{policy gradients, score centering, sufficient statistics, unbiased estimation, communication constraints}
+\icmlkeywords{score centering, policy gradients, conditional Monte Carlo, unbiased estimation, communication constraints}
 \vskip 0.3in
 ]
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-How accurately can a learner recover a score-centered gradient when the sampler sends only 12 auxiliary bytes per token?
-We encode an initial histogram of six draws and its sum with 23 further histograms drawn conditionally on the same set of observed labels.
-For one message, the aggregate is a complete sufficient statistic and yields a uniformly minimum-variance unbiased estimator of each fixed linear functional of the sampler distribution.
-With two independent messages from the same distribution, even the full record admits no such estimator for a nonconstant linear functional.
-We prove this separation for at least three draws and two layers per message and show how conditional resampling reduces the within-support component of gradient error.
-On 144 held-out Countdown groups with three fixed Qwen3-1.7B learner snapshots, our construction reduced mean squared error in full-parameter gradient reconstruction by 45.31\% relative to sending the six-draw histogram alone in 12 bytes (paired 95\% bootstrap interval 42.98--47.55\%).
+Score centering removes drift in off-policy learning by subtracting the learner's mean score under the sampler.
+An average over independent auxiliary tokens estimates this correction without bias, but how much noise must it add to a fixed trajectory's gradient?
+We consider estimators that are unbiased for every collection of sampler rows and whose mean output given the counts is uniformly bounded.
+Token identities alone make the empirical average optimal, whereas relative probabilities among observed labels let the sampler reduce the error due to their multiplicities, leaving the variation across observed sets irreducible.
+With six draws, our construction removes $23/24$ of the reducible mean squared error while preserving the original histogram in the same 12 bytes per token.
+On 144 held-out Countdown groups across three fixed Qwen3-1.7B snapshots, total mean squared error in full-parameter gradient reconstruction fell by 45.31\% relative to the six-draw baseline (paired 95\% bootstrap interval 42.98--47.55\%).
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-A sampler generates a token and discards its probability vector. Later, a learner needs that vector to center a policy gradient \citep{marek2026score}. At a vocabulary size of 151,936, a dense single-precision row takes 607,744 bytes. Suppose the sampler can instead send 12 auxiliary bytes per token, and the learner must be able to replay the histogram of six independent draws. How much more can those same bytes tell the learner?
+Give every continuation of a prefix the same positive reward. Which next token should the learner favor? The reward offers no reason to prefer one token over another. Yet if a sampler generates actions from $q$ and the learner scores them under a different distribution $p_\theta$, the expected update can still move the learner toward the sampler. Score centering removes this drift by subtracting the learner's mean score under $q$ \citep{marek2026score}.
 
-Consider a specific channel. The sender uses relative probabilities on the observed labels to draw 23 independent additional histograms, each conditioned on seeing exactly that set of labels. The learner sees a fixed encoding of the original counts $K$ and the total $L$ over all 24 layers.
+The sampler knows the distribution needed for this correction. The learner may see only the generated text and a short record for each token. One solution is to log the most likely labels and approximate the tail \citep{marek2026score}. Another is to sample a few auxiliary tokens from $q$ at the same prefix, independently of the response, and average their scores \citep{bai2026regularized,liu2026bridge}. This Monte Carlo correction recovers the exact centered update in expectation. But two sets of auxiliary draws can give different gradients for the very same response and reward.
 
-Two labels suffice to see what can go wrong when combining messages. Record just the first label's counts, since the other counts follow by subtraction. Here are two possible records of two independent messages from the same probability row.
-\begin{center}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Record & Message 1 & Message 2 & Totals \\
-\midrule
-$A$ & $(2,48)$ & $(0,0)$ & $(2,48)$ \\
-$B$ & $(1,24)$ & $(1,24)$ & $(2,48)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-The records agree on both totals. In $A$, only the first message saw both labels. In $B$, both messages did. This changes how likely the records are relative to each other as the unknown probability varies. The totals recover the same average estimate in both cases, yet they lose information about the sampler.
+\emph{How much of that noise can the sampler remove using the tokens it has already drawn?}
 
-Keeping the two messages intact resolves that loss. It leaves a harder question. Can one decoder use all the information to minimize variance among unbiased estimators at \emph{every} probability row? For a single message, the answer is yes. For two independent messages, the answer changes. We show why by deriving incompatible requirements on the decoder near opposite ends of a binary probability simplex.
+Suppose the six auxiliary tokens are
+\[
+ \mathtt{A,\ A,\ B,\ C,\ D,\ E}.
+\]
+The learner knows that five labels appeared and that $\mathtt{A}$ appeared twice. The sampler knows something else. Conditional on seeing these five labels, the chance that $\mathtt{A}$ was the one to repeat is its probability divided by the combined probability of the five. Those five probabilities suffice to redraw the identity of the repeat. Six distinct labels leave no such opportunity. Neither do six copies of one label.
 
-Independent auxiliary draws already give a practical way to center a score \citep{bai2026regularized,liu2026bridge}. A learner can request two records to reduce variance or assess uncertainty. Ordinary multinomial counts pool into a complete sufficient statistic. Here the additional layers in the two records can use different sets of labels. Which benefits of a single record survive this change?
+What changes when the sampler can use these probabilities? We compare estimation rules that are unbiased for every collection of sampler rows and have uniformly bounded mean output given the counts. With identities alone, averaging is already optimal. With relative probabilities, the sampler can reduce noise in how often each label appears. Every eligible rule still has the same conditional mean given which labels appeared, even with joint encoding across positions. Variation in that mean gives a lower bound on the error.
 
-Returning to the 151,936-label vocabulary, we show how to fit this experiment in 12 bytes. When many labels appear, few count vectors are possible. When few labels appear, their identities take less space. An enumerative code exploits this tradeoff to preserve both histograms in one packet. We derive a conditional risk identity and measure the reduction in single-packet gradient error on fixed trajectories, scoring each replica separately.
+We combine the original counts with 23 independent conditional redraws. The result removes $23/24$ of the error that \emph{can} be removed using this information. It fits alongside the original histogram in the same 12 bytes used by the six-draw baseline. The fraction of \emph{total} error removed depends on both the sampler probabilities and the learner's gradients.
 
-\section{What Survives Aggregation?}
-\label{sec:experiment}
+We measure the total reduction on fixed language-model trajectories. We also show why two independent messages from the same row pose a different problem. Their totals suffice for averaging, yet even a decoder with both full messages lacks a uniformly optimal unbiased estimate of a nonconstant linear target in our six-draw experiment.
 
-\paragraph{The statistical experiment.}
-Let $q$ range over the strictly positive distributions on $V\ge2$ labels. The sampler first makes $n$ independent auxiliary draws from $q$. These are separate from the action in the generated response. Write $K$ for the histogram, $S=\supp K$ for its occupied labels, and $Z=K/n$. For a positive integer $m$, set $K^{(1)}=K$. Given $S$, draw $K^{(2)},\ldots,K^{(m)}$ independently from the law of $K$ conditional on $S$, independently of $K^{(1)}$. Define
+\section{From Drift to Reconstruction Noise}
+\label{sec:setup}
+
+\paragraph{Two expectations.}
+At a given prefix, let $Y\sim q$ be the generated token, $s_i=\nabla_\theta\log p_\theta(i)$ the learner's score and $R$ a return that may depend on the continuation. Write $\bar s_q=\sum_i q_i s_i$. The decomposition of \citet{marek2026score} is
 \begin{equation}
- L=\sum_{j=1}^{m}K^{(j)}, \qquad C=\frac{L}{mn}.
- \label{eq:counts}
+ \E[R s_Y]=\E[R]\,\bar s_q+\Cov(R,s_Y).
+ \label{eq:drift}
 \end{equation}
-The observation is exactly $(S,K,L)$. A \emph{packet} is a fixed injective encoding of this triple. Each feasible triple has one codeword, so the sender cannot convey additional information by choosing between synonymous codes. The label identities are coordinates of the histograms, hence $S$ can be read from $L$. The learner can recover $K$ for paired replay. Its decoder sees only the packet and public constants, with independent private randomness allowed. Sender computation and randomness are accounted for separately from message length.
+This expectation averages over continuations at a prefix. For constant $R$ the covariance vanishes. With $q$ held fixed, the first term then points along the gradient of the sampler-weighted log likelihood for $R>0$. Subtracting $\bar s_q$ from the score cancels that term for any integrable return. The remaining covariance is taken under the sampler.
 
-For any set $s$ of at most $n$ labels let $\mathcal K_s$ be the size-$n$ histograms with support exactly $s$. With $a_k=n!/\prod_i k_i!$, write
+Now hold the complete responses and rewards fixed. At the same prefix, draw auxiliary labels $I_1,\ldots,I_n$ independently from $q$ and independently of the response. Their mean score $n^{-1}\sum_j s_{I_j}$ has conditional expectation $\bar s_q$. We study the resulting error in the gradient. Even when $p_\theta=q$, so the exact correction vanishes, the empirical correction can fluctuate.
+
+\paragraph{The gradient we want to recover.}
+Index the $H$ valid response positions of a fixed group by $h$. Write $a_h$ for the generated action, $\alpha_h$ for its fixed coefficient and $J_h$ for the Jacobian of learner logits with respect to all model parameters. The learner uses a softmax, so for each position
+\[
+ s_{h,a_h}-\sum_i q_{h,i}s_{h,i}
+ =J_h^\top(e_{a_h}-q_h).
+\]
+The exact score-centered gradient is therefore affine in the sampler rows,
+\begin{align}
+ G(q)&=b+\sum_{h=1}^H A_hq_h, \label{eq:target}\\
+ b&=\sum_h\alpha_hJ_h^\top e_{a_h},\qquad
+ A_h=-\alpha_h J_h^\top . \nonumber
+\end{align}
+All maps and coefficients stay fixed throughout the comparison. The same parameters can contribute at many positions.
+
+\paragraph{Information available to the estimator.}
+At each position, take $n$ independent auxiliary draws from the positive distribution $q_h$ over $V$ labels. Draws are independent across positions. Let $K_h$ be their histogram, $S_h=\supp K_h$ the set of labels observed among these draws, and $Z_h=K_h/n$. Write $K=(K_h)_h$ and $S=(S_h)_h$. The generated action $a_h$ is fixed context and grants no extra probability query. Our baseline and risk are
 \begin{equation}
- B_s(x)=\sum_{k\in\mathcal K_s} a_k x^k,
- \qquad x^k=\prod_i x_i^{k_i}.
+ M=b+\sum_h A_hZ_h,\qquad
+ R_q(T)=\E_q\norm{T-G(q)}^2 .
+ \label{eq:loss}
+\end{equation}
+From here on, expectations average only the auxiliary draws and the estimator's randomness. The example in \eqref{eq:drift} uses a positive constant multiplier. In our experiments the group-centered coefficients vanish when all responses in a group earn the same reward.
+
+We compare two information sets for an estimator $T$ of the whole gradient. Both allow the sender and learner to randomize and process all positions jointly.
+\begin{itemize}
+ \item \textbf{Identities.} The rule sees the token IDs, including order and repeats. Given the IDs, its output law is independent of $q$. It can use fresh randomization. The random numbers that generated the IDs are hidden.
+ \item \textbf{Identities and ratios.} The sender can also use, for each $i\in S_h$, the relative mass
+ \begin{equation}
+ r_{h,i}=\frac{q_{h,i}}{\sum_{j\in S_h}q_{h,j}} .
+ \label{eq:ratio}
+ \end{equation}
+ For a softmax sampler, the ratios can be computed by normalizing just the observed logits. The estimation rule receives no other information about the row. To obtain a lower bound we allow the ratios to be transmitted exactly.
+\end{itemize}
+The same estimation rule must have finite second moments and satisfy $\E_q T=G(q)$ for every tuple of independently variable positive rows. We assume $\E_q[T\mid K=k]$ is uniformly bounded over $q,k$. A fixed finite decoder table has this property. In the second class, the conditional mean may depend on $q$ only through the ratios in \eqref{eq:ratio} for the supports of $k$.
+
+The product family is a requirement on the rule. Actual sampler rows can coincide, as they do when two responses share a prefix. A rule that explicitly relies on this equality can exploit additional information. Section~\ref{sec:pool} examines that possibility.
+
+\paragraph{Why the sender and learner differ.}
+When only token IDs are logged, both sides can compute the empirical average. A sampler that still has the selected logits can use the ratios before discarding them. Exact transmission of these ratios would give the learner enough information to average over every possible assignment of multiplicities. We use this idealized option as a benchmark, then ask how closely a fixed-length record can approach it.
+
+\section{How Much Noise Is Removable?}
+\label{sec:floor}
+
+For a given set $s$, let $\mu_{h,s}=\E_q[Z_h\mid S_h=s]$. A learner with the exact ratios can compute the benchmark
+\begin{equation}
+ U_q=\E_q[M\mid S]=b+\sum_h A_h\mu_{h,S_h}.
+ \label{eq:oracle}
+\end{equation}
+Define the variation \emph{between} and \emph{within} observed sets by
+\[
+ R_B=\E_q\norm{U_q-G(q)}^2,\qquad
+ R_W=\E_q\norm{M-U_q}^2.
+\]
+The decomposition $R_q(M)=R_B+R_W$ follows by orthogonality. The question is whether a more general encoding rule could also shrink the first term.
+
+\begin{theorem}[The information limit for score centering]
+\label{thm:floor}
+Under the assumptions of Section~\ref{sec:setup}, the following hold for every tuple $q$ of positive rows.
+\begin{enumerate}
+ \item With identities alone, $\E_q[T\mid K]=M$, so
+ \[
+ R_q(T)=R_q(M)+\E_q\norm{T-M}^2.
+ \]
+ \item With identities and ratios, $\E_q[T\mid S]=U_q$, so
+ \begin{equation}
+ R_q(T)=R_B+\E_q\norm{T-U_q}^2 .
+ \label{eq:floor}
+ \end{equation}
+\end{enumerate}
+Hence the largest possible reduction from $M$ in the second class with exact ratios is $R_W$. The lower bound $R_B$ applies at every message length under the same information constraint.
+\end{theorem}
+
+The first part is the classical completeness argument for multinomial counts. In the second part the rule can now depend on unknown probabilities through the ratios. Its mean given the counts can change. The constraint that survives is equality of the means given the \emph{sets} of observed labels. The result only requires unbiasedness of the final gradient. The decoder can trade off errors across positions and need never construct separate probability estimates.
+
+\begin{proof}
+For the first part, the order of the labels given their counts is uniform over compatible sequences. Thus $d_k=\E_q[T-M\mid K=k]$ is independent of $q$. For a count vector $k_h$ of size $n$ let $a_{k_h}=n!/\prod_i k_{h,i}!$ and $x^{k_h}=\prod_i x_i^{k_{h,i}}$. Unbiasedness gives
+\[
+ \sum_k d_k\prod_h a_{k_h}q_h^{k_h}=0.
+\]
+This polynomial is homogeneous of degree $n$ in each row. Scaling each row separately extends the equality to the full positive cone. Distinct count tuples give distinct monomials. All coefficients vanish, proving the first conditional identity.
+
+For the second part, at one position suppress $h$ and let $\mathcal K_s$ denote the size-$n$ histograms supported on exactly $s$. Set
+\begin{equation}
+ B_s(x)=\sum_{k\in\mathcal K_s}a_k x^k,\qquad
+ P_q(K=k\mid S=s)=\frac{a_k r^k}{B_s(r)}.
  \label{eq:B}
 \end{equation}
-The event $S=s$ has probability $B_s(q)$. Every layer has conditional mass $a_k q^k/B_s(q)$ on $\mathcal K_s$. Homogeneity cancels the total probability of $s$. The resampling kernel therefore needs only the relative probabilities of the labels in $s$. For $|s|>1$, $n$ independent draws from the renormalized row can miss a member of $s$, whereas this conditional law enforces occupancy.
+Here $r$ is the normalized restriction of the row to $s$. The total mass of $s$ cancels by homogeneity. In particular, the conditional law is available from the ratios.
+
+Return to all positions. By \eqref{eq:B} and the restriction on the estimator, $g_s=\E_q[T-M\mid S=s]$ depends on $q$ only through the ratios within the sets $s_h$. We prove $g_s=0$ by induction on $\sum_h |s_h|$.
+
+Fix any feasible tuple $s$ and any positive internal ratios. On each row with $s_h$ a proper subset, put mass $1-\epsilon$ on $s_h$ in those ratios and spread mass $\epsilon$ positively over its complement. Keep full-support rows fixed. Expand $\E_q[T-M]=0$ over all support tuples. The probability that any draw falls outside its designated set is at most $Hn\epsilon$. Uniform boundedness of the count-conditional means makes the corresponding contribution vanish in the limit. Every remaining tuple is contained coordinatewise in $s$. Proper subtuples have zero contribution by induction. There are none in the singleton base case. The probability of exactly $s$ tends to a positive number, while $g_s$ stays constant. Thus $g_s=0$ for the chosen ratios, which were arbitrary.
+
+Both risk identities now follow by conditioning the squared norm. The rule $U_q$ is feasible with exact ratios by \eqref{eq:B}, and $\E_q U_q=G(q)$. This proves attainability.
+\end{proof}
+
+\paragraph{Why the restriction matters.}
+The normalizing mass omitted in \eqref{eq:ratio} contains information about unseen labels. If absolute probabilities are available, conditional biases on different supports can cancel in the overall mean. Appendix~\ref{app:access} gives an explicit counterexample and shows the role of boundedness. The theorem also holds for any fixed projection of the gradient, by choosing the projected affine target in \eqref{eq:target}.
+
+\paragraph{What controls the gain?}
+Write $W_h=\E_q[\Cov_q(Z_h\mid S_h)]$ and $B_h^{\mathrm{cov}}=\Cov_q(\mu_{h,S_h})$. Independence across positions gives
+\begin{align*}
+ R_W&=\sum_h\tr(A_h W_h A_h^\top),\\
+ R_B&=\sum_h\tr(A_h B_h^{\mathrm{cov}} A_h^\top).
+\end{align*}
+Thus the relevant noise depends both on sampling probabilities and on which score differences the learner amplifies. The same amount of count uncertainty can have very different costs in parameter space.
+
+\section{A Finite Message for the Removable Part}
+\label{sec:experiment}
+
+For six draws the sampler can compute each $\mu_{h,S_h}$ by a small enumeration. Sending the result exactly is a separate problem. The possible probability ratios, and hence the conditional means they determine, can vary continuously. We seek a finite message that also lets the learner reproduce the ordinary Monte Carlo estimate on the same draws.
+
+\subsection{Resampling Multiplicities}
+\label{sec:risk}
+
+At each position, condition on the observed set $S$. The first histogram $K^{(1)}=K$ already has the law in \eqref{eq:B}. Generate $m-1$ additional independent histograms from that law, independently of the first given $S$. Use separate randomness across positions. Suppressing the position index, let
+\begin{equation}
+ L=\sum_{j=1}^m K^{(j)},\qquad C=\frac{L}{mn}.
+ \label{eq:counts}
+\end{equation}
+For six draws, $d=|S|$ distinct labels admit just $\binom{5}{d-1}\le10$ positive histograms. To sample one, enumerate those histograms and weight each by $\prod_{i\in S}r_i^{k_i-1}/k_i!$. The common factor removed from \eqref{eq:B} cancels. In the opening example, the five possible histograms leave one free count. The probability of assigning it to label $i$ is exactly $r_i$. When $d>1$, six independent draws from the renormalized row can miss a label in $S$. Conditional resampling requires every one of the $d$ labels to appear.
+
+Let $C_g=b+\sum_h A_h C_h$. The construction uses the sampler's probability ratios only at the encoder. The learner decodes $C_h$ and can also recover $Z_h$ for a paired evaluation.
+
+\begin{corollary}[Fraction of the attainable improvement]
+\label{thm:risk}
+In the setting of Theorem~\ref{thm:floor}, write $\Delta_q(T)=R_q(M)-R_q(T)$. For every eligible identities-and-ratios rule $T$,
+\begin{align}
+ R_q(C_g)&=R_B+R_W/m,\label{eq:total}\\
+ \Delta_q(C_g)&=(1-1/m)R_W \nonumber\\
+              &\ge (1-1/m)\Delta_q(T).
+ \label{eq:improvement}
+\end{align}
+This includes rules that jointly encode all positions and rules with unrestricted message length under the same information constraint.
+\end{corollary}
+
+\begin{proof}
+Given $S$, the $m$ layers are independent copies. Thus $\E_q[C_g\mid S]=U_q$ and the conditional covariance is $\Cov_q(M\mid S)/m$. Take expectations and apply \eqref{eq:floor}.
+\end{proof}
+
+Set $n=6$ and $m=24$. Call the empirical baseline \MC{} and the construction with 23 extra conditional histograms \CC{}. By Corollary~\ref{thm:risk}, \CC{} achieves $23/24$ of the maximum additive gain with exact ratios. This comparison even allows a competing encoder to coordinate its choices across the full trajectory. The relative reduction in total risk, when the baseline risk is positive, is
+\begin{equation}
+ \frac{\Delta_q(C_g)}{R_q(M)}
+ =\frac{23}{24}\frac{R_W}{R_B+R_W}.
+ \label{eq:relative}
+\end{equation}
+A binary example illustrates the gap. Consider estimating $p$, the first label's probability. At $p=1/2$, \CC{} removes $77.86\%$ of the total MSE. At $p=0.01$, it removes only $2.39\%$. In the latter case the rare label is usually absent from all six draws. The observed set then has one member, so its multiplicity is fixed. The sampler cannot repair the missing label by reassigning counts. Appendix~\ref{app:access} derives both values.
+
+\paragraph{Expected improvement and a realized pair.}
+Let $\mathcal L=(L_h)_h$. The layers are exchangeable given their supports, which are determined by $\mathcal L$. Hence $\E_q[M\mid\mathcal L]=C_g$. For any fixed reference $G$,
+\begin{equation}
+\begin{split}
+ &\E_q[\norm{M-G}^2-\norm{C_g-G}^2\mid\mathcal L]\\
+ &\hspace{12mm}=\E_q[\norm{M-C_g}^2\mid\mathcal L].
+\end{split}
+\label{eq:risk}
+\end{equation}
+This follows by expanding the squares and conditioning the cross term. A particular realization can have the opposite sign. At a binary uniform row, $K=(3,3)$ already yields the exact frequency while the extra layers may shift it.
+
+\subsection{Fitting Both Histograms in 12 Bytes}
+\label{sec:message}
+
+For the experimental vocabulary, transmitting 151,936 single-precision probabilities would cost 607,744 bytes per valid position. Our comparison uses a much smaller baseline. A histogram of six draws has $\binom{V+5}{6}$ possible values, requiring 94 bits at $V=151{,}936$. Seven draws would require 109 bits. We therefore take six draws and ask what else fits in the same whole-byte allocation while preserving $K$ exactly.
+
+The observation for \CC{} is exactly $(S,K,L)$. A \emph{packet} is a fixed injective encoding of this triple with one codeword per feasible state. The support is determined by $L$. The learner can recover both estimates from this packet. We count bytes separately from the response, public constants and sender computation.
+
+\begin{proposition}[Exact fixed length]
+\label{pr:capacity}
+For the conditionally independent layers in \eqref{eq:counts}, a fixed codebook with zero-error recovery and no side information requires exactly $\lceil\log_2 N\rceil$ bits, with
+\begin{align}
+ N_L &= \sum_{d=1}^{D}\binom Vd
+ \binom{m(n-d)+d-1}{d-1},\label{eq:NL}\\
+ N_{K,L} &= \sum_{d=1}^{D}\binom Vd\binom{n-1}{d-1}
+ \binom{r_d+d-1}{d-1}, \label{eq:NKL}
+\end{align}
+for the respective recovery targets, where $D=\min(V,n)$ and $r_d=(m-1)(n-d)$.
+\end{proposition}
+
+\begin{proof}
+Choose the $d$ labels. Each occurs at least once in each layer, leaving $n-d$ free counts per layer. Any nonnegative allocation of the total free counts can be split into layers by filling one layer at a time. This gives \eqref{eq:NL}. For joint recovery, choose one positive composition of $n$ for $K$, then allocate only the remaining layers' free counts. Every feasible state has positive probability. A reversible message must distinguish them all, and ranking the states attains the bound.
+\end{proof}
+
+\begin{table}[t]
+\caption{Minimum fixed length for six draws over 151,936 labels. The joint code retains the original histogram for replay. Both measured estimators use 96 bits.}
+\label{tab:bits}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Recovery target & Layers & Bits \\
+\midrule
+Original $K$ & 1 & 94 \\
+Aggregate $L$ & 24 & 95 \\
+Original and aggregate $(K,L)$ & 24 & 96 \\
+Original and aggregate $(K,L)$ & 25 & 97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every summand in \eqref{eq:NKL} is nondecreasing in $m$. Thus Table~\ref{tab:bits} establishes that 24 is the largest feasible layer count at 96 bits for joint recovery. A histogram with six distinct labels needs no further counts, whereas one with few distinct labels has a cheaper support. The encoder ranks \emph{joint} states, allowing the number of completions to vary with support size. Appending two bits to a fixed 94-bit code for $K$ would allow only four completions per $K$. Even the five-label example above admits more than four. Appendix~\ref{app:codec} gives the construction.
+
+\section{What Changes with Two Packets?}
+\label{sec:pool}
+
+Theorem~\ref{thm:floor} allows joint rules but requires that they be unbiased as each row varies freely. Now give the learner two independent packets from the \emph{same} unknown distribution and require unbiasedness only under this equality. Could we pool the counts as in ordinary multinomial sampling?
+
+\paragraph{Equal totals, different evidence.}
+Consider two labels and record only the first label's $(K,L)$ in each packet. The other counts follow by subtraction. Two possible records with six draws and 24 layers are
+\[
+\begin{array}{c|cc|c}
+ &\text{Packet 1}&\text{Packet 2}&\text{Totals}\\ \hline
+ A &(2,48)&(0,0)&(2,48)\\
+ B &(1,24)&(1,24)&(2,48).
+\end{array}
+\]
+In $A$ only the first packet saw both labels. In $B$ both packets did. Each mixed packet contributes a normalization factor from \eqref{eq:B}. Both records give the same average estimate, $1/6$, yet their likelihood ratio depends on the probability row. Keeping both supports and $L_1+L_2$ preserves sufficiency. Appendix~\ref{app:binary} derives the factorization and proves the next result.
+
+\paragraph{Optimality with all fields retained.}
+Fix the independent-layer channel and allow the decoder to see its entire record. For fixed $v\in\R^V$, consider all square-integrable real estimators of $v^\top q$ unbiased at every positive $q$. A uniformly minimum-variance unbiased (UMVU) estimator has minimum variance in this class simultaneously at every row.
+
+\begin{theorem}[One packet versus two]
+\label{thm:main}
+For one packet, $L$ is complete and minimal sufficient. The unique UMVU estimator of $v^\top q$ is $v^\top C$.
+For two independent packets from the same unknown $q$, if $n\ge3$, $m\ge2$ and $v$ has two unequal coordinates, no UMVU estimator exists. If $m=1$ or $n\le2$, the pooled original counts are complete sufficient and the pooled empirical frequency gives the UMVU estimate of each linear target.
+\end{theorem}
+
+\paragraph{Proof idea.}
+One packet has a complete statistic because one can isolate each support by sending the probability of all outside labels to zero. With two packets, optimality would require orthogonality to every statistic with zero expectation at all rows. In the binary case this forces the estimate of the first label's probability to take a common value $c$ over a connected set of observations. Unbiasedness near the two ends of the simplex requires $c\le 1/n$ and $c\ge 1-1/n$. These conflict for $n\ge3$. Restriction to a two-label face proves the general result. The argument uses the complete records, so the second conclusion requires more than the failure of pooled sufficiency.
+
+Averaging two independent estimates from the same rule still halves its variance. By iterated expectation,
+\begin{equation}
+ \E_q\!\left[\frac{Z_1+Z_2}{2}\,\middle|\,L_1+L_2\right]
+ =\frac{L_1+L_2}{2mn}=\frac{C_1+C_2}{2}.
+ \label{eq:pooled}
+\end{equation}
+The totals recover this average exactly. The stronger requirement of a uniformly optimal joint decoder fails. For a single gradient coordinate at a fixed history, Theorem~\ref{thm:main} applies to its unknown linear term whenever the coefficients differ across labels.
+
+The two results impose different unbiasedness requirements. In Theorem~\ref{thm:floor} the same rule must work as the rows vary separately. With two packets from one unknown row, a decoder can exploit perturbations that are unbiased only on the smaller family. In the experiments we measure single-packet error by scoring each replica separately.
+
+\section{Fixed-Trajectory Evaluation}
+\label{sec:eval}
+
+Does the count component matter for full-model gradients? We used three ordinary-score learner snapshots at each of two Qwen3 model sizes \citep{qwen3}. Each snapshot followed 32 full-parameter SGD steps against a fixed sampler. For measurement we froze the learner. We sampled eight responses per Countdown question at temperature one with a 1,024-token limit. Each correct tagged arithmetic expression received a reward of one and all other responses received zero. We used the same responses, rewards, learner and full-row reference for all reconstructions. The 0.6B development set had eight questions per snapshot. The 1.7B confirmation set had 48 new questions per snapshot. Appendix~\ref{app:protocol} specifies the split, prompt and scoring rule.
+
+\paragraph{What the learner can measure.}
+For recorded gradient vectors arranged as columns of $D$, the Gram matrix $D^\top D$ gives every squared distance and cross term among those columns. For a fixed numerical reference $\refg$, set $u=M-C_g$ and $w=C_g-\refg$. The realized improvement is
+\begin{equation}
+ \norm{M-\refg}^2-\norm{w}^2
+ =\norm{u}^2+2\langle u,w\rangle .
+ \label{eq:realized}
+\end{equation}
+The last term can have either sign. The measured inner products suffice to evaluate \eqref{eq:realized}. Inferring the expectation in \eqref{eq:risk} is harder. In the class of arbitrary linear maps, unobserved directions can carry unbounded additional risk. Appendix~\ref{app:gram} gives a sharp lower bound when input differences and conditional covariance are available.
+
+\paragraph{Estimator.}
+Our reference $\refg$, called L0, is the numerical full-vocabulary score-centered gradient. We compare \MC{} and \CC{} on the same six auxiliary tokens at each position. For each question we generate two independent replicas and average their squared errors. We then average questions within each seed and seeds equally. The reported gain is one minus the ratio of these mean squared errors (MSEs). The paired percentile intervals use 5,000 question resamples within each seed, conditional on the three training trajectories. We report total reconstruction error, leaving the exact-ratio benchmark $U_q$ as a theoretical quantity.
+
+\begin{table}[t]
+\caption{Reduction in full-parameter gradient MSE relative to \MC{}. Both methods use 12 bytes per token per replica. The 95\% intervals resample whole questions within each seed.}
+\label{tab:gain}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Qwen3 & Groups & Gain & 95\% interval \\
+\midrule
+0.6B, development & 24 & 30.09\% & 24.30--37.24\% \\
+1.7B, confirmation & 144 & 45.31\% & 42.98--47.55\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Confirmation.}
+The 1.7B gains were 45.25\%, 45.59\% and 44.90\% across seeds. The lower endpoint in Table~\ref{tab:gain} exceeded the prespecified 5\% threshold. Removing any one seed left a positive gain. Forming the difference from L0 before backpropagation gave 45.63\% (43.28--47.88\%). Both paths share model arithmetic. We kept all 59 constant-reward groups, whose coefficients vanish, alongside the 85 mixed groups. The two model sizes used different questions and had different reward patterns, precluding a scaling inference.
+
+\begin{table}[t]
+\caption{Qwen3-1.7B recovery against L0. Payload is auxiliary bytes per valid position for one replica. MSE uses all parameters. The first three rows use different information at the same payload size.}
+\label{tab:cost}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Bytes & Full-row draws & MSE \\
+\midrule
+Single-label tail & 12 & 1 & $1.669\times10^8$ \\
+\MC{} & 12 & 6 & $2.208\times10^6$ \\
+\CC{} & 12 & 6 & $1.208\times10^6$ \\
+Top-32 tail & 256 & 0 & $9.375\times10^3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two exceptions at the replica level.}
+Examining the 288 question--replica pairs after the primary analysis, we found 168 decreases in squared error, 118 ties, and two increases. On both occasions the cross term in \eqref{eq:realized} was negative enough to outweigh $\norm{u}^2$. On each of the two questions the second replica more than offset the increase. The two replicas share the same responses, so the question remains the resampling unit.
+
+\paragraph{The price of the comparison.}
+Over 595,199 valid positions, each of \MC{} and \CC{} used 7,142,388 payload bytes per replica. Both used the same 3,571,194 auxiliary outcomes. \CC{} additionally drew 13,689,577 conditional histograms. These are sender-side operations. The budget excludes the shared response, audit replicas and verification metadata.
+
+Table~\ref{tab:cost} also reports a single sampled label with its absolute probability and the top 32 labels with log probabilities. Both use the learner's distribution to allocate the remaining mass \citep{marek2026score}. Both have access to information outside the ratio class. In particular, the 256-byte top-32 message achieved much lower error than either histogram. Its accuracy shows the importance of stating the information available to each estimator.
+
+\section{Related Work and Scope}
+\label{sec:scope}
+
+\paragraph{Which center is available?}
+\citet{marek2026score} derive the correction in \eqref{eq:drift}. In their experiments the top-$k$ approximation and full centering gave similar training results. \citet{han2026baselines} study the covariance interpretation. \citet{bai2026regularized} report settings in which independent auxiliary samples improved training over top-$k$ estimation. \citet{liu2026bridge} studies shadow samples and the effect of coupling on variance. Sampling teacher logits also provides unbiased estimates in distillation \citep{anshumann2025sparse}. We ask what can still be gained once the auxiliary draws have been made.
+
+\paragraph{Conditional estimation and coding.}
+Conditioning on distinct sampled units and their probabilities has a direct precedent in \citet[Sec.~7]{basu1958sampling}. Probability-revealing samples formalize access to absolute mass \citep{onak2018probability}. Conditional averaging reduces error in discrete gradient estimators \citep{paulus2021rao}. Enumerative coding \citep{cover1973enumerative} and unbiased type quantization \citep{babu2025unbiased} supply coding tools. Here the ratio restriction forces \emph{every} eligible joint rule to agree after conditioning on the observed sets. This converts a variance decomposition for a particular estimator into an upper bound on the improvement of any rule in the class.
+
+\paragraph{Limits.}
+The $23/24$ guarantee concerns additive improvements under the ratio constraint. The independent layers make their remaining variance easy to compute. A sender that changes the coupling can improve particular directions on the same decoder grid \citep{douc2005comparison,finke2026resampling}. Appendix~\ref{app:coupling} gives an example. The 96-bit result concerns a specified channel and recovery target.
+
+The measurements cover a single task family and condition on trained snapshots. The two numerical paths can share rounding errors. Measuring effects on training reward or speed would require updating the learner with the recovered gradients and accounting for the cost of drawing, encoding and transporting the messages.
+
+\paragraph{Conclusion.}
+In the opening example the learner counts $\mathtt{A}$ twice. The sampler can instead estimate how often each of the five observed labels would have repeated. Under the assumptions of Theorem~\ref{thm:floor}, even an exact calculation leaves the error due to which labels appeared. With six draws, a 12-byte message captures $23/24$ of the improvement available above that floor. The size of this gain in the gradient depends on how the learner weights the two sources of error.
+
+\clearpage
+\section*{AI Disclosure Statement}
+
+Generative AI tools supported literature searches, research design, derivations and counterexamples, implementation, debugging, experiment monitoring and statistical analysis. They also drafted manuscript text and tables. Checks included comparison with original papers, exact finite-state enumeration, separate AI-assisted proof review, and recomputation of paired estimates from archived gradient inner products. The human researcher selected the research direction, experimental scope and narrative. Section~\ref{sec:eval} and Appendix~\ref{app:protocol} describe the Qwen3 models used to generate responses.
+
+\section*{Impact Statement}
+
+The method trades computation at a sampler for a smaller record of a probability distribution. Its resource impact depends on how often rows would otherwise be stored, transmitted or recomputed. Recoverability also has a privacy consequence. Anyone with the codebook can recover the sampled token identities and multiplicities. Such records may convey information about the input context and warrant the same access controls as other model traces.
+
+\bibliographystyle{icml2027}
+\IfFileExists{bibliography.bib}{\bibliography{bibliography}}{\bibliography{../references/bibliography}}
+
+\clearpage
+\appendix
+\onecolumn
+
+\section{The Information Bound in Examples}
+\label{app:access}
+
+\subsection{Two labels, two different gains}
+
+For the binary target $p$ take $K\sim\mathrm{Binomial}(6,p)$, $Z=K/6$ and $0<p<1$. The observed set is a singleton on $K=0$ or $6$, and is mixed otherwise. Let $a=(1-p)^6$, $c=p^6$ and $d=1-a-c$. The conditional mean of $Z$ is zero on the first event and one on the second. On the mixed event it is $(p-c)/d$ because the unconditional mean is $p$. Consequently
+\begin{align}
+ R_q(M)&=p(1-p)/6,\nonumber\\
+ R_B&=a p^2+c(1-p)^2+d\left((p-c)/d-p\right)^2,\qquad
+ R_W=R_q(M)-R_B .
+ \label{eq:binary}
+\end{align}
+At $p=1/2$, these quantities are $1/24$, $1/128$ and $13/384$. Thus $R_q(C_g)=85/9216$ and the relative gain is $299/384$. At $p=1/100$, substitution gives a relative gain of $0.0239165955$ to ten decimal places. Both examples have precisely the same within-set improvement fraction. They demonstrate why the marginal frequencies of the labels matter to the total risk.
+
+\subsection{Limits of the comparison class}
+
+\paragraph{Why the sample-generating randomness matters.}
+If a binary sampler reveals the uniform variables $D_j$ it used to draw labels $I_j=\mathbf 1\{D_j\le p\}$, an estimator can return $n^{-1}\sum_j(I_j+D_j-1/2)$. It is unbiased for every $p$. At $p=1/2$ its variance is $1/(12n)$, one third of the variance of the empirical frequency. The uniforms are marginally independent of the parameter, yet their conditional law given the labels carries extra information.
+
+\paragraph{Why uniform boundedness appears.}
+In the same binary model, consider a decoder that returns $1/2$ on either singleton and $[p-(1-d)/2]/d$ on the mixed support. The mixed support reveals $p$ from the ratio. This rule is unbiased and has finite variance at every fixed positive row. At $p=1/2$ it is constant and has zero risk, below the value $1/128$ in \eqref{eq:binary}. The mixed-support output diverges in magnitude near an endpoint, so the vanishing-probability events in the proof of Theorem~\ref{thm:floor} cannot be dropped.
+
+\paragraph{Why the generated token is separate.}
+Suppose the main action is fixed to label one. If the encoder may also include that action in the ratio query, it learns the entire binary row whenever any auxiliary draw is label two. Return one if all six auxiliary draws are label one and $(p-p^6)/(1-p^6)$ otherwise. This is bounded and unbiased at every $p$. At $p=1/2$ its variance is $1/252$, again below $1/128$. The information in \eqref{eq:ratio} comes solely from the auxiliary draws.
+
+\paragraph{Absolute mass can change this conclusion.}
+Take a single row with $n=6$, $V\ge3$ and vector target $q$. Let $\Delta=(e_2-e_1)/12$ and start from $Z=K/6$. On $K=5e_1+e_2$ add $\Delta$ with probability $1-q_1-q_2$. On $K=4e_1+e_2+e_j$ for $j\ge3$ subtract $\Delta$ with probability $q_1/5$. The output stays on the probability simplex and a change flag together with $K$ suffices for decoding. For the experimental vocabulary, $2\binom{V+5}{6}<2^{96}$. The unconditional change is
+\[
+ \left(6q_1^5q_2(1-q_1-q_2)-\sum_{j=3}^{V}30q_1^4q_2q_j\,q_1/5\right)\Delta=0.
+\]
+The mean changes in opposite directions on the two types of support. An encoder seeing absolute probabilities of sampled labels can therefore be unbiased in aggregate and violate the support-conditional mean identity in Theorem~\ref{thm:floor}.
+
+\paragraph{Why there can be repeated prefixes in the experiment.}
+Both histogram estimators satisfy the product-family requirement in ideal arithmetic, including at repeated rows. If we require unbiasedness only for $q_1=q_2$, the estimator $(Z_1+Z_2)/2$ recovers $q_1$ in expectation with half the covariance of $Z_1$. Away from that constraint its mean is $(q_1+q_2)/2$.
+
+\section{Proof of the One-Packet and Two-Packet Results}
+\label{app:binary}
+
+This appendix proves Theorem~\ref{thm:main}. It fixes the independent conditional resampling channel from Section~\ref{sec:risk} and considers one unknown row $q$. For each packet let $K$ be its first-layer count, $S$ the set of labels observed in that layer, $L$ the sum of all $m$ layers, and $C=L/(mn)$. A decoder observes exactly these packet statistics. We use the count polynomial $B_s$ defined in \eqref{eq:B}.
 
 \paragraph{A likelihood calculation.}
 For one packet the joint probability at a feasible $(k,l)$ is
@@ -115,23 +473,10 @@ Let $q=(p,1-p)$, $z=p/(1-p)$, and
 \[
  F(z)=(1+z)^n-1-z^n .
 \]
-Record just the first coordinate of each pair. Compare $((2,2m),(0,0))$ with $((1,m),(1,m))$. Both records have positive probability. The former has one mixed packet and one pure second-label packet. The latter has two mixed packets. In \eqref{eq:factor}, the ratio of the mixed-support probability to the pure second-label probability is $F(z)$. Thus the likelihood ratio is a positive constant times $F(z)^{m-1}$. For the opening example, its value at $p=1/3$ divided by its value at $p=1/2$ is $(83/496)^{23}$. The ratio varies within a single fiber of the pooled statistic.
+Record just the first coordinate of each pair. Compare $((2,2m),(0,0))$ with $((1,m),(1,m))$. Both records have positive probability. The former has one mixed packet and one pure second-label packet. The latter has two mixed packets. In \eqref{eq:factor}, the ratio of the mixed-support probability to the pure second-label probability is $F(z)$. Thus the likelihood ratio is a positive constant times $F(z)^{m-1}$. For the example in Section~\ref{sec:pool}, its value at $p=1/3$ divided by its value at $p=1/2$ is $(83/496)^{23}$. The ratio varies within a single fiber of the pooled statistic.
 \end{proof}
 
 If both packets are conditioned in advance on the same support $s$, the denominator in \eqref{eq:factor} is common across observations. Summing layers then preserves sufficiency for that conditional experiment. The mean being estimated in this case is $\mu_s=\E_q[Z\mid S=s]$.
-
-\section{One Optimal Decoder, Then None}
-\label{sec:main}
-
-We now allow the learner to keep every field of each packet. Let $v\in\R^V$ be fixed and consider the scalar target $v^\top q$. An estimator is eligible if it is real valued, square integrable and unbiased at every positive $q$. A uniformly minimum-variance unbiased (UMVU) estimator attains the minimum variance among that class simultaneously at every $q$. The channel is fixed throughout this comparison.
-
-\begin{theorem}[One packet versus two]
-\label{thm:main}
-For one packet, $L$ is complete and minimal sufficient. The unique UMVU estimator of $v^\top q$ is $v^\top C$.
-For two independent packets from the same unknown $q$, if $n\ge3$, $m\ge2$ and $v$ has two unequal coordinates, no UMVU estimator exists. If $m=1$ or $n\le2$, the pooled original counts are complete sufficient and the pooled empirical frequency gives the UMVU estimate of each linear target.
-\end{theorem}
-
-The second claim is stronger than Proposition~\ref{pr:pool}. A statistic may discard information even when an optimal estimator based on the complete record exists. Our proof uses perturbations of a putative optimum on that complete record.
 
 \subsection{One Packet}
 
@@ -199,197 +544,7 @@ The only new observations at degree two are $YM_2$ and $M_1M_1$, including rever
 \paragraph{An arbitrary finite vocabulary.}
 Choose $i,j$ with $v_i\ne v_j$. On the event that all $2n$ original draws lie in $\{i,j\}$, the experiment is binary with $p=q_i/(q_i+q_j)$. Extend each binary zero-mean contrast by zero outside that event. The extended contrast has mean zero at every positive $q$, so \eqref{eq:ortho} holds on the binary restriction after dividing by $(q_i+q_j)^{2n}$. Unbiasedness on the restriction requires a separate step. Let $q_i+q_j$ tend to one at fixed $p$. Boundedness on the finite state space gives restricted mean $v_j+(v_i-v_j)p$. Subtracting $v_j$ and dividing by $v_i-v_j$ gives a binary estimator subject to the contradiction above. This proves Theorem~\ref{thm:main}.
 
-\paragraph{What a learner can still do.}
-The average of two independent one-packet estimates has half the variance of one. It needs only the aggregate. Independence, \eqref{eq:means} and iterated expectation give
-\begin{equation}
- \E_q\!\left[\frac{Z_1+Z_2}{2}\,\middle|\,L_1+L_2\right]
- =\frac{L_1+L_2}{2mn}=\frac{C_1+C_2}{2}.
- \label{eq:pooled}
-\end{equation}
-The two records in Section~\ref{sec:intro} therefore give the same estimate $1/6$ for the first label. What fails is uniform optimality. For any unbiased joint rule there is a row and an unbiased competitor with strictly lower variance there. The competitor may depend on which row exposes the weakness. Probability-vector constraints or prescribed means for every pair of supports could exclude the perturbations in \eqref{eq:ortho}.
-
-Consider one component of a score gradient at a fixed history. Its dependence on $q$ is affine, with linear coefficients given by one column of the learner's logit Jacobian up to a fixed multiplier. If these coefficients differ across labels, the two-packet impossibility applies to the scalar component after subtracting the known constant. For a whole trajectory the rows and their gradients are coupled through the model. We therefore use a direct risk comparison for that setting.
-
-\section{From a Packet to a Gradient}
-\label{sec:message}
-
-Equation~\eqref{eq:pooled} answers a question about the average of two estimates. We now ask how much each packet can improve on its own original histogram and how many bits the paired comparison requires.
-
-\subsection{A Reversible 12-Byte Message}
-
-\paragraph{Which counts can change?}
-With six auxiliary draws and $d=|S|$ observed labels, the sampler need only enumerate $\binom{5}{d-1}\le10$ positive histograms. For instance, when $d=5$ each label occurs once and a single label repeats. The conditional probability that label $i$ repeats is $q_i/\sum_{j\in S}q_j$. One can therefore redraw just the identity of the repeat. At $d=1$ or $d=6$, the histogram is determined by $S$ and extra layers have no effect. In general the sampler draws from \eqref{eq:B} using probabilities proportional to $\prod_{i\in S}q_i^{k_i-1}/k_i!$. Cancelling one factor of each observed mass exploits the occupancy constraint.
-
-\paragraph{How much information fits?}
-The baseline \MC{} encodes $K$ and uses $Z=K/6$. Our construction \CC{} samples 23 additional layers and encodes $(K,L)$, retaining $Z$ while using $C=L/144$. The 23 draws are from a distribution on histograms over the original support. They require local computation but no further draws from the full vocabulary.
-
-\begin{proposition}[Exact fixed length]
-\label{pr:capacity}
-For the channel of Section~\ref{sec:experiment}, a fixed codebook with zero-error recovery and no side information requires exactly $\lceil\log_2 N\rceil$ bits, with
-\begin{align}
- N_L &= \sum_{d=1}^{D}\binom Vd
- \binom{m(n-d)+d-1}{d-1},\label{eq:NL}\\
- N_{K,L} &= \sum_{d=1}^{D}\binom Vd\binom{n-1}{d-1}
- \binom{r_d+d-1}{d-1}, \label{eq:NKL}
-\end{align}
-for the respective recovery targets, where $D=\min(V,n)$ and $r_d=(m-1)(n-d)$.
-\end{proposition}
-
-\begin{proof}
-Choose the $d$ labels. Each occurs at least once in each layer, leaving $n-d$ free counts per layer. Any nonnegative allocation of the total free counts can be split into layers by filling one layer at a time. This gives \eqref{eq:NL}. For joint recovery, choose one positive composition of $n$ for $K$, then allocate only the remaining layers' free counts. Every feasible state has positive probability. A reversible message must distinguish them all, and ranking the states attains the bound.
-\end{proof}
-
-\begin{table}[t]
-\caption{Minimum fixed length for six draws over 151,936 labels. The joint code retains the original histogram for replay. Both measured estimators use 96 bits.}
-\label{tab:bits}
-\centering
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Recovery target & Layers & Bits \\
-\midrule
-Original $K$ & 1 & 94 \\
-Aggregate $L$ & 24 & 95 \\
-Original and aggregate $(K,L)$ & 24 & 96 \\
-Original and aggregate $(K,L)$ & 25 & 97 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Every summand in \eqref{eq:NKL} is nondecreasing in $m$. Thus Table~\ref{tab:bits} establishes that 24 is the largest feasible layer count at 96 bits for joint recovery. A histogram with six distinct labels needs no further counts, whereas one with few distinct labels has a cheaper support. The encoder ranks \emph{joint} states, allowing the number of completions to vary with support size. Appending two bits to a fixed 94-bit code for $K$ would allow only four completions per $K$. Even the five-label example above admits more than four. Appendix~\ref{app:codec} gives the construction.
-
-\paragraph{What access buys.}
-Fixing a conditional law imposes restrictions beyond sampling. If an estimator's conditional mean given $K$ depends on $q$ only through relative masses on $S$, is uniformly bounded, and is unbiased for $q$ over the positive simplex, its mean given $S$ must equal $\mu_S$. The proof and a counterexample with absolute probabilities appear in Appendix~\ref{app:access}. Theorem~\ref{thm:main} compares decoders of a particular channel. Altering how the sender couples layers changes that channel, even if the same bit string can still be decoded.
-
-\subsection{Which Gradient Error Can Disappear?}
-\label{sec:risk}
-
-Fix the trajectories, sampler rows $q_h$, actions $a_h$ and learner parameters $\theta$. Hold the coefficients $\alpha_h$ fixed when differentiating. At position $h$, the learner distribution $\pi_\theta$ is the softmax of its logits, with $J_h$ the Jacobian of these logits with respect to all parameters. Subtracting the sampler expectation of the log-policy score gives
-\[
- \nabla_\theta\log\pi_\theta(a_h)
- -\E_{i\sim q_h}\nabla_\theta\log\pi_\theta(i)
- = J_h^\top(e_{a_h}-q_h).
-\]
-Histories are implicit. Define $A_h=-\alpha_h J_h^\top$ and $b=\sum_h\alpha_h J_h^\top e_{a_h}$. The exact centered gradient $G_q$ and two reconstructions are
-\begin{align*}
- G_q&=b+\sum_h A_hq_h, \\
- M&=b+\sum_h A_h Z_h,\qquad
- C_g=b+\sum_h A_h C_h .
-\end{align*}
-The sole randomness here is in the auxiliary packets, drawn independently across positions. $J_h$ can involve the same parameters at every position.
-
-\begin{theorem}[Fixed-trajectory reconstruction]
-\label{thm:risk}
-Let $\mathcal L=(L_h)_h$. For any fixed reference $G$,
-\begin{align}
- \E[M\mid\mathcal L]&=C_g,\nonumber\\
- \E[\norm{M-G}^2-\norm{C_g-G}^2\mid\mathcal L]
- &=\E[\norm{M-C_g}^2\mid\mathcal L].
- \label{eq:risk}
-\end{align}
-For $G=G_q$, put $W_h=\E[\Cov(Z_h\mid S_h)]$ and $B_h=\Cov(\E[Z_h\mid S_h])$. Write
-\[
- R_W=\sum_h\tr(A_hW_hA_h^\top),\qquad
- R_B=\sum_h\tr(A_hB_hA_h^\top).
-\]
-Then the mean squared errors of $M$ and $C_g$ are $R_B+R_W$ and $R_B+R_W/m$, respectively.
-\end{theorem}
-
-\begin{proof}
-Apply \eqref{eq:means} independently at every position. The cross term between $M-C_g$ and $C_g-G$ has conditional expectation zero. For the second part, averaging $m$ independent layers given $S_h$ divides the within-support covariance by $m$ and preserves the conditional mean. Total covariance gives the two terms. Independence and unconditional mean zero of the row errors remove cross-position terms in expectation.
-\end{proof}
-
-Thus \CC{} removes $23/24$ of the \emph{within-support count component}. When the total risk is positive, the relative reduction is $(23/24)R_W/(R_B+R_W)$. If a high-leverage direction depends mostly on which labels appeared, resampling counts may help little. On an individual draw the error can even increase. At $q=(1/2,1/2)$, $K=(3,3)$ already gives the exact row, yet the new layers can shift its estimate.
-
-\paragraph{What the learner can measure.}
-For recorded gradient vectors arranged as columns of $D$, the Gram matrix $D^\top D$ gives every squared distance and cross term among those columns. For a fixed numerical reference $\refg$, set $u=M-C_g$ and $w=C_g-\refg$. The realized improvement is
-\begin{equation}
- \norm{M-\refg}^2-\norm{w}^2
- =\norm{u}^2+2\langle u,w\rangle .
- \label{eq:realized}
-\end{equation}
-The last term can have either sign. Estimating the expectation in \eqref{eq:risk} from these observations requires care. For a class of arbitrary linear maps, unobserved input directions can carry unbounded additional risk. Appendix~\ref{app:gram} gives a sharp lower bound when the input differences and their conditional covariance are known. Our empirical comparison uses the realized quantities in \eqref{eq:realized}.
-
-\section{Fixed-Trajectory Evaluation}
-\label{sec:eval}
-
-Does the count component matter for full-model gradients? We used three ordinary-score learner snapshots at each of two Qwen3 model sizes \citep{qwen3}. Each snapshot followed 32 full-parameter SGD steps against a fixed sampler. For measurement we froze the learner. We sampled eight responses per Countdown question at temperature one with a 1,024-token limit. Each correct tagged arithmetic expression received a reward of one and all other responses received zero. We used the same responses, rewards, learner and full-row reference for all reconstructions. The 0.6B development set had eight questions per snapshot. The 1.7B confirmation set had 48 new questions per snapshot. Appendix~\ref{app:protocol} specifies the split, prompt and scoring rule.
-
-\paragraph{Estimator.}
-We computed the full-parameter squared distance to a numerical full-vocabulary score-centering gradient, denoted L0. \MC{} and \CC{} shared the same six auxiliary labels at each position. We generated two independent packets per position and method, paired across methods. We scored each replica separately, averaged the two squared errors, averaged questions within each seed, then averaged seeds equally. The reported gain is one minus the ratio of the resulting mean squared errors (MSEs). We resampled paired question groups within each seed 5,000 times. The percentile intervals condition on the three observed training trajectories.
-
-\begin{table}[t]
-\caption{Reduction in full-parameter gradient MSE relative to \MC{}. Both methods use 12 bytes per token per replica. The 95\% intervals resample whole questions within each seed.}
-\label{tab:gain}
-\centering
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Qwen3 & Groups & Gain & 95\% interval \\
-\midrule
-0.6B, development & 24 & 30.09\% & 24.30--37.24\% \\
-1.7B, confirmation & 144 & 45.31\% & 42.98--47.55\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Confirmation.}
-The three 1.7B gains were 45.25\%, 45.59\% and 44.90\%. The lower endpoint in Table~\ref{tab:gain} exceeded the prespecified 5\% threshold. Dropping any one seed left a positive gain. Forming the difference from L0 before backpropagation gave 45.63\% (43.28--47.88\%). This second path checks sensitivity to numerical order. Both paths share model arithmetic. We retain all 59 constant-reward groups, whose coefficients vanish, alongside the 85 mixed groups. The different question sets and reward patterns preclude a scaling interpretation of the gap between rows.
-
-\begin{table}[t]
-\caption{Qwen3-1.7B recovery against L0. Payload is auxiliary bytes per valid position for one replica. MSE uses all parameters. The first three rows use different information at the same payload size.}
-\label{tab:cost}
-\centering
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Method & Bytes & Full-row draws & MSE \\
-\midrule
-Single-label tail & 12 & 1 & $1.669\times10^8$ \\
-\MC{} & 12 & 6 & $2.208\times10^6$ \\
-\CC{} & 12 & 6 & $1.208\times10^6$ \\
-Top-32 tail & 256 & 0 & $9.375\times10^3$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Two exceptions at the replica level.}
-Examining the 288 question--replica pairs after the primary analysis, we found 168 decreases in squared error, 118 ties, and two increases. On both occasions the cross term in \eqref{eq:realized} was negative enough to outweigh $\norm{u}^2$. On each of the two questions the second replica more than offset the increase. The two replicas share the same responses, so the question remains the resampling unit.
-
-\paragraph{The price of the comparison.}
-Over 595,199 valid positions, each of \MC{} and \CC{} used 7,142,388 payload bytes per replica. Both used the same 3,571,194 auxiliary outcomes. \CC{} additionally drew 13,689,577 conditional histograms. These are sender-side operations. The budget excludes the shared response, audit replicas and verification metadata. Table~\ref{tab:cost} also reports a single sampled label with its probability and a top-32 list with log probabilities. Both use the learner's distribution to allocate the remaining mass \citep{marek2026score}. The wider top-32 message had substantially smaller MSE than either 12-byte histogram. A system with bandwidth for 256 bytes faces a different choice.
-
-\section{Related Work and Scope}
-\label{sec:scope}
-
-\paragraph{Score centering.}
-\citet{marek2026score} center a token score under the behavior distribution and approximate the center with a top-$k$ head and proportional tail. \citet{han2026baselines} analyze centering through covariance. Independent auxiliary actions and shadow samples already provide Monte Carlo centers \citep{bai2026regularized,liu2026bridge}. Sampling sparse teacher logits also supports unbiased estimates in distillation \citep{anshumann2025sparse}. We ask which improvements a sender can encode while preserving the exact empirical histogram of the original auxiliary draws. This requirement lets the learner reconstruct the baseline from the same packet.
-
-\paragraph{Conditional estimation and finite messages.}
-Conditioning on distinct sampled units and their probabilities goes back at least to \citet[Sec.~7]{basu1958sampling}. Probability-revealing samples formalize label-dependent access to mass \citep{onak2018probability}. Conditional averaging also reduces the MSE of discrete gradient estimators \citep{paulus2021rao}. Enumerative coding \citep{cover1973enumerative} and unbiased quantization by types \citep{babu2025unbiased} supply direct coding precedents. Our count is for the joint state consisting of a replayable first histogram and its conditional aggregate. The distinction between one and two packets arises from that experiment's support-dependent normalization.
-
-\paragraph{Limits.}
-The optimality statement holds with the sampling law fixed. A different sender can couple draws across strata \citep{douc2005comparison,finke2026resampling}. Appendix~\ref{app:coupling} gives an example where the same decoder grid admits smaller conditional variance. Finite precision, input rounding and the limited number of observed gradient directions further restrict empirical interpretation. We measured recovery on one task family with frozen learners. Measuring how the recovered gradients change later trajectories, rewards or training time would require updating the learner with those estimates.
-
-\paragraph{Conclusion.}
-The two records in the introduction give the same average estimate and different evidence about the sampler. A learner can retain the totals for averaging, or retain each support as well to preserve sufficiency. With two independent packets even the full record lacks a uniformly optimal unbiased decoder. For a single packet, the conditional aggregate has that guarantee, fits alongside the original counts in 12 bytes, and reduces the within-support component of gradient reconstruction error.
-
-\clearpage
-\section*{AI Disclosure Statement}
-
-Generative AI tools supported literature searches, research design, derivations and counterexamples, implementation, debugging, experiment monitoring and statistical analysis. They also drafted manuscript text and tables. Checks included comparison with original papers, exact finite-state enumeration, separate AI-assisted proof review, and recomputation of paired estimates from archived gradient inner products. The human researcher selected the research direction, experimental scope and narrative. Section~\ref{sec:eval} and Appendix~\ref{app:protocol} describe the Qwen3 models used to generate responses.
-
-\section*{Impact Statement}
-
-The method trades computation at a sampler for a smaller record of a probability distribution. Its resource impact depends on how often rows would otherwise be stored, transmitted or recomputed. Recoverability also has a privacy consequence. Anyone with the codebook can recover the sampled token identities and multiplicities. Such records may convey information about the input context and warrant the same access controls as other model traces.
-
-\bibliographystyle{icml2027}
-\IfFileExists{bibliography.bib}{\bibliography{bibliography}}{\bibliography{../references/bibliography}}
-
-\clearpage
-\appendix
-\onecolumn
-
-\section{What the Binary Example Proves}
-\label{app:binary}
-
+\paragraph{Additional details for binary likelihoods.}
 For a mixed support in the binary experiment, let $k$ be the number of first-label occurrences in the first layer and $l$ their number across all layers. The first layer has probability $\binom nk z^k/(1+z)^n$. The extra layers contribute $[u^{l-k}]F(u)^{m-1}$ choices with multiplicities and probability factor $z^{l-k}/F(z)^{m-1}$. The exact mixed-state likelihood is
 \begin{equation}
  P_p(k,l)=
@@ -405,7 +560,7 @@ Let $n=3$ and $m=2$. Then $r=1$, $a=4$, $R(z)=1+z$, and four mixed states $(1,2)
 For $n=6,m=24$, each mixed value of the original count $k\in\{1,\ldots,5\}$ admits $23(6-2)+1=93$ possible extra-layer sums. Including the two pure states gives 467 states, hence 218,089 ordered pairs. Here $a=98$, so the mixed pairs supply 193 distinct powers. As a finite check, sum the state likelihood numerators within the four edge classes and the middle class of Section~\ref{sec:proof}. Expand these five polynomials as coefficient columns. For both $(n,m)=(3,2)$ and $(6,24)$ the matrix has rank five over the rationals. Appending the numerator of the target $p$, namely $z(1+z)^{2n-1} R(z)^2$, raises the rank to six. The inconsistent system tests unbiasedness \emph{after} orthogonality has imposed its equalities. Unrestricted unbiased estimators such as the original empirical frequency exist.
 
 \paragraph{What if the decoder keeps the supports?}
-For each $s$, $B_s(q)$ is the total probability of drawing exactly $s$. For two packets, retaining both supports restores the denominator in \eqref{eq:factor} as a known function of the parameter and the statistic. Thus the supports together with the aggregate form a sufficient statistic. Theorem~\ref{thm:main} also implies that this statistic cannot be complete in the nontrivial case. Otherwise conditioning the unbiased original frequency on it would give a UMVU estimator. This separates the two effects in the opening example.
+For each $s$, $B_s(q)$ is the total probability of drawing exactly $s$. For two packets, retaining both supports restores the denominator in \eqref{eq:factor} as a known function of the parameter and the statistic. Thus the supports together with the aggregate form a sufficient statistic. Theorem~\ref{thm:main} also implies that this statistic cannot be complete in the nontrivial case. Otherwise conditioning the unbiased original frequency on it would give a UMVU estimator. This separates the two effects in the two-packet example.
 
 \section{A Reversible Code}
 \label{app:codec}
@@ -435,36 +590,19 @@ $(K,L)$ & 25 & 86,158,285,463,854,264,227,519,603,008 \\
 \end{tabular}
 \end{table}
 
-The exact bit count concerns a single prescribed state per feasible codeword assignment. It gives a zero-error code for valid input under exact integer arithmetic and fault-free transmission. A sender that may change the random experiment, relinquish recovery of $K$, use variable length or send a second source of information faces a different coding problem.
-
-\section{Why Relative Probabilities Matter}
-\label{app:access}
-
-The generator of auxiliary draws can sample from the full row. Our restriction applies to the subsequent operation on the sampled labels. For this section, allow a general bounded estimate $Y$ whose conditional mean given $K=k$ depends only on $k$ and the ratios $b_i=q_i/\sum_{j\in s}q_j$ on $s=\supp k$. If $\E_q Y=q$ for all positive $q$, then
-\begin{equation}
- \E_q[Y\mid S=s]=\E_q[Z\mid S=s]\quad\text{for every feasible }s .
- \label{eq:access}
-\end{equation}
-Indeed, $g_s(b)=\E_q[Y-Z\mid S=s]$ depends only on $b$ because the conditional count law also has this property. Its probability-weighted sum over all $s$ vanishes. Fix the ratios on $s$ and let outside mass tend to zero. The chance of drawing an outside label is at most $n$ times that mass. Boundedness eliminates those terms. By induction on support size all proper subsets contribute zero. The remaining event has strictly positive limiting probability, proving \eqref{eq:access}. For the full vocabulary one can directly subtract the proper-subset terms. A fixed decoder taking finitely many finite values satisfies the boundedness condition.
-
-\paragraph{Absolute mass can change this conclusion.}
-Take $n=6$, $V\ge3$, $\Delta=(e_2-e_1)/12$. Start from $Z$. On $K=5e_1+e_2$ add $\Delta$ with probability $1-q_1-q_2$. On $K=4e_1+e_2+e_j$ for $j\ge3$ subtract $\Delta$ with probability $q_1/5$. The output stays on the probability simplex and a change flag together with $K$ suffices for decoding. For the experimental vocabulary, $2\binom{V+5}{6}<2^{96}$. The unconditional change is
-\[
- \left(6q_1^5q_2(1-q_1-q_2)-\sum_{j=3}^{V}30q_1^4q_2q_j\,q_1/5\right)\Delta=0.
-\]
-The mean changes in opposite directions on the two types of support. An encoder seeing absolute probabilities of sampled labels can therefore be unbiased in aggregate and violate \eqref{eq:access}.
+The exact bit count assumes one fixed codeword per feasible state. It gives a zero-error code for valid input under exact integer arithmetic and fault-free transmission. A sender that may change the random experiment, relinquish recovery of $K$, use variable length or send a second source of information faces a different coding problem.
 
 \section{Changing the Coupling Changes the Experiment}
 \label{app:coupling}
 
-For a concrete alternative, condition on seeing exactly five labels in six draws, with equal masses for the five. The repeat is uniform on five labels. Let the projected repeat indicator for label one be $Y=6C_1-1$. With the independent-layer construction, $\Var(Y\mid S)=(1/5)(4/5)/24=1/150$. Consider instead the following conditional stratification, of the form studied by \citet{douc2005comparison,finke2026resampling}. Partition the unit interval into five equal consecutive label intervals. Draw one uniform point independently in each of 24 equal strata and choose one stratum uniformly to supply the original repeat. Equivalently, given the original repeat, draw a uniform point in its label interval, keep its stratum for the original layer and sample the other strata independently. This equivalence follows because the designated uniform point has uniform marginal law on the whole unit interval.
+For a concrete alternative, condition on seeing exactly five labels in six draws, with equal masses for the five. The repeat is uniform on five labels. Let the repeat frequency across layers for label one be $Y=6C_1-1$. With the independent-layer construction, $\Var(Y\mid S)=(1/5)(4/5)/24=1/150$. Consider instead the following conditional stratification, of the form studied by \citet{douc2005comparison,finke2026resampling}. Partition the unit interval into five equal consecutive label intervals. Draw one uniform point independently in each of 24 equal strata and choose one stratum uniformly to supply the original repeat. Equivalently, given the original repeat, draw a uniform point in its label interval, keep its stratum for the original layer and sample the other strata independently. This equivalence follows because the designated uniform point has uniform marginal law on the whole unit interval.
 
 The first label occupies four full strata and $4/5$ of the next. The new value of $Y$ has the law of $(4+\mathrm{Bernoulli}(4/5))/24$ and variance $1/3600$. The counts remain encodable on the same grid and the original layer is recoverable. This example changes the distribution over codewords. It shows why one-packet decoder optimality in Theorem~\ref{thm:main} attaches to a fixed statistical experiment. The model measurements use the independent layers of Section~\ref{sec:experiment}.
 
 \section{Identifiability of the Conditional Gradient Risk}
 \label{app:gram}
 
-Stack the maps into $A=[A_1,\ldots,A_H]$ and set $\Gamma=\operatorname{diag}_h\Cov(Z_h\mid L_h)$. Independence across positions gives $\tr(A\Gamma A^\top)$ for the conditional mean on the right of \eqref{eq:risk}. In the ideal channel one can compute the conditional law from feasible counts alone. With $H_{j,s}(u)=[x^u]B_s(x)^j$,
+In this appendix $U$ denotes an input matrix, distinct from the conditional mean $U_q$. Stack the maps into $A=[A_1,\ldots,A_H]$ and set $\Gamma=\operatorname{diag}_h\Cov(Z_h\mid L_h)$. Independence across positions gives $\tr(A\Gamma A^\top)$ for the conditional mean on the right of \eqref{eq:risk}. For the independent conditional layers one can compute the conditional law from feasible counts alone. With $H_{j,s}(u)=[x^u]B_s(x)^j$,
 \[
  P(K=k\mid L=l)=\frac{a_k H_{m-1,s}(l-k)}{H_{m,s}(l)} .
 \]
@@ -481,7 +619,7 @@ Let $U$ collect known input difference vectors and let the observed output diffe
 where the dagger is the Moore--Penrose inverse. The bound is attained. If $\im U=\im\Gamma$ it is an equality for every consistent map. Otherwise the supremum is infinite for nonzero output dimension.
 \end{proposition}
 \begin{proof}
-Set $W=(\Gamma^\dagger)^{1/2}U$ and $B=A\Gamma^{1/2}$. Then $D=BW$. Project the rows of $B$ onto $\im W$. The squared Frobenius norm of the projection $DW^\dagger$ is the right side of \eqref{eq:gram}. The remaining component has nonnegative squared norm. The map $A_*=DW^\dagger(\Gamma^\dagger)^{1/2}$ realizes the projected action and satisfies $A_*U=D$ by consistency. If the inputs span the covariance range, every row of $B$ already lies in $\im W$. Otherwise, choose a nonzero $x\in\im\Gamma$ orthogonal to $\im U$ and a nonzero output vector $y$. Adding $t yx^\top$ to $A_*$ leaves $D$ unchanged and contributes a positive quadratic coefficient $\norm y^2 x^\top\Gamma x$ to the risk as a function of $t$.
+Set $W=(\Gamma^\dagger)^{1/2}U$ and $B=A\Gamma^{1/2}$. Then $D=BW$. Project the rows of $B$ onto $\im W$. The squared Frobenius norm of the projection $DW^\dagger$ is the right side of \eqref{eq:gram}. The remaining component has nonnegative squared norm. The map $A_*=DW^\dagger(\Gamma^\dagger)^{1/2}$ realizes the projected action and satisfies $A_*U=D$ by consistency. If the inputs span the covariance range, every row of $B$ already lies in $\im W$. Otherwise, choose a nonzero $x\in\im\Gamma$ orthogonal to $\im U$ and a nonzero output vector $y$. Adding $t yx^\top$ to $A_*$ leaves $D$ unchanged and contributes a positive quadratic coefficient $\norm{y}^2 x^\top\Gamma x$ to the risk as a function of $t$.
 \end{proof}
 
 A centered realization $Z-C$ belongs to the conditional covariance range. For two replicas with the same map, one can apply the result to the sum of their two conditional covariances and use both centered realizations as inputs. Dividing the resulting bound by two bounds the average of the two risks. This argument requires compatible input columns. The reported $12\times12$ output Gram alone supplies realized distances, without certifying input coverage.
@@ -493,7 +631,7 @@ For example, let $\Gamma=\mathrm{diag}(1,1)$, $U=e_1$ and $A=(3,t)$. Every value
 
 \subsection{Questions, prompts and learner snapshots}
 
-We reproduced 20,000 Countdown problems from \citet{marek2026score} using Python seed 0. We pinned the generator and loss to commit \nolinkurl{fdca22b19793babdf08e33e5ba51537e82cbed2f} and matched the inputs in order, targets, solutions and random states. Each problem uses four integers in $[1,100]$, elementary arithmetic and a target in $[1,1000]$, with up to 200 generation attempts. Deduplication by input multiset and target removed three repeats. Three more overlapped our 22,000-question Reasoning Gym pool \citep{stojanovski2025gym}.
+We reproduced 20,000 Countdown problems from \citet{marek2026score} using Python seed 0. We pinned the generator and loss to commit \nolinkurl{fdca22b19793babdf08e33e5ba51537e82cbed2f} and matched the inputs in order, targets, solutions and random states. Each problem uses four integers in $[1,100]$, elementary arithmetic and a target in $[1,1000]$, with up to 200 generation attempts. Keeping the first occurrence of each input multiset and target removed three repeats. We also excluded original zero-based indices 592, 10330 and 14124, which overlapped our 22,000-question Reasoning Gym pool \citep{stojanovski2025gym}.
 
 The identifier is the SHA-256 digest of a compact JSON array containing the sorted list and target. We sorted the remaining identifiers by the SHA-256 digest of the UTF-8 string \texttt{2026121101:split:} followed by the identifier in hexadecimal. We reserved the first 97 positions for earlier screening and engineering work, the next 1,000 for testing and the remaining 18,897 for training. From the ordered test split the development groups use indices $[544,568)$ and the confirmation groups $[761,905)$. Each interval was split into three equal contiguous blocks in seed order. The two evaluations use disjoint questions.
 
@@ -516,7 +654,7 @@ The ordinary-score learner used coefficients $2(R_j-\bar R)$ within each group, 
 
 For evaluation, let $j$ index one of the eight responses to a question. Its coefficient at each valid position is $(R_j-\bar R)/7$. This is the leave-one-out residual divided by eight. The measured vector is a full group gradient before clipping. We kept the same coefficient in every reconstruction, including the reference. For a constant-reward group every coefficient is zero. These groups contribute zero matrices and remain in the denominator for the mean.
 
-The behavior weights at each position were stored in FP32 for computation, checked for normalization error at most $2\times 10^{-6}$ and renormalized in FP64. We used the reference implementation's full-row loss and head correction at the pinned commit, differentiating with JAX 0.7.2 on CPU at the actual learner logits. The learner then propagated each cotangent through all model parameters on Ascend 910B2 devices. L0 is the resulting numerical reference. The real-arithmetic target $G_q$ in Theorem~\ref{thm:risk} is defined directly from the sampler probabilities.
+We checked each FP32 behavior row for normalization error at most $2\times 10^{-6}$ and renormalized it in FP64. The sampling law for a row containing zeros is defined on its positive coordinates. The theoretical comparison across distributions assumes all positive rows. We used the reference implementation's full-row loss and head correction at the pinned commit, differentiating with JAX 0.7.2 on CPU at the actual learner logits. The learner then propagated each cotangent through all model parameters on Ascend 910B2 devices. L0 is the resulting numerical reference. Equation~\eqref{eq:target} defines the ideal reference $G(q)$ directly from the sampler probabilities.
 
 The single-label tail method uses the first auxiliary draw, an int32 label and its FP64 probability. The top-32 method uses 32 int32 labels and FP32 log probabilities, with smaller label identifiers breaking ties. For a head $H$ and learner probabilities $\pi$, the implementation uses the stopped head residual $q_i-\rho\pi_i$ on $H$, with
 \[
