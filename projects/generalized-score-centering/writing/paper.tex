@@ -48,23 +48,23 @@ On 144 held-out Countdown groups across three fixed Qwen3-1.7B snapshots, total 
 \section{Introduction}
 \label{sec:intro}
 
-Give every continuation of a prefix the same positive reward. Which next token should the learner favor? The reward offers no reason to prefer one token over another. Yet if a sampler generates actions from $q$ and the learner scores them under a different distribution $p_\theta$, the expected update can still move the learner toward the sampler. Score centering removes this drift by subtracting the learner's mean score under $q$ \citep{marek2026score}.
+Suppose every continuation of a prefix earns the same positive reward. Why favor one next token over another? When a sampler draws from $q$ and the learner scores tokens under $p_\theta\ne q$, even a constant reward can move the learner toward $q$ in expectation. Score centering removes this drift by subtracting the learner's mean score under $q$ \citep{marek2026score}.
 
-The sampler knows the distribution needed for this correction. The learner may see only the generated text and a short record for each token. One solution is to log the most likely labels and approximate the tail \citep{marek2026score}. Another is to sample a few auxiliary tokens from $q$ at the same prefix, independently of the response, and average their scores \citep{bai2026regularized,liu2026bridge}. This Monte Carlo correction recovers the exact centered update in expectation. But two sets of auxiliary draws can give different gradients for the very same response and reward.
+How can the learner estimate this mean from a short record? One approach logs the most likely tokens and approximates the tail \citep{marek2026score}. Another averages the scores of auxiliary tokens drawn i.i.d.\ from $q$ at that prefix, independently of the response \citep{bai2026regularized,liu2026bridge}.
 
-\emph{How much of that noise can the sampler remove using the tokens it has already drawn?}
+Fix the sampler distributions, learner parameters, responses and update weights. The Monte Carlo estimate recovers the exact centered gradient in expectation, yet can vary with the auxiliary draws. We sum the variances of its coordinates. For any unbiased estimator this sum equals the expected squared distance to the exact gradient.
 
-Suppose the six auxiliary tokens are
-\[
- \mathtt{A,\ A,\ B,\ C,\ D,\ E}.
-\]
-The learner knows that five labels appeared and that $\mathtt{A}$ appeared twice. The sampler knows something else. Conditional on seeing these five labels, the chance that $\mathtt{A}$ was the one to repeat is its probability divided by the combined probability of the five. Those five probabilities suffice to redraw the identity of the repeat. Six distinct labels leave no such opportunity. Neither do six copies of one label.
+The learner may see only the auxiliary token IDs. Before discarding the logits, the sampler can also compute probability ratios among the sampled tokens. \emph{For a fixed number of draws, what is the minimum variance with IDs alone? How much can adding just these ratios lower it?}
 
-What changes when the sampler can use these probabilities? We compare estimation rules that are unbiased for every collection of sampler rows and have uniformly bounded mean output given the counts. With identities alone, averaging is already optimal. With relative probabilities, the sampler can reduce noise in how often each label appears. Every eligible rule still has the same conditional mean given which labels appeared, even with joint encoding across positions. Variation in that mean gives a lower bound on the error.
+Consider six draws $\mathtt{A,\ A,\ B,\ C,\ D,\ E}$. The sample mean gives $\mathtt{A}$ twice the weight of $\mathtt{B}$. Given this set of five labels, each label's chance of being the repeat equals its share of their total probability. If all five are equally likely, averaging over possible repeats gives each weight $1/5$.
 
-We combine the original counts with 23 independent conditional redraws. The result removes $23/24$ of the error that \emph{can} be removed using this information. It fits alongside the original histogram in the same 12 bytes used by the six-draw baseline. The fraction of \emph{total} error removed depends on both the sampler probabilities and the learner's gradients.
+We require an unbiased gradient estimate for every combination of strictly positive sampler distributions across positions. We assume finite second moments and uniformly bounded conditional means given the counts. With IDs alone, the sample mean attains minimum variance. Ratios let us average over counts conditional on which labels appeared.
 
-We measure the total reduction on fixed language-model trajectories. We also show why two independent messages from the same row pose a different problem. Their totals suffice for averaging, yet even a decoder with both full messages lacks a uniformly optimal unbiased estimate of a nonconstant linear target in our six-draw experiment.
+Can any rule also reduce variation \emph{between} sets? We prove that every eligible estimator has this same conditional mean given the observed sets, even with joint encoding across positions. The variance of this mean is a sharp lower bound. With exact ratios the learner can compute the mean and attain the bound.
+
+Exact ratios can require arbitrarily many bits. With six draws, \CC{} averages the original counts with 23 independent conditional redraws, closing $23/24$ of the variance gap between the sample mean and the bound. The baseline's 12 bytes per token hold both original and pooled counts. On 144 held-out Countdown groups across three fixed Qwen3-1.7B snapshots, \CC{} reduced the \emph{total} mean squared error in reconstructing the full gradient by 45.31\% relative to the six-draw mean.
+
+For our scheme, one packet admits a uniformly minimum-variance unbiased estimator of any nonconstant linear target. Two independent packets known to share a distribution admit no such estimator.
 
 \section{From Drift to Reconstruction Noise}
 \label{sec:setup}
