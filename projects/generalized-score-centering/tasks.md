@@ -68,6 +68,7 @@
 | TASK-063 | 审阅双语稿 §2–4 的方法叙事，核对方差下界与有限消息构造 | Human + Codex | IN_REVIEW | 作者分节审阅 | [中文方法](writing/paper_zh.tex#L104) · [英文方法](writing/paper.tex#L74) · [修订对照](writing/revision_plan.md#d12) · [局部核对](writing/research_audit.md#d12) · [决策](writing/decisions.md#d12) |
 | TASK-064 | 核对 D13-A 计数与解码，接入双语 §4.1 的 Figure 2 | Human + Codex | IN_REVIEW | 作者审图 | [中文图](writing/figures/figure_2_packet_zh.pdf) · [英文图](writing/figures/figure_2_packet.pdf) · [绘图脚本](writing/figures/figure_2_packet.py) · [核对记录](writing/research_audit.md#d13) · [修订对照](writing/revision_plan.md#d13) |
 | TASK-065 | 核对 SC 原文与本项目的对照，设计 §6 实验图和 §7 硬件局限 | Codex + Human | IN_REVIEW | 作者确认实验范围 | [实验提案](writing/revision_plan.md#d14) · [证据核对](writing/research_audit.md#d14) · [中文图样](writing/figures/figure_3_reconstruction_zh.pdf) · [英文图样](writing/figures/figure_3_reconstruction.pdf) |
+| TASK-066 | 核验 D 盘两档实验与 14B 在跑任务，改写双语实验篇，列出补测依据 | Codex + Human | IN_REVIEW | 分节审阅 | [审阅记录](writing/research_audit.md#d15) · [中英文改稿](writing/revision_plan.md#d15) |
 
 ## 当前状态
 

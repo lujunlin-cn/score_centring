@@ -349,19 +349,15 @@ The two results impose different unbiasedness requirements. In Theorem~\ref{thm:
 \section{Fixed-Trajectory Evaluation}
 \label{sec:eval}
 
-Does the count component matter for full-model gradients? We used three ordinary-score learner snapshots at each of two Qwen3 model sizes \citep{qwen3}. Each snapshot followed 32 full-parameter SGD steps against a fixed sampler. For measurement we froze the learner. We sampled eight responses per Countdown question at temperature one with a 1,024-token limit. Each correct tagged arithmetic expression received a reward of one and all other responses received zero. We used the same responses, rewards, learner and full-row reference for all reconstructions. The 0.6B development set had eight questions per snapshot. The 1.7B confirmation set had 48 new questions per snapshot. Appendix~\ref{app:protocol} specifies the split, prompt and scoring rule.
+In Figure~\ref{fig:packet}, one message gives the learner two sets of weights. How much closer does pooling bring the estimated gradient to the full-vocabulary SC gradient? We compared the original frequencies from six draws (\MC{}) with those obtained by pooling the same counts with 23 conditional redraws (\CC{}). Each method used 12 bytes per valid position per replica.
 
-\paragraph{What the learner can measure.}
-For recorded gradient vectors arranged as columns of $D$, the Gram matrix $D^\top D$ gives every squared distance and cross term among those columns. For a fixed numerical reference $\refg$, set $u=M-C_g$ and $w=C_g-\refg$. The realized improvement is
-\begin{equation}
- \norm{M-\refg}^2-\norm{w}^2
- =\norm{u}^2+2\langle u,w\rangle .
- \label{eq:realized}
-\end{equation}
-The last term can have either sign. The measured inner products suffice to evaluate \eqref{eq:realized}. Inferring the expectation in \eqref{eq:risk} is harder. In the class of arbitrary linear maps, unobserved directions can carry unbounded additional risk. Appendix~\ref{app:gram} gives a sharp lower bound when input differences and conditional covariance are available.
+\paragraph{A paired measurement.}
+For each Qwen3 model \citep{qwen3}, we froze three learners after 32 full-parameter SGD steps with ordinary scores and a fixed sampler. The sampler generated eight responses per Countdown question at temperature one, capped at 1,024 tokens each. A correct tagged expression earned one and all other responses earned zero. Each snapshot had eight development questions at 0.6B or 48 new confirmation questions at 1.7B.
 
-\paragraph{Estimator.}
-Our reference $\refg$, called L0, is the numerical full-vocabulary score-centered gradient. We compare \MC{} and \CC{} on the same six auxiliary tokens at each position. For each question we generate two independent replicas and average their squared errors. We then average questions within each seed and seeds equally. The reported gain is one minus the ratio of these mean squared errors (MSEs). The paired percentile intervals use 5,000 question resamples within each seed, conditional on the three training trajectories. We report total reconstruction error, leaving the exact-ratio benchmark $U_q$ as a theoretical quantity.
+We fixed the responses, rewards and gradient weights. For each estimate we measured squared distance over all parameters to $\refg$ (L0), computed with the full-vocabulary loss of \citet{marek2026score}. We averaged squared errors over two independent auxiliary replicas, then over questions within seeds and finally over the three seeds. The gain is one minus the ratio of pooled to original mean squared error (MSE). We used 5,000 paired bootstrap draws of questions within each seed, conditional on these training runs (Appendix~\ref{app:protocol}).
+
+% TODO [NEED EVIDENCE] C12. Add the 14B fixed-trajectory comparison after independent review.
+% TODO Figure 3. Show per-seed gains, paired intervals and message costs after the author reviews the figure.
 
 \begin{table}[t]
 \caption{Reduction in full-parameter gradient MSE relative to \MC{}. Both methods use 12 bytes per token per replica. The 95\% intervals resample whole questions within each seed.}
@@ -377,11 +373,14 @@ Qwen3 & Groups & Gain & 95\% interval \\
 \end{tabular}
 \end{table}
 
-\paragraph{Confirmation.}
-The 1.7B gains were 45.25\%, 45.59\% and 44.90\% across seeds. The lower endpoint in Table~\ref{tab:gain} exceeded the prespecified 5\% threshold. Removing any one seed left a positive gain. Forming the difference from L0 before backpropagation gave 45.63\% (43.28--47.88\%). Both paths share model arithmetic. We kept all 59 constant-reward groups, whose coefficients vanish, alongside the 85 mixed groups. The two model sizes used different questions and had different reward patterns, precluding a scaling inference.
+\paragraph{How much error did pooling remove?}
+On the 24 development questions, pooling reduced MSE from 130,192 to 91,012 (Table~\ref{tab:gain}). On the 144 confirmation questions it reduced MSE from 2,208,326 to 1,207,716, a gain of 45.31\%. The lower endpoint of 42.98\% exceeded the prespecified 5\% threshold. The gains were 45.25\%, 45.59\% and 44.90\% across seeds and stayed positive when we omitted any one seed. Subtracting the reference before backpropagation gave 45.63\% (43.28--47.88\%). The two evaluations used different questions and reward patterns, precluding a scaling inference.
+
+These gains use the \emph{total} MSE of \MC{} against L0 as the denominator. In \eqref{eq:relative}, the $23/24$ reduction applies to the \emph{within-set} component $R_W$. A direct test of the predicted $1/24$ residual would compare mean squared distances from $C_g$ and $M$ to $U_q$, using the same observed sets for each pair.
+% TODO [NEED EVIDENCE] C12. Evaluate U_q separately for each replica before reporting the within-set residual fraction.
 
 \begin{table}[t]
-\caption{Qwen3-1.7B recovery against L0. Payload is auxiliary bytes per valid position for one replica. MSE uses all parameters. The first three rows use different information at the same payload size.}
+\caption{Full-gradient MSE against L0 on Qwen3-1.7B. Bytes and auxiliary draws are per valid position and replica.}
 \label{tab:cost}
 \centering
 \begin{tabular}{@{}lrrr@{}}
@@ -396,13 +395,22 @@ Top-32 tail & 256 & 0 & $9.375\times10^3$ \\
 \end{tabular}
 \end{table}
 
-\paragraph{Two exceptions at the replica level.}
-Examining the 288 question--replica pairs after the primary analysis, we found 168 decreases in squared error, 118 ties, and two increases. On both occasions the cross term in \eqref{eq:realized} was negative enough to outweigh $\norm{u}^2$. On each of the two questions the second replica more than offset the increase. The two replicas share the same responses, so the question remains the resampling unit.
+\paragraph{Can pooling increase error?}
+For $u=M-C_g$ and $w=C_g-\refg$, the observed decrease is
+\begin{equation}
+ \norm{M-\refg}^2-\norm{w}^2
+ =\norm{u}^2+2\langle u,w\rangle .
+ \label{eq:realized}
+\end{equation}
+The cross term has zero conditional mean in \eqref{eq:risk}. A post hoc check of 288 confirmation question--replica pairs found 168 decreases in squared error, 118 ties and two increases. Both increases had $2\langle u,w\rangle<-\norm{u}^2$. On each question the second replica more than offset the increase. Averaging squared errors per question gave decreases on all 85 mixed-reward groups. We retained the 59 constant-reward groups, whose coefficients vanish.
 
-\paragraph{The price of the comparison.}
-Over 595,199 valid positions, each of \MC{} and \CC{} used 7,142,388 payload bytes per replica. Both used the same 3,571,194 auxiliary outcomes. \CC{} additionally drew 13,689,577 conditional histograms. These are sender-side operations. The budget excludes the shared response, audit replicas and verification metadata.
+The Gram matrix $D^\top D$ of the recorded gradient columns gives both terms in \eqref{eq:realized}. For arbitrary linear maps, unobserved directions may carry unbounded risk. Appendix~\ref{app:gram} gives a sharp lower bound with known input differences and conditional covariance.
 
-Table~\ref{tab:cost} also reports a single sampled label with its absolute probability and the top 32 labels with log probabilities. Both use the learner's distribution to allocate the remaining mass \citep{marek2026score}. Both have access to information outside the ratio class. In particular, the 256-byte top-32 message achieved much lower error than either histogram. Its accuracy shows the importance of stating the information available to each estimator.
+\paragraph{What does the message buy?}
+Over the 595,199 valid confirmation positions, both methods used 7,142,388 bytes per replica and shared 3,571,194 auxiliary outcomes. Pooling required the sender to draw 13,689,577 additional conditional histograms. The payload budget excludes the shared response, audit replicas and verification metadata.
+
+We applied the tail correction of \citet{marek2026score} to the same trajectories (Table~\ref{tab:cost}). The single-label variant sends one sampled token and its probability. Top-32 sends the 32 most probable tokens and their log probabilities. Both distribute the remaining mass in proportion to learner probabilities. The single-label variant had the largest MSE. Top-32 had the smallest at 256 bytes per position. Both use absolute probabilities, outside the scope of Theorem~\ref{thm:floor}.
+% TODO [NEED EVIDENCE] C12. Add the paired top-128 comparison after independent verification.
 
 \section{Related Work and Scope}
 \label{sec:scope}
@@ -416,7 +424,7 @@ Conditioning on distinct sampled units and their probabilities has a direct prec
 \paragraph{Limits.}
 The $23/24$ guarantee concerns additive improvements under the ratio constraint. The independent layers make their remaining variance easy to compute. A sender that changes the coupling can improve particular directions on the same decoder grid \citep{douc2005comparison,finke2026resampling}. Appendix~\ref{app:coupling} gives an example. The 96-bit result concerns a specified channel and recovery target.
 
-The measurements cover a single task family and condition on trained snapshots. The two numerical paths can share rounding errors. Measuring effects on training reward or speed would require updating the learner with the recovered gradients and accounting for the cost of drawing, encoding and transporting the messages.
+We measured Countdown gradients on two Ascend 910B2 devices per seed and held hardware fixed within each pair. \citet[Appendix~B.3]{marek2026score} report using mainly nodes with eight H100 SXM GPUs. Differences in arithmetic, policy mismatch, batch size and generation length limit cross-system comparisons. Our two backward paths may share rounding errors. Measuring training reward or speed requires matched runs that update the learner with each estimator and account for sampling, encoding and transport.
 
 \paragraph{Conclusion.}
 In the opening example, averaging over the possible repeats fixes the weight of \texttt{+} for a given set. Replacing the closing parenthesis by the more likely equals sign changes that weight. Theorem~\ref{thm:floor} explains why the variation across sets determines the variance floor. With six draws, a 12-byte message captures $23/24$ of the improvement available above that floor. The gain in the full gradient depends on how the learner weights the two sources of error.
@@ -677,13 +685,13 @@ The chat template used \texttt{enable\_thinking=False} and \texttt{add\_generati
 
 We used post-trained Qwen3-0.6B and Qwen3-1.7B, with 596,049,920 and 1,720,574,976 parameter coordinates respectively. For each size the initial model supplied a fixed behavior policy. The learner began at the same weights. The three seeds were 2026121401, 2026121402 and 2026121403. For each seed the training order was given by sorting training problems by the SHA-256 digest of a compact JSON array containing the strings \texttt{v1.0}, the integer seed, \texttt{schedule} and the semantic identifier, in that order. The first 256 problems provided 32 batches of eight question groups.
 
-The ordinary-score learner used coefficients $2(R_j-\bar R)$ within each group, normalized the full batch by its number of valid response tokens, clipped the gradient to unit Euclidean norm and used SGD with learning rate 0.01, zero momentum and zero weight decay. Learning used BF16 forward and backward operations, FP32 accumulation and FP32 master weights. We used the ordinary-score snapshot at step 32 in each case. All packets in the reconstruction study were evaluated after freezing these weights. The training histories supply parameter points for measurement.
+The ordinary-score learner used coefficients $2(R_j-\bar R)$ within each group, normalized the full batch by its number of valid response tokens, clipped the gradient to unit Euclidean norm and used SGD with learning rate 0.01, zero momentum and zero weight decay. Learning used BF16 forward and backward operations, FP32 accumulation and FP32 master weights. We froze the ordinary-score learner at step 32 for both model sizes. The 0.6B training runs also included a separate learner updated with full-vocabulary centering. To hold the learner state fixed, we recomputed every gradient, including the full-vocabulary reference, at the same ordinary-score snapshot.
 
 \subsection{Reconstruction targets and precision}
 
 For evaluation, let $j$ index one of the eight responses to a question. Its coefficient at each valid position is $(R_j-\bar R)/7$. This is the leave-one-out residual divided by eight. The measured vector is a full group gradient before clipping. We kept the same coefficient in every reconstruction, including the reference. For a constant-reward group every coefficient is zero. These groups contribute zero matrices and remain in the denominator for the mean.
 
-We checked each FP32 behavior row for normalization error at most $2\times 10^{-6}$ and renormalized it in FP64. The sampling law for a row containing zeros is defined on its positive coordinates. The theoretical comparison across distributions assumes all positive rows. We used the reference implementation's full-row loss and head correction at the pinned commit, differentiating with JAX 0.7.2 on CPU at the actual learner logits. The learner then propagated each cotangent through all model parameters on Ascend 910B2 devices. L0 is the resulting numerical reference. Equation~\eqref{eq:target} defines the ideal reference $G(q)$ directly from the sampler probabilities.
+We checked that each FP32 sampler row summed to one within $2\times10^{-6}$ and renormalized it in FP64. We sampled from its positive entries. The theorem assumes strictly positive rows. On the same responses, we differentiated the pinned full-row loss and head correction at the learner logits using JAX 0.7.2 on CPU. We propagated each cotangent through all parameters on Ascend 910B2 devices. The full-row calculation gives L0, the numerical reference for the ideal $G(q)$ of \eqref{eq:target}.
 
 The single-label tail method uses the first auxiliary draw, an int32 label and its FP64 probability. The top-32 method uses 32 int32 labels and FP32 log probabilities, with smaller label identifiers breaking ties. For a head $H$ and learner probabilities $\pi$, the implementation uses the stopped head residual $q_i-\rho\pi_i$ on $H$, with
 \[
