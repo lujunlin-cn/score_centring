@@ -2,6 +2,15 @@
 
 TASK-066 · 双语稿 0.6 · IN_REVIEW。[中文稿](paper_zh.pdf) · [英文稿](paper.pdf) · [蓝图](blueprint.md) · [修订对照](revision_plan.md) · [叙事决策](decisions.md)
 
+## D20
+
+**TASK-070 · 图 2 术语与右图局部审查。** [英文图](figures/figure_2_packet.pdf) · [中文图](figures/figure_2_packet_zh.pdf) · [脚本](figures/figure_2_packet.py) · [双语图注](paper.tex#L226, paper_zh.tex#L259)
+
+1. 运行 python -B projects/generalized-score-centering/writing/figures/figure_2_packet.py，六个 PDF、SVG、PNG 均成功生成。verified_counts() 仍通过同一编解码器往返，示例计数总和为 6、138、144。
+2. capacity() 逐点核对 0--30 次额外重抽，边界仍为 0--9: 94 位、10--17: 95 位、18--23: 96 位、24--29: 97 位，30 次为 98 位。图面只改变标签和强调方式，没有改变数学数据。
+3. 图内不再显示 C23、12 B、(K,L)、Joint code 或 联合编码。右图直接标注 96 位预算、最多 23 次和 24 到 97 位的跳变。
+4. 英文稿用 pdfLaTeX 成功编译为 17 页，中文稿用 XeLaTeX 成功编译为 22 页。英文仍有原有 underfull vbox 提示，未出现错误、未定义引用或图形溢出。第 5 页英文和第 6 页中文的嵌入图已渲染复核。
+
 ## D19
 
 **TASK-070 · D19-C 的局部自查。** [中文图](figures/figure_2_packet_zh.pdf) · [英文图](figures/figure_2_packet.pdf) · [阶梯图计算](figures/figure_2_packet.py#L116) · [图注和改动范围](revision_plan.md#d19)

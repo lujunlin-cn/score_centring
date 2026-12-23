@@ -224,7 +224,7 @@ At each position, $K^{(1)}=K$ already follows \eqref{eq:B} given $S$. Draw $m-1$
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/figure_2_packet.pdf}
-\caption{\textbf{One 96-bit packet, two estimates.} \textbf{a.} The 23 conditional redraws add 31 occurrences of \texttt{+} to the original two. \textbf{b.} For $n=6$ and $V=151{,}936$, exact recovery of $(K,L)$ requires 96 bits at 23 redraws and 97 bits at 24 (Proposition~\ref{pr:capacity}).}
+\caption{\textbf{Pooling counts under a fixed message budget.} \textbf{a.} The original six draws contain two occurrences of \texttt{+}; the additional redraws contribute 31 more. One fixed 96-bit message preserves both the original and combined count records. \textbf{b.} For $n=6$ and $V=151{,}936$, the minimum message length is 96 bits for 18--23 additional redraws, while the 24th requires 97 bits (Proposition~\ref{pr:capacity}).}
 \label{fig:packet}
 \end{figure*}
 For six draws and $d=|S|$, enumerate the $\binom{5}{d-1}\le10$ positive histograms. Cancelling common factors in \eqref{eq:B} gives sampling weights $\prod_{i\in S}r_i^{k_i-1}/k_i!$. This preserves all $d$ labels. Six i.i.d.\ draws from $r$ could miss one when $d>1$.

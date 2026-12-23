@@ -72,7 +72,7 @@ def arrow(ax, start, end, color):
 
 def pooling(ax, tr, counts):
     probabilities, original, extra, total = counts
-    panel_title(ax, 2, "a", tr("C23 redraws counts on the same token set", "C23 保留命中集合，重抽出现次数"))
+    panel_title(ax, 2, "a", tr("Pool counts after repeated draws", "重复抽样后合并计数"))
     label(ax, 3, 26, tr("Tokens", "命中集合"), 8.5, MUTED, align="left")
     label(ax, 3, 42, tr("Repeat prob.", "重复概率"), 8.1, MUTED, align="left")
     label(ax, 58, 26, "$S$", 10, NAVY)
@@ -85,32 +85,32 @@ def pooling(ax, tr, counts):
 
     plus = OPERATORS.index("+")
     rows = (
-        (59, tr("6 draws", "原始六抽"), "K", original, BLUE, ICE),
-        (79, tr("23 redraws", "23 次重抽"), r"L\!-\!K", extra, MUTED, "#F0F3F6"),
-        (99, tr("Pooled", "合计"), "L", total, AMBER, "#FFEBD6"),
+        (59, tr("First six draws", "原始六抽"), original, BLUE, ICE),
+        (79, tr("Extra redraws", "额外重抽"), extra, MUTED, "#F0F3F6"),
+        (99, tr("Combined count", "合并计数"), total, AMBER, "#FFEBD6"),
     )
-    for y, name, symbol, values, color, tint in rows:
-        encoded = symbol in ("K", "L")
+    for y, name, values, color, tint in rows:
+        encoded = y != 79
         label(ax, 3, y, name, 8.3, color, align="left", bold=encoded)
-        label(ax, 58, y, "$" + symbol + "$", 10.5 if encoded else 9.2, color)
         for i, (x, count) in enumerate(zip(centers, values, strict=True)):
             highlight = i == plus and encoded
             block(ax, x, y, 15, 17, color if highlight else tint)
             label(ax, x, y, str(count), 9.5, "white" if highlight else color, bold=encoded)
 
-    label(ax, 191, 26, tr("Joint code", "联合编码"), 8.6, NAVY, bold=True)
-    label(ax, 191, 42, "$(K,L)$", 10.5, NAVY)
+    label(ax, 191, 26, tr("Fixed message", "固定消息"), 8.6, NAVY, bold=True)
     cutout(ax, "ticket", 170, 61.5, 42)
-    label(ax, 191, 79, "12 B", 10, NAVY, bold=True)
+    label(ax, 191, 79, tr("96 bits", "96 位"), 10, NAVY, bold=True)
     label(ax, 264, 26, tr("Weight of +", "加号权重"), 8.6, NAVY, bold=True)
-    for y, dy, values, symbol, count, color in (
-        (59, -9, original, "Z", "K", BLUE), (99, 9, total, "C", "L", AMBER),
+    for y, dy, values, color, title in (
+        (59, -9, original, BLUE, tr("Original", "原始")),
+        (99, 9, total, AMBER, tr("Combined", "合并")),
     ):
         arrow(ax, (155, y), (168, 79 + dy), color)
         arrow(ax, (214, 79 + dy), (226, y), color)
         denominator = sum(values)
-        formula = rf"{symbol}_+=\frac{{{count}_+}}{{{denominator}}}=\frac{{{values[plus]}}}{{{denominator}}}"
-        label(ax, 264, y - 2, "$" + formula + "$", 11.6, color)
+        label(ax, 264, y - 10, title, 7.9, color, bold=True, align="left")
+        formula = rf"\frac{{{values[plus]}}}{{{denominator}}}"
+        label(ax, 264, y + 5, "$" + formula + "$", 11.5, color, align="left")
 
 
 def minimum_bits(redraws):
@@ -120,8 +120,10 @@ def minimum_bits(redraws):
 
 
 def boundary(fig, ax, tr):
-    panel_title(ax, 311, "b", tr("Why stop at 23 redraws?", "为什么重抽 23 次？"))
-    label(ax, 311, 24, tr("Minimum bits to recover $(K,L)$", "联合恢复 $(K,L)$ 所需的最少位数"),
+    panel_title(ax, 311, "b", tr("One redraw breaks the budget",
+                                  "再一次重抽就超预算"))
+    label(ax, 311, 24, tr("Minimum message length (96-bit budget)",
+                           "最少消息长度（96 位预算）"),
           8.6, MUTED, align="left")
     redraws = range(30)
     bits = [minimum_bits(k) for k in redraws]
@@ -153,9 +155,12 @@ def boundary(fig, ax, tr):
         ticks[BITS - bits[0]].set(color=AMBER, weight="bold")
     plot.scatter(N_REDRAWS, BITS, s=21, ec="white", fc=AMBER, lw=.55, zorder=5)
     plot.scatter(N_REDRAWS + 1, BITS + 1, s=19, ec="white", fc=NAVY, marker="D", lw=.55, zorder=5)
-    label(plot, 20.45, 97.04, "C23", 8.5, AMBER, bold=True)
-    arrow(plot, (21.2, 96.71), (22.5, 96.22), AMBER)
-    label(ax, 407, 105, tr("Conditional redraws", "条件重抽次数"), 8.5, NAVY)
+    plot.axhline(BITS, color=AMBER, lw=.65, ls=(0, (2, 2)), zorder=1)
+    label(plot, 18.1, 96.35, tr("up to 23", "最多 23 次"), 8.0, AMBER, bold=True, align="left")
+    arrow(plot, (21.9, 96.29), (22.9, 96.05), AMBER)
+    label(plot, 24.35, 97.18, tr("24 -> 97", "24 → 97"),
+          7.6, NAVY, bold=True, align="left")
+    label(ax, 407, 105, tr("Additional redraws", "额外重抽次数"), 8.5, NAVY)
 
 
 def render(directory, counts, zh):
@@ -169,7 +174,7 @@ def render(directory, counts, zh):
     boundary(fig, ax, tr)
     validate_labels(fig)
     stem = directory / ("figure_2_packet_zh" if zh else "figure_2_packet")
-    title = tr("C23 and the 96-bit limit for joint recovery", "C23 与联合恢复的 96 位边界")
+    title = tr("Pooling counts under a fixed message budget", "固定消息预算下的计数合并")
     fig.savefig(stem.with_suffix(".pdf"), dpi=432, metadata={"Title": title, "CreationDate": None})
     fig.savefig(stem.with_suffix(".png"), dpi=432, metadata={"Title": title})
     svg = stem.with_suffix(".svg")

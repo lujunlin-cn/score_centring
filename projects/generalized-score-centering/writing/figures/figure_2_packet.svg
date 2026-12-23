@@ -2,12 +2,12 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="486pt" height="112pt" viewBox="0 0 486 112" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <title>C23 and the 96-bit limit for joint recovery</title>
+ <title>Pooling counts under a fixed message budget</title>
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:title>C23 and the 96-bit limit for joint recovery</dc:title>
+    <dc:title>Pooling counts under a fixed message budget</dc:title>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -338,7 +338,7 @@ iVBORw0KGgoAAAANSUhEUgAAAPwAAADUCAYAAAC4VE48AAEAAElEQVR4nNz9Cdx121bWB44x59p7v+3X
     <text style="font-weight: 700; font-size: 12px; font-family: 'Arial'; text-anchor: start; fill: #272727" x="2" y="11.105469" transform="rotate(-0 2 11.105469)">a</text>
    </g>
    <g id="text_2">
-    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start; fill: #272727" x="16" y="10.61377" transform="rotate(-0 16 10.61377)">C23 redraws counts on the same token set</text>
+    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start; fill: #272727" x="16" y="10.61377" transform="rotate(-0 16 10.61377)">Pool counts after repeated draws</text>
    </g>
    <g id="text_3">
     <text style="font-size: 8.5px; font-family: 'Arial'; text-anchor: start; fill: #485d6c" x="3" y="28.199707" transform="rotate(-0 3 28.199707)">Tokens</text>
@@ -393,191 +393,108 @@ iVBORw0KGgoAAAANSUhEUgAAAPwAAADUCAYAAAC4VE48AAEAAElEQVR4nNz9Cdx121bWB44x59p7v+3X
     <text style="font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="145" y="44.225586" transform="rotate(-0 145 44.225586)">1/8</text>
    </g>
    <g id="text_17">
-    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #0f4d92" x="3" y="61.147949" transform="rotate(-0 3 61.147949)">6 draws</text>
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #0f4d92" x="3" y="61.147949" transform="rotate(-0 3 61.147949)">First six draws</text>
    </g>
    <g id="text_18">
-    <!-- $K$ -->
-    <g style="fill: #0f4d92" transform="translate(54.4825 61.717285)">
-     <text>
-      <tspan x="0" y="-0.140625" style="font-style: italic; font-size: 10.5px; font-family: 'STIXGeneral'; fill: #0f4d92">K</tspan>
-     </text>
-    </g>
-   </g>
-   <g id="text_19">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="77" y="61.458496" transform="rotate(-0 77 61.458496)">2</text>
    </g>
-   <g id="text_20">
+   <g id="text_19">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #0f4d92" x="94" y="61.458496" transform="rotate(-0 94 61.458496)">1</text>
    </g>
-   <g id="text_21">
+   <g id="text_20">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #0f4d92" x="111" y="61.458496" transform="rotate(-0 111 61.458496)">1</text>
    </g>
-   <g id="text_22">
+   <g id="text_21">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #0f4d92" x="128" y="61.458496" transform="rotate(-0 128 61.458496)">1</text>
    </g>
-   <g id="text_23">
+   <g id="text_22">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #0f4d92" x="145" y="61.458496" transform="rotate(-0 145 61.458496)">1</text>
    </g>
+   <g id="text_23">
+    <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #485d6c" x="3" y="81.147949" transform="rotate(-0 3 81.147949)">Extra redraws</text>
+   </g>
    <g id="text_24">
-    <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #485d6c" x="3" y="81.147949" transform="rotate(-0 3 81.147949)">23 redraws</text>
-   </g>
-   <g id="text_25">
-    <!-- $L\!-\!K$ -->
-    <g style="fill: #485d6c" transform="translate(48.892 81.380859)">
-     <text>
-      <tspan x="0" y="-0" style="font-style: italic; font-size: 9.2px; font-family: 'STIXGeneral'; fill: #485d6c">L</tspan>
-      <tspan x="12.014914" y="-0" style="font-style: italic; font-size: 9.2px; font-family: 'STIXGeneral'; fill: #485d6c">K</tspan>
-      <tspan x="5.414867" y="-0" style="font-size: 9.2px; font-family: 'STIXGeneral'; fill: #485d6c">−</tspan>
-     </text>
-    </g>
-   </g>
-   <g id="text_26">
     <text style="font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="77" y="81.458496" transform="rotate(-0 77 81.458496)">31</text>
    </g>
-   <g id="text_27">
+   <g id="text_25">
     <text style="font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="94" y="81.458496" transform="rotate(-0 94 81.458496)">28</text>
    </g>
-   <g id="text_28">
+   <g id="text_26">
     <text style="font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="111" y="81.458496" transform="rotate(-0 111 81.458496)">24</text>
    </g>
-   <g id="text_29">
+   <g id="text_27">
     <text style="font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="128" y="81.458496" transform="rotate(-0 128 81.458496)">28</text>
    </g>
-   <g id="text_30">
+   <g id="text_28">
     <text style="font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="145" y="81.458496" transform="rotate(-0 145 81.458496)">27</text>
    </g>
-   <g id="text_31">
-    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #ac4b04" x="3" y="101.147949" transform="rotate(-0 3 101.147949)">Pooled</text>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #ac4b04" x="3" y="101.147949" transform="rotate(-0 3 101.147949)">Combined count</text>
    </g>
-   <g id="text_32">
-    <!-- $L$ -->
-    <g style="fill: #ac4b04" transform="translate(55.06 101.717285)">
-     <text>
-      <tspan x="0" y="-0.140625" style="font-style: italic; font-size: 10.5px; font-family: 'STIXGeneral'; fill: #ac4b04">L</tspan>
-     </text>
-    </g>
-   </g>
-   <g id="text_33">
+   <g id="text_30">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="77" y="101.458496" transform="rotate(-0 77 101.458496)">33</text>
    </g>
-   <g id="text_34">
+   <g id="text_31">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="94" y="101.458496" transform="rotate(-0 94 101.458496)">29</text>
    </g>
-   <g id="text_35">
+   <g id="text_32">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="111" y="101.458496" transform="rotate(-0 111 101.458496)">25</text>
    </g>
-   <g id="text_36">
+   <g id="text_33">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="128" y="101.458496" transform="rotate(-0 128 101.458496)">29</text>
    </g>
-   <g id="text_37">
+   <g id="text_34">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="145" y="101.458496" transform="rotate(-0 145 101.458496)">28</text>
    </g>
+   <g id="text_35">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="191" y="28.225502" transform="rotate(-0 191 28.225502)">Fixed message</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="191" y="81.587891" transform="rotate(-0 191 81.587891)">96 bits</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="264" y="28.225502" transform="rotate(-0 264 28.225502)">Weight of +</text>
+   </g>
    <g id="text_38">
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="191" y="28.225586" transform="rotate(-0 191 28.225586)">Joint code</text>
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Arial'; text-anchor: start; fill: #0f4d92" x="264" y="51.044356" transform="rotate(-0 264 51.044356)">Original</text>
    </g>
    <g id="text_39">
-    <!-- $(K,L)$ -->
-    <g style="fill: #16334b" transform="translate(178.715 44.717285)">
+    <!-- $\frac{2}{6}$ -->
+    <g style="fill: #0f4d92" transform="translate(264 66.76)">
      <text>
-      <tspan x="0" y="-0.90625" style="font-size: 10.5px; font-family: 'STIXGeneral'; fill: #16334b">(</tspan>
-      <tspan x="10.499954" y="-0.90625" style="font-size: 10.5px; font-family: 'STIXGeneral'; fill: #16334b">,</tspan>
-      <tspan x="21.062921" y="-0.90625" style="font-size: 10.5px; font-family: 'STIXGeneral'; fill: #16334b">)</tspan>
-      <tspan x="3.49649" y="-0.90625" style="font-style: italic; font-size: 10.5px; font-family: 'STIXGeneral'; fill: #16334b">K</tspan>
-      <tspan x="15.224939" y="-0.90625" style="font-style: italic; font-size: 10.5px; font-family: 'STIXGeneral'; fill: #16334b">L</tspan>
+      <tspan x="0.71875" y="-4.553125" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #0f4d92">2</tspan>
+      <tspan x="0.71875" y="3.104687" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #0f4d92">6</tspan>
      </text>
+     <rect x="0.71875" y="-4.115625" width="4.024957" height="0.71875"/>
     </g>
    </g>
    <g id="text_40">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="191" y="81.587891" transform="rotate(-0 191 81.587891)">12 B</text>
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'Arial'; text-anchor: start; fill: #ac4b04" x="264" y="91.044434" transform="rotate(-0 264 91.044434)">Combined</text>
    </g>
    <g id="text_41">
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="264" y="28.225502" transform="rotate(-0 264 28.225502)">Weight of +</text>
+    <!-- $\frac{33}{144}$ -->
+    <g style="fill: #ac4b04" transform="translate(264 106.9325)">
+     <text>
+      <tspan x="0.71875" y="3.159375" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="2.71875" y="-4.553125" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #ac4b04">3</tspan>
+      <tspan x="4.743707" y="3.159375" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #ac4b04">4</tspan>
+      <tspan x="6.743707" y="-4.553125" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #ac4b04">3</tspan>
+      <tspan x="8.768665" y="3.159375" style="font-size: 8.05px; font-family: 'STIXGeneral'; fill: #ac4b04">4</tspan>
+     </text>
+     <rect x="0.71875" y="-4.00625" width="12.074872" height="0.71875"/>
+    </g>
    </g>
    <g id="text_42">
-    <!-- $Z_+=\frac{K_+}{6}=\frac{2}{6}$ -->
-    <g style="fill: #0f4d92" transform="translate(234.014 60.422)">
-     <text>
-      <tspan x="0" y="-0.260125" style="font-style: italic; font-size: 11.6px; font-family: 'STIXGeneral'; fill: #0f4d92">Z</tspan>
-      <tspan x="8.070167" y="1.479875" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #0f4d92">+</tspan>
-      <tspan x="33.08218" y="3.483625" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #0f4d92">6</tspan>
-      <tspan x="55.057576" y="-4.247625" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #0f4d92">2</tspan>
-      <tspan x="55.057576" y="3.483625" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #0f4d92">6</tspan>
-      <tspan x="18.095408" y="-0.260125" style="font-size: 11.6px; font-family: 'STIXGeneral'; fill: #0f4d92">=</tspan>
-      <tspan x="44.070803" y="-0.260125" style="font-size: 11.6px; font-family: 'STIXGeneral'; fill: #0f4d92">=</tspan>
-      <tspan x="29.08218" y="-5.695312" style="font-style: italic; font-size: 8.12px; font-family: 'STIXGeneral'; fill: #0f4d92">K</tspan>
-      <tspan x="35.632135" y="-4.477313" style="font-size: 5.684px; font-family: 'STIXGeneral'; fill: #0f4d92">+</tspan>
-     </text>
-     <rect x="29.08218" y="-3.797625" width="11.943623" height="0.725"/>
-     <rect x="55.057576" y="-3.797625" width="4.057834" height="0.725"/>
-    </g>
-   </g>
-   <g id="text_43">
-    <!-- $C_+=\frac{L_+}{144}=\frac{33}{144}$ -->
-    <g style="fill: #ac4b04" transform="translate(229.2 100.538)">
-     <text>
-      <tspan x="0" y="-0.260125" style="font-style: italic; font-size: 11.6px; font-family: 'STIXGeneral'; fill: #ac4b04">C</tspan>
-      <tspan x="9.357078" y="1.479875" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">+</tspan>
-      <tspan x="30.369091" y="3.418" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
-      <tspan x="34.426925" y="3.418" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">4</tspan>
-      <tspan x="38.484759" y="3.418" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">4</tspan>
-      <tspan x="56.574365" y="3.418" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
-      <tspan x="58.574365" y="-4.357" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">3</tspan>
-      <tspan x="60.632199" y="3.418" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">4</tspan>
-      <tspan x="62.632199" y="-4.357" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">3</tspan>
-      <tspan x="64.690033" y="3.418" style="font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">4</tspan>
-      <tspan x="19.382319" y="-0.260125" style="font-size: 11.6px; font-family: 'STIXGeneral'; fill: #ac4b04">=</tspan>
-      <tspan x="45.587593" y="-0.260125" style="font-size: 11.6px; font-family: 'STIXGeneral'; fill: #ac4b04">=</tspan>
-      <tspan x="31.369091" y="-5.695312" style="font-style: italic; font-size: 8.12px; font-family: 'STIXGeneral'; fill: #ac4b04">L</tspan>
-      <tspan x="37.018208" y="-4.477313" style="font-size: 5.684px; font-family: 'STIXGeneral'; fill: #ac4b04">+</tspan>
-     </text>
-     <rect x="30.369091" y="-3.797625" width="12.173502" height="0.725"/>
-     <rect x="56.574365" y="-3.797625" width="12.173502" height="0.725"/>
-    </g>
-   </g>
-   <g id="text_44">
     <text style="font-weight: 700; font-size: 12px; font-family: 'Arial'; text-anchor: start; fill: #272727" x="311" y="11.105469" transform="rotate(-0 311 11.105469)">b</text>
    </g>
+   <g id="text_43">
+    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start; fill: #272727" x="325" y="10.613671" transform="rotate(-0 325 10.613671)">One redraw breaks the budget</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.6px; font-family: 'Arial'; text-anchor: start; fill: #485d6c" x="311" y="26.225502" transform="rotate(-0 311 26.225502)">Minimum message length (96-bit budget)</text>
+   </g>
    <g id="text_45">
-    <text style="font-weight: 700; font-size: 10.1px; font-family: 'Arial'; text-anchor: start; fill: #272727" x="325" y="10.613671" transform="rotate(-0 325 10.613671)">Why stop at 23 redraws?</text>
-   </g>
-   <g id="text_46">
-    <!-- Minimum bits to recover $(K,L)$ -->
-    <g style="fill: #485d6c" transform="translate(311 26.225586)">
-     <text>
-      <tspan x="0" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">M</tspan>
-      <tspan x="7.158661" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">i</tspan>
-      <tspan x="9.067917" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">n</tspan>
-      <tspan x="13.847351" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">i</tspan>
-      <tspan x="15.756607" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">m</tspan>
-      <tspan x="22.915268" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">u</tspan>
-      <tspan x="27.694702" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">m</tspan>
-      <tspan x="34.853363" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c"> </tspan>
-      <tspan x="37.240982" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">b</tspan>
-      <tspan x="42.020416" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">i</tspan>
-      <tspan x="43.929672" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">t</tspan>
-      <tspan x="46.317291" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">s</tspan>
-      <tspan x="50.614166" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c"> </tspan>
-      <tspan x="53.001785" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">t</tspan>
-      <tspan x="55.389404" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">o</tspan>
-      <tspan x="60.168839" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c"> </tspan>
-      <tspan x="62.556458" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">r</tspan>
-      <tspan x="65.418243" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">e</tspan>
-      <tspan x="70.197678" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">c</tspan>
-      <tspan x="74.494553" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">o</tspan>
-      <tspan x="79.273987" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">v</tspan>
-      <tspan x="83.570862" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">e</tspan>
-      <tspan x="88.350296" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c">r</tspan>
-      <tspan x="91.212082" y="-0.84375" style="font-size: 8.6px; font-family: 'Arial'; fill: #485d6c"> </tspan>
-      <tspan x="93.599701" y="-0.84375" style="font-size: 8.6px; font-family: 'STIXGeneral'; fill: #485d6c">(</tspan>
-      <tspan x="102.193497" y="-0.84375" style="font-size: 8.6px; font-family: 'STIXGeneral'; fill: #485d6c">,</tspan>
-      <tspan x="110.840102" y="-0.84375" style="font-size: 8.6px; font-family: 'STIXGeneral'; fill: #485d6c">)</tspan>
-      <tspan x="96.461441" y="-0.84375" style="font-style: italic; font-size: 8.6px; font-family: 'STIXGeneral'; fill: #485d6c">K</tspan>
-      <tspan x="106.061949" y="-0.84375" style="font-style: italic; font-size: 8.6px; font-family: 'STIXGeneral'; fill: #485d6c">L</tspan>
-     </text>
-    </g>
-   </g>
-   <g id="text_47">
-    <text style="font-size: 8.5px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="407" y="107.199707" transform="rotate(-0 407 107.199707)">Conditional redraws</text>
+    <text style="font-size: 8.5px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="407" y="107.199707" transform="rotate(-0 407 107.199707)">Additional redraws</text>
    </g>
   </g>
   <g id="axes_2">
@@ -612,69 +529,74 @@ L 422.450495 65.853887
 L 452.351485 50.706434
 " clip-path="url(#p9a7781b001)" style="fill: none; stroke-dasharray: 1.3,1.3; stroke-dashoffset: 0; stroke: #aabfce; stroke-width: 0.65"/>
    </g>
+   <g id="line2d_1">
+    <path d="M 332 50.706434
+L 483 50.706434
+" clip-path="url(#p9a7781b001)" style="fill: none; stroke-dasharray: 1.3,1.3; stroke-dashoffset: 0; stroke: #ac4b04; stroke-width: 0.65"/>
+   </g>
    <g id="patch_28">
-    <path d="M 440.889439 39.951743
-Q 444.128713 43.662869 446.63278 46.531693
+    <path d="M 444.377888 46.313673
+Q 446.869637 48.131367 448.458143 49.290159
 " clip-path="url(#p9a7781b001)" style="fill: none; stroke: #ac4b04; stroke-linecap: round"/>
-    <path d="M 445.7339 43.068745
-L 446.63278 46.531693
-L 443.323093 45.173029
+    <path d="M 446.815856 46.111655
+L 448.458143 49.290159
+L 444.929967 48.696887
 z
 " clip-path="url(#p9a7781b001)" style="fill: #ac4b04; stroke: #ac4b04; stroke-linecap: round"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
-     <g id="line2d_1"/>
-     <g id="text_48">
+     <g id="line2d_2"/>
+     <g id="text_46">
       <text style="font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: middle; fill: #485d6c" x="357.665017" y="95.11543" transform="rotate(-0 357.665017 95.11543)">0–9</text>
      </g>
     </g>
     <g id="xtick_2">
-     <g id="line2d_2"/>
-     <g id="text_49">
+     <g id="line2d_3"/>
+     <g id="text_47">
       <text style="font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: middle; fill: #485d6c" x="402.516502" y="95.11543" transform="rotate(-0 402.516502 95.11543)">10–17</text>
      </g>
     </g>
     <g id="xtick_3">
-     <g id="line2d_3"/>
-     <g id="text_50">
+     <g id="line2d_4"/>
+     <g id="text_48">
       <text style="font-weight: 700; font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: middle; fill: #ac4b04" x="437.40099" y="95.11543" transform="rotate(-0 437.40099 95.11543)">18–23</text>
      </g>
     </g>
     <g id="xtick_4">
-     <g id="line2d_4"/>
-     <g id="text_51">
+     <g id="line2d_5"/>
+     <g id="text_49">
       <text style="font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: middle; fill: #485d6c" x="467.30198" y="95.11543" transform="rotate(-0 467.30198 95.11543)">24–29</text>
      </g>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
-     <g id="line2d_5"/>
-     <g id="text_52">
+     <g id="line2d_6"/>
+     <g id="text_50">
       <text style="font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: end; fill: #485d6c" x="329" y="84.059055" transform="rotate(-0 329 84.059055)">94</text>
      </g>
     </g>
     <g id="ytick_2">
-     <g id="line2d_6"/>
-     <g id="text_53">
+     <g id="line2d_7"/>
+     <g id="text_51">
       <text style="font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: end; fill: #485d6c" x="329" y="68.911602" transform="rotate(-0 329 68.911602)">95</text>
      </g>
     </g>
     <g id="ytick_3">
-     <g id="line2d_7"/>
-     <g id="text_54">
+     <g id="line2d_8"/>
+     <g id="text_52">
       <text style="font-weight: 700; font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: end; fill: #ac4b04" x="329" y="53.764149" transform="rotate(-0 329 53.764149)">96</text>
      </g>
     </g>
     <g id="ytick_4">
-     <g id="line2d_8"/>
-     <g id="text_55">
+     <g id="line2d_9"/>
+     <g id="text_53">
       <text style="font-size: 8.4px; font-family: 'Arial', sans-serif; text-anchor: end; fill: #485d6c" x="329" y="38.616696" transform="rotate(-0 329 38.616696)">97</text>
      </g>
     </g>
    </g>
-   <g id="line2d_9">
+   <g id="line2d_10">
     <path d="M 335.239274 81.00134
 L 337.731023 81.00134
 L 337.731023 81.00134
@@ -737,7 +659,7 @@ L 477.268977 35.558981
 L 479.760726 35.558981
 " clip-path="url(#p9a7781b001)" style="fill: none; stroke: #16334b; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
-   <g id="line2d_10">
+   <g id="line2d_11">
     <path d="M 422.450495 50.706434
 L 452.351485 50.706434
 " clip-path="url(#p9a7781b001)" style="fill: none; stroke: #ac4b04; stroke-width: 2"/>
@@ -773,8 +695,11 @@ z
      <use xlink:href="#m730a84de2c" x="454.843234" y="35.558981" style="fill: #16334b; stroke: #ffffff; stroke-width: 0.55"/>
     </g>
    </g>
-   <g id="text_56">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="437.151815" y="37.15279" transform="rotate(-0 437.151815 37.15279)">C23</text>
+   <g id="text_54">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial'; text-anchor: start; fill: #ac4b04" x="425.440594" y="47.475138" transform="rotate(-0 425.440594 47.475138)">up to 23</text>
+   </g>
+   <g id="text_55">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'Arial'; text-anchor: start; fill: #16334b" x="456.587459" y="34.799237" transform="rotate(-0 456.587459 34.799237)">24 -&gt; 97</text>
    </g>
   </g>
  </g>
