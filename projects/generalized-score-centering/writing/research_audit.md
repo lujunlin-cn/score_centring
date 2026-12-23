@@ -2,6 +2,28 @@
 
 TASK-066 · 双语稿 0.6 · IN_REVIEW。[中文稿](paper_zh.pdf) · [英文稿](paper.pdf) · [蓝图](blueprint.md) · [修订对照](revision_plan.md) · [叙事决策](decisions.md)
 
+## D18
+
+**TASK-069 · 双语稿参考文献与离线原文核对。** 两稿的 16 个引用键与 [BibTeX](../references/bibliography.bib)、[本地索引](../references/cited_papers.html) 和 PDF 一一对应。原件共 338 页，逐页读取并核对题名、版本和文件摘要。新增 Kagan 与 Konikov、Liu 的 SN-Bridge、Paulus 等、Pinelis、Reasoning Gym、Qwen3 六份原文。出处、页数和 SHA-256 见 [arXiv 版本清单](../references/paper_sources.json) 和 [其他来源](../references/other_sources.json)。
+
+- Paulus 等按 [ICLR 2021 会议记录](https://iclr.cc/virtual/2021/poster/2724) 著录，离线文件采用[作者实验室](https://las.inf.ethz.ch/people/max-paulus)列出的 arXiv:2010.04838v1。Babu 等的题名按 [PMLR 书目](https://proceedings.mlr.press/v258/babu25a.html) 著录，归档 PDF 的标题省去了 “Communication-Efficient”，文件和 PMLR 发布的原件逐字节一致。
+- 更正 D17 的页数判断。英文稿正文占第 1–8 页，声明和 16 条参考文献在[第 9 页](paper.pdf#page=9)，附录在第 10–17 页。中文审阅稿共 22 页，文献在[第 13 页](paper_zh.pdf#page=13)，同步校正了英文对照页码。
+- 两版共用 `icml2027.bst`。从压缩包解压到空目录，移出预构建的 PDF，分别执行 `latexmk -pdf -no-shell-escape paper.tex` 和 `latexmk -xelatex -no-shell-escape paper_zh.tex`。两份文献表和仓库编译的对应 `.bbl` 逐字节相同，39 页提取文本逐页一致。两稿各有 16 个引用目标和 16 个在线来源，链接及本地文件路径均已核验。英文日志有两处纵向松排提示。此次检查范围为引文、原文及编译。
+
+## D16
+
+**TASK-066 · 实验篇与结论篇大修。** 双语稿源文件已同步修订，作者审阅仍未完成。
+
+- 将证据分层落实到正文：0.6B 明确为开发集，1.7B 明确为独立确认且引用 R16b 结果审查。模型规模间差异不得解释为规模效应。
+- 对 EXP-003 v0.5 的 14B 状态按 RUN-001 `run_manifest.json` 记录为 `PARTIAL`。三个种子均有未完成题组，稿件不填数值、不计作确认结果。该记录是本次写稿时可用的状态快照。
+- 明确 1.7B 实测的 45.31% 是相对 MC6 总 MSE 的下降，不能视为 $23/24$ 集合内计数方差结论的直接检验。Top-32 和单标签对照提供绝对概率，不属于 12 字节相对概率接口内的等信息比较。
+- 重写第四部分，分别陈述理论适用条件、经验结论、任务与 Bootstrap 的外推限制、消息计算及硬件成本边界、14B 未完成状态和未来实验。结论限定在固定轨迹全参数梯度重建，不声称多步训练收益。
+- 中文稿 XeLaTeX 已生成更新 PDF。英文稿已使用 ICML 2027 官方模板重建，官方模板 ZIP SHA-256 与 `venue_profile.md` 记录一致（`c0e73471172b87e63511fb402efa7aa705fe485942c206648d670304a63d8f31`）。英文 PDF 已更新为 17 页，BibTeX 和多轮 pdfLaTeX 构建完成，日志未发现未定义引用、未定义交叉引用或溢出警告；仍有两处 underfull vbox 排版提示。
+
+## D17
+
+**TASK-066 · 恢复 ICML 2027 官方样式并重建英文稿。** 从官方模板包提取 `icml2027.sty` 与 `icml2027.bst` 至本目录，模板包 SHA-256 与既有 venue 记录一致。运行 `latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex`，生成更新后的 `paper.pdf`（17 页，1,516,977 字节）。构建日志无 LaTeX 错误、未定义引用或未定义交叉引用；存在两处 `Underfull \\vbox` 提示。英文 PDF 的页面数多于投稿正文页数限制，当前是作者审阅稿，后续仍需按投稿格式收紧正文。
+
 ## D15
 
 **TASK-066 · 0.6 改稿与原始记录复核。** 本轮为局部工程与文字核验。全文独立审稿及 14B Result Audit 仍待完成。

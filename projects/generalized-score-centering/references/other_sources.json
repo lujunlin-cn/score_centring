@@ -22,5 +22,53 @@
     "pages": 65,
     "sha256": "f63cb7ddea7db34629c8aca1a35e42326572f40ea9e3028109b36609e43546ad",
     "extent": "complete file"
+  },
+  {
+    "year": 2025,
+    "path": "papers/anshumann_2025_sparse_logit_sampling.pdf",
+    "source": "https://aclanthology.org/2025.acl-long.885.pdf",
+    "pages": 24,
+    "sha256": "e922daa82e2df40512559d7dee649ed9e725eb75d8ada5fe2b49828da0b3735c",
+    "extent": "complete file"
+  },
+  {
+    "year": 2025,
+    "path": "papers/babu_2025_unbiased_quantization.pdf",
+    "source": "https://proceedings.mlr.press/v258/babu25a.html",
+    "pages": 22,
+    "sha256": "5cf0380ce018fceba82334c0117e4d4d3776905eb73b252e637166c40feb7d2b",
+    "extent": "complete file"
+  },
+  {
+    "year": 1958,
+    "path": "papers/basu_1958_sampling_replacement.pdf",
+    "source": "https://dspace.isical.ac.in/items/d63bb899-ee18-4d87-b586-6f4951eac094",
+    "pages": 8,
+    "sha256": "6b55d86e17682cf35710a2225f475d028b90cbd35d2aa395aa500c731995128b",
+    "extent": "complete file"
+  },
+  {
+    "year": 1973,
+    "path": "papers/cover_1973_enumerative_coding.pdf",
+    "source": "https://doi.org/10.1109/TIT.1973.1054929",
+    "pages": 5,
+    "sha256": "56dab9b3422ba7196e054f57cc2da5f72ab07aa284292e67cec5a3f5b9507642",
+    "extent": "complete file"
+  },
+  {
+    "year": 2005,
+    "path": "papers/kagan_2005_categorical_umvues.pdf",
+    "source": "https://www.mathnet.ru/eng/tvp100",
+    "pages": 8,
+    "sha256": "160223c0346f501ad4a8fdd5f7b04505b1f816826103072d6e595da1d615720a",
+    "extent": "complete file"
+  },
+  {
+    "year": 2018,
+    "path": "papers/onak_2018_probability_revealing.pdf",
+    "source": "https://proceedings.mlr.press/v84/onak18a/onak18a.pdf",
+    "pages": 9,
+    "sha256": "aec1449f57ab91e22c3d091deac0337381990e7eed3d47be92fc7e94a050a651",
+    "extent": "complete file"
   }
 ]

@@ -4,6 +4,7 @@
 \usepackage[hyperfootnotes=false]{hyperref}
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 \usepackage{icml2027}
+\usepackage{bookmark}
 \usepackage{amsmath,amssymb,amsthm}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -356,7 +357,9 @@ For each Qwen3 model \citep{qwen3}, we froze three learners after 32 full-parame
 
 We fixed the responses, rewards and gradient weights. For each estimate we measured squared distance over all parameters to $\refg$ (L0), computed with the full-vocabulary loss of \citet{marek2026score}. We averaged squared errors over two independent auxiliary replicas, then over questions within seeds and finally over the three seeds. The gain is one minus the ratio of pooled to original mean squared error (MSE). We used 5,000 paired bootstrap draws of questions within each seed, conditional on these training runs (Appendix~\ref{app:protocol}).
 
-% TODO [NEED EVIDENCE] C12. Add the 14B fixed-trajectory comparison after independent review.
+The 0.6B evaluation is developmental, while the 1.7B evaluation uses non-overlapping confirmation questions. The three 1.7B R16b seeds, checkpoint recovery records, fixed-track groups, Gram identities and 5,000 bootstrap resamples passed independent result audit. The confirmation claim is conditional on these frozen snapshots and their question distribution. It does not establish independent training replication, cross-task generalization or a training benefit. Because the two scales use different question sets, reward patterns and snapshots, their gains do not identify a scale effect.
+
+The separate 14B direct evaluation is EXP-003 v0.5. It starts from the original post-trained weights, performs zero parameter updates, assigns two 910B2 devices to each of three seeds, and compares six fixed-track reconstruction methods. Its current run manifest remains \texttt{PARTIAL}: every seed has unfinished question groups, and no complete sealed result or independent result audit is available. We report no 14B values and count it as no confirmation evidence. This paragraph and the table can be updated after the complete groups, messages, Gram matrices, statistical analysis and independent audit are available.
 % TODO Figure 3. Show per-seed gains, paired intervals and message costs after the author reviews the figure.
 
 \begin{table}[t]
@@ -376,8 +379,7 @@ Qwen3 & Groups & Gain & 95\% interval \\
 \paragraph{How much error did pooling remove?}
 On the 24 development questions, pooling reduced MSE from 130,192 to 91,012 (Table~\ref{tab:gain}). On the 144 confirmation questions it reduced MSE from 2,208,326 to 1,207,716, a gain of 45.31\%. The lower endpoint of 42.98\% exceeded the prespecified 5\% threshold. The gains were 45.25\%, 45.59\% and 44.90\% across seeds and stayed positive when we omitted any one seed. Subtracting the reference before backpropagation gave 45.63\% (43.28--47.88\%). The two evaluations used different questions and reward patterns, precluding a scaling inference.
 
-These gains use the \emph{total} MSE of \MC{} against L0 as the denominator. In \eqref{eq:relative}, the $23/24$ reduction applies to the \emph{within-set} component $R_W$. A direct test of the predicted $1/24$ residual would compare mean squared distances from $C_g$ and $M$ to $U_q$, using the same observed sets for each pair.
-% TODO [NEED EVIDENCE] C12. Evaluate U_q separately for each replica before reporting the within-set residual fraction.
+These gains use the \emph{total} MSE of \MC{} against L0 as the denominator. In \eqref{eq:relative}, the $23/24$ reduction applies to the \emph{within-set} component $R_W$. It is not a direct test of the predicted $1/24$ residual. That test requires computing the conditional mean $U_q$ for each shared observed set and comparing the conditional squared distances of $C_g$ and $M$ to $U_q$. The current measurements do not make that decomposition.
 
 \begin{table}[t]
 \caption{Full-gradient MSE against L0 on Qwen3-1.7B. Bytes and auxiliary draws are per valid position and replica.}
@@ -409,8 +411,7 @@ The Gram matrix $D^\top D$ of the recorded gradient columns gives both terms in 
 \paragraph{What does the message buy?}
 Over the 595,199 valid confirmation positions, both methods used 7,142,388 bytes per replica and shared 3,571,194 auxiliary outcomes. Pooling required the sender to draw 13,689,577 additional conditional histograms. The payload budget excludes the shared response, audit replicas and verification metadata.
 
-We applied the tail correction of \citet{marek2026score} to the same trajectories (Table~\ref{tab:cost}). The single-label variant sends one sampled token and its probability. Top-32 sends the 32 most probable tokens and their log probabilities. Both distribute the remaining mass in proportion to learner probabilities. The single-label variant had the largest MSE. Top-32 had the smallest at 256 bytes per position. Both use absolute probabilities, outside the scope of Theorem~\ref{thm:floor}.
-% TODO [NEED EVIDENCE] C12. Add the paired top-128 comparison after independent verification.
+We applied the tail correction of \citet{marek2026score} to the same trajectories (Table~\ref{tab:cost}). The single-label variant sends one sampled token and its probability. Top-32 sends the 32 most probable tokens and their log probabilities. Both distribute the remaining mass in proportion to learner probabilities. The single-label variant had the largest MSE. Top-32 had the smallest at 256 bytes per position. Both use absolute probabilities and are therefore outside the 12-byte relative-probability interface. These measurements report risk and message cost, without establishing superiority under a matched information constraint. Top-128 was not included in the frozen experiment.
 
 \section{Related Work and Scope}
 \label{sec:scope}
@@ -421,13 +422,19 @@ We applied the tail correction of \citet{marek2026score} to the same trajectorie
 \paragraph{Conditional estimation and coding.}
 Conditioning on distinct sampled units and their probabilities has a direct precedent in \citet[Sec.~7]{basu1958sampling}. Probability-revealing samples formalize access to absolute mass \citep{onak2018probability}. Conditional averaging reduces error in discrete gradient estimators \citep{paulus2021rao}. Enumerative coding \citep{cover1973enumerative} and unbiased type quantization \citep{babu2025unbiased} supply coding tools. Here the ratio restriction forces \emph{every} eligible joint rule to agree after conditioning on the observed sets. This converts a variance decomposition for a particular estimator into an upper bound on the improvement of any rule in the class.
 
-\paragraph{Limits.}
-The $23/24$ guarantee concerns additive improvements under the ratio constraint. The independent layers make their remaining variance easy to compute. A sender that changes the coupling can improve particular directions on the same decoder grid \citep{douc2005comparison,finke2026resampling}. Appendix~\ref{app:coupling} gives an example. The 96-bit result concerns a specified channel and recovery target.
+\paragraph{Scope of the theoretical result.}
+The $23/24$ guarantee is the fraction of within-set repeat-count fluctuation removed after conditioning on the observed labels. It is not a universal reduction in total gradient reconstruction error. The full gradient also contains variation in the conditional mean across observed sets; under the stated interface, this term gives an irreducible risk floor. Changing the coupling between sampling layers can further reduce error in particular directions, even on the same decoder grid \citep{douc2005comparison,finke2026resampling}. Appendix~\ref{app:coupling} gives an example. The result therefore depends on the independent conditional-redraw construction. The 96-bit statement likewise applies only to a specified message mechanism and recovery target, not as a universal lower bound for reversible codes.
 
-We measured Countdown gradients on two Ascend 910B2 devices per seed and held hardware fixed within each pair. \citet[Appendix~B.3]{marek2026score} report using mainly nodes with eight H100 SXM GPUs. Differences in arithmetic, policy mismatch, batch size and generation length limit cross-system comparisons. Our two backward paths may share rounding errors. Measuring training reward or speed requires matched runs that update the learner with each estimator and account for sampling, encoding and transport.
+\paragraph{Empirical findings and limitations.}
+We measured full-parameter gradient reconstruction error for fixed responses, rewards and learner snapshots. Both the 0.6B development set and 1.7B confirmation set show lower total MSE for C23 than MC6 at equal message size; the 1.7B result passed independent audit across three seeds. This evidence supports the fixed-track comparison under the specified Qwen3 snapshots, Countdown distribution, prompt, sampling settings and message interface.
+
+Several limitations remain. First, Countdown is a synthetic arithmetic task and does not represent general language modelling, instruction following or other reward distributions. Second, the three training seeds provide a finite set of frozen snapshots. The question-level bootstrap measures question-sampling uncertainty conditional on these tracks, not uncertainty over a population of training runs. Third, the 0.6B development and 1.7B confirmation sets differ in size and reward pattern, so their difference cannot be interpreted as a scale trend. Fourth, the method requires 23 additional conditional histograms per valid position; reported bytes exclude full metadata, encoding computation and end-to-end transport latency. Fifth, hardware and numerical paths differ from the H100 setting in the original paper, and we do not compare cross-system throughput or end-to-end training speed. The two backward paths may share numerical error, so agreement between them is not an independent absolute error bound. Finally, EXP-003 v0.5 on 14B remains PARTIAL and is not evidence of scale replication.
+
+\paragraph{Future work.}
+First, complete and independently audit the three-seed 14B fixed-track comparison across all six methods to test reproducibility at larger scale. Second, run matched multi-step training experiments with the same model, data, rollouts, rewards, token normalization and optimizer, and compare convergence, reward, gradient variance, computation and communication cost. Such evidence is needed to assess training utility; fixed-track evaluation cannot replace it. Third, extend evaluation to natural-language tasks and varied reward sparsity, reporting conditional-mean noise and removable noise for each task. Fourth, study message interfaces with absolute probabilities, variable-length codes and alternative cross-layer couplings, and measure end-to-end sender computation, storage and transmission cost.
 
 \paragraph{Conclusion.}
-In the opening example, averaging over the possible repeats fixes the weight of \texttt{+} for a given set. Replacing the closing parenthesis by the more likely equals sign changes that weight. Theorem~\ref{thm:floor} explains why the variation across sets determines the variance floor. With six draws, a 12-byte message captures $23/24$ of the improvement available above that floor. The gain in the full gradient depends on how the learner weights the two sources of error.
+We characterize how much risk can be removed from repeat-count fluctuations after conditioning on sampled labels under a restricted interface, and the risk floor that remains as the sampled set varies. Fixed-track measurements on two Qwen3 snapshots show that equal-byte C23 reduces total full-parameter gradient MSE against the full-vocabulary reference relative to MC6; the 1.7B confirmation has been independently audited. This is consistent with the proposed denoising mechanism, but it does not establish multi-step training benefit or general improvement on language tasks. The present evidence supports a fixed-track gradient-reconstruction result and its interface boundary. Training utility, cross-task generalization and end-to-end efficiency require separate experiments.
 
 \clearpage
 \section*{AI Disclosure Statement}
@@ -438,8 +445,15 @@ Generative AI tools supported literature searches, research design, derivations 
 
 The method trades computation at a sampler for a smaller record of a probability distribution. Its resource impact depends on how often rows would otherwise be stored, transmitted or recomputed. Recoverability also has a privacy consequence. Anyone with the codebook can recover the sampled token identities and multiplicities. Such records may convey information about the input context and warrant the same access controls as other model traces.
 
+\pdfbookmark[1]{References}{bibliography}
 \bibliographystyle{icml2027}
-\IfFileExists{bibliography.bib}{\bibliography{bibliography}}{\bibliography{../references/bibliography}}
+\begingroup
+\urlstyle{same}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+\IfFileExists{references/bibliography.bib}
+  {\bibliography{references/bibliography}}
+  {\IfFileExists{bibliography.bib}{\bibliography{bibliography}}{\bibliography{../references/bibliography}}}
+\endgroup
 
 \clearpage
 \appendix

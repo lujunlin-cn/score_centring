@@ -136,5 +136,47 @@
     "path": "papers/zhang_2026_sequence_level.pdf",
     "sha256": "a717a14c70f238c81d268546802b988b3ddaf0ad1fda6fa905b93984d3fcf984",
     "pages": 32
+  },
+  {
+    "arxiv": "cs/0507025v1",
+    "path": "papers/douc_2005_resampling_schemes.pdf",
+    "sha256": "f57fe0146873bcb07f1936dd2f27121f72fbceefe37df89e5f20e2c03730ba15",
+    "pages": 10
+  },
+  {
+    "arxiv": "2606.25603v1",
+    "path": "papers/finke_2026_conditional_smc.pdf",
+    "sha256": "73551bd66f16c2b66cfcd1daab0945651a59e750789a3ef22ca8a860e8e37818",
+    "pages": 43
+  },
+  {
+    "arxiv": "2612.08480v1",
+    "path": "papers/liu_2026_sn_bridge.pdf",
+    "sha256": "eb70310ba3be502f8daaf3fe904ee9a747f4e05a3851bca9aa0a998e97db9694",
+    "pages": 18
+  },
+  {
+    "arxiv": "2010.04838v1",
+    "path": "papers/paulus_2021_rao_blackwellizing.pdf",
+    "sha256": "01bd30cd7120160059c9d88a029226a3aefc42f1290bf09c2f44c7948149fc4d",
+    "pages": 17
+  },
+  {
+    "arxiv": "1508.07636v3",
+    "path": "papers/pinelis_2015_best_unbiased_estimators.pdf",
+    "sha256": "18b2c3272cc3af461888784045ce2061ebbe36ccb91abbbf3b44a9651332b922",
+    "pages": 7
+  },
+  {
+    "arxiv": "2505.24760v2",
+    "path": "papers/stojanovski_2025_reasoning_gym.pdf",
+    "sha256": "3a7942a9565df9744008b1f3110da24f5a2f30efc11ed0c4e611560e7664efac",
+    "pages": 44
+  },
+  {
+    "arxiv": "2505.09388v1",
+    "path": "papers/yang_2025_qwen3.pdf",
+    "sha256": "84a5e2b1fa04bb774bf12ae606d1e6d9dd2147ed2ebe78a4cfeb91ba380ffdd5",
+    "pages": 35
   }
 ]
