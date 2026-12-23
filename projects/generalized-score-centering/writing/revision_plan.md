@@ -1,6 +1,62 @@
 # ICML 2027 · 从精确中心到有限抽样的代价
 
-TASK-060 至 TASK-062 · 0.3 · [D11 图面与方法](#d11) 已接入[中英文稿](decisions.md)。原始提案及 0.1、0.2 的修订经过按顺序保留。首稿及其页码以提交 `c3f810b217241fb664ca822570212e308b704e07` 为准。[英文稿](paper.pdf) · [中文稿](paper_zh.pdf) · [证据矩阵](blueprint.md)
+TASK-060 至 TASK-063 · 0.4 · [D12-A 方法](#d12) 已接入[中英文稿](decisions.md)。[D11 图面与引言](#d11)、原始提案及 0.1、0.2 的修订经过按顺序保留。首稿及其页码以提交 `c3f810b217241fb664ca822570212e308b704e07` 为准。[英文稿](paper.pdf) · [中文稿](paper_zh.pdf) · [证据矩阵](blueprint.md)
+
+## D12
+
+**方法篇分节审阅 · TASK-063 · 底稿 0.3 · 作者确认 A。** 这一轮决定中英文 §2 的起笔、§3 如何引入定理 1。D04-A 指定的联合下界、§4 推论 2 先于编码命题 3 的顺序、D11-A 指定的实测位置均已确定。[中文稿](paper_zh.pdf#page=2) · [英文稿](paper.pdf#page=2) · [局部核对](research_audit.md#d12)
+
+### 三种开头
+
+| 方向 | 可用开头及段落安排 | 收益与代价 | 依据与适用场景 |
+|---|---|---|---|
+| A · 从一次重复到完整梯度，已选 | “图 1a 中，两行记录命中了相同的五个符号。上排多出一个加号，下排多出一个减号。如果分别用这两行估计中心，整组梯度会相差多少？”先计算差向量，再把这个问题推广到全部位置。 | 用图中现成的变化解释为什么需要在参数空间度量误差。须分清比较两个单层估计和对所有层取平均。 | [图中两行](figures/figure_1_redraws.py#L57)与[式 (2)–(3)](paper_zh.tex#L126)。适合紧接引言。 |
+| B · 从信息约束到共同下界 | “固定同一批辅助样本。一个估计器只能读到抽样编号，另一个还可以使用命中符号之间的概率比。两者各自能把重建方差降到多低？”先给目标和两类规则，再用图 1 解释条件均值。 | 更早交代定理的比较范围。读者先要处理无偏性、条件均值有界和各行独立变化三项要求。 | [式 (4) 与定理 1](paper_zh.tex#L149)，C14、C25、C26。适合强调最优性针对哪一类规则。 |
+| C · 从多一次查询切入 | “主轨迹里的 token 已经知道了。为什么不能把它也放进概率比的查询集合？”先用二元例子展示额外信息能改变下界，再回到辅助命中集合。 | 直接回应接口是否合理。读者须从五符号例子切换到二元问题，并区分知道编号与查询概率比。 | [附录 A 的主动作反例](paper_zh.tex#L495)。适合优先回应信息假设过强的质疑。 |
+
+### A 的试读段落
+
+> 图 1a 中，上排有两个加号，下排有两个减号。假如分别用这两排样本估计中心，整组梯度会相差多少？固定采样器、学习器、回答和更新权重，并在其余位置沿用相同的辅助样本。在图示位置，两次计算都从同一个已生成 token 的得分中减去六个辅助得分的均值。均值中的五项相同，只有一项从加号的得分换成了减号的得分。
+
+> In Figure 1a, the top row contains two plus signs and the bottom row two minus signs. How far apart are the two gradient estimates we would obtain by using each row in turn? Fix the sampler, learner, responses and update weights, and use the same auxiliary draws at every other position. At the position shown, both estimates subtract the mean of six auxiliary scores from the score of the same generated token. Five terms in the mean agree. Only the score of the extra plus sign changes to that of a minus sign.
+
+在位置 $h$ 以外沿用相同的辅助样本。记 $M_+$、$M_-$ 为分别采用两排计数算出的整组单层估计。按下排减上排，
+
+$$
+M_- - M_+ = \frac{\alpha_h}{6}(s_{h,+}-s_{h,-}).
+$$
+
+若两个得分向量相同，这次替换对梯度的影响为零。两者相距越远，在同一个非零权重下，梯度改变量的范数就越大。式 (1) 解释为什么要减去中心，式 (2) 说明固定轨迹后每个位置怎样作用于同一组参数，式 (3) 把单次差异带到平均平方误差。
+
+### §3 的转折与 §4 的回答
+
+> 给定命中集合，对各种可能的重复项取条件平均，就能消去由“哪个符号重复”引起的波动。我们只要求最终的整组梯度估计对每张概率表都无偏。利用同样的信息，一个联合处理所有位置的估计器能否让各处的误差彼此抵消，连命中集合变化带来的方差也一起降低？
+
+> Averaging over the possible repeats removes the variation due to which symbol repeats. We require only the final gradient estimate to be unbiased for every table of sampling probabilities. Could an estimator that processes all positions jointly offset errors at one position against those at another and reduce the variation across observed sets as well?
+
+在 §3 分开说明两步。第一步分解样本均值 $M$ 的方差。第二步证明，所有符合 §2 假设的规则在给定全部命中集合 $S$ 后，都有相同的条件均值 $U_q$。第二步才把 $U_q$ 的方差变为整类规则的下界。证明时固定集合内的比例，把集合外的概率质量压到趋近于零，再按命中集合的总大小归纳。[证明](paper_zh.tex#L207)
+
+可用以下等式解释图 1a 的两排记录。给定所有位置的命中集合，独立重抽一次各位置的计数，由此得到另一份单层估计 $M'$。在理想算术下，
+
+$$
+\tfrac12 \mathbb E_q\|M-M'\|^2
+=\mathbb E_q\|M-U_q\|^2=R_W .
+$$
+
+两份估计共用命中集合。图中只画出一个位置的一次可能变化，等式对所有位置的条件重抽和集合取平均。§5 的两个独立消息包各自抽取集合，属于另一种观测。此处的等式可由推论 2 的条件独立性直接推出，供讲解使用。
+
+§4 先回答如何用有限计算接近这个下界。将原计数与 23 份条件重抽计数合并，保留 $R_B$，把 $R_W$ 降至 $R_W/24$。然后再解释为什么在指定词表、可逆码本和联合恢复目标下，24 层恰好能装进 12 字节。每位置、每复本的消息预算与额外计算分别交代。[推论 2](paper_zh.tex#L261) · [命题 3](paper_zh.tex#L303)
+
+### 0.4 修订对照
+
+| 作者确认的要求 | 实际落点 | 验收方式 |
+|---|---|---|
+| 先算加号换成减号的影响 | [中文 §2](paper_zh.tex#L107) · [英文 §2](paper.tex#L77) | 按下排减上排，核对中心项的负号、位置权重与六抽分母。 |
+| 讲清单次变化与平均风险 | [中文 §3](paper_zh.tex#L177) · [英文 §3](paper.tex#L147) | 第一次比较只改变一个位置。第二次给定整组命中集合，逐位置独立重抽计数，再对集合和计数取期望。 |
+| 追问联合估计能否突破下界 | [中文定理前](paper_zh.tex#L186) · [英文定理前](paper.tex#L156) | 先展示 $U_q$ 可达到 $R_B$，再从整组无偏推出所有合格规则共享条件均值。 |
+| 接回采样与有限消息 | [中文 §4.1](paper_zh.tex#L259) · [英文 §4.1](paper.tex#L227) | 由式 (2) 的仿射形式说明先合并频率再映射等于梯度估计取平均。核对推论 2、式 (11) 与表 1 的三个不同量。 |
+
+对应[证据矩阵](blueprint.md) C01、C05、C13–C15、C18、C25–C27。上方试读段保存讨论时的写法，实际双语表述见表内源码。前一版可在提交 `da879f5` 和本机 draft-03 目录中查阅。
 
 ## 开篇的原始提案
 

@@ -71,22 +71,30 @@ Averaging independent redraws of the counts reduces their fluctuations. All redr
 
 For any nonconstant linear target, our packet admits a uniformly minimum-variance unbiased estimator. With two independent packets from the same unknown distribution, no such estimator exists. We test the single-packet method on fixed Qwen3 trajectories to measure the reduction in \emph{total} gradient reconstruction error.
 
-\section{From Drift to Reconstruction Noise}
+\section{From Token Counts to Gradient Error}
 \label{sec:setup}
 
+In Figure~\ref{fig:variance}a, the plus sign repeats in the top row and the minus sign in the bottom row. How does this switch affect the full gradient estimate? Let $M_+$ and $M_-$ be the estimates obtained using the top and bottom rows, respectively, at position $h$. Fix the sampler, learner, responses, rewards, update weights and all other auxiliary draws.
+
+Write $s_{h,i}=\nabla_\theta\log p_{\theta,h}(i)$ for the learner's score of token $i$ and $\alpha_h$ for the weight at $h$. The two sample means share five of six terms. We \emph{subtract} each mean from the score of the same generated token, so
+\[
+ M_- - M_+ = \frac{\alpha_h}{6}(s_{h,+}-s_{h,-}).
+\]
+If the two scores coincide, the switch has no effect. Risk averages the squared distance to the exact centered gradient over the auxiliary randomness.
+
 \paragraph{What centering removes.}
-At a given prefix, let $Y\sim q$ be the generated token, $s_i=\nabla_\theta\log p_\theta(i)$ the learner's score and $R$ a return that may depend on the continuation. Write $\bar s_q=\sum_i q_i s_i$. The decomposition of \citet{marek2026score} is
+At a fixed prefix, omit $h$. Let $Y\sim q$ be the generated token and $R$ a return that may depend on the continuation. With $\bar s_q=\sum_i q_i s_i$, \citet{marek2026score} obtain
 \begin{equation}
  \E[R s_Y]=\E[R]\,\bar s_q+\Cov(R,s_Y).
  \label{eq:drift}
 \end{equation}
-The expectation here is over continuations. For a constant positive $R$, the covariance vanishes and the first term points along the gradient of the sampler-weighted log likelihood. Subtracting $\bar s_q$ from $s_Y$ cancels that term for any integrable return. Our opening example uses the raw reward. In the experiments, group centering gives every response zero weight when rewards within a group are equal.
+Here we average over continuations. For constant positive $R$, only the sampler-weighted log likelihood gradient scaled by $R$ remains. Subtracting $\bar s_q$ from $s_Y$ cancels this term for any integrable return. The introduction uses raw rewards. In our experiments, group centering gives zero weight to every response in a constant-reward group.
 
 \paragraph{What remains random.}
-Now fix the responses and rewards. At the same prefix, draw $I_1,\ldots,I_n$ independently from $q$ using fresh randomness. Their mean score $n^{-1}\sum_j s_{I_j}$ has expectation $\bar s_q$ conditional on the responses. Even when $p_\theta=q$ and $\bar s_q=0$, the sample mean can fluctuate. From here on, expectations are over auxiliary draws and the estimator's own randomness.
+Fix the responses and rewards. At each prefix take fresh independent draws $I_1,\ldots,I_n$ from $q$. Their mean score $n^{-1}\sum_j s_{I_j}$ has expectation $\bar s_q$ and can fluctuate even when $p_\theta=q$ and $\bar s_q=0$. All subsequent expectations are over auxiliary draws and estimator randomness.
 
 \paragraph{The gradient we want to recover.}
-Index the $H$ valid response positions of a fixed group by $h$. Let $a_h$ be the generated token, $\alpha_h$ its fixed coefficient, $e_i$ the $i$th unit vector and $J_h$ the Jacobian of learner logits with respect to all parameters. For a softmax learner, $s_{h,i}=J_h^\top(e_i-p_{\theta,h})$. The terms involving $p_{\theta,h}$ cancel on centering, giving
+For each of the $H$ valid response positions in the group, let $a_h$ be the generated token and $J_h$ the Jacobian of learner logits with respect to all parameters. With $e_i$ the $i$th unit vector, the softmax score is $s_{h,i}=J_h^\top(e_i-p_{\theta,h})$. Centering cancels the terms in $p_{\theta,h}$, giving
 \[
  s_{h,a_h}-\sum_i q_{h,i}s_{h,i}
  =J_h^\top(e_{a_h}-q_h).
@@ -99,17 +107,17 @@ The exact score-centered gradient is therefore affine in the sampler rows,
 \end{align}
 All maps and coefficients stay fixed throughout the comparison. The same parameters can contribute at many positions.
 
-\paragraph{From token counts to gradient error.}
-At each position, take $n$ independent auxiliary draws from the positive distribution $q_h$ over $V$ labels. Draws are independent across positions. Let $K_h$ be their histogram, $S_h=\supp K_h$ the set of labels observed among these draws, and $Z_h=K_h/n$. Write $K=(K_h)_h$ and $S=(S_h)_h$. The generated action $a_h$ is fixed context and grants no extra probability query. Our baseline and risk are
+\paragraph{Baseline and risk.}
+At each position take $n$ i.i.d.\ draws from a strictly positive row $q_h$ over $V$ labels, independently across positions. Write $K_h$ for the counts, $S_h=\supp K_h$ for the observed set and $Z_h=K_h/n$ for the frequencies. Let $K=(K_h)_h$ and $S=(S_h)_h$. The fixed action $a_h$ grants no extra probability query. Our baseline and risk are
 \begin{equation}
  M=b+\sum_h A_hZ_h,\qquad
  R_q(T)=\E_q\norm{T-G(q)}^2 .
  \label{eq:loss}
 \end{equation}
-The error is $M-G(q)=\sum_h A_h(Z_h-q_h)$. Changing the repeat from token $i$ to $j$ at position $h$ in Figure~\ref{fig:variance}a changes $M$ by $A_h(e_j-e_i)/6$. Thus the cost of a repeat depends on the learner's score differences. For unbiased $T$, the risk in \eqref{eq:loss} is the sum of the variances of its gradient coordinates.
+In $M-G(q)=\sum_h A_h(Z_h-q_h)$, the switch above changes only $Z_h$, by $(e_- - e_+)/6$. For unbiased $T$, \eqref{eq:loss} sums the variances of the gradient coordinates.
 
 \paragraph{What the estimator can observe.}
-We compare two information sets for estimating the whole gradient. Both allow the sender and learner to randomize and process all positions jointly.
+Both the sender and learner can randomize and process all positions jointly. We compare two information sets.
 \begin{itemize}
  \item \textbf{Identities.} The rule sees the token IDs, including order and repeats. Given the IDs, its output law is independent of $q$. It can use fresh randomization. The random numbers that generated the IDs are hidden.
  \item \textbf{Identities and ratios.} The sender can also use, for each $i\in S_h$, the relative mass
@@ -121,27 +129,31 @@ We compare two information sets for estimating the whole gradient. Both allow th
 \end{itemize}
 The same estimation rule must have finite second moments and satisfy $\E_q T=G(q)$ for every tuple of independently variable positive rows. We assume $\E_q[T\mid K=k]$ is uniformly bounded over $q,k$. A fixed finite decoder table has this property. In the second class, the conditional mean may depend on $q$ only through the ratios in \eqref{eq:ratio} for the supports of $k$.
 
-The product family is a requirement on the rule. Actual sampler rows can coincide, as they do when two responses share a prefix. A rule that explicitly relies on this equality can exploit additional information. Section~\ref{sec:pool} examines that possibility.
+Actual rows can coincide, for instance at a shared prefix. The rule must remain unbiased as rows vary independently. Section~\ref{sec:pool} considers rules that can exploit a known equality.
 
 \paragraph{Why the repeat has this distribution.}
 With five distinct tokens in six draws, each choice of repeated token $i$ admits $6!/2!$ orderings. Each ordering has probability $q_i\prod_{j\in S}q_j$. Conditional on the set $S$, the common product cancels, leaving $r_i$ from \eqref{eq:ratio}. The mean weight of \texttt{+} is therefore $(1+r_+)/6$.
 
-In Figure~\ref{fig:variance}a, let the five tokens have relative masses $(4,1,1,1,1)$ in the order shown. Then $r_+=4/8$. Suppose the equals sign has mass 13 on the same scale. If it replaces the closing parenthesis, $r_+=4/20$ under the same sampler. The conditional weight falls from $1/4$ to $1/5$. How does this variation across sets constrain an estimator of the whole gradient?
+In Figure~\ref{fig:variance}a the relative masses $(4,1,1,1,1)$ give $r_+=4/8$. Let the equals sign have mass 13 on this scale. Under the same sampler, observing it in place of the closing parenthesis gives $r_+=4/20$. The mean weight of the plus sign is fixed within each set and falls from $1/4$ to $1/5$ across the two sets.
 
 \section{How Much Noise Is Removable?}
 \label{sec:floor}
 
-For a given set $s$, let $\mu_{h,s}=\E_q[Z_h\mid S_h=s]$. A learner with the exact ratios can compute the benchmark
+Average over the possible counts at every position while holding the observed sets fixed. For $\mu_{h,s}=\E_q[Z_h\mid S_h=s]$, a learner with the exact ratios can compute
 \begin{equation}
  U_q=\E_q[M\mid S]=b+\sum_h A_h\mu_{h,S_h}.
  \label{eq:oracle}
 \end{equation}
-Define the variation \emph{between} and \emph{within} observed sets by
+Redraw the counts independently at every position from their conditional laws given $S$. The new estimate $M'$ and the original $M$ are conditionally i.i.d.\ with mean $U_q$. Define the variation \emph{between} and \emph{within} sets by
 \[
- R_B=\E_q\norm{U_q-G(q)}^2,\qquad
- R_W=\E_q\norm{M-U_q}^2.
+ \begin{aligned}
+ R_B&=\E_q\norm{U_q-G(q)}^2,\\
+ R_W&=\E_q\norm{M-U_q}^2=\tfrac12\E_q\norm{M-M'}^2.
+ \end{aligned}
 \]
-The decomposition $R_q(M)=R_B+R_W$ follows by orthogonality. The question is whether a more general encoding rule could also shrink the first term.
+The last equality follows because $M-U_q$ and $M'-U_q$ are conditionally independent and centered.
+
+Orthogonality gives $R_q(M)=R_B+R_W$. With exact ratios, $U_q$ attains risk $R_B$. We require only the \emph{final gradient estimate} to be unbiased for every table $q$, so a decoder need never estimate individual rows. Could a joint decoder offset errors across positions and drive risk below $R_B$?
 
 \begin{theorem}[The information limit for score centering]
 \label{thm:floor}
@@ -160,7 +172,7 @@ Under the assumptions of Section~\ref{sec:setup}, the following hold for every t
 Hence the largest possible reduction from $M$ in the second class with exact ratios is $R_W$. The lower bound $R_B$ applies at every message length under the same information constraint.
 \end{theorem}
 
-The first part is the classical completeness argument for multinomial counts. In the second part the rule can now depend on unknown probabilities through the ratios. Its mean given the counts can change. The constraint that survives is equality of the means given the \emph{sets} of observed labels. The result only requires unbiasedness of the final gradient. The decoder can trade off errors across positions and need never construct separate probability estimates.
+Part one uses completeness of multinomial counts. Ratios allow the mean given the counts to change. To show that the mean given the \emph{sets} is still fixed, we concentrate mass on one tuple of sets at a time, preserving their internal ratios.
 
 \begin{proof}
 For the first part, the order of the labels given their counts is uniform over compatible sequences. Thus $d_k=\E_q[T-M\mid K=k]$ is independent of $q$. For a count vector $k_h$ of size $n$ let $a_{k_h}=n!/\prod_i k_{h,i}!$ and $x^{k_h}=\prod_i x_i^{k_{h,i}}$. Unbiasedness gives
@@ -198,7 +210,7 @@ Thus the relevant noise depends both on sampling probabilities and on which scor
 \section{A Finite Message for the Removable Part}
 \label{sec:experiment}
 
-For six draws the sampler can compute each $\mu_{h,S_h}$ by a small enumeration. Sending the result exactly is a separate problem. The possible probability ratios, and hence the conditional means they determine, can vary continuously. We seek a finite message that also lets the learner reproduce the ordinary Monte Carlo estimate on the same draws.
+Given the observed set, six draws admit at most ten histograms. Their mean frequency vector $\mu_{h,S_h}$ varies continuously with the ratios. We seek a finite message that approximates this mean and preserves the original counts for replay.
 
 \subsection{Resampling Multiplicities}
 \label{sec:risk}
@@ -212,7 +224,7 @@ For six draws, $d=|S|$ distinct labels admit just $\binom{5}{d-1}\le10$ positive
 
 In the six-draw example, each of five tokens appears at least once and token $i$ receives the extra count with probability $r_i$. Across the original histogram and 23 conditional redraws, the number $X$ of extra occurrences of \texttt{+} has law $\mathrm{Binomial}(24,r_+)$ given $S$. Its pooled weight is $(24+X)/144$, with mean $(1+r_+)/6$.
 
-Let $C_g=b+\sum_h A_h C_h$. The construction uses the sampler's probability ratios only at the encoder. The learner decodes $C_h$ and can also recover $Z_h$ for a paired evaluation.
+Figure~\ref{fig:variance}a shows the original counts and one redraw. By \eqref{eq:target}, using pooled frequencies gives the average of all $m$ gradient estimates, $C_g=b+\sum_h A_h C_h$. Only the encoder uses the ratios. The learner also recovers $Z_h$ for paired evaluation.
 
 \begin{corollary}[Fraction of the attainable improvement]
 \label{thm:risk}
