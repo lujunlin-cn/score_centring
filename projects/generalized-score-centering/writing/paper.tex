@@ -215,16 +215,22 @@ Given the observed set, six draws admit at most ten histograms. Their mean frequ
 \subsection{Resampling Multiplicities}
 \label{sec:risk}
 
-At each position, condition on the observed set $S$. The first histogram $K^{(1)}=K$ already has the law in \eqref{eq:B}. Generate $m-1$ additional independent histograms from that law, independently of the first given $S$. Use separate randomness across positions. Suppressing the position index, let
+At each position, $K^{(1)}=K$ already follows \eqref{eq:B} given $S$. Draw $m-1$ more histograms from this law, independently of each other and of $K$ given $S$. Use independent randomness across positions. Suppressing $h$, let
 \begin{equation}
  L=\sum_{j=1}^m K^{(j)},\qquad C=\frac{L}{mn}.
  \label{eq:counts}
 \end{equation}
-For six draws, $d=|S|$ distinct labels admit just $\binom{5}{d-1}\le10$ positive histograms. To sample one, enumerate those histograms and weight each by $\prod_{i\in S}r_i^{k_i-1}/k_i!$. The common factor removed from \eqref{eq:B} cancels. When $d>1$, six independent draws from the renormalized row can miss a label in $S$. Conditional resampling requires every one of the $d$ labels to appear.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figure_2_packet.pdf}
+\caption{\textbf{One packet, two estimates.} Each of the 24 histograms contains the five tokens from Figure~\ref{fig:variance}a. Orange marks the token that occurs twice. The plus sign repeats in $K$ and eight redraws, giving $L_+=24+9=33$. One 12-byte packet per position and replica preserves both $K$ and $L$.}
+\label{fig:packet}
+\end{figure*}
+For six draws and $d=|S|$, enumerate the $\binom{5}{d-1}\le10$ positive histograms. Cancelling common factors in \eqref{eq:B} gives sampling weights $\prod_{i\in S}r_i^{k_i-1}/k_i!$. This preserves all $d$ labels. Six i.i.d.\ draws from $r$ could miss one when $d>1$.
 
-In the six-draw example, each of five tokens appears at least once and token $i$ receives the extra count with probability $r_i$. Across the original histogram and 23 conditional redraws, the number $X$ of extra occurrences of \texttt{+} has law $\mathrm{Binomial}(24,r_+)$ given $S$. Its pooled weight is $(24+X)/144$, with mean $(1+r_+)/6$.
+Figure~\ref{fig:packet} extends Figure~\ref{fig:variance}a to 24 columns. Given these five tokens, each column assigns its extra count to $i$ with probability $r_i$. Thus \texttt{+} repeats in $X\sim\mathrm{Binomial}(24,r_+)$ columns. Its pooled weight $(24+X)/144$ has conditional mean $(1+r_+)/6=1/4$ here and takes the value $33/144$ in this example.
 
-Figure~\ref{fig:variance}a shows the original counts and one redraw. By \eqref{eq:target}, using pooled frequencies gives the average of all $m$ gradient estimates, $C_g=b+\sum_h A_h C_h$. Only the encoder uses the ratios. The learner also recovers $Z_h$ for paired evaluation.
+Only the encoder uses the ratios. The learner recovers $Z_h$ for replay and $C_h$ for pooling. By \eqref{eq:target}, $C_g=b+\sum_h A_h C_h$ averages all $m$ gradient estimates.
 
 \begin{corollary}[Fraction of the attainable improvement]
 \label{thm:risk}
@@ -242,13 +248,13 @@ This includes rules that jointly encode all positions and rules with unrestricte
 Given $S$, the $m$ layers are independent copies. Thus $\E_q[C_g\mid S]=U_q$ and the conditional covariance is $\Cov_q(M\mid S)/m$. Take expectations and apply \eqref{eq:floor}.
 \end{proof}
 
-Set $n=6$ and $m=24$. Call the empirical baseline \MC{} and the construction with 23 extra conditional histograms \CC{}. By Corollary~\ref{thm:risk}, \CC{} achieves $23/24$ of the maximum additive gain with exact ratios. This comparison even allows a competing encoder to coordinate its choices across the full trajectory. The relative reduction in total risk, when the baseline risk is positive, is
+For $n=6$, let \MC{} denote the sample mean and \CC{} the construction with 23 redraws ($m=24$). By Corollary~\ref{thm:risk}, \CC{} achieves $23/24$ of the maximum additive gain with exact ratios. For positive baseline risk, the relative reduction is
 \begin{equation}
  \frac{\Delta_q(C_g)}{R_q(M)}
  =\frac{23}{24}\frac{R_W}{R_B+R_W}.
  \label{eq:relative}
 \end{equation}
-A binary example illustrates the gap. Consider estimating $p$, the first label's probability. At $p=1/2$, \CC{} removes $77.86\%$ of the total MSE. At $p=0.01$, it removes only $2.39\%$. In the latter case the rare label is usually absent from all six draws. The observed set then has one member, so its multiplicity is fixed. The sampler cannot repair the missing label by reassigning counts. Appendix~\ref{app:access} derives both values.
+When estimating a Bernoulli probability $p$, \CC{} reduces total MSE by $77.86\%$ at $p=1/2$ and $2.39\%$ at $p=0.01$ (Appendix~\ref{app:access}). At $p=0.01$ the six draws usually miss the rare label. The sole observed label then has count six in every redraw.
 
 \paragraph{Expected improvement and a realized pair.}
 Let $\mathcal L=(L_h)_h$. The layers are exchangeable given their supports, which are determined by $\mathcal L$. Hence $\E_q[M\mid\mathcal L]=C_g$. For any fixed reference $G$,
@@ -264,9 +270,9 @@ This follows by expanding the squares and conditioning the cross term. A particu
 \subsection{Fitting Both Histograms in 12 Bytes}
 \label{sec:message}
 
-For the experimental vocabulary, transmitting 151,936 single-precision probabilities would cost 607,744 bytes per valid position. Our comparison uses a much smaller baseline. A histogram of six draws has $\binom{V+5}{6}$ possible values, requiring 94 bits at $V=151{,}936$. Seven draws would require 109 bits. We therefore take six draws and ask what else fits in the same whole-byte allocation while preserving $K$ exactly.
+At $V=151{,}936$, a full row of single-precision probabilities costs 607,744 bytes per position. The $\binom{V+5}{6}$ six-draw histograms require 94 bits. Seven draws would need 109 bits. What else fits in the same 12 bytes as six draws while preserving $K$ exactly?
 
-The observation for \CC{} is exactly $(S,K,L)$. A \emph{packet} is a fixed injective encoding of this triple with one codeword per feasible state. The support is determined by $L$. The learner can recover both estimates from this packet. We count bytes separately from the response, public constants and sender computation.
+A \CC{} \emph{packet} encodes exactly $(S,K,L)$ with one distinct, fixed codeword per feasible state. Since $L$ determines $S$, it suffices to recover $(K,L)$. We account separately for the response, public constants and sender computation.
 
 \begin{proposition}[Exact fixed length]
 \label{pr:capacity}
@@ -300,7 +306,7 @@ Original and aggregate $(K,L)$ & 25 & 97 \\
 \end{tabular}
 \end{table}
 
-Every summand in \eqref{eq:NKL} is nondecreasing in $m$. Thus Table~\ref{tab:bits} establishes that 24 is the largest feasible layer count at 96 bits for joint recovery. A histogram with six distinct labels needs no further counts, whereas one with few distinct labels has a cheaper support. The encoder ranks \emph{joint} states, allowing the number of completions to vary with support size. Appending two bits to a fixed 94-bit code for $K$ would allow only four completions per $K$. Even the five-label example above admits more than four. Appendix~\ref{app:codec} gives the construction.
+Each term of \eqref{eq:NKL} is nondecreasing in $m$, so Table~\ref{tab:bits} gives a maximum of 24 layers for 96-bit joint recovery. Six distinct labels fix all counts. Smaller sets cost fewer bits to identify and admit more completions. Ranking \emph{joint} states exploits this variation (Appendix~\ref{app:codec}). Appending two bits to a 94-bit code for $K$ would allow only four completions per $K$, too few even for the five labels in Figure~\ref{fig:packet}.
 
 \section{What Changes with Two Packets?}
 \label{sec:pool}
@@ -418,7 +424,7 @@ In the opening example, averaging over the possible repeats fixes the weight of 
 \clearpage
 \section*{AI Disclosure Statement}
 
-Generative AI tools supported literature searches, research design, derivations and counterexamples, implementation, debugging, experiment monitoring and statistical analysis. They also helped draft the text, tables and plotting code. A local Ideogram model generated the equipment, mountain and canopy in Figure~\ref{fig:variance}. We checked the illustrative probabilities by exact enumeration and the variance formula by binomial summation in the example. Other checks included comparison with original papers, separate AI-assisted proof review and recomputation of paired estimates from archived gradient inner products. The human researcher selected the research direction, experimental scope and narrative. Section~\ref{sec:eval} and Appendix~\ref{app:protocol} describe the Qwen3 models used to generate responses.
+Generative AI tools supported literature searches, research design, derivations and counterexamples, implementation, debugging, experiment monitoring and statistical analysis. They also helped draft the text, tables and plotting code. A local Ideogram model generated the equipment, mountain and canopy in Figure~\ref{fig:variance} and the ticket used in both figures. We checked the illustrative probabilities by exact enumeration, the variance formula by binomial summation and the counts in Figure~\ref{fig:packet} by encoding and decoding the packet. Other checks included comparison with original papers, separate AI-assisted proof review and recomputation of paired estimates from archived gradient inner products. The human researcher selected the research direction, experimental scope and narrative. Section~\ref{sec:eval} and Appendix~\ref{app:protocol} describe the Qwen3 models used to generate responses.
 
 \section*{Impact Statement}
 

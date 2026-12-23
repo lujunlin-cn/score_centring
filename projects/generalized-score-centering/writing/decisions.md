@@ -1,6 +1,10 @@
 # ICML 2027 写作决策
 
-TASK-060 至 TASK-063 · 英文与中文审阅稿 0.4 · IN_REVIEW · ICML 2027 主会 Theory。作者原话保存在本机私有工作区。
+TASK-060 至 TASK-064 · 英文与中文审阅稿 0.5 · IN_REVIEW · ICML 2027 主会 Theory。作者原话保存在本机私有工作区。
+
+## D13
+
+**TASK-064 · 作者确认 D13-A，0.5 图面待审。** 图 2 接续图 1a，以原始计数和 23 次条件重抽说明一张票如何给出两种估计。依作者批注，图内用重复项的大小、颜色、竖向分列和票据旁的短斜箭头引导阅读。§4.1 中，图示的加号权重为 33/144，条件均值为 1/4。[中文第 6 页](paper_zh.pdf#page=6) · [英文第 5 页](paper.pdf#page=5) · [绘图脚本](figures/figure_2_packet.py) · [修订对照](revision_plan.md#d13) · [局部审查](research_audit.md#d13)
 
 ## D12
 

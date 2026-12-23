@@ -1,4 +1,4 @@
-% 中文审阅稿，对应英文稿 0.4。用 XeLaTeX、BibTeX、XeLaTeX、XeLaTeX 编译。
+% 中文审阅稿，对应英文稿 0.5。用 XeLaTeX、BibTeX、XeLaTeX、XeLaTeX 编译。
 \documentclass[UTF8,scheme=plain,fontset=fandol,11pt,a4paper]{ctexart}
 \usepackage[left=24mm,right=24mm,top=24mm,bottom=23mm,headheight=23pt,headsep=5.5mm,footskip=12mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,caption,needspace,graphicx}
@@ -10,12 +10,12 @@
 \definecolor{muted}{HTML}{465665}
 \hypersetup{unicode=true,colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
   pdftitle={得分中心化中方差缩减的基本极限},
-  pdfauthor={匿名作者},pdfsubject={ICML 2027 中文审阅稿 0.4}}
+  pdfauthor={匿名作者},pdfsubject={ICML 2027 中文审阅稿 0.5}}
 \bookmarksetup{numbered}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}得分中心化中方差缩减的基本极限}
-\fancyhead[R]{\small\sffamily\color{muted}ICML 2027\quad 中文审阅稿\enspace 0.4}
+\fancyhead[R]{\small\sffamily\color{muted}ICML 2027\quad 中文审阅稿\enspace 0.5}
 \fancyfoot[C]{\sffamily\small\color{muted}\thepage}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height .5pt\hfill}}
 \ctexset{
@@ -252,11 +252,19 @@
  L=\sum_{j=1}^m K^{(j)},\qquad C=\frac{L}{mn}.
  \label{eq:counts}
 \end{equation}
-六次抽样若命中了 $d=|S|$ 个不同的标签，每个命中标签都至少出现一次，因此满足这一条件的直方图只有 $\binom{5}{d-1}\le10$ 种。枚举这些直方图，按权重 $\prod_{i\in S}r_i^{k_i-1}/k_i!$ 抽取即可。相对于式~\eqref{eq:B}，这里约去了各项共有的因子。当 $d>1$ 时，若直接从归一化后的分布独立抽取六次，可能漏掉 $S$ 中的标签。条件重抽则要求这 $d$ 个标签全部出现。
 
-在引言的六抽例子中，五种符号各占一次，剩下的一次以概率 $r_i$ 分给第 $i$ 种。给定命中集合 $S$，在原始计数和 23 份条件重抽计数中，加号分到这一次的份数 $X$ 服从二项分布 $\mathrm{Binomial}(24,r_+)$。因此，加号在合并后的权重为 $(24+X)/144$，条件均值为 $(1+r_+)/6$。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_2_packet_zh.pdf}
+\caption{\textbf{一张票，两种估计。}每列中，图~\ref{fig:variance}a 的五种符号各占一次，橙色标出的符号再占一次。加号在原始计数 $K$ 和八列重抽计数中重复，因此共出现 $L_+=24+9=33$ 次。每个位置、每份复本只需一张 12 字节的票，就能同时保留 $K$ 和合计计数 $L$。}
+\label{fig:packet}
+\end{figure}
 
-图~\ref{fig:variance}a 中，上排是原始计数，下排是一次可能的条件重抽。学习器用合并后的频率 $C_h$ 计算 $C_g=b+\sum_h A_h C_h$。由式~\eqref{eq:target} 的仿射形式，这等价于对全部 $m$ 层的梯度估计取平均。只有编码端需要使用相对概率。学习器还能还原 $Z_h$ 用于配对评估。
+六次抽样若命中 $d=|S|$ 个不同标签，每个标签至少出现一次，因此可行直方图只有 $\binom{5}{d-1}\le10$ 种。约去式~\eqref{eq:B} 中的公因子，按权重 $\prod_{i\in S}r_i^{k_i-1}/k_i!$ 从中抽取即可。这样能保留全部 $d$ 个标签。若直接从 $r$ 独立抽取六次，当 $d>1$ 时就可能漏掉某个标签。
+
+图~\ref{fig:packet} 将图~\ref{fig:variance}a 的两排计数展开为完整的 24 列。给定这五种符号，每列中第 $i$ 种符号以概率 $r_i$ 获得额外一次计数。给定 $S$，加号重复出现的列数 $X$ 服从二项分布 $\mathrm{Binomial}(24,r_+)$。合并后，加号权重 $(24+X)/144$ 的条件均值为 $(1+r_+)/6=1/4$，图示这次的取值为 $33/144$。
+
+只有编码端需要使用相对概率。学习器从票中解出 $Z_h=K_h/n$ 以重放原始估计，同时解出合并频率 $C_h=L_h/(mn)$。由式~\eqref{eq:target} 的仿射形式，先合并频率再计算 $C_g=b+\sum_h A_h C_h$，等价于对全部 $m$ 层的梯度估计取平均。
 
 \begin{corollary}[条件重抽能实现的改善比例]
 \label{thm:risk}
@@ -332,7 +340,7 @@
 \end{tabular}
 \end{table}
 
-式~\eqref{eq:NKL} 每个求和项都随 $m$ 单调不减。因此，表~\ref{tab:bits} 确定了在 96 位内联合恢复时，最多可以容纳 24 层。六个标签各不相同时，后续各层的计数已完全确定。命中标签较少时，记录标签集合又更节省空间。编码器给\textbf{联合状态}编号，允许不同大小的命中集合对应不同数量的后续计数方案。如果先用固定 94 位编码 $K$，再在后面追加两位，那么每个 $K$ 最多只能配四种后续方案。仅引言中的五标签例子就已经超过四种。具体编码方法见附录~\ref{app:codec}。
+式~\eqref{eq:NKL} 每个求和项都随 $m$ 单调不减。因此，表~\ref{tab:bits} 确定了在 96 位内联合恢复时，最多可以容纳 24 层。六个标签各不相同时，后续各层的计数已完全确定。命中标签较少时，记录集合更省空间，可选的计数方案却更多。编码器利用这一差异给\textbf{联合状态}编号（附录~\ref{app:codec}）。如果先用固定 94 位编码 $K$，再追加两位，每个 $K$ 最多只能配四种后续方案，连图~\ref{fig:packet} 的五标签例子都容纳不下。
 
 \topic{收到两份消息包后，什么会改变？}{5--6}
 \label{sec:pool}
@@ -450,7 +458,7 @@ $23/24$ 的保证针对相对概率约束下风险降低的绝对量。采用独
 \Needspace{7\baselineskip}\pdfbookmark[1]{人工智能工具使用声明}{aidisclosure}
 \section*{人工智能工具使用声明\origin{8}}
 
-生成式人工智能工具辅助了文献检索、研究设计、数学推导与反例构造、代码实现、调试、实验监控和统计分析，也参与起草了论文文本、表格及绘图代码。图~\ref{fig:variance} 中的设备、山松和伞面由本地 Ideogram 模型生成。我们通过精确枚举核对了示例中的条件概率，并用二项分布求和核对了该例的方差公式。其他核查工作包括对照论文原文、借助人工智能另行复核证明，以及从归档的梯度内积重新计算配对估计值。人类研究者选择了研究方向、实验范围和叙事方式。第~\ref{sec:eval} 节与附录~\ref{app:protocol} 说明了生成实验回答所用的 Qwen3 模型。
+生成式人工智能工具辅助了文献检索、研究设计、数学推导与反例构造、代码实现、调试、实验监控和统计分析，也参与起草了论文文本、表格及绘图代码。图~\ref{fig:variance} 中的设备、山松和伞面及两幅图共用的票据由本地 Ideogram 模型生成。我们通过精确枚举核对示例中的条件概率，通过二项分布求和核对方差公式，并对图~\ref{fig:packet} 的计数做了编码和解码核验。其他核查工作包括对照论文原文、借助人工智能另行复核证明，以及从归档的梯度内积重新计算配对估计值。人类研究者选择了研究方向、实验范围和叙事方式。第~\ref{sec:eval} 节与附录~\ref{app:protocol} 说明了生成实验回答所用的 Qwen3 模型。
 
 \pdfbookmark[1]{影响声明}{impact}\section*{影响声明\origin{8}}
 
