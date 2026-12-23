@@ -224,12 +224,12 @@ At each position, $K^{(1)}=K$ already follows \eqref{eq:B} given $S$. Draw $m-1$
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/figure_2_packet.pdf}
-\caption{\textbf{One packet, two estimates.} Each of the 24 histograms contains the five tokens from Figure~\ref{fig:variance}a. Orange marks the token that occurs twice. The plus sign repeats in $K$ and eight redraws, giving $L_+=24+9=33$. One 12-byte packet per position and replica preserves both $K$ and $L$.}
+\caption{\textbf{One 96-bit packet, two estimates.} \textbf{a.} The 23 conditional redraws add 31 occurrences of \texttt{+} to the original two. \textbf{b.} For $n=6$ and $V=151{,}936$, exact recovery of $(K,L)$ requires 96 bits at 23 redraws and 97 bits at 24 (Proposition~\ref{pr:capacity}).}
 \label{fig:packet}
 \end{figure*}
 For six draws and $d=|S|$, enumerate the $\binom{5}{d-1}\le10$ positive histograms. Cancelling common factors in \eqref{eq:B} gives sampling weights $\prod_{i\in S}r_i^{k_i-1}/k_i!$. This preserves all $d$ labels. Six i.i.d.\ draws from $r$ could miss one when $d>1$.
 
-Figure~\ref{fig:packet} extends Figure~\ref{fig:variance}a to 24 columns. Given these five tokens, each column assigns its extra count to $i$ with probability $r_i$. Thus \texttt{+} repeats in $X\sim\mathrm{Binomial}(24,r_+)$ columns. Its pooled weight $(24+X)/144$ has conditional mean $(1+r_+)/6=1/4$ here and takes the value $33/144$ in this example.
+In Figure~\ref{fig:packet}a, every layer contains the five tokens from Figure~\ref{fig:variance}a. Token $i$ gets the extra count with probability $r_i$. Given $S$, the number of layers in which \texttt{+} repeats is $X\sim\mathrm{Binomial}(24,r_+)$. The pooled weight $(24+X)/144$ has conditional mean $(1+r_+)/6=1/4$. Here $X=9$, giving $33/144$.
 
 Only the encoder uses the ratios. The learner recovers $Z_h$ for replay and $C_h$ for pooling. By \eqref{eq:target}, $C_g=b+\sum_h A_h C_h$ averages all $m$ gradient estimates.
 
@@ -307,7 +307,7 @@ Original and aggregate $(K,L)$ & 25 & 97 \\
 \end{tabular}
 \end{table}
 
-Each term of \eqref{eq:NKL} is nondecreasing in $m$, so Table~\ref{tab:bits} gives a maximum of 24 layers for 96-bit joint recovery. Six distinct labels fix all counts. Smaller sets cost fewer bits to identify and admit more completions. Ranking \emph{joint} states exploits this variation (Appendix~\ref{app:codec}). Appending two bits to a 94-bit code for $K$ would allow only four completions per $K$, too few even for the five labels in Figure~\ref{fig:packet}.
+Since each term of \eqref{eq:NKL} is nondecreasing in $m$, 96 bits allow at most 23 redraws ($m=24$) for joint recovery (Figure~\ref{fig:packet}b, Table~\ref{tab:bits}). Six distinct labels fix all counts. Smaller sets cost fewer bits to identify and admit more completions. Ranking \emph{joint} states exploits this variation (Appendix~\ref{app:codec}). Appending two bits to a 94-bit code for $K$ allows just four completions per $K$, too few even for Figure~\ref{fig:packet}a.
 
 \section{What Changes with Two Packets?}
 \label{sec:pool}
@@ -350,7 +350,7 @@ The two results impose different unbiasedness requirements. In Theorem~\ref{thm:
 \section{Fixed-Trajectory Evaluation}
 \label{sec:eval}
 
-In Figure~\ref{fig:packet}, one message gives the learner two sets of weights. How much closer does pooling bring the estimated gradient to the full-vocabulary SC gradient? We compared the original frequencies from six draws (\MC{}) with those obtained by pooling the same counts with 23 conditional redraws (\CC{}). Each method used 12 bytes per valid position per replica.
+In Figure~\ref{fig:packet}a, one message gives the learner two sets of weights. How much closer does pooling bring the estimated gradient to the full-vocabulary SC gradient? We compared the original frequencies from six draws (\MC{}) with those obtained by pooling the same counts with 23 conditional redraws (\CC{}). Each method used 12 bytes per valid position per replica.
 
 \paragraph{A paired measurement.}
 For each Qwen3 model \citep{qwen3}, we froze three learners after 32 full-parameter SGD steps with ordinary scores and a fixed sampler. The sampler generated eight responses per Countdown question at temperature one, capped at 1,024 tokens each. A correct tagged expression earned one and all other responses earned zero. Each snapshot had eight development questions at 0.6B or 48 new confirmation questions at 1.7B.

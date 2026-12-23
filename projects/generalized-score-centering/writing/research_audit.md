@@ -2,6 +2,15 @@
 
 TASK-066 · 双语稿 0.6 · IN_REVIEW。[中文稿](paper_zh.pdf) · [英文稿](paper.pdf) · [蓝图](blueprint.md) · [修订对照](revision_plan.md) · [叙事决策](decisions.md)
 
+## D19
+
+**TASK-070 · D19-C 的局部自查。** [中文图](figures/figure_2_packet_zh.pdf) · [英文图](figures/figure_2_packet.pdf) · [阶梯图计算](figures/figure_2_packet.py#L116) · [图注和改动范围](revision_plan.md#d19)
+
+1. 枚举五符号上长度为六的有序序列，对覆盖所有符号的序列按图 1 的相对质量加权。重复项的条件概率依次为 $1/2,1/8,1/8,1/8,1/8$。复用 [D13 算例](figures/figure_2_packet.py#L26)，得到 $K=(2,1,1,1,1)$，$L-K=(31,28,24,28,27)$，$L=(33,29,25,29,28)$。三个向量总和依次为 6、138、144。用有序示例编号调用[实验编解码器](../experiments/EXP-002/v1.4/code/packet_codec.py)，12 字节往返恢复原始计数与合计。[学习器](../experiments/EXP-002/v1.4/code/gradient_c23.py)给出相同的 $L/144$。
+2. 用式 (14) 的整数求和与实验代码 `capacity` 交叉核对 0 至 30 次条件重抽。逐点检查 $2^{b-1}<N_{K,L}\le 2^b$。0–9 次需 94 位，10–17 次需 95 位，18–23 次需 96 位，24–29 次需 97 位。额外检查图外的 30 次，结果为 98 位。对 23、24 次分别验证首尾状态的编号往返。重抽 24 次时编号 $2^{96}$ 对应合法状态，12 字节编码器按预期拒绝。边界适用于 $V=151{,}936$、六抽、条件独立各层、定长码字、无侧信息、零差错联合恢复 $K,L$。
+3. [英文第 5 页](paper.pdf#page=5) 与 [中文第 6 页](paper_zh.pdf#page=6) 已完成图注、引用、字号和灰度检查。英文正文 8 页、全文 17 页，中文 22 页。逐块核对底稿的公式、命题、证明、表格、标签与文献键。两稿没有溢出、缺字或未定义引用。英文保留两处纵向松排提示。独立复绘的六个 PDF、SVG、PNG 文件逐字节一致。复绘命令为 `python -B projects/generalized-score-centering/writing/figures/figure_2_packet.py`。
+4. 从桌面 LaTeX 包的源文件在空目录用 pdfLaTeX、XeLaTeX 和 BibTeX 编译，39 页正文提取文本和 96 dpi 渲染逐页一致。压缩包共 28 个文件，含 16 篇文献原文共 338 页。ZIP SHA-256 为 `3610410ba7cd56660217f0119378d93b942cd87144ebee696754f41f2632eba0`。
+
 ## D18
 
 **TASK-069 · 双语稿参考文献与离线原文核对。** 两稿的 16 个引用键与 [BibTeX](../references/bibliography.bib)、[本地索引](../references/cited_papers.html) 和 PDF 一一对应。原件共 338 页，逐页读取并核对题名、版本和文件摘要。新增 Kagan 与 Konikov、Liu 的 SN-Bridge、Paulus 等、Pinelis、Reasoning Gym、Qwen3 六份原文。出处、页数和 SHA-256 见 [arXiv 版本清单](../references/paper_sources.json) 和 [其他来源](../references/other_sources.json)。

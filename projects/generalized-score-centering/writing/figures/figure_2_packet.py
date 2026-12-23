@@ -1,20 +1,26 @@
-"""Figure 2. A worked example of conditional count pooling and joint encoding."""
+"""Figure 2. Pool conditional counts and plot exact fixed lengths for joint recovery."""
 
 import argparse
+import sys
 from fractions import Fraction
+from itertools import groupby
 from pathlib import Path
 from random import Random
 
 from compose_figure_1_sampling_ticket import (
-    MUTED, NAVY, N_DRAWS, OPERATORS, ROOT, cutout, label, validate_labels,
+    EXP, MUTED, NAVY, N_DRAWS, N_REDRAWS, OPERATORS, ROOT, cutout, label, validate_labels,
 )
-from figure_1_redraws import AMBER, BLUE, ICE, STYLE, quantities
+from figure_1_redraws import AMBER, BLACK, BLUE, ICE, STYLE, quantities
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, FancyArrowPatch, Polygon
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+sys.path.insert(0, str(EXP / "v1.4" / "code"))
+from packet_codec import capacity, decode_packet, encode_packet
 
 
-WIDTH, HEIGHT = 486, 92
-ORANGE = "#DD6C0B"
+WIDTH, HEIGHT = 486, 112  # points at full text width
+VOCAB = 151_936
+BITS = 96
 
 
 def example():
@@ -39,64 +45,131 @@ def block(ax, x, y, width, height, face, edge="none", thickness=.65):
     ))
 
 
-def counts(ax, tr, probabilities, repeats, initial, pooled):
-    label(ax, 25, 10, "$r$", 11, NAVY)
-    label(ax, 53, 10, tr("Original $K$", "原始 $K$"), 8.7, BLUE, bold=True)
-    label(ax, 163, 10, tr("23 conditional redraws", "23 次条件重抽"), 9.2, NAVY, bold=True)
-    label(ax, 288, 10, tr("Total $L$", "合计 $L$"), 9, AMBER, bold=True)
-
-    columns = [75 + 8 * i for i in range(len(repeats) - 1)]
-    for x in columns:
-        block(ax, x, 54, 6.9, 68, "#EFF5FB", "#B7CFE6", .35)
-    block(ax, 53, 54, 17, 69, "white", BLUE, .9)
-    for row, op in enumerate(OPERATORS):
-        y = 26 + 14 * row
-        label(ax, 6, y + (2 if op == "*" else 0), op, 11.5, NAVY, bold=True)
-        label(ax, 25, y, str(probabilities[row]), 9.2, NAVY)
-        double = initial[row] == 2
-        block(ax, 53, y, 13, 12, AMBER if double else ICE)
-        label(ax, 53, y, str(initial[row]), 9.5, "white" if double else BLUE, bold=True)
-        for x, repeat in zip(columns, repeats[1:], strict=True):
-            hit = repeat == op
-            ax.add_patch(Circle((x, y), 3.0 if hit else 1.28,
-                                fc=ORANGE if hit else "#A5C4E0",
-                                ec=AMBER if hit else "none", lw=.4))
-        label(ax, 278, y, f"{len(repeats)} + {repeats.count(op)} =", 8.8, MUTED)
-        label(ax, 305, y, str(pooled[row]), 10, AMBER, bold=True)
+def verified_counts():
+    """The wire encoder takes K and L-K, while the paper shows K and L."""
+    probabilities, repeats, original, total = example()
+    extra = [l_count - k_count for l_count, k_count in zip(total, original, strict=True)]
+    if len(repeats) != N_REDRAWS + 1 or sum(extra) != N_DRAWS * N_REDRAWS:
+        raise ValueError("Check original versus conditional histogram counts")
+    # Stand-in IDs in display order. The rank changes with IDs, not the recovered counts.
+    support = tuple(range(len(OPERATORS)))
+    packet = encode_packet(support, original, extra, vocab=VOCAB, copies=N_REDRAWS)
+    restored = decode_packet(packet, vocab=VOCAB, copies=N_REDRAWS)
+    if len(packet) * 8 != BITS or restored != (support, tuple(original), tuple(extra)):
+        raise ValueError("The illustration must round-trip through the experiment codec")
+    return probabilities, original, extra, total
 
 
-def packet(ax, tr, initial, pooled):
-    label(ax, 349, 10, tr("Encode $(K,L)$", "联合编码 $(K,L)$"), 8.8, NAVY, bold=True)
-    ax.add_patch(Polygon([(316, 21), (332, 42), (332, 66), (316, 87)],
-                         fc="#E1ECF7", lw=0))
-    cutout(ax, "ticket", 329, 37, 40)
-    label(ax, 349, 54, "12 B", 9.7, NAVY, bold=True)
-    label(ax, 437, 10, tr("Decoded weight of +", "解码后的加号权重"), 9, NAVY, bold=True)
+def panel_title(ax, x, letter, title):
+    label(ax, x, 8, letter, 12, BLACK, bold=True, align="left")
+    label(ax, x + 14, 8, title, 10.1, BLACK, bold=True, align="left")
+
+
+def arrow(ax, start, end, color):
+    ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=8,
+                                 linewidth=1, color=color, shrinkA=0, shrinkB=0))
+
+
+def pooling(ax, tr, counts):
+    probabilities, original, extra, total = counts
+    panel_title(ax, 2, "a", tr("C23 redraws counts on the same token set", "C23 保留命中集合，重抽出现次数"))
+    label(ax, 3, 26, tr("Tokens", "命中集合"), 8.5, MUTED, align="left")
+    label(ax, 3, 42, tr("Repeat prob.", "重复概率"), 8.1, MUTED, align="left")
+    label(ax, 58, 26, "$S$", 10, NAVY)
+    label(ax, 58, 42, "$r$", 10, NAVY)
+    centers = [77 + 17 * i for i in range(len(OPERATORS))]
+    for x, token, prob in zip(centers, OPERATORS, probabilities, strict=True):
+        block(ax, x, 26, 15, 14, "#F3F6F9", "#A9BCCB")
+        label(ax, x, 26 + (2 if token == "*" else 0), token, 11.6, BLACK, bold=True)
+        label(ax, x, 42, str(prob), 8.6, MUTED)
+
     plus = OPERATORS.index("+")
-    for y, vector, symbol, count, color, fill in (
-        (35, initial, "Z", "K", BLUE, "#E8F2FB"),
-        (73, pooled, "C", "L", AMBER, "#FFF1E1"),
+    rows = (
+        (59, tr("6 draws", "原始六抽"), "K", original, BLUE, ICE),
+        (79, tr("23 redraws", "23 次重抽"), r"L\!-\!K", extra, MUTED, "#F0F3F6"),
+        (99, tr("Pooled", "合计"), "L", total, AMBER, "#FFEBD6"),
+    )
+    for y, name, symbol, values, color, tint in rows:
+        encoded = symbol in ("K", "L")
+        label(ax, 3, y, name, 8.3, color, align="left", bold=encoded)
+        label(ax, 58, y, "$" + symbol + "$", 10.5 if encoded else 9.2, color)
+        for i, (x, count) in enumerate(zip(centers, values, strict=True)):
+            highlight = i == plus and encoded
+            block(ax, x, y, 15, 17, color if highlight else tint)
+            label(ax, x, y, str(count), 9.5, "white" if highlight else color, bold=encoded)
+
+    label(ax, 191, 26, tr("Joint code", "联合编码"), 8.6, NAVY, bold=True)
+    label(ax, 191, 42, "$(K,L)$", 10.5, NAVY)
+    cutout(ax, "ticket", 170, 61.5, 42)
+    label(ax, 191, 79, "12 B", 10, NAVY, bold=True)
+    label(ax, 264, 26, tr("Weight of +", "加号权重"), 8.6, NAVY, bold=True)
+    for y, dy, values, symbol, count, color in (
+        (59, -9, original, "Z", "K", BLUE), (99, 9, total, "C", "L", AMBER),
     ):
-        ax.add_patch(FancyArrowPatch((371, 54), (388, y), arrowstyle="-|>",
-                                     mutation_scale=8, color=color, lw=1))
-        block(ax, 437, y, 92, 31, fill)
-        total = sum(vector)
-        formula = "$" + rf"{symbol}_+=\frac{{{count}_+}}{{{total}}}=\frac{{{vector[plus]}}}{{{total}}}$"
-        label(ax, 437, y, formula, 12.2, color)
+        arrow(ax, (155, y), (168, 79 + dy), color)
+        arrow(ax, (214, 79 + dy), (226, y), color)
+        denominator = sum(values)
+        formula = rf"{symbol}_+=\frac{{{count}_+}}{{{denominator}}}=\frac{{{values[plus]}}}{{{denominator}}}"
+        label(ax, 264, y - 2, "$" + formula + "$", 11.6, color)
 
 
-def render(directory, data, zh):
+def minimum_bits(redraws):
+    states = capacity(vocab=VOCAB, draws=N_DRAWS, copies=redraws)
+    # Exact ceil(log2(states)), including counts that are powers of two.
+    return (states - 1).bit_length()
+
+
+def boundary(fig, ax, tr):
+    panel_title(ax, 311, "b", tr("Why stop at 23 redraws?", "为什么重抽 23 次？"))
+    label(ax, 311, 24, tr("Minimum bits to recover $(K,L)$", "联合恢复 $(K,L)$ 所需的最少位数"),
+          8.6, MUTED, align="left")
+    redraws = range(30)
+    bits = [minimum_bits(k) for k in redraws]
+    if bits[N_REDRAWS:N_REDRAWS + 2] != [BITS, BITS + 1]:
+        raise ValueError("The 23rd redraw must be the last to fit in 96 bits")
+    if minimum_bits(len(bits)) != 98:
+        raise ValueError("The chart must cover the entire 97-bit interval")
+
+    plot = fig.add_axes([332 / WIDTH, 26 / HEIGHT, 151 / WIDTH, 56.5 / HEIGHT])
+    plot.set(xlim=(-.65, 29.65), ylim=(93.67, 97.40), yticks=range(94, 98))
+    plot.spines[:].set_visible(False)
+    plot.tick_params(length=0, pad=3, colors=MUTED, labelsize=8.4)
+    plot.step(redraws, bits, where="mid", lw=1.5, color=NAVY)
+    centers, intervals = [], []
+    for level, group in groupby(enumerate(bits), key=lambda pair: pair[1]):
+        counts = [k for k, _ in group]
+        first, last = counts[0], counts[-1]
+        centers.append((first + last) / 2)
+        intervals.append(f"{first}–{last}")
+        if first:
+            plot.vlines(first - .5, 93.67, level - 1, color="#AABFCE",
+                        lw=.65, ls=(0, (2, 2)), zorder=1)
+        if level == BITS:
+            plot.axvspan(first - .5, last + .5, color="#FFF0DF", lw=0, zorder=0)
+            plot.plot([first - .5, last + .5], [level, level], lw=2, color=AMBER,
+                      solid_capstyle="butt")
+    plot.set_xticks(centers, intervals)
+    for ticks in (plot.get_xticklabels(), plot.get_yticklabels()):
+        ticks[BITS - bits[0]].set(color=AMBER, weight="bold")
+    plot.scatter(N_REDRAWS, BITS, s=21, ec="white", fc=AMBER, lw=.55, zorder=5)
+    plot.scatter(N_REDRAWS + 1, BITS + 1, s=19, ec="white", fc=NAVY, marker="D", lw=.55, zorder=5)
+    label(plot, 20.45, 97.04, "C23", 8.5, AMBER, bold=True)
+    arrow(plot, (21.2, 96.71), (22.5, 96.22), AMBER)
+    label(ax, 407, 105, tr("Conditional redraws", "条件重抽次数"), 8.5, NAVY)
+
+
+def render(directory, counts, zh):
     def tr(en, cn):
         return cn if zh else en
 
     fig = plt.figure(figsize=(WIDTH / 72, HEIGHT / 72), dpi=288, facecolor="white")
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, WIDTH), ylim=(HEIGHT, 0))
     ax.set_axis_off()
-    counts(ax, tr, *data)
-    packet(ax, tr, data[2], data[3])
+    pooling(ax, tr, counts)
+    boundary(fig, ax, tr)
     validate_labels(fig)
     stem = directory / ("figure_2_packet_zh" if zh else "figure_2_packet")
-    title = tr("One packet, two estimates", "一张票，两种估计")
+    title = tr("C23 and the 96-bit limit for joint recovery", "C23 与联合恢复的 96 位边界")
     fig.savefig(stem.with_suffix(".pdf"), dpi=432, metadata={"Title": title, "CreationDate": None})
     fig.savefig(stem.with_suffix(".png"), dpi=432, metadata={"Title": title})
     svg = stem.with_suffix(".svg")
@@ -107,10 +180,10 @@ def render(directory, data, zh):
 
 def build(directory):
     directory.mkdir(parents=True, exist_ok=True)
-    data = example()
-    with plt.rc_context({**STYLE, "svg.hashsalt": "score-centering-packet"}):
+    counts = verified_counts()
+    with plt.rc_context({**STYLE, "svg.hashsalt": "score-centering-capacity"}):
         for zh in (False, True):
-            render(directory, data, zh)
+            render(directory, counts, zh)
 
 
 if __name__ == "__main__":

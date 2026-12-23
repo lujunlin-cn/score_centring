@@ -1,6 +1,6 @@
 # ICML 2027 · 得分中心化中方差缩减的基本极限
 
-TASK-060 至 TASK-064 · 双语稿 0.5 · 作者已确认 D03-A、D04-A、D05-2、D06-A、D11-A、D12-A 与 D13-A。图 2 与方法篇进入分节审阅。[中文 PDF](paper_zh.pdf) · [英文 PDF](paper.pdf) · [决策沿革](decisions.md) · [修订对照](revision_plan.md)
+双语稿 0.6 · 作者已确认 D03-A、D04-A、D05-2、D06-A、D11-A、D12-A 与 D13-A。TASK-070 按 [D19-C](decisions.md#d19) 修订图 2，衔接 §4.1 的重抽流程与 §4.2 的联合编码边界。[中文 PDF](paper_zh.pdf) · [英文 PDF](paper.pdf) · [决策沿革](decisions.md) · [修订对照](revision_plan.md)
 
 **题目**　*The Fundamental Limits of Variance Reduction in Score Centering*
 
@@ -25,7 +25,7 @@ TASK-060 至 TASK-064 · 双语稿 0.5 · 作者已确认 D03-A、D04-A、D05-2�
 | [第 1–2 页 §1 与图 1](paper.tex#L48) | 哪个符号重复与抽中了哪些符号各贡献何种波动？摘要保留 1.7B 的总误差降幅。 | C09、C11、C17、C25–C27 |
 | [第 2–3 页 §2](paper.tex#L74) | 加号换成减号，整组梯度估计如何变化？平均重建误差的参照和随机性是什么？ | C14、C25、C26 |
 | [第 3–4 页 §3](paper.tex#L139) | 同一组命中集合上的两次估计能说明什么？为何连跨位置联合估计也无法突破 $R_B$？ | C18、C25、C26 |
-| [第 4–5 页 §4.1 与图 2](paper.tex#L215) | [图 2](paper.tex#L223) 展示怎样从同一消息恢复两种估计。$23/24$ 的分母是什么？式 (9)–(11) 给出加性改善和总风险相对降幅，式 (12) 接到逐对测量。 | C01、C05、C13、C18、C27、C28 |
+| [第 4–5 页 §4.1 与图 2](paper.tex#L215) | [图 2a](paper.tex#L224) 说明从同一消息恢复两种估计，[图 2b](revision_plan.md#d19) 解释为何 96 位最多容纳 23 次条件重抽。式 (9)–(11) 给出加性改善和总风险相对降幅，式 (12) 接到逐对测量。 | C01、C05、C13、C18、C27、C28 |
 | [第 5 页 §4.2、表 1](paper.tex#L270) | 六抽下如何用 96 位同时保留原计数和 24 层合计？ | C05、C13 |
 | [第 5–6 页 §5](paper.tex#L311) | 两条总计数相同的记录何以携带不同信息？为什么缺少统一最优联合解码器？ | C07、C15–C17 |
 | [第 6–7 页 §6、表 2–3](paper.tex#L349) | 在相同的回答上，误差减少多少？提供强对照、预算、Bootstrap 和反向个例。 | C03、C08、C09、C19–C22 |
@@ -48,7 +48,7 @@ C01–C22 和 C24 沿用既有编号，C23 专指重抽算法。C25–C28 是作
 | C02 · §4.1、§7 | 撤回“完整梯度方差降低 23/24”。 | [M §4，行 145–152](reviews/prewriting_math_review.md#L145) | 改用 C18。 |
 | C03 · §6、附录 E | 12×12 全参数 Gram 给出记录方向的实测二次型。给定相容输入差矩阵及协方差，可得线性映射类内的锐下界。 | [M §4，行 154–170](reviews/prewriting_math_review.md#L154) | 覆盖协方差像空间时等号。只有输出 Gram 时不报告实测潜在风险下界。支持。 |
 | C04 · 附录 E | 撤回“Gram 完整识别神经网络潜在条件风险”。 | [M §4 的 9+t² 反例](reviews/prewriting_math_review.md#L168) | 共享权重的可行映射类可能更窄。 |
-| C05 · 图 2、§4.2 表 1、附录 C | 指定可逆通道，V=151936、n=6 时，联合恢复 K,L 的 24 层方案恰需 96 位。 | [M §2 状态数](reviews/prewriting_math_review.md#L54) · [编码器](../experiments/EXP-002/v1.4/code/packet_codec.py#L46) | 固定码表、无误差解码、无额外侧信息。支持。 |
+| C05 · 图 2b、§4.2 表 1、附录 C | 指定可逆通道，V=151936、n=6 时，重抽 23 次共 24 层，联合恢复 K,L 恰需 96 位。再重抽一次需 97 位。 | [M §2 状态数](reviews/prewriting_math_review.md#L54) · [编码器](../experiments/EXP-002/v1.4/code/packet_codec.py#L46) · [四档位数及端点](research_audit.md#d19) | 固定码表、无误差解码、无额外侧信息。支持。 |
 | C06 · §4.2、§7 | 撤回“所有方案通用的 96 位下界”。 | [同格点替代编码](../experiments/EXP-002/v1.4/theory/objections.md#L5) | 允许更换编码核时有反例。 |
 | C07 · §5、附录 B 命题 5 | 在指定独立随机支持双包模型中，只保留两个总数一般失去充分性。 | [M §3.1](reviews/prewriting_math_review.md#L78) · [二元证书](../experiments/EXP-002/v1.5/theory/packet_boundary.json) | 逐包支持连同总 L 仍充分。支持。 |
 | C08 · §6 表 2、附录 F | 0.6B 开发，3×8 题，C23 相对 MC6 均方误差下降 30.0944%，95% 区间 [24.3003%, 37.2395%]。 | [RUN-003 审查，行 19–23](../experiments/EXP-002/v1.4/verification/result_audit_run003.md#L19) | 9 个混合组。开发描述，独立复审通过。 |
