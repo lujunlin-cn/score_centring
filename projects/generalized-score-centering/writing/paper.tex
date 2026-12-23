@@ -48,39 +48,45 @@ On 144 held-out Countdown groups across three fixed Qwen3-1.7B snapshots, total 
 \section{Introduction}
 \label{sec:intro}
 
-Suppose every continuation of a prefix earns the same positive reward. Why favor one next token over another? When a sampler draws from $q$ and the learner scores tokens under $p_\theta\ne q$, even a constant reward can move the learner toward $q$ in expectation. Score centering removes this drift by subtracting the learner's mean score under $q$ \citep{marek2026score}.
+Suppose every continuation of a prefix earns the same positive reward. Why favor one next token over another? The learner weights its score, the gradient of a token's log probability, by the reward. If the sampler draws from $q$ and the learner uses $p_\theta\ne q$, even this constant reward can push the learner toward $q$ in expectation. Score centering removes the drift by subtracting the learner's mean score under $q$ \citep{marek2026score}.
 
-How can the learner estimate this mean from a short record? One approach logs the most likely tokens and approximates the tail \citep{marek2026score}. Another averages the scores of auxiliary tokens drawn i.i.d.\ from $q$ at that prefix, independently of the response \citep{bai2026regularized,liu2026bridge}.
+Computing this mean exactly requires a sum over the vocabulary. One approach logs the most likely tokens and approximates the tail \citep{marek2026score}. Another averages the scores of auxiliary tokens drawn i.i.d.\ from $q$ at the same prefix, independently of the response \citep{bai2026regularized,liu2026bridge}.
 
-Fix the sampler distributions, learner parameters, responses and update weights. The Monte Carlo estimate recovers the exact centered gradient in expectation, yet can vary with the auxiliary draws. We sum the variances of its coordinates. For any unbiased estimator this sum equals the expected squared distance to the exact gradient.
+Fix the responses, rewards, update weights, sampler and learner. The sample mean recovers the exact centered gradient in expectation, but changing the auxiliary draws can change the estimate. \emph{How much variance can we remove if the sampler uses the relative probabilities of the very same tokens?}
 
-The learner may see only the auxiliary token IDs. Before discarding the logits, the sampler can also compute probability ratios among the sampled tokens. \emph{For a fixed number of draws, what is the minimum variance with IDs alone? How much can adding just these ratios lower it?}
+Consider a Countdown solution just after a number. In Figure~\ref{fig:variance}a, six auxiliary draws yield five distinct tokens. The score of \texttt{+} gets weight $1/3$ in the sample mean if it repeats and $1/6$ otherwise. The learner sees the repeat. The sampler also knows how likely it was. Given this set, the chance that \texttt{+} repeats equals its share of the set's probability. Here the share is $1/2$, so averaging over possible repeats gives \texttt{+} weight $1/4$.
 
-Consider six draws $\mathtt{A,\ A,\ B,\ C,\ D,\ E}$. The sample mean gives $\mathtt{A}$ twice the weight of $\mathtt{B}$. Given this set of five labels, each label's chance of being the repeat equals its share of their total probability. If all five are equally likely, averaging over possible repeats gives each weight $1/5$.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figure_1_descent.pdf}
+\caption{\textbf{What Can Relative Probabilities Buy Us?} \textbf{a.} Six draws yield five distinct tokens. The bars give each token's chance of repeating given this set. One 12-byte message per position and replica preserves the original counts and their sum with 23 independent conditional redraws. \textbf{b.} The descent illustrates how averaging reduces the variance $R_W$ due to counts within a set. The clouds mark the floor $R_B$ due to variation across sets (Theorem~\ref{thm:floor}). With $k$ extra redraws the gradient variance is $R_B+R_W/(1+k)$ (Corollary~\ref{thm:risk}).}
+\label{fig:variance}
+\end{figure*}
 
-We require an unbiased gradient estimate for every combination of strictly positive sampler distributions across positions. We assume finite second moments and uniformly bounded conditional means given the counts. With IDs alone, the sample mean attains minimum variance. Ratios let us average over counts conditional on which labels appeared.
+This average no longer depends on \emph{which token repeats}. It still depends on \emph{which tokens appear}. If a more likely token replaces the closing parenthesis, the share of \texttt{+} falls. Could a different estimator also reduce the variation across sets?
 
-Can any rule also reduce variation \emph{between} sets? We prove that every eligible estimator has this same conditional mean given the observed sets, even with joint encoding across positions. The variance of this mean is a sharp lower bound. With exact ratios the learner can compute the mean and attain the bound.
+We require unbiasedness for every combination of strictly positive sampler distributions across positions, finite second moments and uniformly bounded conditional means given the counts. With token IDs alone, the sample mean minimizes variance. With relative probabilities, we prove that every eligible estimator has the same mean given the observed sets, even under joint encoding across positions. The variance of this conditional mean is a lower bound, attained with exact ratios.
 
-Exact ratios can require arbitrarily many bits. With six draws, \CC{} averages the original counts with 23 independent conditional redraws, closing $23/24$ of the variance gap between the sample mean and the bound. The baseline's 12 bytes per token hold both original and pooled counts. On 144 held-out Countdown groups across three fixed Qwen3-1.7B snapshots, \CC{} reduced the \emph{total} mean squared error in reconstructing the full gradient by 45.31\% relative to the six-draw mean.
+Averaging independent redraws of the counts reduces their fluctuations. All redraws share the same observed set, so its contribution persists. With the original counts and 23 redraws, we close $23/24$ of the gap to the bound (Figure~\ref{fig:variance}b). The sampler does extra work, but the original and pooled counts together fit in the baseline's 12 bytes per token.
 
-For our scheme, one packet admits a uniformly minimum-variance unbiased estimator of any nonconstant linear target. Two independent packets known to share a distribution admit no such estimator.
+For any nonconstant linear target, our packet admits a uniformly minimum-variance unbiased estimator. With two independent packets from the same unknown distribution, no such estimator exists. We test the single-packet method on fixed Qwen3 trajectories to measure the reduction in \emph{total} gradient reconstruction error.
 
 \section{From Drift to Reconstruction Noise}
 \label{sec:setup}
 
-\paragraph{Two expectations.}
+\paragraph{What centering removes.}
 At a given prefix, let $Y\sim q$ be the generated token, $s_i=\nabla_\theta\log p_\theta(i)$ the learner's score and $R$ a return that may depend on the continuation. Write $\bar s_q=\sum_i q_i s_i$. The decomposition of \citet{marek2026score} is
 \begin{equation}
  \E[R s_Y]=\E[R]\,\bar s_q+\Cov(R,s_Y).
  \label{eq:drift}
 \end{equation}
-This expectation averages over continuations at a prefix. For constant $R$ the covariance vanishes. With $q$ held fixed, the first term then points along the gradient of the sampler-weighted log likelihood for $R>0$. Subtracting $\bar s_q$ from the score cancels that term for any integrable return. The remaining covariance is taken under the sampler.
+The expectation here is over continuations. For a constant positive $R$, the covariance vanishes and the first term points along the gradient of the sampler-weighted log likelihood. Subtracting $\bar s_q$ from $s_Y$ cancels that term for any integrable return. Our opening example uses the raw reward. In the experiments, group centering gives every response zero weight when rewards within a group are equal.
 
-Now hold the complete responses and rewards fixed. At the same prefix, draw auxiliary labels $I_1,\ldots,I_n$ independently from $q$ and independently of the response. Their mean score $n^{-1}\sum_j s_{I_j}$ has conditional expectation $\bar s_q$. We study the resulting error in the gradient. Even when $p_\theta=q$, so the exact correction vanishes, the empirical correction can fluctuate.
+\paragraph{What remains random.}
+Now fix the responses and rewards. At the same prefix, draw $I_1,\ldots,I_n$ independently from $q$ using fresh randomness. Their mean score $n^{-1}\sum_j s_{I_j}$ has expectation $\bar s_q$ conditional on the responses. Even when $p_\theta=q$ and $\bar s_q=0$, the sample mean can fluctuate. From here on, expectations are over auxiliary draws and the estimator's own randomness.
 
 \paragraph{The gradient we want to recover.}
-Index the $H$ valid response positions of a fixed group by $h$. Write $a_h$ for the generated action, $\alpha_h$ for its fixed coefficient and $J_h$ for the Jacobian of learner logits with respect to all model parameters. The learner uses a softmax, so for each position
+Index the $H$ valid response positions of a fixed group by $h$. Let $a_h$ be the generated token, $\alpha_h$ its fixed coefficient, $e_i$ the $i$th unit vector and $J_h$ the Jacobian of learner logits with respect to all parameters. For a softmax learner, $s_{h,i}=J_h^\top(e_i-p_{\theta,h})$. The terms involving $p_{\theta,h}$ cancel on centering, giving
 \[
  s_{h,a_h}-\sum_i q_{h,i}s_{h,i}
  =J_h^\top(e_{a_h}-q_h).
@@ -93,16 +99,17 @@ The exact score-centered gradient is therefore affine in the sampler rows,
 \end{align}
 All maps and coefficients stay fixed throughout the comparison. The same parameters can contribute at many positions.
 
-\paragraph{Information available to the estimator.}
+\paragraph{From token counts to gradient error.}
 At each position, take $n$ independent auxiliary draws from the positive distribution $q_h$ over $V$ labels. Draws are independent across positions. Let $K_h$ be their histogram, $S_h=\supp K_h$ the set of labels observed among these draws, and $Z_h=K_h/n$. Write $K=(K_h)_h$ and $S=(S_h)_h$. The generated action $a_h$ is fixed context and grants no extra probability query. Our baseline and risk are
 \begin{equation}
  M=b+\sum_h A_hZ_h,\qquad
  R_q(T)=\E_q\norm{T-G(q)}^2 .
  \label{eq:loss}
 \end{equation}
-From here on, expectations average only the auxiliary draws and the estimator's randomness. The example in \eqref{eq:drift} uses a positive constant multiplier. In our experiments the group-centered coefficients vanish when all responses in a group earn the same reward.
+The error is $M-G(q)=\sum_h A_h(Z_h-q_h)$. Changing the repeat from token $i$ to $j$ at position $h$ in Figure~\ref{fig:variance}a changes $M$ by $A_h(e_j-e_i)/6$. Thus the cost of a repeat depends on the learner's score differences. For unbiased $T$, the risk in \eqref{eq:loss} is the sum of the variances of its gradient coordinates.
 
-We compare two information sets for an estimator $T$ of the whole gradient. Both allow the sender and learner to randomize and process all positions jointly.
+\paragraph{What the estimator can observe.}
+We compare two information sets for estimating the whole gradient. Both allow the sender and learner to randomize and process all positions jointly.
 \begin{itemize}
  \item \textbf{Identities.} The rule sees the token IDs, including order and repeats. Given the IDs, its output law is independent of $q$. It can use fresh randomization. The random numbers that generated the IDs are hidden.
  \item \textbf{Identities and ratios.} The sender can also use, for each $i\in S_h$, the relative mass
@@ -116,8 +123,10 @@ The same estimation rule must have finite second moments and satisfy $\E_q T=G(q
 
 The product family is a requirement on the rule. Actual sampler rows can coincide, as they do when two responses share a prefix. A rule that explicitly relies on this equality can exploit additional information. Section~\ref{sec:pool} examines that possibility.
 
-\paragraph{Why the sender and learner differ.}
-When only token IDs are logged, both sides can compute the empirical average. A sampler that still has the selected logits can use the ratios before discarding them. Exact transmission of these ratios would give the learner enough information to average over every possible assignment of multiplicities. We use this idealized option as a benchmark, then ask how closely a fixed-length record can approach it.
+\paragraph{Why the repeat has this distribution.}
+With five distinct tokens in six draws, each choice of repeated token $i$ admits $6!/2!$ orderings. Each ordering has probability $q_i\prod_{j\in S}q_j$. Conditional on the set $S$, the common product cancels, leaving $r_i$ from \eqref{eq:ratio}. The mean weight of \texttt{+} is therefore $(1+r_+)/6$.
+
+In Figure~\ref{fig:variance}a, let the five tokens have relative masses $(4,1,1,1,1)$ in the order shown. Then $r_+=4/8$. Suppose the equals sign has mass 13 on the same scale. If it replaces the closing parenthesis, $r_+=4/20$ under the same sampler. The conditional weight falls from $1/4$ to $1/5$. How does this variation across sets constrain an estimator of the whole gradient?
 
 \section{How Much Noise Is Removable?}
 \label{sec:floor}
@@ -199,7 +208,9 @@ At each position, condition on the observed set $S$. The first histogram $K^{(1)
  L=\sum_{j=1}^m K^{(j)},\qquad C=\frac{L}{mn}.
  \label{eq:counts}
 \end{equation}
-For six draws, $d=|S|$ distinct labels admit just $\binom{5}{d-1}\le10$ positive histograms. To sample one, enumerate those histograms and weight each by $\prod_{i\in S}r_i^{k_i-1}/k_i!$. The common factor removed from \eqref{eq:B} cancels. In the opening example, the five possible histograms leave one free count. The probability of assigning it to label $i$ is exactly $r_i$. When $d>1$, six independent draws from the renormalized row can miss a label in $S$. Conditional resampling requires every one of the $d$ labels to appear.
+For six draws, $d=|S|$ distinct labels admit just $\binom{5}{d-1}\le10$ positive histograms. To sample one, enumerate those histograms and weight each by $\prod_{i\in S}r_i^{k_i-1}/k_i!$. The common factor removed from \eqref{eq:B} cancels. When $d>1$, six independent draws from the renormalized row can miss a label in $S$. Conditional resampling requires every one of the $d$ labels to appear.
+
+In the six-draw example, each of five tokens appears at least once and token $i$ receives the extra count with probability $r_i$. Across the original histogram and 23 conditional redraws, the number $X$ of extra occurrences of \texttt{+} has law $\mathrm{Binomial}(24,r_+)$ given $S$. Its pooled weight is $(24+X)/144$, with mean $(1+r_+)/6$.
 
 Let $C_g=b+\sum_h A_h C_h$. The construction uses the sampler's probability ratios only at the encoder. The learner decodes $C_h$ and can also recover $Z_h$ for a paired evaluation.
 
@@ -390,12 +401,12 @@ The $23/24$ guarantee concerns additive improvements under the ratio constraint.
 The measurements cover a single task family and condition on trained snapshots. The two numerical paths can share rounding errors. Measuring effects on training reward or speed would require updating the learner with the recovered gradients and accounting for the cost of drawing, encoding and transporting the messages.
 
 \paragraph{Conclusion.}
-In the opening example the learner counts $\mathtt{A}$ twice. The sampler can instead estimate how often each of the five observed labels would have repeated. Under the assumptions of Theorem~\ref{thm:floor}, even an exact calculation leaves the error due to which labels appeared. With six draws, a 12-byte message captures $23/24$ of the improvement available above that floor. The size of this gain in the gradient depends on how the learner weights the two sources of error.
+In the opening example, averaging over the possible repeats fixes the weight of \texttt{+} for a given set. Replacing the closing parenthesis by the more likely equals sign changes that weight. Theorem~\ref{thm:floor} explains why the variation across sets determines the variance floor. With six draws, a 12-byte message captures $23/24$ of the improvement available above that floor. The gain in the full gradient depends on how the learner weights the two sources of error.
 
 \clearpage
 \section*{AI Disclosure Statement}
 
-Generative AI tools supported literature searches, research design, derivations and counterexamples, implementation, debugging, experiment monitoring and statistical analysis. They also drafted manuscript text and tables. Checks included comparison with original papers, exact finite-state enumeration, separate AI-assisted proof review, and recomputation of paired estimates from archived gradient inner products. The human researcher selected the research direction, experimental scope and narrative. Section~\ref{sec:eval} and Appendix~\ref{app:protocol} describe the Qwen3 models used to generate responses.
+Generative AI tools supported literature searches, research design, derivations and counterexamples, implementation, debugging, experiment monitoring and statistical analysis. They also helped draft the text, tables and plotting code. A local Ideogram model generated the equipment, mountain and canopy in Figure~\ref{fig:variance}. We checked the illustrative probabilities by exact enumeration and the variance formula by binomial summation in the example. Other checks included comparison with original papers, separate AI-assisted proof review and recomputation of paired estimates from archived gradient inner products. The human researcher selected the research direction, experimental scope and narrative. Section~\ref{sec:eval} and Appendix~\ref{app:protocol} describe the Qwen3 models used to generate responses.
 
 \section*{Impact Statement}
 

@@ -1,0 +1,17 @@
+{
+  "source": "figure_1_exact.json, first support",
+  "conditional_repeat_probabilities": {
+    "+": "1/2",
+    "-": "1/8",
+    "*": "1/8",
+    "/": "1/8",
+    ")": "1/8"
+  },
+  "original_repeat": "+",
+  "example_redraw_repeat": "-",
+  "extra_redraws": 23,
+  "bytes_per_position_per_replica": 12,
+  "panel_b": "Qualitative descent. Heights and distances have no numerical scale.",
+  "variance_law": "R_B + R_W / (1 + k), Corollary 2",
+  "removed_coefficient_of_R_W": "23/24"
+}

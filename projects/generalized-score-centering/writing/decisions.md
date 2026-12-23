@@ -1,8 +1,12 @@
 # ICML 2027 写作决策
 
-TASK-060 · 英文无图稿 0.2 和中文审阅稿 · IN_REVIEW · ICML 2027 主会 Theory。作者口述及完整候选原文保存在本机私有工作区。这里记录对稿件生效的要求。
+TASK-060 至 TASK-062 · 英文与中文审阅稿 0.3 · IN_REVIEW · ICML 2027 主会 Theory。作者原话保存在本机私有工作区。
 
-## 当前版本 0.2
+## 0.3 · Figure 1、引言与方法
+
+作者确认先建立降噪与下界的直觉，再证明，最后用固定轨迹检验。沿用 D07-A 的问题 *What Can Relative Probabilities Buy Us?*、D08-A 的算术符号和 D10-A 的出票机。D11-A 确定引言顺序。作者随后指定 B 幅采用山峰跳伞示意，定量关系写入图注。摘要保留一句 1.7B 结果，正文的实测表放在 §6。[新图与引言](revision_plan.md#d11) · [局部核对](research_audit.md)
+
+## 0.2 叙事沿革
 
 作者确认 D03-A 与 D04-A，随后选定 D05 第 2 项和 D06-A。当前题目为 *The Fundamental Limits of Variance Reduction in Score Centering*，中文题目为《得分中心化中方差缩减的基本极限》。[英文稿](paper.pdf) · [执行蓝图和证据矩阵](blueprint.md) · [审查记录](research_audit.md)
 

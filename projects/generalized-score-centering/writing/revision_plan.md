@@ -1,6 +1,6 @@
 # ICML 2027 · 从精确中心到有限抽样的代价
 
-TASK-060 · 0.1 → 0.2 · D03-A 和 D04-A 全稿重构、D05 第 2 项题目与 [D06-A 引言](#d06)均已落实，交作者通读。首稿及其页码以提交 `c3f810b217241fb664ca822570212e308b704e07` 为准。本页链接指向[修订稿](paper.pdf)、[证据矩阵](blueprint.md)和[决策记录](decisions.md)。作者原话单独保留。
+TASK-060 至 TASK-062 · 0.3 · [D11 图面与方法](#d11) 已接入[中英文稿](decisions.md)。原始提案及 0.1、0.2 的修订经过按顺序保留。首稿及其页码以提交 `c3f810b217241fb664ca822570212e308b704e07` 为准。[英文稿](paper.pdf) · [中文稿](paper_zh.pdf) · [证据矩阵](blueprint.md)
 
 ## 开篇的原始提案
 
@@ -151,3 +151,23 @@ $$
 ### 验收条件
 
 第一段的正回报用于说明漂移。实验中的恒奖题组使用组内中心化，更新系数为零。第 1 页应能回答方差对什么取、两种规则各自能读取什么、下界何时可达，以及 23/24 与实测 45.31% 各自的分母。定理 1 的下界取决于可用信息，96 位的码长结果还取决于指定的恢复目标和消息生成机制。若采用提案，联动核查摘要首句和第 7 节结论。
+
+## D11
+
+**0.3 · 采样出票机与跳伞示意，待作者审图。** [英文图](figures/figure_1_descent.pdf) · [中文图](figures/figure_1_descent_zh.pdf) · [可编辑 SVG](figures/figure_1_descent.svg) · [图注](paper_zh.tex#L92)
+
+作者确认引言先说清降噪与下界的直觉，随后由正文证明，最后通过真实模型检验。在此基础上按要求以黄山松、跳伞者和云层替代定量曲线。B 幅的高度和水平距离只表示动作顺序与方差变化趋势。A 幅对齐五种算术符号和各自成为重复项的条件概率。排版参考本地 figures4papers 的 VIGIL 概念图与 Dispersion 动机图。
+
+引言保留「重复的是谁」和「还抽到了谁」两层问题，§2 补上六抽计数条件律、加号权重算例与完整梯度增量。§4.1 解释独立重抽，§6 以固定轨迹测量总误差，§7 回到集合变化。数字、公式及 AI 披露核对见[本轮审查](research_audit.md)。从仓库根目录运行 `python -B projects/generalized-score-centering/writing/figures/figure_1_redraws.py` 可使用已存素材重建图面。
+
+### 早期分镜 · 理论曲线
+
+以下记录留作版式沿革。当前稿使用上方的山松跳伞示意。
+
+**What Can Relative Probabilities Buy Us?** Six auxiliary draws yield five distinct tokens in this example. The sampler uses their relative probabilities to redraw the counts while keeping the token set fixed. One 12-byte message per position and replica preserves the original histogram and its sum with 23 redraws. **(a)** Under Theorem 1, variation across token sets determines the variance floor $R_B$. The six-draw mean lies $R_W$ above it. **(b)** On a fixed trajectory, averaging the original histogram with $k$ independent conditional redraws gives gradient variance $R_B+R_W/(1+k)$ (Corollary 2). The curve illustrates the case $R_W>0$.
+
+**相对概率究竟能够带来什么？** 图中六次辅助抽样命中了五种符号。采样端保留这些符号，利用它们的相对概率重新抽取各自的出现次数。每个位置、每份复本只需一张 12 字节的票，就能读出原始计数及其与 23 份重抽计数之和。**(a)** 在定理 1 的信息和无偏条件下，命中集合之间的差异给出方差下界 $R_B$。六抽均值与下界相差 $R_W$。**(b)** 固定轨迹后，把原始计数和 $k$ 份独立条件重抽的计数取平均，所得梯度估计的方差为 $R_B+R_W/(1+k)$（推论 2）。图示 $R_W>0$ 的情形。
+
+图面对应 C18、C25–C27。横轴为额外条件重抽次数。若 $R_W=0$，方差恒等于 $R_B$。在项目根目录运行 `python projects/generalized-score-centering/writing/figures/compose_figure_1_sampling_ticket.py` 可复现理论图。五个本地 Ideogram 图件保存在 `figures/ticket-art/`。历史实测候选使用独立输出名和 `--empirical` 参数。
+
+本轮按正文的五符号算例精确枚举二项分布，核对全部 24 个方差系数及联合计数码长。中英文 PDF、灰度缩印和 SVG 图层已复核。正文接入时，引言、§4.1 和结论中的原图算例需要改为自足文字。实测数值在摘要、引言和 §6 的位置交作者决定。

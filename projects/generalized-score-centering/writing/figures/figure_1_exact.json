@@ -1,0 +1,281 @@
+{
+  "example": "Conditional weight of + at one prefix, illustrative",
+  "relative_masses": {
+    "+": 4,
+    "-": 1,
+    "*": 1,
+    "/": 1,
+    ")": 1,
+    "=": 13
+  },
+  "draws": 6,
+  "histograms": 24,
+  "rows": [
+    {
+      "support": [
+        "+",
+        "-",
+        "*",
+        "/",
+        ")"
+      ],
+      "sequences": 1800,
+      "support_probability": "1280/9529569",
+      "share": "1/2",
+      "mean": "1/4",
+      "variance_mc6": "1/144",
+      "variance_c23": "1/3456",
+      "mc6": [
+        {
+          "weight": "1/6",
+          "probability": "1/2"
+        },
+        {
+          "weight": "1/3",
+          "probability": "1/2"
+        }
+      ],
+      "c23": [
+        {
+          "weight": "1/6",
+          "probability": "1/16777216"
+        },
+        {
+          "weight": "25/144",
+          "probability": "3/2097152"
+        },
+        {
+          "weight": "13/72",
+          "probability": "69/4194304"
+        },
+        {
+          "weight": "3/16",
+          "probability": "253/2097152"
+        },
+        {
+          "weight": "7/36",
+          "probability": "5313/8388608"
+        },
+        {
+          "weight": "29/144",
+          "probability": "5313/2097152"
+        },
+        {
+          "weight": "5/24",
+          "probability": "33649/4194304"
+        },
+        {
+          "weight": "31/144",
+          "probability": "43263/2097152"
+        },
+        {
+          "weight": "2/9",
+          "probability": "735471/16777216"
+        },
+        {
+          "weight": "11/48",
+          "probability": "81719/1048576"
+        },
+        {
+          "weight": "17/72",
+          "probability": "245157/2097152"
+        },
+        {
+          "weight": "35/144",
+          "probability": "156009/1048576"
+        },
+        {
+          "weight": "1/4",
+          "probability": "676039/4194304"
+        },
+        {
+          "weight": "37/144",
+          "probability": "156009/1048576"
+        },
+        {
+          "weight": "19/72",
+          "probability": "245157/2097152"
+        },
+        {
+          "weight": "13/48",
+          "probability": "81719/1048576"
+        },
+        {
+          "weight": "5/18",
+          "probability": "735471/16777216"
+        },
+        {
+          "weight": "41/144",
+          "probability": "43263/2097152"
+        },
+        {
+          "weight": "7/24",
+          "probability": "33649/4194304"
+        },
+        {
+          "weight": "43/144",
+          "probability": "5313/2097152"
+        },
+        {
+          "weight": "11/36",
+          "probability": "5313/8388608"
+        },
+        {
+          "weight": "5/16",
+          "probability": "253/2097152"
+        },
+        {
+          "weight": "23/72",
+          "probability": "69/4194304"
+        },
+        {
+          "weight": "47/144",
+          "probability": "3/2097152"
+        },
+        {
+          "weight": "1/3",
+          "probability": "1/16777216"
+        }
+      ],
+      "exact": [
+        {
+          "weight": "1/4",
+          "probability": "1"
+        }
+      ]
+    },
+    {
+      "support": [
+        "+",
+        "-",
+        "*",
+        "/",
+        "="
+      ],
+      "sequences": 1800,
+      "support_probability": "41600/9529569",
+      "share": "1/5",
+      "mean": "1/5",
+      "variance_mc6": "1/225",
+      "variance_c23": "1/5400",
+      "mc6": [
+        {
+          "weight": "1/6",
+          "probability": "4/5"
+        },
+        {
+          "weight": "1/3",
+          "probability": "1/5"
+        }
+      ],
+      "c23": [
+        {
+          "weight": "1/6",
+          "probability": "281474976710656/59604644775390625"
+        },
+        {
+          "weight": "25/144",
+          "probability": "1688849860263936/59604644775390625"
+        },
+        {
+          "weight": "13/72",
+          "probability": "4855443348258816/59604644775390625"
+        },
+        {
+          "weight": "3/16",
+          "probability": "8901646138474496/59604644775390625"
+        },
+        {
+          "weight": "7/36",
+          "probability": "11683410556747776/59604644775390625"
+        },
+        {
+          "weight": "29/144",
+          "probability": "11683410556747776/59604644775390625"
+        },
+        {
+          "weight": "5/24",
+          "probability": "9249366690758656/59604644775390625"
+        },
+        {
+          "weight": "31/144",
+          "probability": "5946021444059136/59604644775390625"
+        },
+        {
+          "weight": "2/9",
+          "probability": "3158823892156416/59604644775390625"
+        },
+        {
+          "weight": "11/48",
+          "probability": "1403921729847296/59604644775390625"
+        },
+        {
+          "weight": "17/72",
+          "probability": "526470648692736/59604644775390625"
+        },
+        {
+          "weight": "35/144",
+          "probability": "167513388220416/59604644775390625"
+        },
+        {
+          "weight": "1/4",
+          "probability": "45368209309696/59604644775390625"
+        },
+        {
+          "weight": "37/144",
+          "probability": "10469586763776/59604644775390625"
+        },
+        {
+          "weight": "19/72",
+          "probability": "2056525971456/59604644775390625"
+        },
+        {
+          "weight": "13/48",
+          "probability": "342754328576/59604644775390625"
+        },
+        {
+          "weight": "5/18",
+          "probability": "48199827456/59604644775390625"
+        },
+        {
+          "weight": "41/144",
+          "probability": "5670567936/59604644775390625"
+        },
+        {
+          "weight": "7/24",
+          "probability": "551305216/59604644775390625"
+        },
+        {
+          "weight": "43/144",
+          "probability": "43524096/59604644775390625"
+        },
+        {
+          "weight": "11/36",
+          "probability": "2720256/59604644775390625"
+        },
+        {
+          "weight": "5/16",
+          "probability": "129536/59604644775390625"
+        },
+        {
+          "weight": "23/72",
+          "probability": "4416/59604644775390625"
+        },
+        {
+          "weight": "47/144",
+          "probability": "96/59604644775390625"
+        },
+        {
+          "weight": "1/3",
+          "probability": "1/59604644775390625"
+        }
+      ],
+      "exact": [
+        {
+          "weight": "1/5",
+          "probability": "1"
+        }
+      ]
+    }
+  ]
+}
