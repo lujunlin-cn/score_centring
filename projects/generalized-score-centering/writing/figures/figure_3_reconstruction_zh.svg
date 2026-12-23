@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="486pt" height="183pt" viewBox="0 0 486 183" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>全词表得分中心化梯度的重建误差</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>全词表得分中心化梯度的重建误差</dc:title>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 183
+L 486 183
+L 486 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m22eaed973d" d="M 0 2.061553
+C 0.54673 2.061553 1.071141 1.844335 1.457738 1.457738
+C 1.844335 1.071141 2.061553 0.54673 2.061553 0
+C 2.061553 -0.54673 1.844335 -1.071141 1.457738 -1.457738
+C 1.071141 -1.844335 0.54673 -2.061553 0 -2.061553
+C -0.54673 -2.061553 -1.071141 -1.844335 -1.457738 -1.457738
+C -1.844335 -1.071141 -2.061553 -0.54673 -2.061553 0
+C -2.061553 0.54673 -1.844335 1.071141 -1.457738 1.457738
+C -1.071141 1.844335 -0.54673 2.061553 0 2.061553
+z
+" style="stroke: #0f4d92; stroke-width: 0.7"/>
+    </defs>
+    <g clip-path="url(#p2c86759257)">
+     <use xlink:href="#m22eaed973d" x="108" y="174" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#m22eaed973d" x="114" y="174" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#m22eaed973d" x="120" y="174" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="mb7383042a5" d="M 0 3.316625
+L 3.316625 0
+L 0 -3.316625
+L -3.316625 0
+z
+" style="stroke: #ac4b04; stroke-width: 0.7"/>
+    </defs>
+    <g clip-path="url(#p2c86759257)">
+     <use xlink:href="#mb7383042a5" x="226" y="174" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 284 169
+L 284 179
+" clip-path="url(#p2c86759257)" style="fill: none; stroke: #ac4b04; stroke-width: 1.1"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 281 169
+L 287 169
+" clip-path="url(#p2c86759257)" style="fill: none; stroke: #ac4b04"/>
+    <path d="M 281 179
+L 287 179
+" clip-path="url(#p2c86759257)" style="fill: none; stroke: #ac4b04"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #16334b" x="3" y="10.910254" transform="rotate(-0 3 10.910254)">(a)  同为 12 字节时的 MSE 降幅</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #485d6c" x="3" y="25.431722" transform="rotate(-0 3 25.431722)">在同样六次抽样上增加 23 次条件重抽</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #16334b" x="212" y="10.925098" transform="rotate(-0 212 10.925098)">(b)  Qwen3-1.7B 的全参数梯度重建 MSE</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #485d6c" x="212" y="25.444042" transform="rotate(-0 212 25.444042)">以全词表 SC 为参照，纵轴为对数刻度</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="68" y="144.199707" transform="rotate(-0 68 144.199707)">0.6B</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.1px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #485d6c" x="68" y="157.364899" transform="rotate(-0 68 157.364899)">开发集 · 24 题</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Arial'; text-anchor: middle; fill: #16334b" x="149" y="144.199707" transform="rotate(-0 149 144.199707)">1.7B</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.1px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #485d6c" x="149" y="157.364899" transform="rotate(-0 149 157.364899)">确认集 · 144 题</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #16334b" x="269" y="144.447933" transform="rotate(-0 269 144.447933)">单标签补尾</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.1px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="269" y="157.096191" transform="rotate(-0 269 157.096191)">12 B</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #16334b" x="330" y="144.447933" transform="rotate(-0 330 144.447933)">原始六抽</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.1px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="330" y="157.096191" transform="rotate(-0 330 157.096191)">12 B</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #16334b" x="391" y="144.419401" transform="rotate(-0 391 144.419401)">合并计数</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.1px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="391" y="157.096191" transform="rotate(-0 391 157.096191)">12 B</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #16334b" x="452" y="144.447933" transform="rotate(-0 452 144.447933)">Top-32 补尾</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.1px; font-family: 'Arial'; text-anchor: middle; fill: #485d6c" x="452" y="157.096191" transform="rotate(-0 452 157.096191)">256 B</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #485d6c" x="127" y="176.414596" transform="rotate(-0 127 176.414596)">三个种子，按顺序排列</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #485d6c" x="234" y="176.386408" transform="rotate(-0 234 176.386408)">合并估计</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #485d6c" x="292" y="176.374236" transform="rotate(-0 292 176.374236)">图 (a) 的 95% 自助法区间</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_2">
+    <path d="M 27 132
+L 190 132
+L 190 39
+L 27 39
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_1">
+      <path d="M 27 132
+L 190 132
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="mf227183d3b" d="M 0 0
+L -2.5 0
+" style="stroke: #9fafbc; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mf227183d3b" x="27" y="132" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 8px; font-family: 'Arial', 'Microsoft YaHei', sans-serif; text-anchor: end; fill: #485d6c" x="21" y="134.912109" transform="rotate(-0 21 134.912109)">0%</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_3">
+      <path d="M 27 108.75
+L 190 108.75
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mf227183d3b" x="27" y="108.75" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 8px; font-family: 'Arial', 'Microsoft YaHei', sans-serif; text-anchor: end; fill: #485d6c" x="21" y="111.662109" transform="rotate(-0 21 111.662109)">15%</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_5">
+      <path d="M 27 85.5
+L 190 85.5
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mf227183d3b" x="27" y="85.5" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font-size: 8px; font-family: 'Arial', 'Microsoft YaHei', sans-serif; text-anchor: end; fill: #485d6c" x="21" y="88.412109" transform="rotate(-0 21 88.412109)">30%</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_7">
+      <path d="M 27 62.25
+L 190 62.25
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#mf227183d3b" x="27" y="62.25" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="font-size: 8px; font-family: 'Arial', 'Microsoft YaHei', sans-serif; text-anchor: end; fill: #485d6c" x="21" y="65.162109" transform="rotate(-0 21 65.162109)">45%</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_9">
+      <path d="M 27 39
+L 190 39
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#mf227183d3b" x="27" y="39" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="font-size: 8px; font-family: 'Arial', 'Microsoft YaHei', sans-serif; text-anchor: end; fill: #485d6c" x="21" y="41.912109" transform="rotate(-0 21 41.912109)">60%</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_3">
+    <path d="M 80 94.334572
+L 80 74.278739
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke: #ac4b04; stroke-width: 1.2"/>
+   </g>
+   <g id="LineCollection_4">
+    <path d="M 77 94.334572
+L 83 94.334572
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke: #ac4b04; stroke-width: 1.1"/>
+    <path d="M 77 74.278739
+L 83 74.278739
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke: #ac4b04; stroke-width: 1.1"/>
+   </g>
+   <g id="LineCollection_5">
+    <path d="M 161 65.378729
+L 161 58.296029
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke: #ac4b04; stroke-width: 1.2"/>
+   </g>
+   <g id="LineCollection_6">
+    <path d="M 158 65.378729
+L 164 65.378729
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke: #ac4b04; stroke-width: 1.1"/>
+    <path d="M 158 58.296029
+L 164 58.296029
+" clip-path="url(#pb9414ed50f)" style="fill: none; stroke: #ac4b04; stroke-width: 1.1"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 27 132
+L 27 39
+" style="fill: none; stroke: #9fafbc; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_3">
+    <defs>
+     <path id="md489f03366" d="M 0 2.179449
+C 0.577997 2.179449 1.132398 1.949809 1.541104 1.541104
+C 1.949809 1.132398 2.179449 0.577997 2.179449 0
+C 2.179449 -0.577997 1.949809 -1.132398 1.541104 -1.541104
+C 1.132398 -1.949809 0.577997 -2.179449 0 -2.179449
+C -0.577997 -2.179449 -1.132398 -1.949809 -1.541104 -1.541104
+C -1.949809 -1.132398 -2.179449 -0.577997 -2.179449 0
+C -2.179449 0.577997 -1.949809 1.132398 -1.541104 1.541104
+C -1.132398 1.949809 -0.577997 2.179449 0 2.179449
+z
+" style="stroke: #0f4d92; stroke-width: 0.7"/>
+    </defs>
+    <g clip-path="url(#pb9414ed50f)">
+     <use xlink:href="#md489f03366" x="56" y="80.427469" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="63" y="93.7742" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="70" y="84.528941" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#pb9414ed50f)">
+     <use xlink:href="#md489f03366" x="137" y="61.857078" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="144" y="61.335333" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="151" y="62.402036" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <defs>
+     <path id="m918162f762" d="M 0 3.391165
+L 3.391165 0
+L 0 -3.391165
+L -3.391165 0
+z
+" style="stroke: #ac4b04; stroke-width: 0.7"/>
+    </defs>
+    <g clip-path="url(#pb9414ed50f)">
+     <use xlink:href="#m918162f762" x="80" y="85.353673" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#pb9414ed50f)">
+     <use xlink:href="#m918162f762" x="161" y="61.768253" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="68" y="67.695477" transform="rotate(-0 68 67.695477)">30.09%</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'Arial'; text-anchor: middle; fill: #ac4b04" x="149" y="51.712767" transform="rotate(-0 149 51.712767)">45.31%</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_4">
+    <path d="M 239 132
+L 484 132
+L 484 39
+L 239 39
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3"/>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_6">
+     <g id="line2d_11">
+      <path d="M 239 132
+L 484 132
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="132" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <!-- $10^{3}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 135.56)">
+       <text>
+        <tspan x="0" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.215625" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">3</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_13">
+      <path d="M 239 117.240508
+L 484 117.240508
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="117.240508" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <!-- $10^{4}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 120.800508)">
+       <text>
+        <tspan x="0" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.215625" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">4</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_15">
+      <path d="M 239 102.481017
+L 484 102.481017
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="102.481017" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_29">
+      <!-- $10^{5}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 106.081017)">
+       <text>
+        <tspan x="0" y="-0.846" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.846" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.15" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">5</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_17">
+      <path d="M 239 87.721525
+L 484 87.721525
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="87.721525" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_30">
+      <!-- $10^{6}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 91.321525)">
+       <text>
+        <tspan x="0" y="-0.867875" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.867875" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.171875" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">6</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_19">
+      <path d="M 239 72.962033
+L 484 72.962033
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="72.962033" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_31">
+      <!-- $10^{7}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 76.482033)">
+       <text>
+        <tspan x="0" y="-0.988188" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.988188" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.292188" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">7</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_21">
+      <path d="M 239 58.202541
+L 484 58.202541
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="58.202541" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_32">
+      <!-- $10^{8}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 61.762541)">
+       <text>
+        <tspan x="0" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.215625" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">8</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_23">
+      <path d="M 239 43.44305
+L 484 43.44305
+" clip-path="url(#pafd4073e9b)" style="fill: none; stroke-dasharray: 0.63,1.44; stroke-dashoffset: 0; stroke: #d9e2e8; stroke-width: 0.45"/>
+     </g>
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#mf227183d3b" x="239" y="43.44305" style="fill: #9fafbc; stroke: #9fafbc; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_33">
+      <!-- $10^{9}$ -->
+      <g style="fill: #485d6c" transform="translate(221.64 47.00305)">
+       <text>
+        <tspan x="0" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">1</tspan>
+        <tspan x="3.999954" y="-0.911625" style="font-size: 8px; font-family: 'STIXGeneral'; fill: #485d6c">0</tspan>
+        <tspan x="8.125908" y="-4.215625" style="font-size: 5.6px; font-family: 'STIXGeneral'; fill: #485d6c">9</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="patch_5">
+    <path d="M 239 132
+L 239 39
+" style="fill: none; stroke: #9fafbc; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#md489f03366" x="257" y="52.810142" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="264" y="53.968922" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="271" y="60.038504" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_8">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#md489f03366" x="318" y="78.752422" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="325" y="83.722724" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="332" y="89.946162" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_9">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#md489f03366" x="379" y="82.614148" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="386" y="87.623985" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="393" y="93.766855" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_10">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#md489f03366" x="440" y="114.283517" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="447" y="118.149353" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+     <use xlink:href="#md489f03366" x="454" y="123.814046" style="fill: #85b6dd; stroke: #0f4d92; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_11">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#m918162f762" x="281" y="54.920575" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_12">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#m918162f762" x="342" y="82.643326" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_13">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#m918162f762" x="403" y="86.511766" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="PathCollection_14">
+    <g clip-path="url(#pafd4073e9b)">
+     <use xlink:href="#m918162f762" x="464" y="117.654038" style="fill: #de711d; stroke: #ac4b04; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_34">
+    <!-- $1.669\times 10^{8}$ -->
+    <g style="fill: #ac4b04" transform="translate(247.805 48.412364)">
+     <text>
+      <tspan x="0" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="4.500031" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">.</tspan>
+      <tspan x="6.750046" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">6</tspan>
+      <tspan x="11.250076" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">6</tspan>
+      <tspan x="15.750107" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">9</tspan>
+      <tspan x="22.050137" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">×</tspan>
+      <tspan x="29.610178" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="34.110208" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">0</tspan>
+      <tspan x="38.751989" y="-3.745313" style="font-size: 6.3px; font-family: 'STIXGeneral'; fill: #ac4b04">8</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_35">
+    <!-- $2.208\times 10^{6}$ -->
+    <g style="fill: #ac4b04" transform="translate(308.805 74.399643)">
+     <text>
+      <tspan x="0" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">2</tspan>
+      <tspan x="4.500031" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">.</tspan>
+      <tspan x="6.750046" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">2</tspan>
+      <tspan x="11.250076" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">0</tspan>
+      <tspan x="15.750107" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">8</tspan>
+      <tspan x="22.050137" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">×</tspan>
+      <tspan x="29.610178" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="34.110208" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">0</tspan>
+      <tspan x="38.751989" y="-4.690625" style="font-size: 6.3px; font-family: 'STIXGeneral'; fill: #ac4b04">6</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_36">
+    <!-- $1.208\times 10^{6}$ -->
+    <g style="fill: #ac4b04" transform="translate(369.805 78.26137)">
+     <text>
+      <tspan x="0" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="4.500031" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">.</tspan>
+      <tspan x="6.750046" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">2</tspan>
+      <tspan x="11.250076" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">0</tspan>
+      <tspan x="15.750107" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">8</tspan>
+      <tspan x="22.050137" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">×</tspan>
+      <tspan x="29.610178" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="34.110208" y="-0.973625" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">0</tspan>
+      <tspan x="38.751989" y="-4.690625" style="font-size: 6.3px; font-family: 'STIXGeneral'; fill: #ac4b04">6</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_37">
+    <!-- $9.375\times 10^{3}$ -->
+    <g style="fill: #ac4b04" transform="translate(430.805 109.885739)">
+     <text>
+      <tspan x="0" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">9</tspan>
+      <tspan x="4.500031" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">.</tspan>
+      <tspan x="6.750046" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">3</tspan>
+      <tspan x="11.250076" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">7</tspan>
+      <tspan x="15.750107" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">5</tspan>
+      <tspan x="22.050137" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">×</tspan>
+      <tspan x="29.610178" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">1</tspan>
+      <tspan x="34.110208" y="-0.028313" style="font-size: 9px; font-family: 'STIXGeneral'; fill: #ac4b04">0</tspan>
+      <tspan x="38.751989" y="-3.745313" style="font-size: 6.3px; font-family: 'STIXGeneral'; fill: #ac4b04">3</tspan>
+     </text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2c86759257">
+   <rect x="0" y="0" width="486" height="183"/>
+  </clipPath>
+  <clipPath id="pb9414ed50f">
+   <rect x="27" y="39" width="163" height="93"/>
+  </clipPath>
+  <clipPath id="pafd4073e9b">
+   <rect x="239" y="39" width="245" height="93"/>
+  </clipPath>
+ </defs>
+</svg>

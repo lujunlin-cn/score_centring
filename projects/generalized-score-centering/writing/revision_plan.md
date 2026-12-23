@@ -2,6 +2,49 @@
 
 TASK-060 至 TASK-064 · 0.5 · [D13-A 机制图](#d13) 与 [D12-A 方法](#d12) 已接入[中英文稿](decisions.md)。[D11 图面与引言](#d11)、原始提案及 0.1、0.2 的修订经过按顺序保留。首稿及其页码以提交 `c3f810b217241fb664ca822570212e308b704e07` 为准。[英文稿](paper.pdf) · [中文稿](paper_zh.pdf) · [证据矩阵](blueprint.md)
 
+## D14
+
+**TASK-065 · 0.5 第三部分的实验设计讨论。** [原文及数据核对](research_audit.md#d14) · [中文图样](figures/figure_3_reconstruction_zh.pdf) · [英文图样](figures/figure_3_reconstruction.pdf) · [重绘入口](figures/figure_3_reconstruction.py)
+
+### §6 开头与图 3 提案
+
+> 图 2 中，一张票给出了两组权重。在真实的语言模型里，把第一组换成第二组，重建的梯度能更接近全词表得分中心化的梯度吗？为单独测量这一步的影响，我们固定学习器、回答和奖励，让两种方法共用每个位置的六次辅助抽样。每种估计都只能读取一条 12 字节的消息。我们比较它们与全词表参考梯度之间的平方距离，计算覆盖模型的全部参数。
+>
+> In Figure 2, the learner recovers two sets of weights from one message. How much closer does pooling bring the estimated gradient to the full-vocabulary score-centered gradient of a language model? We fix the learner, responses and rewards, and use the same six auxiliary draws at each position. Each estimate uses 12 bytes per position per replica. We measure squared distance to the reference across all model parameters.
+
+接着交代每个快照的题组数、每题 8 条回答、每题两份复本和种子内配对重抽。在给出实测值之前说明分母。式 (11) 中 $23/24$ 是理论可消除部分的份额。图 3a 的分母是原始六抽的总 MSE。1.7B 上，固定三条已训练轨迹时，误差从 2,208,326 降到 1,207,716。95% 区间与 5% 门槛的比较仅用于确认集。保留两次单复本反向结果并用实测分解（公式标签 eq:realized）解释交叉项，保留整道题作为统计单元。
+
+![图 3 实验对照候选](figures/figure_3_reconstruction_zh.png)
+
+**图注提案**　同一批辅助样本能带来多少改善？(a) 固定轨迹，比较原始六抽与合并原计数和 23 次条件重抽的估计。每份复本在每个有效位置均使用 12 字节。圆点依次对应三个种子。菱形给出先合并 MSE 再算出的降幅。区间来自 5,000 次种子内题级配对自助重抽样。(b) 1.7B 上四种方法相对全词表得分中心化的梯度重建 MSE。菱形表示三个种子等权的 MSE。单标签和 Top-32 都用学习器分布补尾。Top-32 传输 32 个编号和对数概率，共 256 字节。开发与确认使用不同题目。
+
+**Caption**　How much can we gain from the same auxiliary draws? (a) Pooling the original counts with 23 conditional redraws changes the full-gradient MSE at 12 bytes per valid position per replica. Circles show seeds in order. Diamonds show the reduction computed from aggregate MSEs. Intervals use 5,000 paired question resamples within seeds. (b) Error against the full-vocabulary SC gradient on Qwen3-1.7B. Diamonds show equal-seed mean squared errors. The single-label and top-32 methods allocate tail mass according to the learner. The latter sends 32 IDs and log probabilities in 256 bytes. Development and confirmation use different questions.
+
+图 3 可接在误差定义之后。建议把表 2 的置信区间写进正文，表 3 改列每个位置的输入信息、抽样次数、额外计算与字节，附录 F 保留原始 MSE。图注复核时明确所有成本只覆盖辅助载荷。14B 在工作表留空，待独立审查后再加入数据点。图中避免用曲线连接两个规模。
+
+### 第四部分 §7 局限性提案
+
+> 每个种子的梯度测量使用两张昇腾 910B2。Marek 与 Ryabinin 报告，他们的实验主要运行在每节点配有八张 H100 SXM 的系统上。我们在相同的硬件配置下固定回答和学习器，比较不同重建方法。跨平台比较还涉及数值精度、采样器与学习器的失配方式、批量和生成长度。我们报告的是给定这些快照的梯度误差。两条反向计算路径可能共享舍入误差。实际训练中的速度、成本和奖励变化仍需在匹配的训练配置下测量。
+>
+> We used two Ascend 910B2 devices per seed. Marek and Ryabinin report running their experiments primarily on nodes with eight H100 SXM GPUs (Appendix B.3). Our paired comparisons hold the learner, responses and hardware fixed. Differences in arithmetic, policy mismatch, batch size and generation length limit comparisons across systems. The two backward paths may share rounding errors. Estimating training speed, cost or reward effects would require matched training runs.
+
+在附录 F 保留设备分工、CPU 上的 JAX 求导、BF16 前反向、FP32 累积和 FP64 Gram。公开对照表采用原算法在本项目轨迹上的重算值。原论文的准确率图引用于动机与相关工作。
+
+### 14B 可选择的证据
+
+| 方案 | 具体操作 | 能回答什么 | 条件与代价 |
+|---|---|---|---|
+| **A · 推荐，固定轨迹加机制检验** | 用三个普通得分第 32 步快照。在相同回答上保留全词表参考、原始六抽、合并计数、单标签补尾与 Top-32，增加原文默认的 Top-128，再算每份复本的 $U_q$。 | 对齐既有总误差比较，并直接检验命中集合固定后剩余计数误差是否符合 $1/24$ 预测。 | 沿用 12 个方向时，每个混合题组新增 1 个 Top-128 和 2 个条件均值方向。需验证数值精度、内存和时长。条件均值作为诊断，单列其所需信息。 |
+| B · 固定轨迹复验 | 延用 1.7B 的全词表参考、六抽、合并计数、单标签和 Top-32。 | 复验相同预算下的总误差降幅。 | 额外计算最少。理论中的条件均值及默认 Top-128 缺实测。 |
+| C · 多步学习对照 | 从共同初始权重分别训练六抽、合并计数、原文 Top-128。固定行为采样时共享题序、回答、行为概率与奖励，独立维护学习器和优化器。 | 在本项目设置中估计更新方式对留出表现的影响。 | 新增三臂多种子训练。需新冻结留出终点、算力、训练评估和环境。仅将一个 SC 臂与现有普通得分臂比较，无法判断条件重抽的训练增益。 |
+
+**A 的测量原理**　对每个位置的每份辅助复本，在同一命中集合 $S_h$ 上，枚举六抽可能的正计数向量，用条件概率求均值 $\mu_{h,S_h}$。将这些行沿同一模型和相同系数反向传播，得到 $U_q$ 的数值参照。令 $M$ 为原始六抽估计，$C_g$ 为合并估计。报告两个不同的问题。
+
+- 总误差下降多少。用全词表数值参照 $G_0$，沿用 $\widehat\delta=1-\overline{\|C_g-G_0\|^2}/\overline{\|M-G_0\|^2}$。
+- 同一命中集合内还剩多少计数误差。理想模型给出 $\mathbb E\|C_g-U_q\|^2=\mathbb E\|M-U_q\|^2/24$。配对估计两边，并汇报差值和区间。分母有充分精度时再报告两个整体平均的比值。零信号组保留。数值容忍度和等效性判断需在观察数据前确定。仅凭区间覆盖 $1/24$ 无法宣称验证等效性。
+
+三种选择均需在新实验前界定题目使用历史、预算、主次指标与复核流程。当前图样和文字只覆盖已审查的 0.6B 与 1.7B。
+
 ## D13
 
 **TASK-064 · D13-A 已接入双语稿 0.5 的 §4.1。** 以 0.4 的图 1a、定理 1 和式 (8) 为依据。图中的数量来自五符号算例，模型实测在 §6。[中文图](figures/figure_2_packet_zh.png) · [英文图](figures/figure_2_packet.pdf) · [中文图注](paper_zh.tex#L259) · [英文图注](paper.tex#L226)

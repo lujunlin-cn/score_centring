@@ -2,6 +2,42 @@
 
 TASK-060 至 TASK-064 · 双语稿 0.5 · IN_REVIEW。[中文稿](paper_zh.pdf) · [英文稿](paper.pdf) · [蓝图](blueprint.md) · [修订对照](revision_plan.md) · [叙事决策](decisions.md)
 
+## D14
+
+**TASK-065 · 双语稿 0.5 的实验篇局部自查。** 核对第三部分 §6、第四部分 §7 与附录 F。图 3 为讨论稿。全文独立审稿另行记录。
+
+### 原文和实现
+
+| 证据 | 可支持的比较 |
+|---|---|
+| [原论文图 2，PDF 第 3–4 页](../references/papers/marek_2026_score_centering.pdf#page=4) · [固定提交的 1.7B 扫描配置](https://github.com/martin-marek/score-centering/blob/fdca22b19793babdf08e33e5ba51537e82cbed2f/sweeps/2b_online_vs_offline.yaml#L13-L31) · [训练入口第 45 行](https://github.com/martin-marek/score-centering/blob/fdca22b19793babdf08e33e5ba51537e82cbed2f/train_rl.py#L45) | Qwen3-1.7B 在权重扰动下改变策略新鲜度和三种奖励。脚本每步 64 题、序列长度参数 1,024、600 步，继承关闭 SC 的默认设置。图 2 报告留出准确率。可引用作失配动机。 |
+| [附录 A.1、B.1–B.3 和图 5，第 12–16 页](../references/papers/marek_2026_score_centering.pdf#page=12) | 原文常用近似取 Top-128。图 5 在 0.6B Countdown 和 30B-A3B 数学任务上考察 Top-32、Top-128、全词表三个版本。0.6B 每步 64 题，序列长度上限 512。本项目生成快照每步 8 题，回答长度上限 1,024 token。原文图 5 的训练准确率、图 2 的留出准确率与本项目的梯度 MSE 对应三个测量对象。 |
+| [原损失函数](https://github.com/martin-marek/score-centering/blob/fdca22b19793babdf08e33e5ba51537e82cbed2f/losses.py#L103-L155) · [本地源码锁定](../experiments/EXP-002/v1.4/code/input14.py#L17) · [实际求导](../experiments/EXP-002/v1.4/code/wires14.py#L242) · [1.7B 复用](../experiments/EXP-002/v1.5/diagnostics/diag17.py#L113) | 固定提交 fdca22b19793babdf08e33e5ba51537e82cbed2f 的 losses.py 实测 SHA-256 为 c9094e9663d1770badcfc0327c41aa201e408dd0b868d6656444c4f497b04820，与本地锁定值一致。两套实测均使用原函数全词表路径作数值参考，原函数头部路径作 Top-32 对照。单标签补尾是本项目的诊断变体。 |
+| [原文附录 B.3 表 2，第 16 页](../references/papers/marek_2026_score_centering.pdf#page=16) · [0.6B 卡对](../experiments/EXP-002/v1.4/report.md#L9) · [1.7B 资源](../experiments/EXP-002/v1.5/run_manifest.json#L12) · [14B 配置](../experiments/EXP-003/v0.3/dispatch/execution_freeze.md#L5) | 原文报告实验主要运行在配备八张 H100 SXM 的节点上。单种子实际独占卡数尚缺逐任务证据。本项目每种子配对两张 910B2。卡型、并行归约、精度、失配来源和更新日程共同限制外部可比性。卡数不能换算等效训练成本。 |
+| [本项目 0.6B 早期 A/B 审查](../experiments/EXP-002/v1.1/runs/RUN-002/result_audit.md#L41) | 普通得分与全词表中心化的 32 步后自采 pass@1 为 31.77% 与 32.29%，差 +0.52 个百分点，区间 [−7.68, +9.11]。两臂都未采用本文的 12 字节条件重抽。该结果只用于约束学习收益措辞。 |
+
+### 图 3 数据检查
+
+从已封存的 [0.6B 证据包](../experiments/EXP-002/v1.4/engineering/run003_evidence.tar.gz) 和本地 1.7B 确认包读取完整参数 Gram。确认包 SHA-256 为 f66e16af1af8527292a0837788249ce61b887b97587e747060df8304615556dc。按种子与题号核实 25 + 23 条续跑重叠记录的内容相同，保留 48 + 48 + 48 道唯一题。用[已有的精确二次型计算](reviews/prewriting_empirical_check.py#L336)复算各方法的平方误差。逐复本先平方，按题取两复本平均，再对每个种子内的题和三个种子分别等权平均。降幅为两种合并 MSE 之比从 1 中扣除。用原 PCG64 种子 20261217 重建各 5,000 次种子内配对抽样，主降幅序列最大绝对差分别为 4.45×10⁻¹⁶、6.11×10⁻¹⁶ 以内。
+
+| 数据 | 原始六抽 MSE | 合并计数 MSE | 单标签补尾 MSE | Top-32 MSE | 总降幅和 95% 区间 |
+|---|---:|---:|---:|---:|---|
+| 0.6B 开发，24 题 | 130,192.03 | 91,011.51 | 392,753.69 | 340.05 | 30.09% [24.30%, 37.24%] |
+| 1.7B 确认，144 题 | 2,208,326.44 | 1,207,715.97 | 166,864,178.97 | 9,375.23 | 45.31% [42.98%, 47.55%] |
+| 14B | | | | | |
+
+[开发结果审查](../experiments/EXP-002/v1.4/verification/result_audit_run003.md#L13) · [确认结果审查](../experiments/EXP-002/v1.5/verification/result_audit_r16b.md#L39) · [原表](../experiments/EXP-002/v1.5/metrics.csv#L23) · [逐题内积诊断](../experiments/EXP-002/v1.5/diagnostics_gram.csv)
+
+计数合并对 1.7B 的三份估计分别为 45.25%、45.59%、44.90%。直接路径的 288 个题目与复本组合中 168 次误差下降、118 次相等、2 次升高。反向个例为题号 803 和 814 的第一份复本。按题平均后 85 个混合奖励组改善，59 个恒奖组持平，区间保留全部 144 题。报告跨组平均的实测误差。两组数据的题目和奖励构成不同，跨模型差异不能归因为参数规模。
+
+从项目目录运行 `python -B writing/figures/figure_3_reconstruction.py`。绘图程序读入开发归档和确认表，检查文件摘要、题数、种子顺序、单复本有效位置字节数、种子 MSE 与合并值及主降幅区间。[中英文图样](revision_plan.md#d14)均为 486 × 183 pt，输出矢量 PDF、可编辑 SVG 和 360 dpi PNG。两个目录独立重绘的六份文件逐字节相同。两份 PDF 字体已嵌入，字框在页内，按缩印大小复核了标题、刻度和图例。
+
+### 待定的 14B 证据
+
+[现行执行冻结](../experiments/EXP-003/v0.3/dispatch/execution_freeze.md#L3)只产生三个普通得分快照。[旧候选表](pre_submission/scale14/candidate_summary.md)共 72 题，已用校验程序重建。它与[早期草案](pre_submission/14b_execution_protocol.md)中的 144 题预算有出入。两者均属历史规划材料。未来选题需重新核对实际使用记录、题量与精度要求。
+
+A 方案增加条件均值作为诊断方向。固定命中集合后最多有 10 个正计数组合，按 [现有条件分布](../experiments/EXP-002/v1.4/code/c23.py#L13)加权即可得到行条件均值。原存档两个复本各自独立抽取集合，不能把它们之差直接视为同一集合内的重抽差。新增量需各自计算条件均值方向，测量误差分量并记录精度敏感性。当前证据支持[式 (11) 的理论推导](paper.tex#L250)与总重建误差的两次实测，直接测量集合内分量仍属提案。
+
 ## D13
 
 **TASK-064 · D13-A · 0.5 局部自查。** 审阅入口为[中文第 6 页](paper_zh.pdf#page=6)和[英文第 5 页](paper.pdf#page=5)。以下为机制算例和版式复核，全文独立审查待进行。
