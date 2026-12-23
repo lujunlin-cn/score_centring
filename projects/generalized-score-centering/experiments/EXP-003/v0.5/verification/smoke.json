@@ -1,0 +1,74 @@
+{
+  "job": "j-2df1c1ff80df4bbc6b0acc9c34e6",
+  "started": "2026-12-23T05:53:54.890+00:00",
+  "exit_code": 0,
+  "finished": "2026-12-23T06:31:50.233+00:00",
+  "state": "SUCCEEDED",
+  "receipt": {
+    "groups": 1,
+    "identity_sha256": "ab5ced83a403ca52bf7647fab0e77a06092589d53494b6495c3211d10e4fa974",
+    "phase": "smoke",
+    "rows": [
+      "d7cd9c6a46dcc7cec2559b86d024085cef4ce1cf5f34da0a2d02d64d1f950485"
+    ],
+    "seed": 2026121401
+  },
+  "release": "c9d84b9466032befe1c726d89ed01c3e7b62d1a653546d5169eb4a327172b494",
+  "model": "ac9b0ab101227bae581ffc422e462418b832db680e94d194deb99110ff9c870b",
+  "updates": 0,
+  "labels": [
+    "L0",
+    "TOP32",
+    "TOP128",
+    "MC6.0",
+    "MC6.1",
+    "C23.0",
+    "C23.1",
+    "U.0",
+    "U.1",
+    "DMC6.0",
+    "DMC6.1",
+    "DC23.0",
+    "DC23.1"
+  ],
+  "cost": {
+    "audit_json_bytes": 4571,
+    "audit_replica_bytes": 384,
+    "auxiliary_draws": 96,
+    "backward_s": 1866.8362300135195,
+    "both_replicas_draws": 192,
+    "both_replicas_resamples": 736,
+    "conditional_resamples": 368,
+    "decode_s": 18.13885749131441,
+    "elapsed_s": 2223.085636716336,
+    "encode_s": 0.18774987012147903,
+    "full_row_equivalent_bytes": 9723904,
+    "gram_s": 868.4231120683253,
+    "oracle_bytes": 2304,
+    "sample_s": 121.73191246762872,
+    "serialization_s": 0.13854924216866493,
+    "wire_bytes": 21248
+  },
+  "devices": [
+    {
+      "rank": 0,
+      "positions": 16,
+      "max_error": 0,
+      "parameters": 14768307200,
+      "hbm": 35557091328
+    },
+    {
+      "rank": 1,
+      "positions": 16,
+      "max_error": 0,
+      "parameters": 14768307200,
+      "hbm": 35557091328
+    }
+  ],
+  "shape": [
+    13,
+    13
+  ],
+  "score_active": true,
+  "engineering_only": true
+}
