@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import json
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
@@ -22,16 +21,11 @@ BOOTSTRAP_SEED = 20261224
 METHODS = ("MC6", "C1", "C2", "C5", "C11", "C23", "U")
 
 
-def _json(value: Any) -> bytes:
-    return (json.dumps(value, sort_keys=True, ensure_ascii=False,
-                       allow_nan=False, separators=(",", ":")) + "\n").encode()
-
-
 def _sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def _write_csv(path: Path, fields: Sequence[str], rows: Sequence[Mapping[str, Any]]) -> str:
+def _write_csv(path: Path, fields: Sequence[str], rows: Iterable[Mapping[str, Any]]) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(fields), extrasaction="raise")
@@ -48,34 +42,26 @@ def _finite(value: Any, name: str) -> float:
 
 
 def _validate_input(by_seed: Mapping[int, Sequence[Mapping[str, Any]]]) -> dict[int, list[Mapping[str, Any]]]:
+    if set(by_seed) != set(SEEDS):
+        raise ValueError("Expected exactly the three frozen seeds")
     normalized: dict[int, list[Mapping[str, Any]]] = {}
+    seen = set()
     for seed in SEEDS:
-        if seed not in by_seed:
-            raise ValueError(f"Missing frozen seed {seed}")
         records = list(by_seed[seed])
         if len(records) != 24:
             raise ValueError(f"Seed {seed} has {len(records)} records, expected 24")
-        records.sort(key=lambda item: int(item["index"]))
-        if [int(item["index"]) for item in records] != list(range(24)):
+        records.sort(key=lambda item: item["index"])
+        if [item["index"] for item in records] != list(range(24)):
             raise ValueError(f"Seed {seed} question indices are not contiguous")
         for record in records:
-            if int(record.get("seed", seed)) != seed:
+            if record.get("seed") != seed:
                 raise ValueError(f"Record seed mismatch in {seed}")
-            summary = record.get("summary")
-            if not isinstance(summary, Mapping):
-                raise ValueError("Record is missing summary")
-            risk = summary.get("risk")
-            within = summary.get("within")
-            if not isinstance(risk, Mapping) or not isinstance(within, Mapping):
-                raise ValueError("Record summary is missing risk or within fields")
-            for method in METHODS:
-                _finite(risk[method], f"R_{method}")
-            for m in PREFIXES:
-                _finite(within[str(m)], f"W_{m}")
-            for key in ("B",):
-                _finite(summary[key], key)
-            if record.get("cost") is not None and not isinstance(record["cost"], Mapping):
-                raise ValueError("Record cost must be a mapping")
+            semantic_id = record.get("semantic_id")
+            if not semantic_id or semantic_id in seen:
+                raise ValueError("Missing or repeated question ID")
+            seen.add(semantic_id)
+            if not isinstance(record.get("cost"), Mapping):
+                raise ValueError("Missing cost data")
         normalized[seed] = records
     return normalized
 
@@ -88,86 +74,80 @@ def _question_metrics(record: Mapping[str, Any]) -> dict[str, float]:
     for m in PREFIXES:
         result[f"W_{m}"] = _finite(summary["within"][str(m)], f"W_{m}")
         result[f"cross_{m}"] = _finite(summary["cross"][str(m)], f"cross_{m}")
-    baseline = result["R_MC6"]
-    for m in PREFIXES[1:]:
-        result[f"reduction_C{m}_vs_MC6"] = (
-            1.0 - result[f"R_C{m}"] / baseline if baseline > 0 else np.nan)
+    if any(value < 0 for key, value in result.items() if not key.startswith("cross_")):
+        raise ValueError("Negative squared distance")
+    if result["B"] != result["R_U"]:
+        raise ValueError("Inconsistent conditional-mean risk")
     return result
 
 
 def _metric_names() -> list[str]:
     return ([f"R_{method}" for method in METHODS] + ["B"]
             + [f"W_{m}" for m in PREFIXES]
-            + [f"cross_{m}" for m in PREFIXES]
-            + [f"reduction_C{m}_vs_MC6" for m in PREFIXES[1:]])
+            + [f"cross_{m}" for m in PREFIXES])
 
 
-def _mean_ci(values: Sequence[float]) -> tuple[float | None, float | None, int]:
-    array = np.asarray(values, dtype=np.float64)
-    valid = np.isfinite(array)
-    array = array[valid]
-    if not len(array):
-        return None, None, 0
-    low, high = np.quantile(array, [0.025, 0.975], method="linear")
-    return float(low), float(high), int(len(array))
+def _ratio(numerator, denominator):
+    return np.divide(numerator, denominator, where=denominator > 0,
+                     out=np.full_like(numerator, np.nan))
 
 
-def _bootstrap(metrics: dict[int, np.ndarray], seed_values: dict[int, np.ndarray],
-               metric_names: Sequence[str]) -> tuple[list[dict[str, Any]], dict[str, dict[Any, list[float]]], np.ndarray]:
+def _bootstrap(seed_values):
+    """Use row 0 for point estimates, then one row per paired bootstrap draw.
+
+    Each column is a seed block. The last column pools the three mean risks
+    before division, so that a zero-reward group contributes its zero vector.
+    """
     rng = np.random.Generator(np.random.PCG64(BOOTSTRAP_SEED))
     draws = rng.integers(0, 24, size=(BOOTSTRAP_DRAWS, 3, 24), dtype=np.int64)
-    values: dict[str, dict[Any, list[float]]] = {
-        name: {seed: [] for seed in SEEDS} | {"POOLED": []}
-        for name in metric_names
-    }
-    rows: list[dict[str, Any]] = []
-    for draw_index, picks in enumerate(draws):
-        selected: dict[int, dict[str, float]] = {}
-        for seed_index, seed in enumerate(SEEDS):
-            selected[seed] = {}
-            for name in metric_names:
-                value = float(np.mean(seed_values[seed][name][picks[seed_index]]))
-                if np.isfinite(value):
-                    values[name][seed].append(value)
-                selected[seed][name] = value
-        pooled = {name: float(np.mean([selected[seed][name] for seed in SEEDS]))
-                  for name in metric_names}
-        w0 = pooled["W_0"]
-        for m in PREFIXES:
-            ratio = pooled[f"W_{m}"] / w0 if w0 > 0 else np.nan
-            pooled[f"ratio_{m}"] = ratio
-            pooled[f"deviation_{m}"] = ratio - 1.0 / (m + 1) if np.isfinite(ratio) else np.nan
-        for m in PREFIXES:
-            for seed in SEEDS:
-                seed_w0 = selected[seed]["W_0"]
-                ratio = selected[seed][f"W_{m}"] / seed_w0 if seed_w0 > 0 else np.nan
-                selected[seed][f"ratio_{m}"] = ratio
-                selected[seed][f"deviation_{m}"] = (
-                    ratio - 1.0 / (m + 1) if np.isfinite(ratio) else np.nan)
-        # ``ratio_*`` and ``deviation_*`` are derived within each paired draw.
-        for name, value in pooled.items():
-            if name not in values:
-                values[name] = {seed: [] for seed in SEEDS} | {"POOLED": []}
-            if np.isfinite(value):
-                values[name]["POOLED"].append(float(value))
-        for m in PREFIXES:
-            for seed in SEEDS:
-                for suffix in ("ratio", "deviation"):
-                    name = f"{suffix}_{m}"
-                    value = selected[seed][name]
-                    if name not in values:
-                        values[name] = {s: [] for s in SEEDS} | {"POOLED": []}
-                    if np.isfinite(value):
-                        values[name][seed].append(float(value))
-        rows.extend(
-            dict(draw=draw_index, metric=name,
-                 **{f"seed_{seed}": selected[seed].get(name) for seed in SEEDS},
-                 pooled=pooled.get(name))
-            for name in list(metric_names) +
-            [f"ratio_{m}" for m in PREFIXES] +
-            [f"deviation_{m}" for m in PREFIXES]
-        )
-    return rows, values, draws
+    seed_index = np.arange(len(SEEDS))[None, :, None]
+    estimates = {}
+    for name in _metric_names():
+        groups = np.stack([seed_values[seed][name] for seed in SEEDS])
+        sampled = groups[seed_index, draws].mean(axis=2)
+        means = np.vstack((groups.mean(axis=1), sampled))
+        estimates[name] = np.column_stack((means, means.mean(axis=1)))
+    for m in PREFIXES:
+        ratio = _ratio(estimates[f"W_{m}"], estimates["W_0"])
+        estimates[f"ratio_{m}"] = ratio
+        estimates[f"deviation_{m}"] = ratio - 1.0 / (m + 1)
+    for m in PREFIXES[1:]:
+        estimates[f"reduction_C{m}_vs_MC6"] = 1.0 - _ratio(
+            estimates[f"R_C{m}"], estimates["R_MC6"])
+    return estimates, draws
+
+
+def _bootstrap_rows(estimates):
+    columns = [f"seed_{seed}" for seed in SEEDS] + ["pooled"]
+    for draw in range(BOOTSTRAP_DRAWS):
+        for name, values in estimates.items():
+            row = {"draw": draw, "metric": name}
+            for column, value in zip(columns, values[draw + 1].tolist(), strict=True):
+                row[column] = None if np.isnan(value) else value
+            yield row
+
+
+def _metric_rows(estimates):
+    for name, values in estimates.items():
+        reference = None
+        if name.startswith("ratio_"):
+            reference = 1.0 / (int(name.split("_")[1]) + 1)
+        elif name.startswith("deviation_"):
+            reference = 0.0
+        points = values[0, :3]
+        sd = float(np.std(points, ddof=1)) if np.isfinite(points).all() else None
+        pooled = values[0, -1]
+        for col, seed in enumerate((*SEEDS, "POOLED")):
+            samples = values[1:, col]
+            samples = samples[np.isfinite(samples)]
+            low = high = None
+            if len(samples):
+                low, high = np.quantile(samples, [0.025, 0.975], method="linear")
+            estimate = values[0, col]
+            yield dict(metric=name, seed=seed, estimate=estimate if np.isfinite(estimate) else None,
+                       pooled_equal_seed=pooled if np.isfinite(pooled) else None,
+                       across_seed_sd=sd if seed == "POOLED" else None,
+                       ci_low=low, ci_high=high, bootstrap_valid=len(samples), reference=reference)
 
 
 def _cost_rows(normalized: Mapping[int, Sequence[Mapping[str, Any]]]) -> list[dict[str, Any]]:
@@ -245,46 +225,12 @@ def write_analysis(output: Path, by_seed: Mapping[int, Sequence[Mapping[str, Any
     hashes = {"screening_results.csv": _write_csv(output / "screening_results.csv",
                                                     screening_fields, screening_rows)}
 
-    bootstrap_rows, bootstrap_values, draws = _bootstrap(seed_values, seed_values, metric_names)
+    with np.errstate(over="raise", invalid="raise", divide="raise"):
+        estimates, draws = _bootstrap(seed_values)
+        metric_rows = list(_metric_rows(estimates))
     bootstrap_fields = ["draw", "metric"] + [f"seed_{seed}" for seed in SEEDS] + ["pooled"]
-    hashes["bootstrap.csv"] = _write_csv(output / "bootstrap.csv", bootstrap_fields, bootstrap_rows)
-
-    point = {name: {seed: float(np.mean(seed_values[seed][name])) for seed in SEEDS}
-             for name in metric_names}
-    metric_rows = []
-    all_names = metric_names + [f"ratio_{m}" for m in PREFIXES] + [f"deviation_{m}" for m in PREFIXES]
-    pooled_values: dict[str, float | None] = {}
-    for name in metric_names:
-        pooled_values[name] = float(np.mean([point[name][seed] for seed in SEEDS]))
-    for m in PREFIXES:
-        w0 = pooled_values["W_0"]
-        ratio = pooled_values[f"W_{m}"] / w0 if w0 > 0 else None
-        pooled_values[f"ratio_{m}"] = ratio
-        pooled_values[f"deviation_{m}"] = ratio - 1.0 / (m + 1) if ratio is not None else None
-        for seed in SEEDS:
-            sw0 = point["W_0"][seed]
-            point.setdefault(f"ratio_{m}", {})[seed] = point[f"W_{m}"][seed] / sw0 if sw0 > 0 else None
-            point.setdefault(f"deviation_{m}", {})[seed] = (
-                point[f"ratio_{m}"][seed] - 1.0 / (m + 1)
-                if point[f"ratio_{m}"][seed] is not None else None)
-
-    for name in all_names:
-        for seed in (*SEEDS, "POOLED"):
-            samples = np.asarray(bootstrap_values.get(name, {}).get(seed, []), dtype=np.float64)
-            low, high, valid = _mean_ci(samples)
-            estimate = pooled_values.get(name) if seed == "POOLED" else point.get(name, {}).get(seed)
-            sd = None
-            if seed == "POOLED" and name in point:
-                values_for_sd = [point[name].get(s) for s in SEEDS]
-                if all(value is not None and np.isfinite(value) for value in values_for_sd):
-                    sd = float(np.std(values_for_sd, ddof=1))
-            reference = (1.0 / (int(name.split("_")[1]) + 1)
-                         if name.startswith("ratio_") else
-                         0.0 if name.startswith("deviation_") else None)
-            metric_rows.append(dict(metric=name, seed=seed, estimate=estimate,
-                                    pooled_equal_seed=pooled_values.get(name),
-                                    across_seed_sd=sd, ci_low=low, ci_high=high,
-                                    bootstrap_valid=valid, reference=reference))
+    hashes["bootstrap.csv"] = _write_csv(output / "bootstrap.csv", bootstrap_fields,
+                                         _bootstrap_rows(estimates))
     metric_fields = ["metric", "seed", "estimate", "pooled_equal_seed", "across_seed_sd",
                      "ci_low", "ci_high", "bootstrap_valid", "reference"]
     hashes["metrics.csv"] = _write_csv(output / "metrics.csv", metric_fields, metric_rows)

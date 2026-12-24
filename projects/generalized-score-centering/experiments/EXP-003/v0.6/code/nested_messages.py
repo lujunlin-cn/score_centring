@@ -13,13 +13,16 @@ def nested_histograms(raw_rows, global_positions, key, expected_wire):
     """Return prefix sums after replaying every original auxiliary uniform."""
     from c23 import _law, _rng, normalized
     from packet_codec import decode_packet, encode_packet
-    from wires14 import _cdf, encode_block
+    from wires14 import _cdf
+    from messages import encode
 
     q = np.asarray(raw_rows)
     positions = np.asarray(global_positions)
     if q.ndim != 2 or positions.shape != (len(q),) or positions.dtype.kind not in "iu":
         raise ValueError("Invalid behavior rows or global token positions")
-    wire, audit = encode_block(q, positions, key)
+    wire, audit = encode(q, positions, key)
+    if set(wire) != set(expected_wire):
+        raise ValueError("Different v0.5 message set")
     for name, payload in wire.items():
         if name not in expected_wire or expected_wire[name] != payload:
             raise ValueError(f"Frozen D14-A packet mismatch: {name}")
@@ -73,98 +76,31 @@ def nested_histograms(raw_rows, global_positions, key, expected_wire):
             stream.update(winner_uniforms.astype("<f8", copy=False))
             stream.update(redraw_uniforms.astype("<f8", copy=False))
 
+    if stream.hexdigest() != audit["aux_sha256"]:
+        raise ValueError("Auxiliary RNG stream differs from the original")
     return prefixes, support_ids, support_counts, stream.hexdigest(), audit, {
         name: bytes(payload) for name, payload in packed.items()
     }
 
 
-def score_rows(method, actions, packets, prefix_row, support_row, count_row, vocab,
-               raw_rows=None):
-    """Decode one estimator's per-position score vector in original row order."""
+def conditional_score(label, actions, packet, vocab):
+    """Public decoder for intermediate prefixes, using only the 96-bit records."""
     from packet_codec import decode_packet
+    from wires14 import _actions, _check_payload
 
-    actions = np.asarray(actions, dtype=np.int64)
-    if actions.ndim != 1 or np.any(actions < 0) or np.any(actions >= vocab):
-        raise ValueError("Invalid sampled token IDs")
-    if method == "L0":
-        if raw_rows is None:
-            raise ValueError("L0 requires the frozen full-vocabulary behavior rows")
-        probability = np.asarray(raw_rows, dtype=np.float64)
-        if probability.shape != (len(actions), vocab) or not np.isfinite(probability).all():
-            raise ValueError("Invalid L0 probability rows")
-        if np.any(probability < 0):
-            raise ArithmeticError("Negative L0 probability")
-        row_sum = probability.sum(axis=1)
-        if np.any(row_sum <= 0) or np.max(np.abs(row_sum - 1)) > 2e-6:
-            raise ArithmeticError("L0 row normalization exceeds the frozen tolerance")
-        probability = probability / row_sum[:, None]
-        score = -probability.astype(np.float32)
-        score[np.arange(len(actions)), actions] += 1
-        return score
-    if method.startswith("MC6."):
-        replica = int(method[-1])
-        records = []
-        payload = packets[f"MC6.{replica}"]
-        for row in range(len(actions)):
-            support, counts, _ = decode_packet(payload[row*12:(row+1)*12],
-                                                vocab=vocab, copies=0)
-            records.append((support, np.asarray(counts, dtype=np.float64) / 6))
-    elif method.startswith("U."):
-        replica = int(method[-1])
-        from messages import ORACLE
-        evidence = np.frombuffer(packets[f"U.{replica}"], dtype=ORACLE)
-        records = []
-        for ids, weights in zip(evidence["ids"], evidence["weights"], strict=True):
-            active = ids >= 0
-            support = tuple(int(x) for x in ids[active])
-            estimate = weights[active].astype(np.float64)
-            if (not support or len(set(support)) != len(support)
-                    or np.any(weights[~active] != 0)
-                    or np.any(estimate <= 0) or not np.isfinite(estimate).all()
-                    or abs(float(estimate.sum()) - 1) > 1e-12):
-                raise ArithmeticError("Invalid frozen conditional-mean message")
-            records.append((support, estimate))
-    elif method.startswith("C"):
-        estimator, replica_text = method.split(".")
-        m, replica = int(estimator[1:]), int(replica_text)
-        if m not in PREFIXES[1:]:
-            raise ValueError(f"Unsupported conditional prefix C{m}")
-        records = []
-        payload = packets[f"C{m}.{replica}"]
-        for row in range(len(actions)):
-            support, counts, sums = decode_packet(
-                payload[row*12:(row+1)*12], vocab=vocab, copies=m)
-            estimate = (np.asarray(counts, dtype=np.float64)
-                        + np.asarray(sums, dtype=np.float64)) / (6 * (m + 1))
-            records.append((support, estimate))
-    else:
-        raise ValueError(f"Unknown estimator {method}")
-
-    if len(records) != len(actions):
-        raise ValueError("Score records do not align with response tokens")
-    score = np.zeros((len(actions), vocab), dtype=np.float32)
-    for row, (support, estimate) in enumerate(records):
-        if (not support or len(support) != len(estimate)
-                or len(set(support)) != len(support)
-                or min(support) < 0 or max(support) >= vocab
-                or np.any(estimate < 0) or not np.isfinite(estimate).all()
-                or abs(float(np.sum(estimate)) - 1) > 1e-12):
-            raise ArithmeticError("Invalid reconstructed center")
-        score[row, list(support)] = -estimate
-        score[row, actions[row]] += 1
-    return score
-
-
-def dense(method, actions, packets, prefix_row, support_row, count_row,
-          active, factors, steps, vocab, raw_rows=None):
-    """Construct padded, group-weighted logits cotangents for one VJP."""
-    score = score_rows(method, actions, packets, prefix_row, support_row,
-                       count_row, vocab, raw_rows=raw_rows)
-    if len(active) != len(score):
-        raise ValueError("Active token indices and score rows disagree")
-    factors = np.asarray(factors, dtype=np.float64)
-    if factors.shape != (2,) or not np.isfinite(factors).all():
-        raise ValueError("Expected two finite per-response group coefficients")
-    result = np.zeros((steps * 2, vocab), dtype=np.float32)
-    result[active] = score * factors[np.asarray(active) % 2, None]
-    return result.reshape(steps, 2, vocab)
+    actions = _actions(actions, vocab)
+    _check_payload(packet, 12 * len(actions))
+    m = int(label.split(".")[0][1:])
+    if m not in PREFIXES[1:]:
+        raise ValueError("Unknown redraw count")
+    result = np.zeros((len(actions), vocab), dtype=np.float32)
+    for row, token in enumerate(actions):
+        span = slice(12 * row, 12 * (row + 1))
+        support, counts, sums = decode_packet(packet[span], vocab=vocab, copies=m)
+        # v0.5 subtracts the action in FP64 and then casts the score to FP32.
+        center = (np.asarray(counts, dtype=np.float64) + sums) / (6 * (m + 1))
+        if abs(center.sum() - 1) > 1e-12:
+            raise ArithmeticError("Invalid decoded probability mass")
+        result[row, token] = 1.
+        result[row, list(support)] = (np.asarray(support) == token) - center
+    return result

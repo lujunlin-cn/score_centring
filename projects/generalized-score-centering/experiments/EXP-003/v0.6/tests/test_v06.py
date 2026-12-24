@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 import tempfile
-import types
+import json
 import unittest
 from unittest.mock import patch
 
@@ -11,9 +11,12 @@ import numpy as np
 CODE = Path(__file__).resolve().parents[1] / "code"
 sys.path.insert(0, str(CODE))
 
-from nested_messages import METHODS, dense, score_rows
+sys.path.insert(1, str(CODE.parents[2] / "EXP-002/v1.4/code"))
+from nested_messages import METHODS, PREFIXES, conditional_score, nested_histograms
+from messages import encode, score, dense
+from packet_codec import decode_packet, encode_packet
 import run as run_module
-from run import risk_reductions, summarize_gram
+from run import summarize_gram
 
 
 class V06Tests(unittest.TestCase):
@@ -52,38 +55,49 @@ class V06Tests(unittest.TestCase):
         self.assertTrue(all(value == 0.0 for value in result["within"].values()))
         self.assertTrue(all(value is None for value in result["ratios"].values()))
 
-    def test_l0_is_full_vocabulary_score_and_dense_weights_each_response(self):
-        fake_codec = types.ModuleType("packet_codec")
-        fake_codec.decode_packet = lambda *args, **kwargs: (_ for _ in ()).throw(
-            AssertionError("L0 must not decode a compact packet"))
-        actions = np.asarray([2, 0], dtype=np.int64)
-        probability = np.asarray([[0.1, 0.2, 0.3, 0.4],
-                                  [0.4, 0.3, 0.2, 0.1]], dtype=np.float64)
-        with patch.dict(sys.modules, {"packet_codec": fake_codec}):
-            scores = score_rows("L0", actions, {}, None, None, None, 4,
-                                raw_rows=probability)
-            np.testing.assert_allclose(scores[0], [-0.1, -0.2, 0.7, -0.4], atol=1e-7)
-            np.testing.assert_allclose(scores[1], [0.6, -0.3, -0.2, -0.1], atol=1e-7)
-            weights = dense("L0", actions, {}, None, None, None,
-                            np.asarray([0, 3]), np.asarray([0.5, -0.25]),
-                            steps=2, vocab=4, raw_rows=probability)
-        np.testing.assert_allclose(weights[0, 0], scores[0] * 0.5, atol=1e-7)
-        np.testing.assert_allclose(weights[1, 1], scores[1] * -0.25, atol=1e-7)
-        self.assertTrue(np.all(weights[[0, 1], [1, 0]] == 0))
+    def test_l0_uses_reference_and_correct_response_weights(self):
+        values = np.ones((2, 151936), dtype=np.float32)
+        output = dense("L0", {"L0": values}, np.array([0, 1]), {}, np.array([0, 3]),
+                       np.array([0.5, -0.25]), 2)
+        np.testing.assert_array_equal(output[:, :, 0], [[0.5, 0], [0, -0.25]])
 
-    def test_conditional_packet_decoder_builds_center_from_count_and_draw_sums(self):
-        fake_codec = types.ModuleType("packet_codec")
-        decoded = {b"a" * 12: ((0, 1), (2, 4), (1, 5)),
-                   b"b" * 12: ((0, 1), (2, 4), (4, 2))}
-        fake_codec.decode_packet = lambda packet, **kwargs: decoded[packet]
-        fake_messages = types.ModuleType("messages")
-        fake_messages.ORACLE = np.dtype([("ids", "<i4", (6,)), ("weights", "<f8", (6,))])
-        with patch.dict(sys.modules, {"packet_codec": fake_codec, "messages": fake_messages}):
-            first = score_rows("C1.0", np.asarray([0, 1]),
-                               {"C1.0": b"a" * 12 + b"b" * 12},
-                               None, None, None, 4)
-        np.testing.assert_allclose(first[0], [0.75, -0.75, 0, 0], atol=1e-7)
-        np.testing.assert_allclose(first[1], [-0.5, 0.5, 0, 0], atol=1e-7)
+    def test_real_wire_replay_and_nested_endpoints(self):
+        raw = np.full((17, 256), 1e-6, dtype=np.float32)
+        raw[:, :4] = [0.2, 0.6, 0.15, 0.05]
+        raw /= raw.sum(axis=1, keepdims=True)
+        offsets = np.arange(17)[::-1]
+        actions = np.arange(17) % 4
+        key = "a" * 64
+        wire, audit = encode(raw, offsets, key)
+        prefixes, ids, counts, stream, replay, packed = nested_histograms(raw, offsets, key, wire)
+        self.assertEqual(replay, audit)
+        self.assertEqual(stream, audit["aux_sha256"])
+        for replica in (0, 1):
+            for m in PREFIXES[1:]:
+                label = f"C{m}.{replica}"
+                self.assertEqual(len(packed[label]), 12 * len(raw))
+                for row in range(len(raw)):
+                    packet = packed[label][row*12:row*12+12]
+                    support, observed, summed = decode_packet(packet, vocab=256, copies=m)
+                    n = len(support)
+                    self.assertEqual(support, tuple(ids[row, replica, :n]))
+                    self.assertEqual(observed, tuple(counts[row, replica, :n]))
+                    self.assertEqual(summed, tuple(prefixes[row, replica, PREFIXES.index(m), :n]))
+            last = f"C23.{replica}"
+            self.assertEqual(packed[last], wire[last])
+            np.testing.assert_array_equal(conditional_score(last, actions, packed[last], 256),
+                                          score(last, actions, wire, vocab=256))
+        for label in ("TOP32", "U.1", "MC6.0", "C23.1"):
+            damaged = dict(wire)
+            damaged[label] = wire[label][:-1]
+            with self.assertRaises(ValueError):
+                nested_histograms(raw, offsets, key, damaged)
+
+    def test_conditional_decoder(self):
+        payload = b"".join(encode_packet((0, 1), (2, 4), sums, vocab=4, copies=1)
+                           for sums in ((1, 5), (4, 2)))
+        decoded = conditional_score("C1.0", np.array([0, 1]), payload, 4)
+        np.testing.assert_array_equal(decoded, [[.75, -.75, 0, 0], [-.5, .5, 0, 0]])
 
     def test_nonfinite_and_indefinite_grams_fail(self):
         bad = np.eye(15)
@@ -95,84 +109,41 @@ class V06Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize_gram(indefinite, mixed=True)
 
-    def test_total_risk_reduction_is_undefined_when_baseline_is_zero(self):
-        self.assertAlmostEqual(
-            risk_reductions({"R_MC6": 4.0, "R_C1": 3.0, "R_C2": 2.0,
-                             "R_C5": 1.0, "R_C11": 0.5, "R_C23": 0.25})[
-                                 "reduction_C23_vs_MC6"],
-            0.9375,
-        )
-        self.assertTrue(all(value is None for value in risk_reductions(
-            {"R_MC6": 0.0, "R_C1": 0.0, "R_C2": 0.0, "R_C5": 0.0,
-             "R_C11": 0.0, "R_C23": 0.0}).values()))
+    def test_incomplete_seeds_and_idempotent_publication(self):
+        from test_analysis06 import fixture
 
-    def test_finalizer_emits_seed_paired_bootstrap_and_complete_manifest(self):
-        class FileLock:
-            LOCK_EX = 1
+        with tempfile.TemporaryDirectory() as temp, patch.dict(sys.modules, {"fcntl": unittest.mock.Mock()}):
+            parent = Path(temp)
+            for seed in run_module.SEEDS:
+                result = run_module.finalize_all(parent, "run-001", "release", "commit")
+                self.assertEqual(result["state"], "WAITING_FOR_SEEDS")
+                self.assertFalse((parent / "run_manifest.json").exists())
+                run_module.publish(parent / str(seed) / "complete.json", {"seed": seed})
+            records = {s: [fixture(s, i) for i in range(24)] for s in run_module.SEEDS}
+            with patch.object(run_module, "load_completed", return_value=records):
+                result = run_module.finalize_all(parent, "run-001", "release", "commit")
+                self.assertEqual(result, run_module.finalize_all(parent, "run-001", "release", "commit"))
+                self.assertEqual(result["state"], "COMPLETE")
+                manifest = json.loads((parent / "run_manifest.json").read_bytes())
+                self.assertEqual(manifest["bootstrap_shape"], [5000, 3, 24])
+                (parent / "metrics.csv").write_text("damaged")
+                with self.assertRaises(ValueError):
+                    run_module.finalize_all(parent, "run-001", "release", "commit")
 
-            @staticmethod
-            def flock(_stream, _operation):
-                return None
-
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            source_root = root / "v05"
-            seeds = run_module.SEEDS
-            for seed in seeds:
-                seed_root = root / "run-001" / str(seed)
-                seed_root.mkdir(parents=True)
-                (seed_root / "identity.json").write_text(
-                    '{"seed":' + str(seed) + ',"model_sha256":"fixture"}', encoding="utf-8")
-                row_hashes = []
-                for index in range(24):
-                    group = seed_root / f"group_{index:03d}"
-                    group.mkdir()
-                    (group / "group.json").write_text("fixture\n", encoding="utf-8")
-                    row_hashes.append(run_module.file_hash(group / "group.json"))
-                    source_group = source_root / str(seed) / f"group_{index:03d}"
-                    source_group.mkdir(parents=True)
-                    (source_group / "row.json").write_text("source fixture\n", encoding="utf-8")
-                run_module.write_json_atomic(seed_root / "complete.json", dict(
-                    seed=seed, groups=24, identity_sha256=run_module.file_hash(seed_root / "identity.json"),
-                    rows=row_hashes))
-
-            def fake_verify(folder, identity, question, model_hash):
-                index = int(folder.name[-3:])
-                base = 1.0 + index / 100
-                risk = {"MC6": base, "C1": base * 0.7, "C2": base * 0.6,
-                        "C5": base * 0.5, "C11": base * 0.4, "C23": base * 0.3,
-                        "U": base * 0.2}
-                within = {str(m): base / (m + 1) for m in (0, 1, 2, 5, 11, 23)}
-                return dict(seed=identity["seed"], index=index,
-                            semantic_id=f"fixture-{identity['seed']}-{index}",
-                            mixed_rewards=True, valid_tokens=10,
-                            summary=dict(risk=risk, within=within,
-                                         cross={str(m): 0.01 for m in (0, 1, 2, 5, 11, 23)},
-                                         B=base * 0.2),
-                            cost=dict(elapsed_s=1.0, decode_s=0.1, backward_s=0.7,
-                                      gram_s=0.2, conditional_redraws=460,
-                                      auxiliary_draws=120, added_nested_message_bytes=1200,
-                                      peak_hbm_bytes=1024))
-
-            questions = lambda seed: [{"semantic_id": f"fixture-{seed}-{index}"}
-                                      for index in range(24)]
-            with (patch.object(run_module, "RUN_ROOT", root),
-                  patch.object(run_module, "V05_ROOT", source_root),
-                  patch.object(run_module, "questions", questions),
-                  patch.object(run_module, "verify_group", fake_verify),
-                  patch.object(run_module, "fcntl", FileLock),
-                  patch.object(run_module, "BOOTSTRAP_DRAWS", 7)):
-                result = run_module.finalize_all("run-001")
-
-            self.assertEqual(result["state"], "COMPLETE")
-            manifest = __import__("json").loads((root / "run-001/run_manifest.json").read_text())
-            self.assertEqual(manifest["bootstrap_draws"], 5000)
-            self.assertEqual(manifest["bootstrap_shape"], [5000, 3, 24])
-            with (root / "run-001/bootstrap.csv").open(encoding="utf-8") as stream:
-                rows = list(__import__("csv").DictReader(stream))
-            self.assertEqual(len(rows), 5000 * 37)
-            self.assertEqual((root / "run-001/report.md").read_text(encoding="utf-8")
-                             .startswith("# EXP-003 v0.6"), True)
+    def test_missing_prefix_and_inconsistent_workers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "group_001").mkdir()
+            with self.assertRaises(ValueError):
+                run_module.load_prefix(Path(temp), {"indices": list(range(24))}, None)
+        trace = dict(rewards=[0, 1] * 4, outcomes=[{"tokens": [1]}] * 8)
+        workers = [dict(rank=i, directions=list(methods), parameter_count=run_module.PARAMETERS,
+                        tensor_count=443, signature="a"*64, vjp_count=16*len(methods),
+                        parity=[dict(mode="same_weights", checked=2, passed=True, max_error=2e-6)
+                                for _ in range(4)]) for i, methods in enumerate((METHODS[:7], METHODS[7:]))]
+        run_module.verify_workers(workers, trace)
+        workers[1]["parity"][2]["max_error"] = 2.00001e-6
+        with self.assertRaises(ArithmeticError):
+            run_module.verify_workers(workers, trace)
 
 
 if __name__ == "__main__":

@@ -12,8 +12,10 @@ from time import perf_counter
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# Split the frozen 15 complete-gradient directions over both visible NPUs.
-ASSIGN = (tuple(range(8)), tuple(range(8, 15)))
+# The rank computing the JAX reference handles seven of the fifteen directions.
+ASSIGN = (tuple(range(7)), tuple(range(7, 15)))
+from nested_messages import METHODS as LABELS
+
 ELEMENTS = 14768307200
 TENSORS = 443
 
@@ -107,8 +109,9 @@ def batch_vjps(activate, names, stage, rank, device, lane, prefix, batch, bounda
     import torch
     from chain14 import pipeline_forward, tensor_hash
     from messages import VOCAB, positions
-    from nested_messages import METHODS, dense
+    from nested_messages import dense
     from objective import time_intervals
+    from original_sc import score_block
     from parity14 import compare_rows
 
     ids, raw, lengths = batch
@@ -128,19 +131,31 @@ def batch_vjps(activate, names, stage, rank, device, lane, prefix, batch, bounda
             indices, _ = positions([len(o["tokens"]) for o in trace["outcomes"]], lane)
             actions = ids.numpy().reshape(-1)[indices]
             packets = {p.stem: p.read_bytes() for p in (folder / f"pair_{lane}").glob("*.bin")}
-            conditional = folder / "conditional_messages" / f"pair_{lane}"
-            packets.update({p.stem: p.read_bytes() for p in conditional.glob("*.bin")})
-            raw_rows = raw.numpy().reshape(-1, VOCAB)[indices]
+            for path in (folder / "conditional_messages" / f"pair_{lane}").glob("*.bin"):
+                payload = path.read_bytes()
+                if path.stem in packets and packets[path.stem] != payload:
+                    raise ValueError("C23 packet changed before differentiation")
+                packets[path.stem] = payload
+            if rank == 0:
+                logits = torch.cat([v.detach().transpose(0, 1).cpu().float() for v in outputs])
+                selected = logits.reshape(-1, VOCAB).numpy()[indices]
+                direct = score_block(selected, actions, raw.numpy().reshape(-1, VOCAB)[indices],
+                                     packets, lane % 2)
+                direct = {"L0": direct["L0"]}
+                del logits, selected
+            else:
+                direct = {}
             timing["decode_s"] += perf_counter() - before
         if not mixed:
             return {}
         interval_list = time_intervals(len(ids))
         carry = {}
-        for col in partition(len(METHODS))[rank]:
-            name = METHODS[col]
+        for col in partition(len(LABELS))[rank]:
+            name = LABELS[col]
             weights = None
             if stage == 3:
                 before = perf_counter()
+                raw_rows = raw.numpy().reshape(-1, VOCAB)[indices]
                 values = dense(
                     name, actions, packets, nested[0], nested[1], nested[2],
                     indices, factors, len(ids), VOCAB, raw_rows=raw_rows)
@@ -152,13 +167,14 @@ def batch_vjps(activate, names, stage, rank, device, lane, prefix, batch, bounda
             torch.npu.synchronize()
             cost = perf_counter() - before
             timing["backward_s"] += cost
-            if lane == 0:
-                print("VJP", rank, stage, name, round(cost, 2), flush=True)
+            timing["vjp_count"] += 1
+            print("VJP", rank, stage, lane, name, round(cost, 2), flush=True)
         return carry
 
 
 def barrier(link, stage, signature):
     mark = bytes([stage]) + bytes.fromhex(signature)
+    link.settimeout(7200)
     link.sendall(mark)
     received = link.recv(len(mark), socket.MSG_WAITALL)
     if received != mark:
@@ -171,7 +187,6 @@ def worker(rank, folder, scratch, fd, link):
     import torch_npu
     from chain14 import pipeline_forward, tensor_hash
     from messages import digest
-    from nested_messages import METHODS
     from model_layout import inspect_layout
     from stage14 import stage_model
     from runtime11 import publish, read
@@ -196,8 +211,7 @@ def worker(rank, folder, scratch, fd, link):
     boundaries = [[[] for _ in batches]]
     hashes = []
     layouts = []
-    timing = dict(rank=rank, decode_s=0., backward_s=0., gram_s=0., parity=[],
-                  torch_npu=str(torch_npu.__version__))
+    timing = dict(rank=rank, vjp_count=0, torch_npu=str(torch_npu.__version__), decode_s=0., backward_s=0., gram_s=0., parity=[])
     for stage in range(4):
         next_boundary, layer_hashes = [], []
         with torch.no_grad(), stage_model(stage, rank) as (activate, names):
@@ -219,7 +233,7 @@ def worker(rank, folder, scratch, fd, link):
     signature = digest([layout["layout_sha256"], hashes, digest(trace)])
     timing["signature"] = signature
     del next_boundary
-    gram = np.zeros((len(METHODS), len(METHODS)), dtype=np.float64)
+    gram = np.zeros((len(LABELS), len(LABELS)), dtype=np.float64)
     upstream = [{} for _ in batches]
     count = 0
     for stage in reversed(range(4)):
@@ -231,8 +245,8 @@ def worker(rank, folder, scratch, fd, link):
         with ExitStack() as stack:
             sums = None
             if mixed:
-                memory = stack.enter_context(mmap.mmap(fd, len(METHODS) * size * 4))
-                sums = torch.frombuffer(memory, dtype=torch.float32).view(len(METHODS), size)
+                memory = stack.enter_context(mmap.mmap(fd, len(LABELS) * size * 4))
+                sums = torch.frombuffer(memory, dtype=torch.float32).view(len(LABELS), size)
             with stage_model(stage, rank) as (activate, names):
                 for lane, batch in enumerate(batches):
                     upstream[lane] = batch_vjps(
@@ -252,6 +266,8 @@ def worker(rank, folder, scratch, fd, link):
         gc.collect()
     if count != ELEMENTS:
         raise ArithmeticError("Incomplete parameter coverage")
+    timing["tensor_count"] = sum(map(len, layouts))
+    timing["directions"] = [LABELS[i] for i in partition(len(LABELS))[rank]]
     timing["parameter_count"] = count
     timing["peak_hbm_bytes"] = torch.npu.max_memory_allocated()
     if rank == 0:
@@ -262,22 +278,23 @@ def worker(rank, folder, scratch, fd, link):
 def paired(folder, scratch):
     """Use an anonymous Linux shared allocation, independent of /dev/shm quota."""
     import time
-    from nested_messages import METHODS
-    partition(len(METHODS))
+    partition(len(LABELS))
     children = []
-    fd = os.memfd_create("d14-v06-gram")
-    from model_layout import inspect_layout
-    layout = inspect_layout("14B", 4)
-    max_stage = max(shard["stop"] - shard["start"] for shard in layout["shards"])
+    fd = os.memfd_create("d14-gram")
     try:
-        os.ftruncate(fd, len(METHODS) * max_stage * 4)
+        from model_layout import inspect_layout
+        shards = inspect_layout("14B", 4)["shards"]
+        os.ftruncate(fd, len(LABELS) * max(s["stop"] - s["start"] for s in shards) * 4)
         with ExitStack() as stack:
             links = [stack.enter_context(sock) for sock in socket.socketpair()]
             for rank, link in enumerate(links):
                 args = [sys.executable, "-IBu", str(Path(__file__).resolve()), str(rank),
                         str(folder), str(scratch), str(fd), str(link.fileno())]
                 children.append(subprocess.Popen(args, pass_fds=(fd, link.fileno())))
+        started = time.monotonic()
         while any(child.poll() is None for child in children):
+            if time.monotonic() - started > 6 * 3600:
+                raise TimeoutError("Two-card VJP exceeded six hours for one group")
             if any(child.returncode not in (0, None) for child in children):
                 raise RuntimeError("One VJP worker exited early")
             time.sleep(1)
