@@ -11,6 +11,7 @@ PROJECT = Path(__file__).resolve().parents[4]
 DATASET = PROJECT / "experiments/EXP-002/v0.5/logs/dataset.tar.gz"
 DATASET_SHA256 = "1b791b01354a46555606d80691b75d6fc96fa0b3d009c9b4623268d73db740c0"
 AUTHOR_TEST_SHA256 = "32cc59dcc0a66e0d77150c2ba6462276ce64c1f9445a3610b62bbed082c60e31"
+AUTHOR_SMOKE_SHA256 = "89abaa2500fd3ad088b41af183afda9547348cb6ef3dd1842c573437627f2fd2"
 SOURCE_FILES = (
     BASE / "protocol_freeze.md",
     BASE / "implementation_audit.md",
@@ -51,9 +52,13 @@ def build(output, commit):
         if member is None:
             raise ValueError("Missing author_test.jsonl in the frozen data archive")
         author_test = member.read()
+        author_smoke = archive.extractfile("author_smoke.jsonl").read()
     if sha256_bytes(author_test) != AUTHOR_TEST_SHA256:
         raise ValueError("The extracted test split differs from the v0.5 freeze")
     files["author_test.jsonl"] = author_test
+    if sha256_bytes(author_smoke) != AUTHOR_SMOKE_SHA256:
+        raise ValueError("The extracted smoke split differs from the v0.5 freeze")
+    files["author_smoke.jsonl"] = author_smoke
     manifest = dict(
         protocol="EXP-003/v0.6",
         commit=revision,

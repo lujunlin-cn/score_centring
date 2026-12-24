@@ -168,6 +168,147 @@ def recreate_inputs(seed, question, expected_trace):
     return trace, batches
 
 
+def smoke_question():
+    raw = checked(BUNDLE / "author_smoke.jsonl",
+                  "89abaa2500fd3ad088b41af183afda9547348cb6ef3dd1842c573437627f2fd2")
+    rows = [json.loads(line) for line in raw.splitlines()]
+    if len(rows) != 1:
+        raise ValueError("The frozen engineering split must contain one question")
+    return dict(rows[0], interface="tags", split_index=0, split="author_smoke")
+
+
+def engineering_prefix(trace, batches):
+    """Crop a fresh smoke rollout to two positions per response and preserve hashes."""
+    from copy import deepcopy
+    from gram11 import _hash
+
+    small = deepcopy(trace)
+    cropped = []
+    for lane, (ids, raw, lengths) in enumerate(batches):
+        n = min(2, len(ids))
+        grad_lengths = [min(k, n) for k in lengths]
+        chunk = raw[:n].contiguous().clone()
+        info = small["normalization"][lane]
+        info.update(lengths=grad_lengths, shape=list(chunk.shape), raw_sha256=_hash(chunk),
+                    effective_sha256=_hash((chunk.double() / chunk.double().sum(-1, keepdim=True)).float()))
+        for key in ("normalization_error", "rounding_error"):
+            info[key] = info[key][:n]
+        for j, length in enumerate(grad_lengths):
+            item = small["outcomes"][2*lane + j]
+            item["tokens"] = item["tokens"][:length]
+            item["q_sha256"] = _hash(chunk[:length, j])
+        cropped.append((ids[:n].clone(), chunk, grad_lengths))
+    small["valid_tokens"] = sum(sum(item[2]) for item in cropped)
+    small["engineering_prefix_only"] = True
+    return small, cropped
+
+
+def smoke_packets(trace, batches, seed):
+    from messages import encode, positions, question_key, VOCAB
+    from nested_messages import nested_histograms
+
+    key = question_key("d14-v06-smoke", seed, smoke_question(), trace)
+    pairs, selected_raw, selected_positions = [], [], []
+    lengths = [len(item["tokens"]) for item in trace["outcomes"]]
+    for lane, (_, raw, pair_lengths) in enumerate(batches):
+        active, positions_in_group = positions(lengths, lane)
+        rows = raw.numpy().reshape(-1, VOCAB)[active]
+        packets, audit = encode(rows, positions_in_group, key)
+        pairs.append((packets, audit))
+        selected_raw.append(rows)
+        selected_positions.append(positions_in_group)
+        if pair_lengths != lengths[2*lane:2*lane+2]:
+            raise ValueError("Smoke lengths disagree")
+    nested = []
+    for (packets, audit), rows, offsets in zip(pairs, selected_raw, selected_positions, strict=True):
+        nested.append(nested_histograms(rows, offsets, key, packets))
+    return key, pairs, nested
+
+
+def run_smoke(args, manifest):
+    import torch
+    from gram11 import _sampler_rows
+    from inputs14 import _load_tokenizer, _render, _verify_tokenizer
+    from messages import digest as message_digest
+    from runtime11 import draw, release_sampler
+    from sampler14 import model
+    from worker11 import _verify_trace
+    from engine import paired
+
+    if torch.npu.device_count() != 2:
+        raise RuntimeError("Smoke requires two visible 910B2 devices")
+    model_hash = message_digest(__import__("inputs14")._hash_model())
+    if model_hash != MODEL_SHA:
+        raise ValueError("Smoke model or tokenizer digest differs from the v0.5 freeze")
+    tokenizer = _load_tokenizer()
+    valid = _verify_tokenizer(tokenizer)
+    question = smoke_question()
+    prompt = _render(tokenizer, valid, question)
+    torch.npu.set_device(0)
+    torch.use_deterministic_algorithms(True)
+    sampler = model().requires_grad_(False).to("npu:0")
+    trace, parts = draw(sampler, tokenizer, valid, question, prompt, args.seed, "probe")
+    _verify_trace(trace, question, prompt, args.seed, "probe", tokenizer, valid, device="npu:0")
+    batches = []
+    for lane, (ids, normalized, lengths) in enumerate(parts):
+        raw = _sampler_rows(normalized, lengths, trace["normalization"][lane],
+                            trace["outcomes"][2*lane:2*lane+2])
+        batches.append((ids, raw, lengths))
+    release_sampler(sampler)
+    trace, batches = engineering_prefix(trace, batches)
+    if len(set(trace["rewards"])) == 1:
+        raise ValueError("Smoke rollout has constant rewards")
+    key, pairs, nested_results = smoke_packets(trace, batches, args.seed)
+    root = RUN_ROOT / "smoke" / args.run / str(args.seed)
+    root.mkdir(parents=True, exist_ok=True)
+    pending = root / f"attempt_{uuid.uuid4().hex}"
+    pending.mkdir()
+    write_json_atomic(pending / "progress.json", dict(seed=args.seed, state="IN_PROGRESS",
+                      stage="full_parameter_smoke", updated_at=datetime.now(timezone.utc).isoformat()))
+    write_json_atomic(pending / "trace.json", trace)
+    write_json_atomic(pending / "packets.json", dict(key=key, pairs=[audit for _, audit in pairs]))
+    torch.save(batches, pending / "inputs.pt")
+    for lane, (packets, _) in enumerate(pairs):
+        target = pending / f"pair_{lane}"
+        target.mkdir()
+        for name, payload in packets.items():
+            (target / f"{name}.bin").write_bytes(payload)
+    nested = dict(prefixes=[item[0] for item in nested_results],
+                  supports=[item[1] for item in nested_results],
+                  counts=[item[2] for item in nested_results])
+    save_nested(pending / "nested.npz", nested)
+    for lane, item in enumerate(nested_results):
+        target = pending / "conditional_messages" / f"pair_{lane}"
+        target.mkdir(parents=True)
+        for name, payload in item[5].items():
+            (target / f"{name}.bin").write_bytes(payload)
+    with tempfile.TemporaryDirectory(prefix="exp003-v06-smoke-") as temporary:
+        scratch = Path(temporary)
+        shutil.copyfile(pending / "inputs.pt", scratch / "inputs.pt")
+        shutil.copyfile(pending / "nested.npz", scratch / "nested.npz")
+        paired(pending, scratch)
+        gram = json.loads((scratch / "gram.json").read_bytes())
+        worker_records = [json.loads((scratch / f"rank_{rank}.json").read_bytes()) for rank in (0, 1)]
+    if any(sum(item.get("checked", 0) for item in worker["parity"]) != trace["valid_tokens"]
+           for worker in worker_records):
+        raise ArithmeticError("Smoke probability gate did not cover all positions")
+    summary = summarize_gram(gram, True)
+    receipt = dict(protocol="EXP-003/v0.6", state="SMOKE_COMPLETE", seed=args.seed,
+                   model_sha256=model_hash, directions=15, parameter_count=PARAMETERS,
+                   tensor_count=TENSOR_COUNT, valid_tokens=trace["valid_tokens"],
+                   gram=gram, summary=summary,
+                   worker_records=worker_records,
+                   trace_sha256=file_hash(pending / "trace.json"),
+                   packets_sha256=file_hash(pending / "packets.json"),
+                   completed_at=datetime.now(timezone.utc).isoformat())
+    write_json_atomic(pending / "smoke_receipt.json", receipt)
+    write_json_atomic(root / "progress.json", dict(seed=args.seed, state="SMOKE_COMPLETE",
+                      receipt_sha256=file_hash(pending / "smoke_receipt.json"),
+                      updated_at=datetime.now(timezone.utc).isoformat()))
+    print("SMOKE_COMPLETE", json.dumps({"seed": args.seed, "directions": 15,
+          "parameters": PARAMETERS, "valid_tokens": trace["valid_tokens"]}, sort_keys=True), flush=True)
+
+
 def derive_nested(trace, batches, packet_receipt, packed_wire):
     from messages import positions
     from nested_messages import nested_histograms
@@ -511,6 +652,9 @@ def run_seed(args, manifest):
         raise ValueError("Unknown frozen seed")
     if torch.npu.device_count() != 2:
         raise RuntimeError(f"Expected two visible 910B2 NPUs, saw {torch.npu.device_count()}")
+    if args.smoke:
+        run_smoke(args, manifest)
+        return
     model_hash = message_digest(_hash_model())
     if model_hash != MODEL_SHA:
         raise ValueError("Physical 14B model or tokenizer digest differs from v0.5")
