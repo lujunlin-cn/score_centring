@@ -315,6 +315,7 @@ def prepare(folder, scratch, identity, question, trace, receipt, source):
     encode_s += perf_counter() - before
     before = perf_counter()
     save_nested(folder / "nested.npz", nested)
+    save_nested(scratch / "nested.npz", nested)
     save_conditional_packets(folder, nested)
     return nested, dict(sample_s=sample_s, encode_s=encode_s,
                         serialization_s=write_s + perf_counter() - before)
