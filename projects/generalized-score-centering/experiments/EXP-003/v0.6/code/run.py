@@ -315,7 +315,6 @@ def prepare(folder, scratch, identity, question, trace, receipt, source):
     encode_s += perf_counter() - before
     before = perf_counter()
     save_nested(folder / "nested.npz", nested)
-    save_nested(scratch / "nested.npz", nested)
     save_conditional_packets(folder, nested)
     return nested, dict(sample_s=sample_s, encode_s=encode_s,
                         serialization_s=write_s + perf_counter() - before)
@@ -449,6 +448,7 @@ def finalize_all(parent, run, release, commit):
     import fcntl
     from analysis06 import write_analysis
 
+    (parent / "figures").mkdir(exist_ok=True)
     with (parent / "finalize.lock").open("a+b") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         seals = {str(s): file_hash(parent / str(s) / "complete.json")
@@ -532,6 +532,8 @@ def execute(root, args, manifest, attempt):
             measure(root, identity, index, block)
             rows.append(verify_group(root / f"group_{index:03d}", identity, index, block))
         rows = load_prefix(root, identity, block)
+        if args.smoke:
+            measure(root, identity, indices[-1], block, boundary=rows[-1])
         if args.smoke and not rows[0]["mixed_rewards"]:
             raise ValueError("Smoke must exercise all fifteen VJPs")
         publish(seal_path, seed_seal(root, identity, rows))

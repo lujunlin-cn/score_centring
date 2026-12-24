@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
 # The rank computing the JAX reference handles seven of the fifteen directions.
 ASSIGN = (tuple(range(7)), tuple(range(7, 15)))
-from nested_messages import METHODS as LABELS
+from nested_messages import METHODS as LABELS, conditional_score
 
 ELEMENTS = 14768307200
 TENSORS = 443
@@ -104,12 +104,20 @@ def sweep(model, inputs, outputs, upstream, weights, intervals, destination, fir
     return carries
 
 
+def weighted_score(name, direct, actions, packets, active, factors, steps):
+    """Decode the public message first, then use the v0.5 weighting and padding."""
+    from messages import VOCAB, dense
+
+    if name.startswith("C"):
+        direct = {name: conditional_score(name, actions, packets[name], VOCAB)}
+    return dense(name, direct, actions, packets, active, factors, steps)
+
+
 def batch_vjps(activate, names, stage, rank, device, lane, prefix, batch, boundary, upstream,
-               sums, trace, folder, receipt, factors, timing, mixed, nested):
+               sums, trace, folder, receipt, factors, timing, mixed):
     import torch
     from chain14 import pipeline_forward, tensor_hash
     from messages import VOCAB, positions
-    from nested_messages import dense
     from objective import time_intervals
     from original_sc import score_block
     from parity14 import compare_rows
@@ -155,10 +163,7 @@ def batch_vjps(activate, names, stage, rank, device, lane, prefix, batch, bounda
             weights = None
             if stage == 3:
                 before = perf_counter()
-                raw_rows = raw.numpy().reshape(-1, VOCAB)[indices]
-                values = dense(
-                    name, actions, packets, nested[0], nested[1], nested[2],
-                    indices, factors, len(ids), VOCAB, raw_rows=raw_rows)
+                values = weighted_score(name, direct, actions, packets, indices, factors, len(ids))
                 weights = torch.from_numpy(values)
                 timing["decode_s"] += perf_counter() - before
             before = perf_counter()
@@ -176,7 +181,12 @@ def barrier(link, stage, signature):
     mark = bytes([stage]) + bytes.fromhex(signature)
     link.settimeout(7200)
     link.sendall(mark)
-    received = link.recv(len(mark), socket.MSG_WAITALL)
+    received = bytearray()
+    while len(received) < len(mark):
+        part = link.recv(len(mark) - len(received))
+        if not part:
+            raise RuntimeError("Worker stopped at a stage barrier")
+        received.extend(part)
     if received != mark:
         raise RuntimeError("Worker stopped or disagreed about the gradient layout and logits")
 
@@ -199,19 +209,14 @@ def worker(rank, folder, scratch, fd, link):
     factors = (np.asarray(trace["rewards"], dtype=np.float64) - np.mean(trace["rewards"])) / 7
     mixed = bool(np.any(factors))
     batches = torch.load(scratch / "inputs.pt", map_location="cpu", weights_only=True, mmap=True)
-    packed_nested = np.load(scratch / "nested.npz", allow_pickle=False)
-    nested_pairs = [
-        (packed_nested[f"prefixes_{lane}"], packed_nested[f"supports_{lane}"],
-         packed_nested[f"counts_{lane}"])
-        for lane in range(4)
-    ]
     if len(batches) != 4:
         raise ValueError("Expected four width-two pairs")
     prompt = torch.tensor([trace["prompt"]] * 2, device=device)
     boundaries = [[[] for _ in batches]]
     hashes = []
     layouts = []
-    timing = dict(rank=rank, vjp_count=0, torch_npu=str(torch_npu.__version__), decode_s=0., backward_s=0., gram_s=0., parity=[])
+    timing = dict(rank=rank, vjp_count=0, torch_npu=str(torch_npu.__version__),
+                  decode_s=0., backward_s=0., gram_s=0., parity=[])
     for stage in range(4):
         next_boundary, layer_hashes = [], []
         with torch.no_grad(), stage_model(stage, rank) as (activate, names):
@@ -252,8 +257,7 @@ def worker(rank, folder, scratch, fd, link):
                     upstream[lane] = batch_vjps(
                         activate, names, stage, rank, device, lane, prompt, batch,
                         boundaries[stage][lane], upstream[lane], sums, trace, folder,
-                        hashes[stage][lane], factors[2*lane:2*lane+2], timing, mixed,
-                        nested_pairs[lane])
+                        hashes[stage][lane], factors[2*lane:2*lane+2], timing, mixed)
             boundaries[stage].clear()
             barrier(link, stage, signature)
             if rank == 0 and mixed:

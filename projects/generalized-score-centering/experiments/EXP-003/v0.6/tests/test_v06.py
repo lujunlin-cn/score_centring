@@ -93,6 +93,43 @@ class V06Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 nested_histograms(raw, offsets, key, damaged)
 
+    def test_worker_weights_all_fifteen_directions_from_public_messages(self):
+        from engine import weighted_score, partition
+        from messages import VOCAB
+
+        raw = np.full((2, VOCAB), 1e-8, dtype=np.float32)
+        raw[:, :3] = [0.6, 0.3, 0.1]
+        raw /= raw.sum(axis=1, keepdims=True)
+        actions = np.array([1, 2])
+        active = np.array([0, 3])
+        factors = np.array([.125, -.25])
+        key = "3" * 64
+        wire, _ = encode(raw, active, key)
+        prefixes, ids, counts, _, _, packed = nested_histograms(raw, active, key, wire)
+        reference = np.arange(2 * VOCAB, dtype=np.float32).reshape(2, VOCAB)
+        for rank, columns in enumerate(partition(15)):
+            for column in columns:
+                name = METHODS[column]
+                direct = {"L0": reference} if rank == 0 else {}
+                packet = {} if name == "L0" else {name: (wire | packed)[name]}
+                actual = weighted_score(name, direct, actions, packet, active, factors, 2)
+                if name == "L0":
+                    expected = reference
+                elif name.startswith("C"):
+                    m = int(name.split(".")[0][1:])
+                    replica = int(name[-1])
+                    expected = np.zeros_like(raw, dtype=np.float64)
+                    for row in range(2):
+                        hit = ids[row, replica]
+                        total = counts[row, replica] + prefixes[row, replica, PREFIXES.index(m)]
+                        expected[row, hit[hit >= 0]] = -total[hit >= 0].astype(float) / (6 * (1 + m))
+                        expected[row, actions[row]] += 1
+                else:
+                    expected = score(name, actions, wire)
+                padded = np.zeros((4, VOCAB), dtype=np.float32)
+                padded[active] = expected.astype(np.float32) * factors[:, None]
+                np.testing.assert_array_equal(actual.reshape(4, VOCAB), padded)
+
     def test_conditional_decoder(self):
         payload = b"".join(encode_packet((0, 1), (2, 4), sums, vocab=4, copies=1)
                            for sums in ((1, 5), (4, 2)))
