@@ -31,11 +31,6 @@ def sha256_bytes(data):
 
 def build(output, commit):
     output = Path(output).resolve()
-    root = Path.cwd().resolve()
-    git_root = Path(subprocess.check_output(
-        ["git", "rev-parse", "--show-toplevel"], text=True).strip()).resolve()
-    if root != git_root:
-        raise ValueError(f"Run release builder from repository root: {git_root}")
     revision = subprocess.check_output(
         ["git", "rev-parse", "--verify", commit + "^{commit}"], text=True).strip()
     if output.exists():
@@ -44,7 +39,7 @@ def build(output, commit):
         raise ValueError("The source dataset archive differs from the v0.5 freeze")
     files = {}
     for path in SOURCE_FILES:
-        relative = path.resolve().relative_to(root).as_posix()
+        relative = path.resolve().relative_to(PROJECT.parent.resolve()).as_posix()
         source_bytes = path.read_bytes()
         pinned_bytes = subprocess.check_output(["git", "show", f"{revision}:{relative}"])
         if source_bytes.replace(b"\r\n", b"\n") != pinned_bytes.replace(b"\r\n", b"\n"):
