@@ -39,7 +39,8 @@ def build(output, commit):
         raise ValueError("The source dataset archive differs from the v0.5 freeze")
     files = {}
     for path in SOURCE_FILES:
-        relative = path.resolve().relative_to(PROJECT.parent.resolve()).as_posix()
+        relative = (Path("projects/generalized-score-centering")
+                    / path.resolve().relative_to(PROJECT.resolve())).as_posix()
         source_bytes = path.read_bytes()
         pinned_bytes = subprocess.check_output(["git", "show", f"{revision}:{relative}"])
         if source_bytes.replace(b"\r\n", b"\n") != pinned_bytes.replace(b"\r\n", b"\n"):
