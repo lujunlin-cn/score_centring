@@ -62,6 +62,8 @@
 
 | TASK-056 | ICML Theory 动笔前材料、证明和近邻核对、统计图表、复现核验与 14B 候选设计 | Codex + GPT + Human | IN_PROGRESS | 2026-12-20 | [交接入口](writing/pre_submission/README.md) · [独立核查](writing/reviews/) |
 | TASK-057 | EXP-002 v1.5 R16b 三种子固定轨迹最终审计、Gram/Bootstrap 汇总与结果归档 | Codex + GPT | DONE | 2026-12-20 | [最终报告](experiments/EXP-002/v1.5/report.md) · [统计汇总](experiments/EXP-002/v1.5/summary.json) · [独立审计](experiments/EXP-002/v1.5/verification/result_audit_r16b.md) |
+| TASK-058 | EXP-003 v0.3 Qwen3-14B 三种子 A32 正式训练、恢复验证与归档 | Codex + GPT | IN_PROGRESS | 三种子终态 | [执行冻结](experiments/EXP-003/v0.3/dispatch/execution_freeze.md) · [运行清单](experiments/EXP-003/v0.3/runs/RUN-001/run_manifest.json) · [运行报告](experiments/EXP-003/v0.3/runs/RUN-001/report.md) |
+| TASK-059 | 1.7B R16b 回传 Windows，核验训练原件、归档成员与本地副本，回收冗余空间 | Codex | IN_PROGRESS | 14B 后续检查点写入前 | [核验记录](experiments/EXP-003/v0.3/verification/backup17.md) · [核验程序](experiments/EXP-003/v0.3/verification/verify_backup17.py) |
 | TASK-060 | ICML 2027 英文稿 0.5 和中文审阅稿，MC 降噪上限与固定轨迹验证 | Human + Codex | IN_REVIEW | 作者通读 | [中文审阅稿](writing/paper_zh.pdf) · [中文源码](writing/paper_zh.tex) · [英文稿](writing/paper.pdf) · [英文源码](writing/paper.tex) · [文献](references/bibliography.bib) · [会议规范](writing/venue_profile.md) · [叙事决策](writing/decisions.md) · [修订对照](writing/revision_plan.md) · [蓝图与主张证据矩阵](writing/blueprint.md) · [审查记录](writing/research_audit.md) |
 | TASK-061 | ICML Figure 1 采样出票机与跳伞示意 | Codex + Human | IN_REVIEW | 作者审图 | [中文图](writing/figures/figure_1_descent_zh.pdf) · [英文图](writing/figures/figure_1_descent.pdf) · [合成脚本](writing/figures/figure_1_redraws.py) |
 | TASK-062 | 接入 Figure 1，审阅双语引言，衔接方法与信息下界 | Human + Codex | IN_REVIEW | 作者分节审阅 | [中文稿](writing/paper_zh.pdf) · [英文稿](writing/paper.pdf) · [核对记录](writing/research_audit.md) |
@@ -69,8 +71,11 @@
 | TASK-064 | 核对 D13-A 计数与解码，接入双语 §4.1 的 Figure 2 | Human + Codex | IN_REVIEW | 作者审图 | [中文图](writing/figures/figure_2_packet_zh.pdf) · [英文图](writing/figures/figure_2_packet.pdf) · [绘图脚本](writing/figures/figure_2_packet.py) · [核对记录](writing/research_audit.md#d13) · [修订对照](writing/revision_plan.md#d13) |
 | TASK-065 | 核对 SC 原文与本项目的对照，设计 §6 实验图和 §7 硬件局限 | Codex + Human | IN_REVIEW | 作者确认实验范围 | [实验提案](writing/revision_plan.md#d14) · [证据核对](writing/research_audit.md#d14) · [中文图样](writing/figures/figure_3_reconstruction_zh.pdf) · [英文图样](writing/figures/figure_3_reconstruction.pdf) |
 | TASK-066 | 核验 D 盘两档实验与 14B 在跑任务，改写双语实验篇，列出补测依据 | Codex + Human | IN_REVIEW | 分节审阅 | [审阅记录](writing/research_audit.md#d15) · [中英文改稿](writing/revision_plan.md#d15) |
+| TASK-067 | EXP-003 v0.5 原始 14B 权重直接测量 D14-A 六项对照，三种子任务 | Codex + GPT | IN_PROGRESS | 72 题封存及独立复核 | [直接检验协议](experiments/EXP-003/v0.5/protocol_freeze.md) · [执行冻结](experiments/EXP-003/v0.5/dispatch/execution_freeze.md) · [运行清单](experiments/EXP-003/v0.5/runs/RUN-001/run_manifest.json) |
+| TASK-068 | 三任务派发后核对 D 盘备份、清理已取消的旧 14B A 臂及已备份的实验存储 | Codex | IN_PROGRESS | 远端可用空间核验 | [审查与清理收据](experiments/EXP-003/v0.5/verification/) |
 | TASK-069 | 核对双语 LaTeX 引文，收齐本稿引用原文并验证离线编译 | Codex | IN_REVIEW | 作者审阅 | [16 篇文献索引](references/cited_papers.html) · [BibTeX](references/bibliography.bib) · [英文稿](writing/paper.pdf#page=9) · [中文稿](writing/paper_zh.pdf#page=13) · [构建记录](writing/research_audit.md#d18) |
-| TASK-070 | 图 2 的 C23 计数流程与 96 位联合编码阶梯图，双语版面核对 | Codex + Human | IN_REVIEW | D19-C 作者审图 | [中文图](writing/figures/figure_2_packet_zh.pdf) · [英文图](writing/figures/figure_2_packet.pdf) · [绘图脚本](writing/figures/figure_2_packet.py) · [审阅记录](writing/research_audit.md#d19) |
+| TASK-070 | 图 2 的固定消息预算与计数合并图，去内部术语并重绘右侧容量边界 | Codex + Human | IN_REVIEW | D20 作者审图 | [中文图](writing/figures/figure_2_packet_zh.pdf) · [英文图](writing/figures/figure_2_packet.pdf) · [绘图脚本](writing/figures/figure_2_packet.py) · [审阅记录](writing/research_audit.md#d20) |
+| TASK-071 | EXP-003 v0.6 Qwen3-14B nested conditional redraws, paired Gram and automatic finalization | Codex + GPT | IN_PROGRESS | 72 groups | [Protocol](experiments/EXP-003/v0.6/protocol_freeze.md) |
 
 ## 当前状态
 
