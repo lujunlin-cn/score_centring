@@ -49,6 +49,7 @@ def digest(value):
 
 
 def bind():
+    sys.dont_write_bytecode = True
     if not STORE.is_mount():
         raise RuntimeError("Persistent filestorage mount is missing")
     if MODEL.is_symlink() or not MODEL.is_dir():
