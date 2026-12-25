@@ -1,5 +1,8 @@
 # Result audit · EXP-002 v1.6
 
+**WITHDRAWN.** The following historical checklist is superseded by the
+correction at the top of report.md. Exclude all v1.6 runs from D22-C estimates.
+
 ## Audit state
 
 `IN_REVIEW`. This file records the audit checklist for independent GPT review.

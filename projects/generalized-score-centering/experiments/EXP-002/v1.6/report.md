@@ -1,5 +1,15 @@
 # EXP-002 v1.6 R1–R4 report
 
+**WITHDRAWN · FAILED for D22-C.** The text and raw files below are historical records only.
+Independent orthogonal changes to each group's basis leave its Gram unchanged but
+change the sum across groups. RUN-002 therefore provides no batch or trajectory
+evidence. R1 averaged two vectors before squaring and assigned a cosine to zero
+gradients. The joint timing cannot identify per-arm costs. All numerical claims
+below are withdrawn. See ../v1.7/protocol_freeze.md for the replacement experiment.
+The isolated JAX engineering retry j-02857e5c887439d49dfe16a5f837 returned 0
+after 20 VJPs on one selected prompt. The teardown logged 107004 warnings.
+Its five-direction Gram is a smoke artifact only.
+
 ## Status
 
 **PARTIAL**
