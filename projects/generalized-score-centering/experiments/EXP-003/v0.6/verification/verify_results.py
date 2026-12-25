@@ -19,6 +19,7 @@ import numpy as np
 EXPERIMENTS = Path(__file__).resolve().parents[3]
 DATASET = EXPERIMENTS / "EXP-002/v0.5/logs/dataset.tar.gz"
 CODEC = EXPERIMENTS / "EXP-002/v1.4/code/packet_codec.py"
+REPLAY_SCRIPT = Path(__file__).resolve().with_name("replay_rows.py")
 DATASET_SHA = "1b791b01354a46555606d80691b75d6fc96fa0b3d009c9b4623268d73db740c0"
 TEST_SHA = "32cc59dcc0a66e0d77150c2ba6462276ce64c1f9445a3610b62bbed082c60e31"
 SPLIT_SHA = "58cf0f0c363add3ff025724c6d5cadfcebd8d7dbb0ce44d2a776a0b2940fb18a"
@@ -48,6 +49,7 @@ ORACLE = np.dtype([("ids", "<i4", (6,)), ("weights", "<f8", (6,))])
 OUTPUTS = {"screening_results.csv", "metrics.csv", "bootstrap.csv", "costs.csv", "report.md"}
 BOOTSTRAP_DRAWS = 5_000
 BOOTSTRAP_SEED = 20261224
+ORACLE_AUDIT_TOLERANCE = 1e-12
 
 
 def require(condition, message):
@@ -241,6 +243,7 @@ def verify_messages(folder, old, packets, lengths, record, decode):
             {p.name for p in nested_dir.iterdir()} == {f"pair_{i}" for i in range(4)},
             "Unexpected conditional packet lanes")
     accum = {key: [] for key in ("stream_hashes", "prefix_sha256", "support_sha256", "count_sha256", "packet_sha256")}
+    replay_lanes = []
     with np.load(folder / "nested.npz", allow_pickle=False) as archive:
         array_keys = ("prefixes", "supports", "counts")
         require(sorted(archive.files) == sorted(f"{key}_{lane}" for key in array_keys for lane in range(4)),
@@ -263,10 +266,16 @@ def verify_messages(folder, old, packets, lengths, record, decode):
             arrays = [archive[f"{key}_{lane}"] for key in array_keys]
             stream = verify_npz_lane(packets["key"], positions, receipt, original, conditional, arrays, decode)
             accum["stream_hashes"].append(stream)
-            for key, arr in zip(("prefix_sha256", "support_sha256", "count_sha256"), arrays, strict=True):
-                accum[key].append(sha(arr.tobytes()))
+            replay_lane = {"rows": n, "q_sha256": receipt["q_sha256"]}
+            for key, field, arr in zip(("prefix_sha256", "support_sha256", "count_sha256"),
+                                       array_keys, arrays, strict=True):
+                pin = sha(arr.tobytes())
+                accum[key].append(pin)
+                replay_lane[field] = pin
             accum["packet_sha256"].append(pins)
+            replay_lanes.append(replay_lane)
     require(digest(accum) == record["nested_stream_sha256"], "Nested stream fingerprint differs")
+    return replay_lanes
 
 
 def verify_workers(record, lengths):
@@ -395,8 +404,11 @@ def verify_group(folder, old, context, decode):
     max_error = verify_workers(record, lengths)
     values = gram_metrics(record["gram"], mixed, record["summary"])
     verify_cost(record, sum(lengths))
-    verify_messages(folder, old, packets, lengths, record, decode)
-    return {"record": record, "metrics": values, "max_error": max_error, "prompt": trace["prompt"]}
+    lanes = verify_messages(folder, old, packets, lengths, record, decode)
+    replay = {"trace": source["trace_sha256"], "packets": source["packets_sha256"], "key": packets["key"],
+              "semantic_id": binding["semantic_id"], "positions": sum(lengths), "lanes": lanes}
+    return {"record": record, "metrics": values, "max_error": max_error, "prompt": trace["prompt"],
+            "replay": replay}
 
 
 def verify_seed(root, source_root, seed, question_ids, decode, prefix):
@@ -596,13 +608,97 @@ def verify_aggregate(root, groups, seeds):
             "csv_checks": comparisons, "selected_pooled_metrics": selected}
 
 
+def unique_json_fields(pairs):
+    values = dict(pairs)
+    require(len(values) == len(pairs), "Duplicate field in replay JSONL")
+    return values
+
+
+def verify_replay(path, groups):
+    require(path.is_file() and not path.is_symlink(), f"Expected regular replay JSONL: {path}")
+    data = path.read_bytes()
+    records = []
+    for number, line in enumerate(data.splitlines(), start=1):
+        try:
+            records.append(json.loads(line, object_pairs_hook=unique_json_fields))
+        except ValueError as exc:
+            raise ValueError(f"Invalid replay JSONL at line {number}: {exc}") from exc
+    require(len(records) == 78 and all(isinstance(r, dict) for r in records),
+            "Expected 72 replay rows, two device receipts, two worker exits and two coordinator receipts")
+    source, *body, terminal = records
+    source_sha = file_sha(REPLAY_SCRIPT)
+    require_fields(source, {"kind": "source", "sha256": source_sha, "release": RELEASE, "commit": COMMIT,
+                            "model": MODEL_SHA, "tokenizer": TOKENIZER_SHA,
+                            "devices": ["Ascend910B2", "Ascend910B2"],
+                            "source_seals": {str(s): pin for s, pin in SOURCE_SEALS.items()}},
+                   "Replay source receipt")
+    require_fields(terminal, {"kind": "complete", "groups": 72, "updates": 0}, "Replay coordinator exit")
+    expected = [(seed, i) for seed in SEEDS for i in range(24)]
+    sequences = {r: [p for p in expected if p[1] % 2 == r] for r in (0, 1)}
+    counters = {r: 0 for r in (0, 1)}
+    devices, done = {}, set()
+    per_seed = {seed: {"groups": 0, "positions": 0, "lanes": 0, "oracle_max_abs": 0.0} for seed in SEEDS}
+    worst = None
+    for row in body:
+        rank = row.get("rank")
+        require(type(rank) is int and rank in (0, 1) and rank not in done, "Invalid or already finished replay rank")
+        kind = row.get("kind")
+        if kind == "device":
+            require(rank not in devices, "Duplicate replay device receipt")
+            require_fields(row, {"npu": "2.10.0", "verl": "0.9.1"}, "Frozen replay runtime")
+            devices[rank] = {k: row[k] for k in ("npu", "verl")}
+            continue
+        require(rank in devices, "Missing initial replay device receipt")
+        if kind == "done":
+            require(row.get("groups") == counters[rank] == 36, "Replay worker exit before 36 groups")
+            done.add(rank)
+            continue
+        require(kind == "rows" and counters[rank] < 36, "Unexpected replay row type or count")
+        seed, index = sequences[rank][counters[rank]]
+        context = f"Replay seed {seed} group {index} rank {rank}"
+        want = groups[seed][index]["replay"]
+        require(all(type(row.get(name)) is int for name in ("seed", "index", "positions")),
+                f"{context}: expected integer group identity and position count")
+        require_fields(row, {"seed": seed, "index": index,
+                             **{name: value for name, value in want.items() if name != "lanes"}}, context)
+        require(type(row.get("elapsed_s")) in (float, int) and math.isfinite(row["elapsed_s"]) and
+                row["elapsed_s"] >= 0, f"{context}: invalid elapsed time")
+        require(isinstance(row.get("lanes"), list) and len(row["lanes"]) == 4, f"{context}: wrong lane count")
+        errors = []
+        for lane, (actual, reference) in enumerate(zip(row["lanes"], want["lanes"], strict=True)):
+            require(isinstance(actual, dict) and type(actual.get("rows")) is int,
+                    f"{context} lane {lane}: expected integer row count")
+            require_fields(actual, reference, f"{context} lane {lane}")
+            error = actual.get("oracle_max_abs")
+            require(type(error) in (int, float) and 0 <= error <= ORACLE_AUDIT_TOLERANCE,
+                    f"{context} lane {lane}: conditional-mean absolute error {error!r} exceeds audit tolerance")
+            if worst is None or error > worst["oracle_max_abs"]:
+                worst = {"oracle_max_abs": error, "seed": seed, "index": index, "lane": lane}
+            errors.append(error)
+        counters[rank] += 1
+        totals = per_seed[seed]
+        totals["groups"] += 1
+        totals["lanes"] += len(errors)
+        totals["positions"] += want["positions"]
+        totals["oracle_max_abs"] = max(totals["oracle_max_abs"], *errors)
+    require(done == {0, 1}, "Missing replay worker termination")
+    return {"jsonl_sha256": sha(data), "source_sha256": source_sha, "groups": sum(counters.values()),
+            "positions": sum(item["positions"] for item in per_seed.values()),
+            "lanes": sum(item["lanes"] for item in per_seed.values()), "workers": devices,
+            "oracle_max_abs": worst["oracle_max_abs"], "oracle_max_location": worst,
+            "oracle_abs_tolerance": ORACLE_AUDIT_TOLERANCE, "seeds": per_seed}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("v05", type=Path, help="Extracted v0.5 run-001 directory")
     parser.add_argument("v06", type=Path, help="Extracted v0.6 run-001 directory or prefix snapshot")
     parser.add_argument("--prefix", action="store_true", help="Check available sealed prefixes and report PARTIAL")
     parser.add_argument("--dataset", type=Path, default=DATASET, help="Pinned Countdown dataset archive")
+    parser.add_argument("--replay", type=Path, help="Validate full 72-group replay_rows.py JSONL against the sealed archive")
     args = parser.parse_args()
+    if args.prefix and args.replay:
+        parser.error("--replay requires a complete archive")
     try:
         require(args.v05.is_dir() and args.v06.is_dir(), "Both inputs must be extracted run directories")
         questions = frozen_questions(args.dataset)
@@ -621,6 +717,9 @@ def main():
                              "Launcher and platform terminal states require a separate operational audit."]}
         if not args.prefix:
             report.update(verify_aggregate(args.v06, groups, receipts))
+        if args.replay:
+            report["probability_replay"] = verify_replay(args.replay, groups)
+            report["limits"][0] = "Replay fingerprints cover all regenerated sampler rows. Original gradient vectors require NPU replay."
         print(json.dumps(report, indent=2, allow_nan=False))
     except (ValueError, OSError, TypeError, KeyError, EOFError, ArithmeticError, np.linalg.LinAlgError) as exc:
         print(f"Verification failed: {exc}", file=sys.stderr)
