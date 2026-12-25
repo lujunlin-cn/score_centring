@@ -1,0 +1,13 @@
+{
+  "status": "FAILED",
+  "job_id": "j-610cacf8c9377f3bfbb3a85675e1",
+  "request_id": "r1r4-real-vjp-20261225-r5",
+  "exit_code": 1,
+  "stage": "real_model_vjp_engineering_smoke",
+  "model": "Qwen3-1.7B",
+  "failure_type": "missing_dependency",
+  "missing_dependency": "jax",
+  "failure_location": "wires14.py author_tail helper",
+  "npu_state_after": "healthy_and_idle",
+  "included_in_r1_r4_statistics": false
+}

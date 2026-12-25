@@ -23,6 +23,12 @@ groups, so the missing groups were not fabricated or recycled.
 The NPU smoke only verifies the optimizer update path on a small parameter
 tensor. It is not a full Qwen3-1.7B VJP.
 
+An additional real-model VJP smoke loaded the Qwen3-1.7B sampler and learner and
+reached packet encoding. It stopped in the author-tail helper because the test
+image lacks `jax`. The job is recorded as FAILED and excluded from every R1–R4
+aggregate. This is the remaining environment dependency for a true model-side
+paired VJP run.
+
 ## R1
 
 Thirty-five mixed groups were checked from full 12×12 Gram receipts. The

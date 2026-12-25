@@ -14,6 +14,9 @@
 - Remote scripts returned exit code 0 through hx CLI.
 - NPU smoke changed both independent parameter tensors and left both cards
   healthy after completion.
+- The real-model VJP engineering smoke reached Qwen3-1.7B model loading and
+  rollout, then failed at the author-tail JAX helper because the test image has
+  no `jax` package. This is a recorded environment blocker, not a pass.
 
 ## Open review items
 
@@ -23,6 +26,8 @@
   evidence.
 - Review the cost denominator and whether conditional-resampling cost should be
   normalized by valid response tokens or prompt groups.
+- Decide whether to add JAX to a new test image before repeating the real-VJP
+  smoke. The current run must remain failed and excluded from R1–R4 aggregates.
 
 No independent GPT Result Audit has been completed in this run. The current
 scientific status is therefore PARTIAL and the restricted claim above is the
