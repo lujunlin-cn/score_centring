@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3279.04it/s]
+{"time": "2026-12-25T10:17:46.484003+00:00", "event": "reload_passed", "seed": 2026121402, "step": 3, "seal": "24d47ff011de04bd02998a14cc3cd1ef870b67a6293b8ca6b30df236c7a363f8", "elapsed_s": 113.50902295485139}

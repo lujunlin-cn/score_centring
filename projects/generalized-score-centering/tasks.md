@@ -76,10 +76,13 @@
 | TASK-069 | 核对双语 LaTeX 引文，收齐本稿引用原文并验证离线编译 | Codex | IN_REVIEW | 作者审阅 | [16 篇文献索引](references/cited_papers.html) · [BibTeX](references/bibliography.bib) · [英文稿](writing/paper.pdf#page=9) · [中文稿](writing/paper_zh.pdf#page=13) · [构建记录](writing/research_audit.md#d18) |
 | TASK-070 | 图 2 的固定消息预算与计数合并图，去内部术语并重绘右侧容量边界 | Codex + Human | IN_REVIEW | D20 作者审图 | [中文图](writing/figures/figure_2_packet_zh.pdf) · [英文图](writing/figures/figure_2_packet.pdf) · [绘图脚本](writing/figures/figure_2_packet.py) · [审阅记录](writing/research_audit.md#d20) |
 | TASK-071 | EXP-003 v0.6 Qwen3-14B nested conditional redraws, paired Gram and automatic finalization | Codex + GPT | IN_PROGRESS | 72 groups | [Protocol](experiments/EXP-003/v0.6/protocol_freeze.md) |
-| TASK-072 | D22-C 实际训练意义补强 R1–R4 | Codex + GPT | IN_PROGRESS | R1、R2 已独立审查，三臂第 2–4 步和成本实测进行中 | [逐题](experiments/EXP-002/v1.7/runs/RUN-001/r1/result_audit.md) · [首步](experiments/EXP-002/v1.7/runs/RUN-001/r2/result_audit.md) · [后续计划](experiments/EXP-002/v1.7/followup_experiments.md) |
+| TASK-072 | D22-C 实际训练意义补强 R1–R4 | Codex + GPT | DONE | 三种子四步共 36 次更新，正式记录通过独立审查 | [逐题](experiments/EXP-002/v1.7/runs/RUN-001/r1/result_audit.md) · [首步](experiments/EXP-002/v1.7/runs/RUN-001/r2/result_audit.md) · [轨迹和成本](experiments/EXP-002/v1.7/runs/RUN-001/r34/result_audit.md) |
 | TASK-073 | EXP-004 v0.1 Qwen3-14B 16 步端到端 reward 与短程训练轨迹验证 | GPT + Codex + Human | TODO | 先完成一更新真机 pilot，再执行三种子 16 步冻结实验 | experiments/EXP-004/v0.1/protocol_freeze.md · experiments/EXP-004/v0.1/decision.md |
+| TASK-074 | D22-C 计时异常复测、168 组采样重放与 D 盘恢复核验 | Codex + GPT | IN_PROGRESS | 复查 S1 第四步、两种精度下的差异和 39 个检查点 | [计时脚本](experiments/EXP-002/v1.7/verification/replay_optimizer.py) · [采样重放](experiments/EXP-002/v1.7/verification/replay_receipts.py) |
 
 ## 当前状态
+
+- TASK-072 的主要指标为相对全词表参考臂的参数轨迹平方距离。第四步合并降幅 37.477%，三个种子方向一致。第四步独立评估正确数分别为全词表 50/96、普通六抽 48/96、条件重抽 43/96。现有证据仅支持固定行为策略下的短程轨迹改善。成本受主机优化器耗时波动影响，详见 [R3–R4 独立审查](experiments/EXP-002/v1.7/runs/RUN-001/r34/result_audit.md)。
 
 - 2026-12-19 北京时间，研究者批准追加最多 120 卡时，仅用于 TASK-053/054 三份 1.7B A32 快照和固定轨迹确认。生效点为原窗口截止。R16b 三个双卡任务均已产生首步更新和恢复重放收据。TASK-056 以 1.7B 条件假设筹备文稿，结果随真实证据和独立审查更新。14B 仅准备候选方案。[资源修订](experiments/EXP-002/v1.5/formal/execution_amendment_r16b.md)
 

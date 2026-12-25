@@ -1,0 +1,37 @@
+{"time": "2026-12-25T07:10:08.697105+00:00", "event": "start", "seed": 2026121403, "step": 1, "engineering": false, "source": "466c30b094b913745a5de95a41b285d873df7cbe"}
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4008.05it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3344.12it/s]
+/usr/local/python3.12.13/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.5.4. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+{"time": "2026-12-25T07:11:31.741064+00:00", "event": "rollout", "seed": 2026121403, "position": 0, "tokens": 2977, "correct": 8, "seconds": 34.89008880034089}
+{"time": "2026-12-25T07:11:56.985969+00:00", "event": "rollout", "seed": 2026121403, "position": 1, "tokens": 1748, "correct": 8, "seconds": 11.458164736628532}
+{"time": "2026-12-25T07:13:04.643021+00:00", "event": "rollout", "seed": 2026121403, "position": 2, "tokens": 3784, "correct": 4, "seconds": 36.38194263353944}
+{"time": "2026-12-25T07:13:43.891007+00:00", "event": "rollout", "seed": 2026121403, "position": 3, "tokens": 2370, "correct": 7, "seconds": 20.29827569425106}
+{"time": "2026-12-25T07:14:53.422059+00:00", "event": "rollout", "seed": 2026121403, "position": 4, "tokens": 3997, "correct": 3, "seconds": 37.51060750707984}
+{"time": "2026-12-25T07:16:36.031676+00:00", "event": "rollout", "seed": 2026121403, "position": 5, "tokens": 7516, "correct": 0, "seconds": 44.922040071338415}
+{"time": "2026-12-25T07:17:27.315279+00:00", "event": "rollout", "seed": 2026121403, "position": 6, "tokens": 3387, "correct": 0, "seconds": 25.05652854964137}
+{"time": "2026-12-25T07:17:58.739211+00:00", "event": "rollout", "seed": 2026121403, "position": 7, "tokens": 2292, "correct": 5, "seconds": 13.852120243012905}
+{"time": "2026-12-25T07:18:02.624221+00:00", "event": "arm", "arm": "L0", "seed": 2026121403, "step": 1}
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+{"time": "2026-12-25T07:19:06.005446+00:00", "event": "backward", "arm": "L0", "position": 2, "seconds": 42.32604651898146}
+{"time": "2026-12-25T07:20:00.999161+00:00", "event": "backward", "arm": "L0", "position": 3, "seconds": 83.21942499279976}
+{"time": "2026-12-25T07:21:01.954415+00:00", "event": "backward", "arm": "L0", "position": 4, "seconds": 123.43077172711492}
+{"time": "2026-12-25T07:21:57.722777+00:00", "event": "backward", "arm": "L0", "position": 7, "seconds": 164.16158878430724}
+{"time": "2026-12-25T07:22:33.345034+00:00", "event": "updated", "arm": "L0", "valid_tokens": 28071, "norm": 0.8358442187309265, "delta_l2": 0.008359497259187498, "bf16_changes": 958519}
+{"time": "2026-12-25T07:22:37.015539+00:00", "event": "arm", "arm": "MC6", "seed": 2026121403, "step": 1}
+{"time": "2026-12-25T07:23:36.828565+00:00", "event": "backward", "arm": "MC6", "position": 2, "seconds": 40.69147555530071}
+{"time": "2026-12-25T07:24:30.688991+00:00", "event": "backward", "arm": "MC6", "position": 3, "seconds": 81.0060464143753}
+{"time": "2026-12-25T07:25:30.812545+00:00", "event": "backward", "arm": "MC6", "position": 4, "seconds": 121.01856837421656}
+{"time": "2026-12-25T07:26:27.325193+00:00", "event": "backward", "arm": "MC6", "position": 7, "seconds": 163.3521127998829}
+{"time": "2026-12-25T07:27:30.694804+00:00", "event": "updated", "arm": "MC6", "valid_tokens": 28071, "norm": 0.9447861313819885, "delta_l2": 0.009448885582636566, "bf16_changes": 1068006}
+{"time": "2026-12-25T07:27:34.284963+00:00", "event": "arm", "arm": "C23", "seed": 2026121403, "step": 1}
+{"time": "2026-12-25T07:28:33.617333+00:00", "event": "backward", "arm": "C23", "position": 2, "seconds": 40.39840479567647}
+{"time": "2026-12-25T07:29:26.022254+00:00", "event": "backward", "arm": "C23", "position": 3, "seconds": 79.37319368496537}
+{"time": "2026-12-25T07:30:25.137933+00:00", "event": "backward", "arm": "C23", "position": 4, "seconds": 119.34583577513695}
+{"time": "2026-12-25T07:31:18.528847+00:00", "event": "backward", "arm": "C23", "position": 7, "seconds": 158.4954279884696}
+{"time": "2026-12-25T07:32:25.603871+00:00", "event": "updated", "arm": "C23", "valid_tokens": 28071, "norm": 0.9183319211006165, "delta_l2": 0.00918438505981935, "bf16_changes": 1036295}
+{"time": "2026-12-25T07:34:56.022521+00:00", "event": "evaluation", "arm": "L0", "correct": 17}
+{"time": "2026-12-25T07:37:23.758270+00:00", "event": "evaluation", "arm": "MC6", "correct": 18}
+{"time": "2026-12-25T07:39:45.450606+00:00", "event": "evaluation", "arm": "C23", "correct": 16}
+{"time": "2026-12-25T07:40:13.501659+00:00", "event": "sealed", "seed": 2026121403, "step": 1, "wall": 1313.1563850939274, "seal": "882915d61643a774b78ac1088c66a13adb0d20a774bf9a13112818623fc80204"}
