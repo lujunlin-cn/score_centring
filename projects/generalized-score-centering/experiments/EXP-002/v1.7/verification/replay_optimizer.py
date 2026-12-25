@@ -1,9 +1,11 @@
 """Diagnostic only. Replay S1 step 4 from sealed S1 step 3 on the original NPU pair.
 
 The production optimizer runs unmodified. Phase markers observe its Python lines.
-Each repeat starts at step 3 and must produce the sealed step-4 FP32 and BF16
-weights. The Linux THP setting is scoped to this process and the timed call.
+Default mode requires bitwise reproduction of the sealed update. --timing-only
+records differences to the original FP32 state and requires identical MC6
+masters across repeats with the same gradient. THP changes are process-local.
 """
+import argparse
 from collections import defaultdict
 from contextlib import contextmanager
 import ctypes
@@ -11,6 +13,7 @@ import faulthandler
 import hashlib
 import inspect
 import json
+import math
 from pathlib import Path
 import runpy
 import sys
@@ -153,16 +156,44 @@ def timed_step(trial, gradients, counts, label, disable):
     return info
 
 
-def check_weights(trial, expected, arm, label, info, master_sha):
+def master_error(trial, arm):
+    import torch
+    state = torch.load(CURRENT / (arm + ".pt"), map_location="cpu", mmap=True, weights_only=True)
+    maximum = squared = 0.0
+    changed = 0
+    for name, value in trial.master.items():
+        saved = state["master"][name]
+        if value.shape != saved.shape or value.dtype != saved.dtype:
+            raise ValueError("Different master layout")
+        for x, y in zip(value.detach().flatten().split(2**22), saved.flatten().split(2**22), strict=True):
+            delta = x.double() - y.double()
+            changed += int(delta.count_nonzero())
+            maximum = max(maximum, float(delta.abs().max()))
+            squared += float(delta.dot(delta))
+    return dict(changed=changed, max_abs=maximum, l2=math.sqrt(squared))
+
+
+def close_stats(actual, expected):
+    return actual.keys() == expected.keys() and all(
+        actual[key] == value or (
+            isinstance(value, float) and math.isclose(actual[key], value, rel_tol=2e-6, abs_tol=2e-9)
+        ) for key, value in expected.items()
+    )
+
+
+def check_weights(trial, expected, arm, label, info, master_sha, timing_only):
     from recovery_gate import tensor_digest
     actual = tensor_digest(trial.master)
     projection = tensor_digest(dict(trial.model.named_parameters()))
     same = info == expected["sgd"] and actual == master_sha and projection == expected["bf16"]
+    error = master_error(trial, arm) if actual != master_sha else dict(changed=0, max_abs=0., l2=0.)
+    timing_match = projection == expected["bf16"] and close_stats(info, expected["sgd"])
     emit("check", label=label, arm=arm, fp32=actual, expected_fp32=master_sha,
          bf16=projection, expected_bf16=expected["bf16"], sgd_equal=info == expected["sgd"],
-         checkpoint=expected["checkpoint"], passed=same)
-    if not same:
+         checkpoint=expected["checkpoint"], passed=same, fp32_error=error, timing_match=timing_match)
+    if not (same or (timing_only and timing_match)):
         raise ValueError("Replay changed the sealed update")
+    return actual
 
 
 def inputs(code, identity, sampler):
@@ -192,7 +223,7 @@ def inputs(code, identity, sampler):
     return groups, counts
 
 
-def replay(code, torch, identity):
+def replay(code, torch, identity, timing_only):
     import fast_learner
     import recovery_gate
     from policy import load
@@ -229,21 +260,26 @@ def replay(code, torch, identity):
                 for key, master in trial.master.items():
                     before[key].neg_().add_(master.detach())
                 reference_gradient, reference_update = grads, before
-                check_weights(trial, expected, arm, "L0", info, expected_hashes[arm])
+                check_weights(trial, expected, arm, "L0", info, expected_hashes[arm], timing_only)
                 continue
             for index, (label, disable) in enumerate(TRIALS):
                 if index:
                     code["restore"](trial, PREVIOUS, identity, SEED, 3, arm)
                 info = timed_step(trial, grads, counts, label, disable)
-                check_weights(trial, expected, arm, label, info, expected_hashes[arm])
+                actual = check_weights(trial, expected, arm, label, info, expected_hashes[arm], timing_only)
+                if index and actual != first_mc6:
+                    raise ValueError("Same MC6 gradients produced different FP32 weights")
                 if index == 0:
+                    first_mc6 = actual
                     for key, master in trial.master.items():
                         before[key].neg_().add_(master.detach())
                     gradient = code["geometry"](reference_gradient, grads, 1 / sum(counts))
                     update = code["geometry"](reference_update, before)
-                    if gradient != expected["gradient"] or update != expected["update"]:
+                    exact = gradient == expected["gradient"] and update == expected["update"]
+                    emit("geometry", gradient=gradient, update=update, exact=exact)
+                    if not exact and not (timing_only and close_stats(gradient, expected["gradient"])
+                                          and close_stats(update, expected["update"])):
                         raise ValueError("Sealed gradient or update geometry differs")
-                    emit("geometry", gradient=gradient, update=update)
     finally:
         release_sampler(sampler)
         fast_learner.release_buckets(model)
@@ -251,6 +287,9 @@ def replay(code, torch, identity):
 
 def main():
     import fcntl
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--timing-only", action="store_true")
+    args = parser.parse_args()
     with (RUN.parent / "test.lock").open("rb") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if read(RUN / "complete.json")["status"] != "COMPLETE":
@@ -258,6 +297,7 @@ def main():
         if any(sha(path) != pin for path, pin in PINS.items()):
             raise ValueError("Unexpected S1 source")
         emit("source", script=sha(Path(__file__).resolve()), bundle=PINS[BUNDLE], seed=SEED, step=4,
+             timing_only=args.timing_only,
              sealed_optimizer_s=read(CURRENT / "step.json")["arms"]["MC6"]["costs"]["optimizer_s"],
              timer=str(time.get_clock_info("perf_counter")), thp=thp(),
              host_thp=Path("/sys/kernel/mm/transparent_hugepage/enabled").read_text().strip(),
@@ -273,8 +313,9 @@ def main():
             parent = code["check_seal"](folder, identity, SEED, step, parent)
             if parent != read(folder.parent / f"reload-{step:02}.json")["seal"]:
                 raise ValueError("Unverified checkpoint")
-        replay(code, torch, identity)
-        emit("complete", seed=SEED, step=4, repeats=len(TRIALS), production_writes=0)
+        replay(code, torch, identity, args.timing_only)
+        emit("complete", seed=SEED, step=4, repeats=len(TRIALS), production_writes=0,
+             timing_only=args.timing_only)
 
 
 if __name__ == "__main__":
