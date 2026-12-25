@@ -1,0 +1,58 @@
+{
+  "scope": "EXP-003/v0.6/run-001",
+  "status": "PARTIAL",
+  "profile": "rlqwen",
+  "region": "harbin-ascend-1",
+  "source": "hx exec against filestorage, group SHA-256, 15x15 shape and parameter coverage checked",
+  "hx_job": "j-09b09cf09b1e58db6935c89b16c9",
+  "platform_jobs": [
+    "dt-92998462d40d4e3e82d1a10f9101008b",
+    "dt-27d195b887234b02a064617184cc2fea",
+    "dt-e55954fba3834695886c17fa81ceb7bc"
+  ],
+  "remote_utc": "2026-12-25T05:49:13.519593+00:00",
+  "seeds": [
+    {
+      "seed": 2026121401,
+      "state": "IN_PROGRESS",
+      "groups": 4,
+      "target": 24,
+      "mixed": 3,
+      "tokens": 23989,
+      "peak_hbm_bytes": 49568348672,
+      "attempts": 1,
+      "log_age_s": 22,
+      "log_tail": "VJP 0 3 2 MC6.1 52.95",
+      "error_count": 0,
+      "complete": false
+    },
+    {
+      "seed": 2026121402,
+      "state": "IN_PROGRESS",
+      "groups": 10,
+      "target": 24,
+      "mixed": 3,
+      "tokens": 53567,
+      "peak_hbm_bytes": 49586649088,
+      "attempts": 1,
+      "log_age_s": 3,
+      "log_tail": "VJP 1 2 1 C11.0 70.45",
+      "error_count": 0,
+      "complete": false
+    },
+    {
+      "seed": 2026121403,
+      "state": "IN_PROGRESS",
+      "groups": 6,
+      "target": 24,
+      "mixed": 3,
+      "tokens": 23595,
+      "peak_hbm_bytes": 49829627904,
+      "attempts": 1,
+      "log_age_s": 11,
+      "log_tail": "VJP 0 3 3 MC6.0 52.63",
+      "error_count": 0,
+      "complete": false
+    }
+  ]
+}
