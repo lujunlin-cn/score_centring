@@ -77,6 +77,7 @@
 | TASK-070 | 图 2 的固定消息预算与计数合并图，去内部术语并重绘右侧容量边界 | Codex + Human | IN_REVIEW | D20 作者审图 | [中文图](writing/figures/figure_2_packet_zh.pdf) · [英文图](writing/figures/figure_2_packet.pdf) · [绘图脚本](writing/figures/figure_2_packet.py) · [审阅记录](writing/research_audit.md#d20) |
 | TASK-071 | EXP-003 v0.6 Qwen3-14B nested conditional redraws, paired Gram and automatic finalization | Codex + GPT | IN_PROGRESS | 72 groups | [Protocol](experiments/EXP-003/v0.6/protocol_freeze.md) |
 | TASK-072 | D22-C 实际训练意义补强 R1–R4 | Codex + GPT | IN_PROGRESS | R1、R2 已独立审查，三臂第 2–4 步和成本实测进行中 | [逐题](experiments/EXP-002/v1.7/runs/RUN-001/r1/result_audit.md) · [首步](experiments/EXP-002/v1.7/runs/RUN-001/r2/result_audit.md) · [后续计划](experiments/EXP-002/v1.7/followup_experiments.md) |
+| TASK-073 | EXP-004 v0.1 Qwen3-14B 16 步端到端 reward 与短程训练轨迹验证 | GPT + Codex + Human | TODO | 先完成一更新真机 pilot，再执行三种子 16 步冻结实验 | experiments/EXP-004/v0.1/protocol_freeze.md · experiments/EXP-004/v0.1/decision.md |
 
 ## 当前状态
 
