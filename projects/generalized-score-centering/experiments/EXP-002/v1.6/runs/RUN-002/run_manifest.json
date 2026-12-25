@@ -1,0 +1,65 @@
+{
+  "status": "PARTIAL",
+  "r1": {
+    "groups": 35,
+    "learning_rate": 0.01,
+    "methods": {
+      "C23": {
+        "groups": 35,
+        "mean_direction_cosine": 0.9766574229516847,
+        "mean_gradient_mse": 970115.360079942,
+        "mean_linearized_loss_change_error": 5168.065921959367,
+        "mean_update_mse": 97.01153600799421,
+        "mean_update_norm_relative_error": 0.03521235220909217
+      },
+      "MC6": {
+        "groups": 35,
+        "mean_direction_cosine": 0.9628478989211408,
+        "mean_gradient_mse": 1623082.7006454587,
+        "mean_linearized_loss_change_error": 6696.2532074744895,
+        "mean_update_mse": 162.30827006454584,
+        "mean_update_norm_relative_error": 0.05798942626675272
+      }
+    },
+    "planned_groups": 144,
+    "representation": "gram_exact_surrogate",
+    "seeds": [
+      2026121401,
+      2026121402,
+      2026121403
+    ],
+    "status": "PARTIAL"
+  },
+  "r2_r3": {
+    "groups_per_update": 8,
+    "methods": {
+      "C23": {
+        "final_trajectory_distance_mean": 3.1299872680462837,
+        "mean_direction_cosine": 0.9959475874235576,
+        "mean_update_norm_error": 0.9471569357531505
+      },
+      "MC6": {
+        "final_trajectory_distance_mean": 4.062603687986634,
+        "mean_direction_cosine": 0.993548586878764,
+        "mean_update_norm_error": 1.9439895641990386
+      }
+    },
+    "planned_updates": 4,
+    "representation": "gram_exact_surrogate",
+    "seeds": [
+      2026121401,
+      2026121402,
+      2026121403
+    ],
+    "status": "PARTIAL",
+    "updates": 1
+  },
+  "r4": {
+    "elapsed_s": 56892.096692077816,
+    "groups": 35,
+    "planned_groups": 144,
+    "status": "PARTIAL"
+  },
+  "full_model_vjp": false,
+  "scope": "archived Gram-exact paired-update supplement"
+}

@@ -1,0 +1,17 @@
+{
+  "profile": "rlqwen",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "region": "harbin-ascend-1",
+  "hx_version": "0.4.3",
+  "jobs": [
+    {"job_id": "j-d37ea74a9ae63ead9b642b85b856", "stage": "R1-R4", "state": "SUCCEEDED", "exit_code": 0},
+    {"job_id": "j-6f68cdb4b087ebc727480a14a4d0", "stage": "R2-R3 patched", "state": "SUCCEEDED", "exit_code": 0},
+    {"job_id": "j-8b81b4ef68685130bd986f54d1d8", "stage": "NPU update smoke", "state": "SUCCEEDED", "exit_code": 0}
+  ],
+  "devices_after": {
+    "4": {"model": "910B2", "health": "OK", "ai_core_percent": 0.0, "hbm_used_mb": 3438},
+    "7": {"model": "910B2", "health": "OK", "ai_core_percent": 0.0, "hbm_used_mb": 3435}
+  },
+  "npu_smoke_sha256": "aa3bc86b9cc9f9258e2c929db5a764b0e6211c5f18597081b1dbf261deac9066",
+  "run_manifest_sha256": "6415811bfc601aa64a8d294fc347c11beefeca1f5dab3a725ecbfbade3164cf6"
+}

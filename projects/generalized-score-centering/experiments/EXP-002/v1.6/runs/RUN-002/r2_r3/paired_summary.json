@@ -1,0 +1,24 @@
+{
+  "status": "PARTIAL",
+  "representation": "gram_exact_surrogate",
+  "planned_updates": 4,
+  "seeds": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "updates": 1,
+  "groups_per_update": 8,
+  "methods": {
+    "MC6": {
+      "mean_direction_cosine": 0.9935654745065831,
+      "mean_update_norm_error": 1.9439359105287959,
+      "final_trajectory_distance_mean": 4.059599809575345
+    },
+    "C23": {
+      "mean_direction_cosine": 0.995965220433015,
+      "mean_update_norm_error": 0.9471159942139332,
+      "final_trajectory_distance_mean": 3.12528474768934
+    }
+  }
+}

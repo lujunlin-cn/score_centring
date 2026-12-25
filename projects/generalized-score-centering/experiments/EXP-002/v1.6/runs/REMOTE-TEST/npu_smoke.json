@@ -1,0 +1,9 @@
+{
+  "status": "COMPLETE",
+  "device": "npu:0",
+  "dtype": "float32",
+  "parameter_elements": 4096,
+  "a_norm": 0.3694365322589874,
+  "b_norm": 0.2770773768424988,
+  "checkpoint_restore": "not exercised in smoke"
+}
