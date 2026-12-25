@@ -56,7 +56,7 @@ at update four, with per-seed values and sample SD. A positive contrast and
 at least two positive seeds count as directional support. Report discrepancies.
 Three seeds support descriptive inference only. Common training rewards describe
 the sampler. For behavior comparisons generate separately from each projected
-learner on the same first four author_validation prompts at steps one and four
+learner on the same first four validation.jsonl prompts (source author_reward) at steps one and four
 using v1.0 eval streams. Report accuracy over 32 responses per arm, seed and
 endpoint. Exclude these prompts from optimization. No convergence claim.
 
