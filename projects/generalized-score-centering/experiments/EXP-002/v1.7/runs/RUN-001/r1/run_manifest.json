@@ -1,0 +1,33 @@
+{
+  "archive_sha256": "f66e16af1af8527292a0837788249ce61b887b97587e747060df8304615556dc",
+  "clip_norm": 1.0,
+  "epsilon": 1e-06,
+  "learning_rate": 0.01,
+  "numpy": "2.3.1",
+  "outputs_sha256": {
+    "bootstrap.csv": "5a3442149db5ba725f2b1950a4f0a3c2cfbfce889d27ad25f5b7f2f7a2b2593a",
+    "groups.csv": "ec54a6932584ce603f3c5372e6d11e9bd841125e2fa1a8370157db46f3daf10a",
+    "logs/verification.json": "c96a9966da300db67e5d111069c1c2cec318546214b418dc421bdc1d6e1a074d",
+    "metrics.csv": "c75bf62234313a9b179039483eff03121c4d9235abde59bba50ecf151b5d5f89",
+    "replicas.csv": "37df292107522da2734b0c6f2a41016bec939925df5f71186d2ab67852fe6e3d",
+    "report.md": "cca8f5606029a8eff7682d8bddfeb8ba708d3ba418dd884f2cc850b979678e10",
+    "summary.json": "35db62005a790d33ca8868de14406c2a78ee3417ae0da2339bfa31a6d2ee49d9"
+  },
+  "parameter_updates": 0,
+  "protocol": "EXP-002/v1.7",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "seeds": [
+    2026121401,
+    2026121402,
+    2026121403
+  ],
+  "sources_sha256": {
+    "confirmation_inputs.json": "e60379ef5d62ce8ed2e20f4adca188e3be9a80988772bd1708d1a2313ad5ab9e",
+    "finalize_r16b.py": "9df09ea81a989cfaaae0ba6249989e52e4d2206a09ac5065b775ec7ce6382238",
+    "protocol_freeze.md": "a4475deb620fc118fcba638a8e5def7ab789ca55ca181047c4c35c9b83004f12",
+    "r1.py": "9eb35436a767b9c7dc06b4678e7c081288d019cb8db0e4add3bc02adba033a55",
+    "stats17.py": "cf7eac11f375033dec8bc1924331ef533a6c25c24e8936b797eca586383a71e1"
+  },
+  "stage": "R1",
+  "status": "COMPLETE"
+}

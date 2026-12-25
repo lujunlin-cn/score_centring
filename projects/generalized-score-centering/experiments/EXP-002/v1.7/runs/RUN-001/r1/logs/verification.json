@@ -1,0 +1,171 @@
+{
+  "archive_sha256": "f66e16af1af8527292a0837788249ce61b887b97587e747060df8304615556dc",
+  "identity_checks": 576,
+  "payloads": 4032,
+  "seeds": {
+    "2026121401": {
+      "identity": {
+        "checkpoint_file": "/root/work/filestorage/ckpt/exp002-v16-r16b/Qwen3-1.7B/2026121401/checkpoints/step_32_A.pt",
+        "checkpoint_sha256": "dbd75baa01f1584eb80aa612461507bc42038827bfe9d00ec9aabb844f3e69cc",
+        "labels": [
+          "L0",
+          "MC6.0",
+          "MC6.1",
+          "Ptail.0",
+          "Ptail.1",
+          "C23.0",
+          "C23.1",
+          "TOP32.0",
+          "DMC6.0",
+          "DMC6.1",
+          "DC23.0",
+          "DC23.1"
+        ],
+        "manifest_sha256": "e60379ef5d62ce8ed2e20f4adca188e3be9a80988772bd1708d1a2313ad5ab9e",
+        "pair": "0,1",
+        "protocol": "EXP-002/v1.5",
+        "seed": 2026121401
+      },
+      "root": "exp002-v16-r16b-confirm-r4/2026121401",
+      "seal": {
+        "groups": 48,
+        "summary_sha256": "3f332ca18d4691ae0dd07c8635fa46db0841287e76e1fc7abfebc97e7a6db53d"
+      },
+      "summary": {
+        "checkpoint_sha256": "dbd75baa01f1584eb80aa612461507bc42038827bfe9d00ec9aabb844f3e69cc",
+        "correct": 198,
+        "groups": 48,
+        "labels": [
+          "L0",
+          "MC6.0",
+          "MC6.1",
+          "Ptail.0",
+          "Ptail.1",
+          "C23.0",
+          "C23.1",
+          "TOP32.0",
+          "DMC6.0",
+          "DMC6.1",
+          "DC23.0",
+          "DC23.1"
+        ],
+        "mixed_groups": 29,
+        "model": "Qwen3-1.7B",
+        "protocol": "EXP-002/v1.5",
+        "responses": 384,
+        "seed": 2026121401,
+        "valid_tokens": 189774
+      }
+    },
+    "2026121402": {
+      "identity": {
+        "checkpoint_file": "/root/work/filestorage/ckpt/exp002-v16-r16b/Qwen3-1.7B/2026121402/checkpoints/step_32_A.pt",
+        "checkpoint_sha256": "af3ad2c56217ee0ed6f183a26c9b23895d8f3a6da9fc1b6be3dc82a195827da9",
+        "labels": [
+          "L0",
+          "MC6.0",
+          "MC6.1",
+          "Ptail.0",
+          "Ptail.1",
+          "C23.0",
+          "C23.1",
+          "TOP32.0",
+          "DMC6.0",
+          "DMC6.1",
+          "DC23.0",
+          "DC23.1"
+        ],
+        "manifest_sha256": "e60379ef5d62ce8ed2e20f4adca188e3be9a80988772bd1708d1a2313ad5ab9e",
+        "pair": "0,1",
+        "pair_mode": "single_seed_local",
+        "protocol": "EXP-002/v1.5",
+        "seed": 2026121402
+      },
+      "root": "exp002-v16-r16b-confirm-qwen4/2026121402",
+      "seal": {
+        "groups": 48,
+        "summary_sha256": "1a1817665ef14c8dc5af5a51423c78247785c4a14226ac0e5e2b494b6e34ae6e"
+      },
+      "summary": {
+        "checkpoint_sha256": "af3ad2c56217ee0ed6f183a26c9b23895d8f3a6da9fc1b6be3dc82a195827da9",
+        "correct": 207,
+        "groups": 48,
+        "labels": [
+          "L0",
+          "MC6.0",
+          "MC6.1",
+          "Ptail.0",
+          "Ptail.1",
+          "C23.0",
+          "C23.1",
+          "TOP32.0",
+          "DMC6.0",
+          "DMC6.1",
+          "DC23.0",
+          "DC23.1"
+        ],
+        "mixed_groups": 30,
+        "model": "Qwen3-1.7B",
+        "protocol": "EXP-002/v1.5",
+        "responses": 384,
+        "seed": 2026121402,
+        "valid_tokens": 187483
+      }
+    },
+    "2026121403": {
+      "identity": {
+        "checkpoint_file": "/root/work/filestorage/ckpt/exp002-v16-r16b/Qwen3-1.7B/2026121403/checkpoints/step_32_A.pt",
+        "checkpoint_sha256": "6eaffdf352e5f61d6b79a5558c44921be14a92f9f26d9bba69c71a206e363db8",
+        "labels": [
+          "L0",
+          "MC6.0",
+          "MC6.1",
+          "Ptail.0",
+          "Ptail.1",
+          "C23.0",
+          "C23.1",
+          "TOP32.0",
+          "DMC6.0",
+          "DMC6.1",
+          "DC23.0",
+          "DC23.1"
+        ],
+        "manifest_sha256": "e60379ef5d62ce8ed2e20f4adca188e3be9a80988772bd1708d1a2313ad5ab9e",
+        "pair": "2,3",
+        "pair_mode": "single_seed_local",
+        "protocol": "EXP-002/v1.5",
+        "seed": 2026121403
+      },
+      "root": "exp002-v16-r16b-confirm-qwen4/2026121403",
+      "seal": {
+        "groups": 48,
+        "summary_sha256": "e79132527818b8d822f5514c4154dc1a1dd8f267d4ef1661cb4a7a3fdd04b1e7"
+      },
+      "summary": {
+        "checkpoint_sha256": "6eaffdf352e5f61d6b79a5558c44921be14a92f9f26d9bba69c71a206e363db8",
+        "correct": 166,
+        "groups": 48,
+        "labels": [
+          "L0",
+          "MC6.0",
+          "MC6.1",
+          "Ptail.0",
+          "Ptail.1",
+          "C23.0",
+          "C23.1",
+          "TOP32.0",
+          "DMC6.0",
+          "DMC6.1",
+          "DC23.0",
+          "DC23.1"
+        ],
+        "mixed_groups": 26,
+        "model": "Qwen3-1.7B",
+        "protocol": "EXP-002/v1.5",
+        "responses": 384,
+        "seed": 2026121403,
+        "valid_tokens": 217942
+      }
+    }
+  }
+}
