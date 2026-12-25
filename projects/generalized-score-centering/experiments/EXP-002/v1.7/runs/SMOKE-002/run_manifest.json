@@ -1,0 +1,52 @@
+{
+  "status": "COMPLETE",
+  "scope": "engineering_only",
+  "task": "TASK-072",
+  "code": "466c30b094b913745a5de95a41b285d873df7cbe",
+  "bundle_sha256": "e3555af87cd766410a5f6f4bdcb8558c0ac4be2ad2277c5ca5247ca47f632dc7",
+  "jobs": [
+    {
+      "job_id": "j-ba1f05f4d020549a48b9d6f45d63",
+      "request_id": "d22-17-smoke-466c30b",
+      "state": "SUCCEEDED",
+      "exit_code": 0,
+      "started_at": "2026-12-25T05:33:09.801+00:00",
+      "finished_at": "2026-12-25T05:59:33.390+00:00",
+      "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+      "stdout_bytes": 5985,
+      "stderr_bytes": 0
+    },
+    {
+      "job_id": "j-5410f975b8fc4b36f99a1dcda7e3",
+      "request_id": "d22-restore-check-smoke-1",
+      "state": "SUCCEEDED",
+      "exit_code": 0,
+      "started_at": "2026-12-25T06:04:04.755+00:00",
+      "finished_at": "2026-12-25T06:05:13.573+00:00",
+      "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+      "stdout_bytes": 418,
+      "stderr_bytes": 0
+    }
+  ],
+  "artifact": {
+    "path": "/root/work/hajimi2026/r1r4_test/d22-smoke-002-smoke.tar.gz",
+    "bytes": 635293,
+    "sha256": "773abb140b7539f3b9d153fae6cba4f39598856d1ebd8829f33b7beaa7d5bb63",
+    "files": 87,
+    "scope": "smoke",
+    "job_id": "j-95eff1e8e5194fc80b25752d1d68"
+  },
+  "groups": 8,
+  "tokens": 20936,
+  "mixed": 5,
+  "acceptance": "new process reload and checkpoint tensor verification",
+  "failure_history": [
+    {
+      "job_id": "j-b1a555c379878187bfd2c3f37c28",
+      "run": "smoke-001",
+      "error": "input12 missing from zipapp",
+      "revision": "6e0bcb1",
+      "resolution": "466c30b"
+    }
+  ]
+}

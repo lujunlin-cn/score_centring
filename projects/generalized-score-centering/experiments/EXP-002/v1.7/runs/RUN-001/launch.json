@@ -1,0 +1,36 @@
+{
+  "protocol": "EXP-002/v1.7",
+  "status": "PARTIAL",
+  "scope": "R2-R4 launch",
+  "execution_commit": "466c30b094b913745a5de95a41b285d873df7cbe",
+  "zipapp_sha256": "e3555af87cd766410a5f6f4bdcb8558c0ac4be2ad2277c5ca5247ca47f632dc7",
+  "profile": "rlqwen",
+  "region": "harbin-ascend-1",
+  "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+  "job": {
+    "pid": 4669,
+    "pid_start": "1881996008",
+    "job_id": "j-d79696f73929372953965b40b6cb",
+    "started_at": "2026-12-25T06:00:37.484+00:00",
+    "state": "RUNNING",
+    "request_id": "d22-17-formal-466c30b"
+  },
+  "cpu_verifier": {
+    "job_id": "j-1531e9dce9184bfb00bb56789bce",
+    "request_id": "d22-17-checkpoints-466c30b",
+    "state": "RUNNING",
+    "exit_code": null,
+    "started_at": "2026-12-25T06:10:23.726+00:00",
+    "finished_at": null,
+    "instance": "dl-498b8f9679563a3282887d38768de58a-0",
+    "stdout_bytes": 0,
+    "stderr_bytes": 0
+  },
+  "cpu_verifier_sha256": "113122593dddebbd666cbc01641e45053a1770491dbe34904fd8ffbdec571711",
+  "root": "/root/work/filestorage/ckpt/exp002-v17-d22/run-001",
+  "stages": {
+    "r2": "3 first-step seals and verified restores",
+    "r3": "12 cumulative step seals and verified restores",
+    "r4": "actual timing and memory during updates, plus post-run analysis"
+  }
+}

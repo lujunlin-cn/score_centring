@@ -70,11 +70,18 @@ def verify_group(files, stem, position, seed, schedule):
 
 
 def check_geometry(entry, reference, first):
-    for kind, field in (("gradient", "norm"), ("update", "delta_l2")):
+    # The optimizer measures tensorwise FP32 norms. The geometry receipt uses
+    # tiled FP64 products. Cross-check the two reductions separately from the
+    # actual checkpoint tensors in check_displacements.py.
+    for kind in ("gradient", "update"):
         values = entry[kind]
         a, b = values["reference_norm"], values["norm"]
-        require(math.isclose(a, reference["sgd"][field], rel_tol=2e-4)
-                and math.isclose(b, entry["sgd"][field], rel_tol=2e-4), "optimizer norm inconsistent")
+        require(all(math.isfinite(x) and x >= 0 for x in (a, b, values["error2"]))
+                and math.isclose(abs(a-b), values["norm_error"], rel_tol=1e-9, abs_tol=1e-15),
+                "inconsistent FP64 norms")
+        field = "norm" if kind == "gradient" else "delta_l2"
+        require(all(math.isfinite(r["sgd"][field]) and r["sgd"][field] >= 0 for r in (entry, reference)),
+                "invalid optimizer norm")
         if a * b:
             cosine = values["cosine"]
             require(abs(cosine) <= 1 + 1e-10 and math.isclose(
@@ -85,6 +92,21 @@ def check_geometry(entry, reference, first):
     if first:
         require(math.isclose(entry["update"]["error2"], entry["trajectory_error2"],
                              rel_tol=1e-5, abs_tol=1e-15), "first displacement differs from trajectory")
+
+
+def check_tensors(record, proof):
+    require((record["seed"], record["step"]) == (proof["seed"], proof["step"]), "check identity")
+    for arm, entry in record["arms"].items():
+        require(math.isclose(proof["fp32"][arm], entry["sgd"]["delta_l2"],
+                             rel_tol=1e-9, abs_tol=1e-16), "applied FP32 step")
+        if arm != "L0":
+            for measured, claimed in (
+                    (proof["fp64"][arm], entry["update"]["norm"]),
+                    (proof["fp64"]["L0"], entry["update"]["reference_norm"]),
+                    (proof["update_error2"][arm], entry["update"]["error2"]),
+                    (proof["trajectory_error2"][arm], entry["trajectory_error2"])):
+                require(math.isclose(measured, claimed, rel_tol=1e-9, abs_tol=1e-16),
+                        "checkpoint geometry")
 
 
 def verify(path, stage):
@@ -121,6 +143,11 @@ def verify(path, stage):
             reload = json.loads(files[f"{seed}/reload-{step:02}.json"])
             require(reload == dict(seed=seed, step=step, seal=parent, arms=ARMS, verified=True), "restore")
             rec = json.loads(files[root + "/step.json"])
+            if not smoke:
+                proof = json.loads(files[f"proofs/{seed}_{step:02}.json"])
+                marker_hash = sha256(files[f"{seed}/reload-{step:02}.json"]).hexdigest()
+                require(proof["reload_sha256"] == marker_hash, "proof identity")
+                check_tensors(rec, proof)
             initial.add(rec["initial_bf16"])
             require((rec["seed"], rec["step"], rec["engineering"]) == (seed, step, smoke), "wrong run")
             items = [verify_group(files, f"{root}/group-{pos:03}", pos, seed, schedule)
@@ -170,8 +197,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path)
     parser.add_argument("stage", choices=("smoke", "r2", "full"))
+    parser.add_argument("--proofs", type=Path, help="External proof directory required for smoke only")
     args = parser.parse_args()
     records = verify(args.archive, args.stage)
+    if args.stage == "smoke":
+        if not args.proofs:
+            parser.error("Smoke requires --proofs")
+        for record in records:
+            proof = args.proofs / f"{record['seed']}_{record['step']:02}.json"
+            check_tensors(record, json.loads(proof.read_bytes()))
     print(json.dumps(dict(stage=args.stage, verified_steps=len(records),
                           arm_updates=3*len(records), groups=8*len(records),
                           tokens=sum(r["tokens"] for r in records),

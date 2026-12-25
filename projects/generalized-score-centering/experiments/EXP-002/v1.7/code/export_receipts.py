@@ -73,6 +73,11 @@ def collect(root, stage):
                     raise ValueError(f"Changed evidence {name}")
                 files.append(path)
             files.extend([here / "seal.json", marker])
+            if not engineering:
+                proof = root / "proofs" / f"{seed}_{step:02}.json"
+                if read(proof)["reload_sha256"] != sha(marker):
+                    raise ValueError("Displacement check has a different restore receipt")
+                files.append(proof)
     if stage == "full":
         end = read(root / "complete.json")
         if (end["status"], end["steps"], end["arms"], end["metrics_sha256"]) != (
