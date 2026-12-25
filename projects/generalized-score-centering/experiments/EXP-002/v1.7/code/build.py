@@ -13,6 +13,7 @@ SOURCES = {
     "question_table.json": ROOT / "v1.4/engineering/arm17/question_table.json",
     "fast_learner.py": ROOT.parent / "EXP-003/engineering/ascend-pair/fast_learner.py",
     "measure12.py": ROOT / "v1.2/code/measure12.py",
+    "input12.py": ROOT / "v1.2/code/input12.py",
     "estimators12.py": ROOT / "v1.2/code/estimators12.py",
     "stats12.py": ROOT / "v1.2/code/stats12.py",
     "packet_codec.py": ROOT / "v1.4/code/packet_codec.py",
@@ -25,7 +26,7 @@ def build(path, revision):
     commit = subprocess.check_output(["git", "rev-parse", "--verify", revision + "^{commit}"],
                                      text=True, cwd=ROOT).strip()
     repo = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"],
-                                        cwd=ROOT, text=True).strip())
+                                        cwd=ROOT, encoding="utf-8").strip())
     with zipfile.ZipFile(path, "x") as out:
         out.writestr(zipfile.ZipInfo("commit"), commit)
         for name, file in SOURCES.items():

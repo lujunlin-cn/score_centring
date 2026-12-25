@@ -134,7 +134,7 @@ def encode_group(parts, trace, seed, position, folder, costs):
     for index, (_, center, _) in enumerate(parts):
         active, positions = _positions(lengths, index)
         raw = center.raw_rows.numpy().reshape(-1, 151936)
-        wire = encode((raw[active]), positions, key, costs)
+        wire = encode(raw[active], positions, key, costs)
         packets.append(wire)
         for name, data in wire.items():
             with (folder / f"{name}_{index}.bin").open("xb") as stream:
@@ -291,7 +291,7 @@ def start_worker():
 
 
 def reload_test(root, seed, step):
-    import fast_learner
+    started = perf_counter()
     from recovery_gate import TrialLearner
     from runtime11 import digest, publish
     from policy import load
@@ -306,7 +306,7 @@ def reload_test(root, seed, step):
         restore(trial, folder, experiment, seed, step, arm)
     publish(folder.parent / f"reload-{step:02}.json",
             dict(seed=seed, step=step, seal=parent, arms=list(ARMS), verified=True))
-    event("reload_passed", seed=seed, step=step, seal=parent)
+    event("reload_passed", seed=seed, step=step, seal=parent, elapsed_s=perf_counter()-started)
 
 
 def evaluate(sampler, states, tokenizer, valid, validation, seed, stage):
@@ -333,6 +333,7 @@ def evaluate(sampler, states, tokenizer, valid, validation, seed, stage):
 
 
 def update(root, seed, step, smoke):
+    initializing = perf_counter()
     import torch
     from policy import load
     import fast_learner
@@ -348,7 +349,10 @@ def update(root, seed, step, smoke):
     parent = None
     if step > 1:
         previous = directory / f"step-{step-1:02}"
-        parent = digest(read(previous / "seal.json"))
+        before_previous = None
+        if step > 2:
+            before_previous = read(directory / f"reload-{step-2:02}.json")["seal"]
+        parent = check_seal(previous, experiment, seed, step-1, before_previous)
         if read(directory / f"reload-{step-1:02}.json")["seal"] != parent:
             raise ValueError("Unverified resume boundary")
     tokenizer, valid, schedule, validation = inputs(seed)
@@ -369,6 +373,7 @@ def update(root, seed, step, smoke):
         groups = []
         common = defaultdict(float)
         start_step = perf_counter()
+        common["init_s"] = start_step - initializing
         torch.npu.set_device(0)
         torch.npu.reset_peak_memory_stats()
         for position in range(8 * (step - 1), 8 * step):
@@ -430,7 +435,9 @@ def update(root, seed, step, smoke):
             event("updated", arm=arm, **info)
         record["wall_s"] = perf_counter() - start_step
         if step in (1, 4) and not smoke:
+            start = perf_counter()
             record["evaluation"] = evaluate(sampler, states, tokenizer, valid, validation, seed, stage)
+            record["eval_s"] = perf_counter() - start
         publish(stage / "step.json", record)
         seal = dict(seed=seed, step=step, parent=parent, experiment=digest(experiment), files=evidence(stage))
         publish(stage / "seal.json", seal)
@@ -477,6 +484,7 @@ def final_metrics(root, records):
                 update_cosine=entry.get("update", {}).get("cosine"),
                 norm_error=entry.get("update", {}).get("norm_error"),
                 trajectory_error2=entry.get("trajectory_error2"), attributed_s=seconds,
+                with_checkpoint_s=seconds+costs["checkpoint_s"], eval_s=rec.get("eval_s", 0.),
                 step_wall_s=rec["wall_s"], wire_bytes=entry["wire_bytes"], **common, **costs))
     columns = list(dict.fromkeys(k for row in rows for k in row))
     import io
@@ -487,7 +495,13 @@ def final_metrics(root, records):
     target = root / "metrics.csv"
     if target.exists() and target.read_bytes() != buffer.getvalue().encode():
         raise ValueError("Summary changed")
-    target.write_bytes(buffer.getvalue().encode())
+    if not target.exists():
+        temporary = root / f".metrics-{uuid.uuid4().hex}"
+        with temporary.open("xb") as stream:
+            stream.write(buffer.getvalue().encode())
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.rename(target)
     import statistics
     comparisons = []
     for step in range(1, 5):
@@ -500,7 +514,9 @@ def final_metrics(root, records):
         a, b = map(sum, distances)
         gain = 1 - b/a if a else None
         positive = sum(x > y for x, y in zip(*distances))
+        seed_gains = [1 - y/x if x else None for x, y in zip(*distances)]
         comparisons.append(dict(step=step, trajectory_gain=gain, positive_seeds=positive,
+            seed_gains=seed_gains, gain_sd=statistics.stdev(seed_gains) if None not in seed_gains else None,
             distances=distances, sd=list(map(statistics.stdev, distances)),
             extra_seconds=extra, reduction_per_extra_second=decrease/extra if extra > 0 else None))
     final = comparisons[-1]
@@ -508,6 +524,27 @@ def final_metrics(root, records):
     publish(root / "complete.json", dict(status="COMPLETE", steps=len(records), arms=len(rows),
         comparisons=comparisons, directional_support=support, metrics_sha256=file_hash(target)))
     event("complete", support=support, steps=len(records))
+
+
+def verify_history(root, experiment, smoke):
+    for seed in SEEDS:
+        directory = root / str(seed)
+        steps = sorted(p.name for p in directory.glob("step-*"))
+        reloads = sorted(p.name for p in directory.glob("reload-*.json"))
+        limit = (1 if seed == SEEDS[0] else 0) if smoke else 4
+        if (len(steps) > limit or steps != [f"step-{i+1:02}" for i in range(len(steps))]
+                or reloads != [f"reload-{i+1:02}.json" for i in range(len(reloads))]
+                or len(steps) - len(reloads) not in (0, 1)):
+            raise ValueError("Orphaned reload marker or discontinuous step prefix")
+        parent = None
+        for index, name in enumerate(steps, 1):
+            parent = check_seal(directory / name, experiment, seed, index, parent)
+            if index <= len(reloads):
+                expected = dict(seed=seed, step=index, seal=parent, arms=list(ARMS), verified=True)
+                if read(directory / reloads[index-1]) != expected:
+                    raise ValueError("Reload lineage mismatch")
+        if len(steps) > 1 and read(root / "r2.json") != dict(seeds=list(SEEDS), passed=True, steps=1):
+            raise ValueError("Missing three-seed R2 gate")
 
 
 def chain(mode, root, expected):
@@ -523,6 +560,7 @@ def chain(mode, root, expected):
         event("identity", **experiment)
         records = []
         smoke = mode == "smoke"
+        verify_history(root, experiment, smoke)
         for step in range(1, 2 if smoke else 5):
             for seed in SEEDS[:1] if smoke else SEEDS:
                 path = root / str(seed) / f"step-{step:02}"
@@ -549,7 +587,8 @@ def chain(mode, root, expected):
 
 if __name__ == "__main__":
     mode, run, *args = sys.argv[1:]
-    if run not in ("smoke-001", "run-001") or mode not in ("smoke", "formal", "probe", "update", "reload"):
+    import re
+    if not re.fullmatch(r"(smoke|run)-[0-9]{3}", run) or mode not in ("smoke", "formal", "probe", "update", "reload"):
         raise ValueError("Invalid entry")
     root = OUTPUT / run
     try:
@@ -560,6 +599,10 @@ if __name__ == "__main__":
         else:
             start_worker()
             seed, step = map(int, args)
+            if seed not in SEEDS or not 1 <= step <= 4 or (mode != "reload" and (mode == "probe") != run.startswith("smoke")):
+                raise ValueError("Unexpected mode or seed")
+            if step > 1 and read(root / "r2.json") != dict(seeds=list(SEEDS), passed=True, steps=1):
+                raise ValueError("R2 incomplete")
             if mode == "reload":
                 reload_test(root, seed, step)
             else:
